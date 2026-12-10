@@ -33,3 +33,9 @@ Found during hybrid step 1 (2026-12-10): two threads doing 20k relaxed `fetch_ad
 
 ## TI-15: compare.py MemoryError on large GenMC output
 Under `ulimit -v 8000000` with `--timeout 120`, compare.py itself dies reading GenMC's graph output for fib_bench1.c. It should stream the output or cap it.
+
+## TI-16: jemalloc LD_PRELOADed: fuzzing loses output, -g hangs
+Found in gate 10b (2026-12-10). It also happens on the pre-hyb1 base, so it is not caused by step 1. Reproducer: status/review/gate10-hyb1.md, Gate 10b.
+
+## TI-17: iris test_lfringbuffer: -x10 segfaults, -g -x3 times out
+Found in gate 10b. It also happens on the pre-hyb1 base and with --keep-aslr. Benchmark under gate10b scratch bench/.
