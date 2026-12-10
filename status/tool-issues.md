@@ -27,3 +27,9 @@ grows its action lists until the 8 GB limit and segfaults (exit 139) instead of 
 libstdc++.so makes the shared state ready with an uninstrumented xchg at thread exit, which the
 model never sees: waiting on the future before join gives a false deadlock in both modes.
 Review round 6, minor 4 (review6-rt/cx/ate.cc V=0). Candidate for a C++ library interposer.
+
+## TI-14: relaxed RMW path looks quadratic (performance)
+Found during hybrid step 1 (2026-12-10): two threads doing 20k relaxed `fetch_add` each take 15 s in fuzzing, both on next 6c88472 and on hyb1-seed. To investigate later (maybe the release-sequence or mo-graph walk).
+
+## TI-15: compare.py MemoryError on large GenMC output
+Under `ulimit -v 8000000` with `--timeout 120`, compare.py itself dies reading GenMC's graph output for fib_bench1.c. It should stream the output or cap it.
