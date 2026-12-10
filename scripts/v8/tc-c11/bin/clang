@@ -1,0 +1,19 @@
+#!/bin/bash
+# Instrumented compile/link via bin/cc.  Build-time tools of V8
+# (run during the build) are not linked instrumented: the native build's binary is copied.
+B=/home/bdemsky/mc/benchmarks
+. $B/scripts/v8/filter.inc
+out=""; prev=""
+for a in "$@"; do [ "$prev" = "-o" ] && out="$a"; prev="$a"; done
+# Rust build scripts (toolchain clang_x64_for_rust_host_build_tools) run during the build: native.
+case "$out" in *clang_x64_for_rust_host_build_tools/*) exec /usr/lib/llvm-21/bin/clang "$@" ;; esac
+# bin/c++ runs /usr/bin/clang++-21; with -no-canonical-prefixes it cannot find ld.lld by itself
+args=(); for a in "$@"; do [ "$a" = -fuse-ld=lld ] && a=--ld-path=/usr/lib/llvm-21/bin/ld.lld; args+=("$a"); done
+set -- "${args[@]}"
+case "$(basename "$out")" in
+  mksnapshot|torque|bytecode_builtins_list_generator|gen-regexp-special-case)
+    exec cp "$B/src/v8/v8/out/native/$(basename "$out")" "$out" ;;
+esac
+export C11TESTER_DIR=${C11TESTER_DIR:-$B/lib-next}
+export CDSPASS_PLUGIN=${CDSPASS_PLUGIN:-$B/lib-next/libCDSPass.so}
+exec $B/bin/cc "$@"

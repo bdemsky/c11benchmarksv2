@@ -1,0 +1,76 @@
+diff --git a/db/db_write_test.cc b/db/db_write_test.cc
+index 39a2511..d7b50d0 100644
+--- a/db/db_write_test.cc
++++ b/db/db_write_test.cc
+@@ -311,7 +311,7 @@ TEST_P(DBWriteTest, WriteThreadWaitNanosCounter) {
+ }
+ 
+ TEST_P(DBWriteTest, IOErrorOnWALWritePropagateToWriteThreadFollower) {
+-  constexpr int kNumThreads = 5;
++  constexpr int kNumThreads = 2;
+   std::unique_ptr<FaultInjectionTestEnv> mock_env(
+       new FaultInjectionTestEnv(env_));
+   Options options = GetOptions();
+@@ -850,11 +850,11 @@ TEST_P(DBWriteTest, ConcurrentlyDisabledWAL) {
+   std::string no_wal_value(1024 * 100, 'X');
+   // 1B value each for WAL operation
+   std::string wal_value = "0";
+-  std::thread threads[10];
+-  for (int t = 0; t < 10; t++) {
++  std::thread threads[2];
++  for (int t = 0; t < 2; t++) {
+     threads[t] = std::thread([t, wal_key_prefix, wal_value, no_wal_key_prefix,
+                               no_wal_value, &options, this] {
+-      for (int i = 0; i < 10; i++) {
++      for (int i = 0; i < 2; i++) {
+         ROCKSDB_NAMESPACE::WriteOptions write_option_disable;
+         write_option_disable.disableWAL = true;
+         ROCKSDB_NAMESPACE::WriteOptions write_option_default;
+diff --git a/memtable/inlineskiplist_test.cc b/memtable/inlineskiplist_test.cc
+index 482016a..68385ef 100644
+--- a/memtable/inlineskiplist_test.cc
++++ b/memtable/inlineskiplist_test.cc
+@@ -894,8 +894,8 @@ static void ConcurrentWriter(void* arg) {
+ static void RunConcurrentRead(int run) {
+   const int seed = test::RandomSeed() + (run * 100);
+   Random rnd(seed);
+-  const int N = 1000;
+-  const int kSize = 1000;
++  const int N = 2;
++  const int kSize = 8;
+   for (int i = 0; i < N; i++) {
+     if ((i % 100) == 0) {
+       fprintf(stderr, "Run %d of %d\n", i, N);
+@@ -918,8 +918,8 @@ static void RunConcurrentInsert(int run, bool use_hint = false,
+                                        Env::Priority::LOW);
+   const int seed = test::RandomSeed() + (run * 100);
+   Random rnd(seed);
+-  const int N = 1000;
+-  const int kSize = 1000;
++  const int N = 2;
++  const int kSize = 8;
+   for (int i = 0; i < N; i++) {
+     if ((i % 100) == 0) {
+       fprintf(stderr, "Run %d of %d\n", i, N);
+diff --git a/memtable/write_buffer_manager_test.cc b/memtable/write_buffer_manager_test.cc
+index 04f4b34..2d59d38 100644
+--- a/memtable/write_buffer_manager_test.cc
++++ b/memtable/write_buffer_manager_test.cc
+@@ -1413,7 +1413,7 @@ TEST_F(WriteBufferManagerTest, DeregistrationReclaimsRegistryState) {
+   WriteBufferManager wbf(1024, nullptr /* cache */, false /* allow_stall */,
+                          WriteBufferFlushPolicy::kFlushLargestAcrossDBs);
+ 
+-  for (size_t i = 0; i < 1000; ++i) {
++  for (size_t i = 0; i < 4; ++i) {
+     auto initiator =
+         std::make_unique<FakeFlushInitiator>(i + 1, /*can_flush=*/true);
+     wbf.RegisterFlushInitiator(initiator.get());
+@@ -1424,7 +1424,7 @@ TEST_F(WriteBufferManagerTest, DeregistrationReclaimsRegistryState) {
+ }
+ 
+ TEST_F(WriteBufferManagerTest, LargeFlushInitiatorRegistry) {
+-  constexpr size_t kNumDBs = 10000;
++  constexpr size_t kNumDBs = 8;
+   WriteBufferManager wbf(100 * 1024 * 1024, nullptr /* cache */,
+                          false /* allow_stall */,
+                          WriteBufferFlushPolicy::kFlushLargestAcrossDBs);

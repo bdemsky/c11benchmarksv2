@@ -1,0 +1,6 @@
+set follow-fork-mode child
+set detach-on-fork on
+handle SIGSEGV stop nopass
+run
+bt 12
+x/6i $pc-12

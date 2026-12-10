@@ -1,0 +1,74 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+[Attaching after Thread 0x7fffedc322c0 (LWP 19) fork to child process 22]
+[New inferior 2 (process 22)]
+[Detaching after fork from parent process 19]
+[Inferior 1 (process 19) detached]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+I1209 14:17:02.265249    22 thread_pool.cc:541] Starting thread pool { name: metric cleanup max_workers: 1 min_workers: 0 idle_timeout: 15.000s wake_order: kMixed }
+I1209 14:17:02.271756    22 fs_manager.cc:762] Generated new instance metadata in path /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb2/log-test.LogTest.TestMultipleEntriesInABatch.1796825822047565-22/fs_root/yb-data/tserver_test/instance:
+uuid: "b5fbcb76e37c458b92f4bde7fb14973a"
+format_stamp: "Formatted at 2026-12-09 14:17:02 on 0097108bce0c"
+initdb_done_set_after_sys_catalog_restore: true
+I1209 14:17:02.273043    22 fs_manager.cc:532] Opened local filesystem: /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb2/log-test.LogTest.TestMultipleEntriesInABatch.1796825822047565-22/fs_root
+uuid: "b5fbcb76e37c458b92f4bde7fb14973a"
+format_stamp: "Formatted at 2026-12-09 14:17:02 on 0097108bce0c"
+initdb_done_set_after_sys_catalog_restore: true
+I1209 14:17:02.273274    22 thread_pool.cc:541] Starting thread pool { name: log max_workers: 18446744073709551615 min_workers: 0 idle_timeout: 15.000s wake_order: kMixed }
+I1209 14:17:02.273468    22 mem_tracker.cc:204] Root memory limit is 8589934592
+I1209 14:17:02.274317    22 log.cc:1825] T test-log-tablet P b5fbcb76e37c458b92f4bde7fb14973a: Setting log wal retention time to 0 seconds
+I1209 14:17:02.275274    22 log.cc:832] interval_durable_wal_write_ms is turned on to sync every 1000 ms. [suppressed 1 similar messages]
+[New Thread 0x7fffc47476c0 (LWP 23)]
+I1209 14:17:02.297691    22 log-test-base.h:205] Sucessfully opened the log at /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb2/log-test.LogTest.TestMultipleEntriesInABatch.1796825822047565-22/fs_root/yb-data/tserver_test/wals/table-test-log-table/tablet-test-log-tablet
+[New Thread 0x7fffc399e6c0 (LWP 24)]
+[New Thread 0x7fffc16de6c0 (LWP 25)]
+I1209 14:17:02.307041 1073741828 log.cc:982] DETAIL: T test-log-tablet P b5fbcb76e37c458b92f4bde7fb14973a: Last appended OpId in segment /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb2/log-test.LogTest.TestMultipleEntriesInABatch.1796825822047565-22/fs_root/yb-data/tserver_test/wals/table-test-log-table/tablet-test-log-tablet/wal-000000001: 1.2
+I1209 14:17:02.307976 1073741828 log.cc:991] DETAIL: T test-log-tablet P b5fbcb76e37c458b92f4bde7fb14973a: Rolled over to a new segment: /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb2/log-test.LogTest.TestMultipleEntriesInABatch.1796825822047565-22/fs_root/yb-data/tserver_test/wals/table-test-log-table/tablet-test-log-tablet/wal-000000002
+
+Thread 2.1 "log_2_workerxxx" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7fffc16de6c0 (LWP 22)]
+raceCheckRead_otherIt (thread=4, location=0x5555558b87ed) at datarace.cc:769
+769		ClockVector *currClock = get_execution()->get_cv(thread);
+C11Tester: execution process 22 killed by signal 9; run aborted
+
+Thread 2.4 (Thread 0x7fffc16de6c0 (LWP 25) "trackerxxxxxxxx"):
+#0  0x00007fffef24aa00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fffef251834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f4b364 in finalize_helper_thread () at threads.cc:267
+#3  0x00007fffef20cea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.3 (Thread 0x7fffc399e6c0 (LWP 24) "log_1_workerxxx"):
+#0  0x00007fffef24aa00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fffef251834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f4b364 in finalize_helper_thread () at threads.cc:267
+#3  0x00007fffef20cea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.2 (Thread 0x7fffc47476c0 (LWP 23) "log-test"):
+#0  0x00007fffef24aa00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007fffef251834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f4b364 in finalize_helper_thread () at threads.cc:267
+#3  0x00007fffef20cea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.1 (Thread 0x7fffc16de6c0 (LWP 22) "log_2_workerxxx"):
+#0  raceCheckRead_otherIt (thread=4, location=0x5555558b87ed) at datarace.cc:769
+#1  0x00007ffff7f52be9 in raceCheckRead64 (thread=4, location=0x5555558b87e8) at datarace.cc:878
+#2  0x00007ffff0d5cabe in yb::MonoDelta::ToNanoseconds (this=0x4) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/monotime.cc:216
+#3  yb::MonoDelta::ToSteadyDuration (this=0x4) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/monotime.cc:220
+#4  0x00007ffff0e748a5 in yb::(anonymous namespace)::Worker::PopTask (this=this@entry=0x5555558a2770) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/thread_pool.cc:296
+#5  0x00007ffff0e73ee6 in yb::(anonymous namespace)::Worker::Execute (this=0x5555558a2770, task=<optimized out>) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/thread_pool.cc:267
+#6  0x00007ffff0e5c07d in std::__1::__function::__value_func<void ()>::operator()[abi:ne210101]() const (this=0x5555558aa3d0) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1/__functional/function.h:274
+#7  std::__1::function<void()>::operator() (this=0x5555558aa3d0) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1/__functional/function.h:772
+#8  yb::Thread::SuperviseThread (arg=0x5555558aa360) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/thread.cc:1030
+#9  0x00007ffff7f4b14f in thread_startup () at threads.cc:153
+#10 0x00007ffff7f4b2b4 in helper_thread (ptr=<optimized out>) at threads.cc:299
+#11 0x00007fffef24deda in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#12 0x00007fffef2e170c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6

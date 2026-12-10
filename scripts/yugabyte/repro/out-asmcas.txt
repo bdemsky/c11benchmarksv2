@@ -1,0 +1,66 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Abort
+stack trace:
+  /home/bdemsky/mc/benchmarks/lib-next/libmodel.so : ()+0x1669d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : pthread_kill()+0x11c
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : gsignal()+0x1e
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : abort()+0x27
+  ./asmcas : ()+0x1261
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./asmcas : ()+0x1105
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+load after asm CAS saw 0, expected 1
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 1 bug detected
+  [BUG] Abort
+
+Abort
+stack trace:
+  /home/bdemsky/mc/benchmarks/lib-next/libmodel.so : ()+0x1669d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : pthread_kill()+0x11c
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : gsignal()+0x1e
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : abort()+0x27
+  ./asmcas : ()+0x1261
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./asmcas : ()+0x1105
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+load after asm CAS saw 0, expected 1
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 1 bug detected
+  [BUG] Abort
+
+Abort
+stack trace:
+  /home/bdemsky/mc/benchmarks/lib-next/libmodel.so : ()+0x1669d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : pthread_kill()+0x11c
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : gsignal()+0x1e
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : abort()+0x27
+  ./asmcas : ()+0x1261
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./asmcas : ()+0x1105
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+load after asm CAS saw 0, expected 1
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 1 bug detected
+  [BUG] Abort
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 0
+Number of buggy executions: 3
+Total executions: 3

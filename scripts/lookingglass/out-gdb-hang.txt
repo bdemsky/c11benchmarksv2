@@ -1,0 +1,37 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+[Attaching after Thread 0x7ffff77b3bc0 (LWP 17) fork to child process 20]
+[New inferior 2 (process 20)]
+[Detaching after fork from parent process 17]
+[Inferior 1 (process 17) detached]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7fffd15006c0 (LWP 21)]
+
+Thread 2.1 "audio-tests" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7fffd15006c0 (LWP 20)]
+0x00007ffff7b318e2 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2.2 (Thread 0x7fffd15006c0 (LWP 21) "audio-tests"):
+#0  0x00007ffff7b25a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7b2c834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5f434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff7ae7ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.1 (Thread 0x7fffd15006c0 (LWP 20) "audio-tests"):
+#0  0x00007ffff7b318e2 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7b253ec in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7b257c7 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007ffff7b317e8 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000555555557096 in playbackThread (opaque=<optimized out>) at /home/bdemsky/mc/benchmarks/src/lookingglass/client/tests/../src/audio.c:4304
+#5  0x000055555556e234 in threadWrapper (opaque=0x55555559b090) at /home/bdemsky/mc/benchmarks/src/lookingglass/common/src/platform/linux/thread.c:40
+#6  0x00007ffff7f5f287 in thread_startup () at threads.cc:139
+#7  0x00007ffff7f5f384 in helper_thread (ptr=<optimized out>) at threads.cc:284
+#8  0x00007ffff7b28eda in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#9  0x00007ffff7bbc70c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6

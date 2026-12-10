@@ -1,0 +1,17 @@
+# frozen 2026-12-09T06:08:27Z before any tool run; program pcsx2 @ 90d95dd5a695e716177ea94d38af577c6f676f75; prompt c11tester/doc/harness-prompt.md sha256 8c2e2c352ad54596358b8975025504e5ffc4fb17289898ba6a6caf519d5afaa3
+a9db757b8205bf0df4e24a57170f020d117e7f5f52b160395725d19c9669b3ce  ./common/flags.sh
+d18722d811ff6dc755bae03342feca71a6b4f18b18458af55014bcbb1805752b  ./common/run_many.sh
+8f681b858dcf35b7480904fd5a0a34cd4c62a6ef956bdb2dfd41dbf1a4afe382  ./common/stubs_common.cpp
+b6a65a5fc3a6212ffca15e209238a9aa16f2e82ebc9fa4e0c3da31dcb86f3175  ./common/stubs_config.cpp
+3e67334328fcf320dee900ff9c27b7834cfe488bf339781cf0a0936de1ddefb9  ./mtgs/build.sh
+09c451866c0c12a21a66b585e989ad2432a11877b42e1cfff26c9e1ab0aa3204  ./mtgs/harness.cpp
+2e30344165acdd6e10f4f0766a621a2c83759d6a91b9320a787a12b10d93be47  ./mtgs/stubs.cpp
+31f807149a3a501d10dad6780903dbcf88ae50c64bb805aeb2dcd21458ac8b6f  ./mtgs/stubs.h
+1c875b0e7d85d19c38c008e82fd0fe97693aecad92cd766eee9ad2a38667758f  ./mtvu/build.sh
+96e18ac67a7cc018f141f84dc3a0dbb0029e361ac4bc7450c6ea47e055ea9c25  ./mtvu/harness.cpp
+2cfcd872d2248268105522ca4d84a478e4751cc9338780d76153c98e98e3ced7  ./mtvu/stubs.cpp
+068cf121950bf54f9669553aea72c11149ba68940260bf7d8ac16b077579d65b  ./mtvu/stubs.h
+f3e6f815af9f973c2ed6482e4f2700916ecdf707abaa44f0720693bf39acd075  ./README.md
+bc024c6c05eba9aebd6d947a6df1266f17f88340c722225dfa2d42224fcba9d0  ./threadedfilereader/build.sh
+a0321604cdc1c059b70ce1480da25574adc35a18b6f1419c37be681349ed5ec3  ./threadedfilereader/harness.cpp
+9eb1509e0f5c569ddd63ff44eb1c490e20b1b202db59dbb547101f1abecdf816  ./threadedfilereader/stubs.cpp

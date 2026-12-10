@@ -1,0 +1,13 @@
+C11Tester -g (TruSt) crash: SIGSEGV at 0x48 in ModelExecution::should_wake_up
+called from wake_up_sleeping_actions (a thread in the sleep set has a NULL
+pending action).  cv.cc is a 20-line mutex+condvar handoff (no PCSX2 code).
+
+  B=/home/bdemsky/mc/benchmarks/bin
+  $B/dk $B/c++ --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/15 -O1 -g -pthread cv.cc -o cv
+  C11TESTER=-g $B/dk timeout -s KILL 60 ./cv     # segfaults in 24/40 runs; trace in cv.segv.out
+
+Fuzzing mode (-x) is fine on the same binary.  sem.cc (sem_post/sem_wait) did
+not crash in 5 -g runs.  The PCSX2 harnesses crash the same way under -g
+(mtgs 3/6, mtvu 4/6 + 4/6 with -b 5000000, threadedfilereader 7/7).  The -g runs
+that do not crash stop after 1 execution ("TruSt: complete 0, blocked 1,
+pruned 1") while printing "Model-checking complete", so -g explored nothing.

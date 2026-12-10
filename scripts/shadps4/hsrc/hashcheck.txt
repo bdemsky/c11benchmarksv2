@@ -1,0 +1,15 @@
+./audioout/build.sh: OK
+./audioout/harness.cpp: OK
+./audioout/stubs.cpp: OK
+./audioout/stubs.h: OK
+./common/stub_common.cpp: OK
+./font/build.sh: OK
+./font/harness.cpp: OK
+./font/stubs.cpp: OK
+./font/stubs.h: OK
+./pthread/build.sh: OK
+./pthread/harness.cpp: OK
+./pthread/harness_threads.h: OK
+./pthread/stub_memory.cpp: OK
+./pthread/stubs.cpp: OK
+./README.md: OK

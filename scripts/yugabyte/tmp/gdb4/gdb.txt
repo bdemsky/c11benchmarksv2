@@ -1,0 +1,73 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+[Attaching after Thread 0x7fffeec4f2c0 (LWP 19) fork to child process 22]
+[New inferior 2 (process 22)]
+[Detaching after fork from parent process 19]
+[Inferior 1 (process 19) detached]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+I1209 21:06:52.673854    22 thread_pool.cc:541] Starting thread pool { name: metric cleanup max_workers: 1 min_workers: 0 idle_timeout: 15.000s wake_order: kMixed }
+I1209 21:06:52.674273    22 fs_manager.cc:762] Generated new instance metadata in path /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb4/log-test.LogTest.TestMultipleEntriesInABatch.1796850412442911-22/fs_root/yb-data/tserver_test/instance:
+uuid: "efb6b1303bcc4fc796af7127a1e45455"
+format_stamp: "Formatted at 2026-12-09 21:06:52 on f08ad0201466"
+initdb_done_set_after_sys_catalog_restore: true
+I1209 21:06:52.674629    22 fs_manager.cc:532] Opened local filesystem: /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb4/log-test.LogTest.TestMultipleEntriesInABatch.1796850412442911-22/fs_root
+uuid: "efb6b1303bcc4fc796af7127a1e45455"
+format_stamp: "Formatted at 2026-12-09 21:06:52 on f08ad0201466"
+initdb_done_set_after_sys_catalog_restore: true
+I1209 21:06:52.674820    22 thread_pool.cc:541] Starting thread pool { name: log max_workers: 18446744073709551615 min_workers: 0 idle_timeout: 15.000s wake_order: kMixed }
+I1209 21:06:52.675021    22 mem_tracker.cc:204] Root memory limit is 8589934592
+I1209 21:06:52.675411    22 log.cc:1825] T test-log-tablet P efb6b1303bcc4fc796af7127a1e45455: Setting log wal retention time to 0 seconds
+I1209 21:06:52.676100    22 log.cc:832] interval_durable_wal_write_ms is turned on to sync every 1000 ms. [suppressed 1 similar messages]
+[New Thread 0x7fffc13126c0 (LWP 23)]
+I1209 21:06:52.677177    22 log-test-base.h:205] Sucessfully opened the log at /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb4/log-test.LogTest.TestMultipleEntriesInABatch.1796850412442911-22/fs_root/yb-data/tserver_test/wals/table-test-log-table/tablet-test-log-tablet
+[New Thread 0x7fffbbfff6c0 (LWP 24)]
+[New Thread 0x7fffb9fff6c0 (LWP 25)]
+I1209 21:06:52.678941 1073741828 log.cc:982] DETAIL: T test-log-tablet P efb6b1303bcc4fc796af7127a1e45455: Last appended OpId in segment /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb4/log-test.LogTest.TestMultipleEntriesInABatch.1796850412442911-22/fs_root/yb-data/tserver_test/wals/table-test-log-table/tablet-test-log-tablet/wal-000000001: 1.2
+I1209 21:06:52.679689 1073741828 log.cc:991] DETAIL: T test-log-tablet P efb6b1303bcc4fc796af7127a1e45455: Rolled over to a new segment: /home/bdemsky/mc/benchmarks/scripts/yugabyte/tmp/gdb4/log-test.LogTest.TestMultipleEntriesInABatch.1796850412442911-22/fs_root/yb-data/tserver_test/wals/table-test-log-table/tablet-test-log-tablet/wal-000000002
+[Thread 0x7fffc13126c0 (LWP 23) exited]
+[Thread 0x7fffb9fff6c0 (LWP 25) exited]
+
+Thread 2.1 "log_2_workerxxx" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7fffeec4f2c0 (LWP 22)]
+0x00007fffeeff57cd in random () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#0  0x00007fffeeff57cd in random () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7f57dc4 in Fuzzer::selectThread (this=<optimized out>, threadlist=0x7fffffffdab0, numthreads=1) at fuzzer.cc:14
+#2  0x00007ffff7f375bf in Scheduler::select_next_thread (this=0x7fffc597d3c0) at schedule.cc:261
+#3  0x00007ffff7f38db8 in ModelChecker::handleChosenThread (this=this@entry=0x7fffde02d3e0, old=old@entry=0x7fffc599e180) at model.cc:592
+#4  0x00007ffff7f3902b in ModelChecker::switch_thread (this=0x7fffde02d3e0, act=0x7ffe0673a700) at model.cc:578
+#5  ModelChecker::switch_thread (this=this@entry=0x7fffde02d3e0, act=act@entry=0x7ffe0673a700) at model.cc:541
+#6  0x00007ffff7f58429 in model_nanosleep (rqtp=<optimized out>, rmtp=0x7fffffffe3d8) at sleeps.cc:196
+#7  0x00007fffef39a26b in std::__1::this_thread::sleep_for(std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l> > const&) () from /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/lib/libc++.so.1
+#8  0x00007ffff0c8bf0b in std::__1::this_thread::sleep_for[abi:ne210101]<long long, std::__1::ratio<1l, 1000l> >(std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000l> > const&) (__d=...) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1/__thread/this_thread.h:51
+#9  yb::ThreadSubPoolBase::Shutdown (this=0x55555572a9a8) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/thread_pool.cc:865
+#10 0x00007ffff0c9ad09 in yb::ThreadPoolTokenImpl<yb::ThreadSubPool>::~ThreadPoolTokenImpl (this=0x55555572a9a0) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/threadpool.cc:120
+#11 yb::ThreadPoolTokenImpl<yb::ThreadSubPool>::~ThreadPoolTokenImpl (this=0x55555572a9a0) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/threadpool.cc:119
+#12 0x00007ffff65c41b1 in std::__1::default_delete<yb::ThreadPoolToken>::operator()[abi:ne210101](yb::ThreadPoolToken*) const (this=0x55555586ed10, __ptr=0x55555572a9a0) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1/__memory/unique_ptr.h:77
+#13 std::__1::unique_ptr<yb::ThreadPoolToken, std::__1::default_delete<yb::ThreadPoolToken> >::reset[abi:ne210101](yb::ThreadPoolToken*) (this=<optimized out>, __p=0x0) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1/__memory/unique_ptr.h:290
+#14 std::__1::unique_ptr<yb::ThreadPoolToken, std::__1::default_delete<yb::ThreadPoolToken> >::~unique_ptr[abi:ne210101]() (this=<optimized out>) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1/__memory/unique_ptr.h:259
+#15 yb::TaskStream<yb::log::Log::LogEntryBatch>::~TaskStream (this=this@entry=0x55555586ebe0) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/taskstream.h:140
+#16 0x00007ffff659f82d in std::__1::default_delete<yb::TaskStream<yb::log::Log::LogEntryBatch> >::operator()[abi:ne210101](yb::TaskStream<yb::log::Log::LogEntryBatch>*) const (this=0x5555558edc98, __ptr=0x55555586ebe0) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1/__memory/unique_ptr.h:77
+#17 std::__1::unique_ptr<yb::TaskStream<yb::log::Log::LogEntryBatch>, std::__1::default_delete<yb::TaskStream<yb::log::Log::LogEntryBatch> > >::reset[abi:ne210101](yb::TaskStream<yb::log::Log::LogEntryBatch>*) (this=0x5555558edc98, __p=0x0) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1/__memory/unique_ptr.h:290
+#18 yb::log::Log::Appender::Shutdown (this=0x5555558edc10) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/consensus/log.cc:627
+#19 0x00007ffff65b7c8f in yb::log::Log::Close (this=0x555555729d80) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/consensus/log.cc:2095
+#20 0x00005555555c1ee4 in yb::log::LogTest_TestMultipleEntriesInABatch_Test::TestBody (this=<optimized out>) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/consensus/log-test.cc:389
+#21 0x00007fffefdef1cd in testing::internal::HandleSehExceptionsInMethodIfSupported<testing::Test, void> (method=&virtual testing::Test::TestBody(), location=0x7fffefda9b54 "the test body", object=<optimized out>) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:2599
+#22 testing::internal::HandleExceptionsInMethodIfSupported<testing::Test, void> (object=object@entry=0x5555558e5c00, method=&virtual testing::Test::TestBody(), location=0x7fffefda9b54 "the test body") at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:2635
+#23 0x00007fffefdd3c58 in testing::Test::Run (this=this@entry=0x5555558e5c00) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:2674
+#24 0x00007fffefdd4bfd in testing::TestInfo::Run (this=0x555555717c00) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:2853
+#25 0x00007fffefdd578b in testing::TestSuite::Run (this=0x5555556d4ea0) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:3012
+#26 0x00007fffefde61a9 in testing::internal::UnitTestImpl::RunAllTests (this=0x5555557c2fb0) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:5870
+#27 0x00007fffefdefd5d in testing::internal::HandleSehExceptionsInMethodIfSupported<testing::internal::UnitTestImpl, bool> (method=(bool (testing::internal::UnitTestImpl::*)(class testing::internal::UnitTestImpl * const)) 0x7fffefde5c80 <testing::internal::UnitTestImpl::RunAllTests()>, location=0x7fffefda8d55 "auxiliary test code (environments or event listeners)", object=<optimized out>) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:2599
+#28 testing::internal::HandleExceptionsInMethodIfSupported<testing::internal::UnitTestImpl, bool> (object=<optimized out>, method=(bool (testing::internal::UnitTestImpl::*)(class testing::internal::UnitTestImpl * const)) 0x7fffefde5c80 <testing::internal::UnitTestImpl::RunAllTests()>, location=0x7fffefda8d55 "auxiliary test code (environments or event listeners)") at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:2635
+#29 0x00007fffefde5c4f in testing::UnitTest::Run (this=0x7fffefdffcd8 <testing::UnitTest::GetInstance()::instance>) at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/src/googletest-1.12.1/googletest/src/gtest.cc:5444
+#30 0x00007ffff7ef736f in RUN_ALL_TESTS () at /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/include/gtest/gtest.h:2293
+#31 main (argc=1, argv=0x7fffffffeb58) at /home/bdemsky/mc/benchmarks/src/yugabyte/src/yb/util/test_main.cc:106
+C11Tester: execution process 22 killed by signal 9; run aborted
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 2 (process 22) killed]

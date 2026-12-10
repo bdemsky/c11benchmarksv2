@@ -1,0 +1,13 @@
+diff --git a/test/generator/thread_pool_lost_wakeup_aottest.cpp b/test/generator/thread_pool_lost_wakeup_aottest.cpp
+index 7e59708..b71ad42 100644
+--- a/test/generator/thread_pool_lost_wakeup_aottest.cpp
++++ b/test/generator/thread_pool_lost_wakeup_aottest.cpp
+@@ -24,7 +24,7 @@ using namespace std::chrono;
+ namespace {
+ 
+ constexpr int kThreads = 4;
+-constexpr int kTrials = 2000;
++constexpr int kTrials = 3;
+ constexpr int kHandoffs = 64;
+ constexpr auto kHangTimeout = seconds(10);
+ 

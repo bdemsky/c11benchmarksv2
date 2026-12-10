@@ -1,0 +1,12 @@
+#!/bin/bash
+# bin/dk plus a container memory cap (default 16g, DK_MEM=...) so a runaway
+# model run cannot take the host's RAM.
+# --init (2026-12-09): libmodel (5439a72, snapshot.cc) makes each forked execution
+# _Exit(1) when getppid()==1, which is always true if the model runs as the
+# container's PID 1; tini as PID 1 avoids that.
+exec docker run --init --rm -i $( [ -t 0 ] && echo -t ) --memory="${DK_MEM:-16g}" --memory-swap="${DK_MEM:-16g}" \
+	-u "$(id -u):$(id -g)" -e HOME="$HOME" -e C11TESTER -e C11TESTER_PLAIN_SKIP \
+	-e C11TESTER_NATIVE -e PATH="/home/bdemsky/mc/benchmarks/bin:/usr/local/bin:/usr/bin:/bin" \
+	-v /home/bdemsky/mc:/home/bdemsky/mc -w "$PWD" \
+	--cap-add SYS_PTRACE --security-opt seccomp=unconfined --ulimit core=0 \
+	"${DK_IMAGE:-c11bench}" "$@"

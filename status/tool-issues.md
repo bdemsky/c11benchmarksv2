@@ -1,0 +1,18 @@
+# Tool problems found by benchmark bring-up (to triage)
+
+Bring-up agents do not change the tool; they report problems here (via
+their status files) and the coordinator triages them into fix rounds.
+
+| Id | From | Problem | State |
+|---|---|---|---|
+| TI-1 | YugabyteDB T1 | Inline-asm atomics (`lock cmpxchg`, `xchg`, `lock xadd`, `mfence`) are invisible to the model: a load after an asm CAS saw the old value (`scripts/yugabyte/repro/asmcas.c`). Worked around in YB by switching to `__atomic` builtins. | **Design question for the user**: have CDSPass recognize the common x86 asm idioms, or document as a limitation and keep source workarounds. |
+| TI-2 | YugabyteDB T2 | `ThreadSubPoolBase::Shutdown` waits forever for `weak_ptr::expired()`; 49/64 YB workloads never finish an execution. Suspected cause: the refcount is touched both by inlined (instrumented) code and by YB's uninstrumented libc++.so (`weak_ptr::lock`). Smaller reproducers don't trigger it. | Open; triage after fix round 4. |
+| TI-3 | ArangoDB T4 | Lockfree ping-pong perf test: an execution runs away (grew to ~200 GB, host OOM kills 20:52-21:05 on 12-09) after 4-46 good executions. | Open; needs a reproducer under a memory cap. |
+| TI-4 | ArangoDB F1 | ICU `RBBIDataWrapper` refcount assertion in 20/20 executions; natively passes; ICU is compiled natively. Possibly the same mixed instrumented/uninstrumented-atomics problem as TI-2. | Open. |
+| TI-5 | ArangoDB T3 | Concurrent runs in one directory mixed output via `./C11FuzzerTmp<pid>`. Capture files are anonymous (O_TMPFILE) since b881e21, so new libmodel builds no longer create that file; model.cc and snapshot.cc still unlink the old name (dead code). | Likely fixed by b881e21; remove the dead unlinks. |
+| TI-6 | YugabyteDB C1/C2 | Segfaults in execution 1 in `LongOperationTrackerHelper::Execute` and thread-pool `Worker::Execute`. | Unclassified (program or tool). |
+| TI-7 | V8 T4 | Stores by uninstrumented code (V8's generated code, JIT output) are invisible to instrumented atomic loads: the load returns the model's last value, not memory's (`scripts/v8/repro/uninstr/`). Same family as TI-2/TI-4. | **Design question**: e.g. compare the model's value with real memory on atomic loads and adopt memory's value as a new "external" write when they differ. |
+| TI-8 | V8 T5 | SIGSEGV inside libmodel: `process_mutex` → `get_mutex` → `actionlist::actionlist`, 1 execution of wasm `RunThreadedBuildingSync`. | Open; not reduced. |
+| TI-9 | DuckStation T3 | rwlock tryrdlock/unlock/trywrlock reported as deadlock on 0adcea7 (`scripts/duckstation/repro/rw_trylock3.c`). | Sent to fix4-prim (round-3 rwlock try-lock finding). |
+| TI-10 | ClickHouse T5 | `prctl(PR_SET_NAME)` names were shared across model threads. | Fixed in a54f9da (lib-next updated). |
+| TI-11 | ClickHouse T4 | A program that defines its own `pthread_mutex_lock`/`unlock` calling glibc's `__pthread_mutex_lock` bypasses the model; the reproducer `scripts/clickhouse/repro/mutex_interpose.cc` dies with status 139 before the banner. Worked around in ClickHouse (THREAD_FUZZER_WRAP_PTHREAD=0, as its TSan build does). | Open: at least fail with a clear message instead of a crash. |

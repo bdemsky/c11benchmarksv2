@@ -1,0 +1,4 @@
+#!/bin/bash
+# Build waitfor.cc against YB's thirdparty libc++ (as YB tests are). Run inside scripts/yugabyte/dk-yb.
+cd /home/bdemsky/mc/benchmarks/scripts/yugabyte/repro
+env C11TESTER_DIR=/home/bdemsky/mc/benchmarks/lib-next CDSPASS_PLUGIN=/home/bdemsky/mc/benchmarks/lib-next/libCDSPass.so /home/bdemsky/mc/benchmarks/bin/c++ -nostdinc++ -isystem /opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/include/c++/v1 -stdlib=libc++ -g -O1 waitfor.cc -o waitfor-libcxx -L/opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/lib -Wl,-rpath,/opt/yb-build/thirdparty/yugabyte-db-thirdparty-v20261204151426-7890b3fbb2-ubuntu2404-x86_64-clang21/installed/uninstrumented/libcxx/lib -lc++ -lc++abi

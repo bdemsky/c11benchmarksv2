@@ -1,0 +1,246 @@
+--- ../../src/tracy/tests/tracy/test.cpp	2026-12-09 02:09:49.445352404 +0000
++++ test_small.cpp	2026-12-09 02:12:05.978451017 +0000
+@@ -1,3 +1,6 @@
++#ifndef TEST_ITERS
++#define TEST_ITERS 2
++#endif
+ #include <atomic>
+ #include <cassert>
+ #include <chrono>
+@@ -87,7 +90,7 @@
+ void TestFunction()
+ {
+     tracy::SetThreadName( "First/second thread" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+         ZoneScopedN( "Test function" );
+@@ -98,7 +101,7 @@
+ void ResolutionCheck()
+ {
+     tracy::SetThreadName( "Resolution check" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         {
+             ZoneScoped;
+@@ -115,7 +118,7 @@
+ void ScopeCheck()
+ {
+     tracy::SetThreadName( "Scope check" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+         ZoneScoped;
+@@ -128,7 +131,7 @@
+ void Lock1()
+ {
+     tracy::SetThreadName( "Lock 1" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 4 ) );
+         std::lock_guard<LockableBase( std::mutex )> lock( mutex );
+@@ -141,7 +144,7 @@
+ void Lock2()
+ {
+     tracy::SetThreadName( "Lock 2" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 3 ) );
+         std::unique_lock<LockableBase( std::mutex )> lock( mutex );
+@@ -154,7 +157,7 @@
+ void Lock3()
+ {
+     tracy::SetThreadName( "Lock 3" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+         std::unique_lock<LockableBase( std::mutex )> lock( mutex );
+@@ -167,7 +170,7 @@
+ void RecLock()
+ {
+     tracy::SetThreadName( "Recursive mtx 1/2" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 7 ) );
+         std::lock_guard<LockableBase( std::recursive_mutex )> lock1( recmutex );
+@@ -188,7 +191,7 @@
+ {
+     tracy::SetThreadNameWithHint( "Plot 1/2", -1 );
+     unsigned char i = 0;
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         for( int j=0; j<8; j++ )
+         {
+@@ -201,7 +204,7 @@
+ void MessageTest()
+ {
+     tracy::SetThreadName( "Message test" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         TracyMessage( "Tock", 4 );
+         std::this_thread::sleep_for( std::chrono::milliseconds( 100 ) );
+@@ -225,7 +228,7 @@
+ void DepthTest()
+ {
+     tracy::SetThreadName( "Depth test" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         TracyLogString( tracy::MessageSeverity::Debug, 0, TRACY_CALLSTACK, "Fibonacci Sleep" );
+         std::this_thread::sleep_for( std::chrono::seconds( 1 ) );
+@@ -245,7 +248,7 @@
+ void SharedRead1()
+ {
+     tracy::SetThreadName( "Shared read 1/2" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+         std::shared_lock<SharedLockableBase( std::shared_mutex )> lock( sharedMutex );
+@@ -256,7 +259,7 @@
+ void SharedRead2()
+ {
+     tracy::SetThreadName( "Shared read 3" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 6 ) );
+         std::shared_lock<SharedLockableBase( std::shared_mutex )> lock( sharedMutex );
+@@ -267,7 +270,7 @@
+ void SharedWrite1()
+ {
+     tracy::SetThreadName( "Shared write 1" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 3 ) );
+         std::unique_lock<SharedLockableBase( std::shared_mutex )> lock( sharedMutex );
+@@ -278,7 +281,7 @@
+ void SharedWrite2()
+ {
+     tracy::SetThreadName( "Shared write 2" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 5 ) );
+         std::unique_lock<SharedLockableBase( std::shared_mutex )> lock( sharedMutex );
+@@ -296,7 +299,7 @@
+ void CallstackTime()
+ {
+     tracy::SetThreadName( "Callstack time" );
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 100 ) );
+         CaptureCallstack();
+@@ -381,7 +384,7 @@
+         end
+     )";
+ 
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 100 ) );
+         ZoneScopedN( "Lua script execution" );
+@@ -423,7 +426,7 @@
+         end
+     )";
+ 
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         std::this_thread::sleep_for( std::chrono::milliseconds( 200 ) );
+         ZoneScopedN( "Lua hook script execution" );
+@@ -496,7 +499,7 @@
+     assert( threadIndex < (int)FiberThreadCount );
+     FakeFiber& thisThreadFibA = fiberAPerThread[threadIndex];
+     FakeFiber& thisThreadFibD = fiberDPerThread[threadIndex];
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         ZoneScopedN( "FiberOuterLoop" );
+         // Enter first fiber from thread
+@@ -556,33 +559,33 @@
+ #endif
+ 
+     auto t1 = std::thread( TestFunction );
+-    auto t2 = std::thread( TestFunction );
+-    auto t3 = std::thread( ResolutionCheck );
+-    auto t4 = std::thread( ScopeCheck );
++//[size-reduced] auto t2 = std::thread( TestFunction );
++//[size-reduced] auto t3 = std::thread( ResolutionCheck );
++//[size-reduced] auto t4 = std::thread( ScopeCheck );
+     auto t5 = std::thread( Lock1 );
+     auto t6 = std::thread( Lock2 );
+-    auto t7 = std::thread( Lock3 );
+-    auto t8 = std::thread( Plot );
+-    auto t9 = std::thread( Plot );
+-    auto t10 = std::thread( MessageTest );
+-    auto t11 = std::thread( DepthTest );
+-    auto t12 = std::thread( RecLock );
+-    auto t13 = std::thread( RecLock );
++//[size-reduced] auto t7 = std::thread( Lock3 );
++//[size-reduced] auto t8 = std::thread( Plot );
++//[size-reduced] auto t9 = std::thread( Plot );
++//[size-reduced] auto t10 = std::thread( MessageTest );
++//[size-reduced] auto t11 = std::thread( DepthTest );
++//[size-reduced] auto t12 = std::thread( RecLock );
++//[size-reduced] auto t13 = std::thread( RecLock );
+ #ifdef __cpp_lib_shared_mutex
+-    auto t14 = std::thread( SharedRead1 );
+-    auto t15 = std::thread( SharedRead1 );
+-    auto t16 = std::thread( SharedRead2 );
+-    auto t17 = std::thread( SharedWrite1 );
+-    auto t18 = std::thread( SharedWrite2 );
+-#endif
+-    auto t19 = std::thread( CallstackTime );
+-    auto t20 = std::thread( OnlyMemory );
+-    auto t21 = std::thread( DeadlockTest1 );
+-    auto t22 = std::thread( DeadlockTest2 );
+-    auto t23 = std::thread( ArenaAllocatorTest );
++//[size-reduced] auto t14 = std::thread( SharedRead1 );
++//[size-reduced] auto t15 = std::thread( SharedRead1 );
++//[size-reduced] auto t16 = std::thread( SharedRead2 );
++//[size-reduced] auto t17 = std::thread( SharedWrite1 );
++//[size-reduced] auto t18 = std::thread( SharedWrite2 );
++#endif
++//[size-reduced] auto t19 = std::thread( CallstackTime );
++//[size-reduced] auto t20 = std::thread( OnlyMemory );
++//[size-reduced] auto t21 = std::thread( DeadlockTest1 );
++//[size-reduced] auto t22 = std::thread( DeadlockTest2 );
++//[size-reduced] auto t23 = std::thread( ArenaAllocatorTest );
+ #ifdef TRACY_HAS_LUA
+-    auto t24 = std::thread( LuaTest );
+-    auto t25 = std::thread( LuaHookTest );
++//[size-reduced] auto t24 = std::thread( LuaTest );
++//[size-reduced] auto t25 = std::thread( LuaHookTest );
+ #endif
+ #ifdef TRACY_FIBERS
+     std::thread fibThreads[FiberThreadCount];
+@@ -598,7 +601,7 @@
+         std::cerr << "Could not find image.jpg in the current working directory, skipping" << std::endl;
+     }
+ 
+-    for(;;)
++    for( int it_ = 0; it_ < TEST_ITERS; ++it_ )
+     {
+         TracyMessageL( "Tick" );
+ 
+@@ -636,4 +639,8 @@
+         }
+         FrameMark;
+     }
++    t1.join();
++    t5.join();
++    t6.join();
++    return 0;
+ }

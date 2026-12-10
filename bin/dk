@@ -1,0 +1,10 @@
+#!/bin/bash
+# Run a command in the c11bench container: /home/bdemsky/mc mounted at the
+# same path, current directory kept, running as the calling user.
+#   dk make -j20          dk bash          DK_IMAGE=other dk ...
+exec docker run --rm -i $( [ -t 0 ] && echo -t ) \
+	-u "$(id -u):$(id -g)" -e HOME="$HOME" -e C11TESTER -e C11TESTER_PLAIN_SKIP \
+	-e C11TESTER_NATIVE -e PATH="/home/bdemsky/mc/benchmarks/bin:/usr/local/bin:/usr/bin:/bin" \
+	-v /home/bdemsky/mc:/home/bdemsky/mc -w "$PWD" \
+	--cap-add SYS_PTRACE --security-opt seccomp=unconfined --ulimit core=0 \
+	"${DK_IMAGE:-c11bench}" "$@"

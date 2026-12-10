@@ -1,0 +1,80 @@
+diff --git a/test/core/promise/party_mpsc_test.cc b/test/core/promise/party_mpsc_test.cc
+index e4df352..7834c1b 100644
+--- a/test/core/promise/party_mpsc_test.cc
++++ b/test/core/promise/party_mpsc_test.cc
+@@ -38,7 +38,7 @@
+ 
+ namespace grpc_core {
+ 
+-constexpr int kMpscNumPayloads = 2000;
++constexpr int kMpscNumPayloads = 4;
+ 
+ // Testing Promise Parties with MPSC Queues
+ 
+@@ -65,12 +65,12 @@ class PartyMpscTest : public ::testing::TestWithParam<TestParams> {
+ 
+ INSTANTIATE_TEST_SUITE_P(
+     PartyMpscTest, PartyMpscTest,
+-    ::testing::Values(TestParams{1, 0, 31, 0}, TestParams{100, 0, 31, 50},
+-                      TestParams{31 * kMpscNumPayloads, 0, 31, 1000},
+-                      TestParams{1, 31, 0, 0}, TestParams{100, 31, 0, 50},
+-                      TestParams{31 * kMpscNumPayloads, 31, 0, 1000},
+-                      TestParams{1, 15, 15, 0}, TestParams{100, 15, 15, 50},
+-                      TestParams{31 * kMpscNumPayloads, 15, 15, 1000}),
++    ::testing::Values(TestParams{1, 0, 2, 0}, TestParams{100, 0, 2, 2},
++                      TestParams{2 * kMpscNumPayloads, 0, 2, 4},
++                      TestParams{1, 2, 0, 0}, TestParams{100, 2, 0, 2},
++                      TestParams{2 * kMpscNumPayloads, 2, 0, 4},
++                      TestParams{1, 1, 1, 0}, TestParams{100, 1, 1, 2},
++                      TestParams{2 * kMpscNumPayloads, 1, 1, 4}),
+     [](const auto& info) {
+       return absl::StrCat("Q", info.param.max_queued_tokens, "_U",
+                           info.param.num_unbuffered_sender_threads, "_B",
+@@ -289,7 +289,7 @@ TEST_P(PartyMpscTest, ManySendersSeeCloseStressTest) {
+     receive_party->Spawn(
+         "receive-loop",
+         Seq(NTimes(
+-                10000,
++                8,
+                 [&receiver, &receive_order](int) mutable {
+                   return Seq(
+                       receiver.Next(),
+diff --git a/test/core/resource_quota/memory_quota_stress_test.cc b/test/core/resource_quota/memory_quota_stress_test.cc
+index d1b79cf..b5fa5a9 100644
+--- a/test/core/resource_quota/memory_quota_stress_test.cc
++++ b/test/core/resource_quota/memory_quota_stress_test.cc
+@@ -234,7 +234,7 @@ TEST(MemoryQuotaStressTest, MainTest) {
+                   "skip this test in 32-bit builds.";
+     GTEST_SKIP();
+   }
+-  grpc_core::StressTest(16, 20).Run(8);
++  grpc_core::StressTest(2, 1).Run(0);
+ }
+ 
+ int main(int argc, char** argv) {
+diff --git a/test/core/surface/completion_queue_threading_test.cc b/test/core/surface/completion_queue_threading_test.cc
+index ad05269..9913ea2 100644
+--- a/test/core/surface/completion_queue_threading_test.cc
++++ b/test/core/surface/completion_queue_threading_test.cc
+@@ -128,7 +128,7 @@ static void test_too_many_plucks(void) {
+   shutdown_and_destroy(cc);
+ }
+ 
+-#define TEST_THREAD_EVENTS 10000
++#define TEST_THREAD_EVENTS 3
+ 
+ typedef struct test_thread_options {
+   gpr_event on_started;
+@@ -299,9 +299,9 @@ TEST(CompletionQueueThreadingTest, MainTest) {
+   grpc_init();
+   test_too_many_plucks();
+   test_threading(1, 1);
+-  test_threading(1, 10);
+-  test_threading(10, 1);
+-  test_threading(10, 10);
++  test_threading(1, 2);
++  test_threading(2, 1);
++  test_threading(2, 2);
+   grpc_shutdown();
+ }
+ 

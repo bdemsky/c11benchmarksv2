@@ -1,0 +1,11 @@
+#!/bin/bash
+# bin/dk plus a bind mount of deps/yb-opt at /opt/yb-build (YugabyteDB's
+# prebuilt third-party archives embed /opt/yb-build/... paths), plus the
+# an empty dir at clang-21's compiler-rt path (YB CMake insists it exists;
+# compiler-rt is not installed in the image and only sanitizer builds use it).
+exec docker run --rm -i ${DK_MEM:+--memory=$DK_MEM --memory-swap=$DK_MEM} $( [ -t 0 ] && echo -t ) \
+	-u "$(id -u):$(id -g)" -e HOME="$HOME" -e C11TESTER -e C11TESTER_PLAIN_SKIP \
+	-e C11TESTER_NATIVE -e PATH="/home/bdemsky/mc/benchmarks/bin:/usr/local/bin:/usr/bin:/bin" \
+	-v /home/bdemsky/mc:/home/bdemsky/mc -v /home/bdemsky/mc/benchmarks/deps/yb-opt:/opt/yb-build -v /home/bdemsky/mc/benchmarks/deps/yb-opt/empty-clang-rt:/usr/lib/llvm-21/lib/clang/21/lib/linux:ro -w "$PWD" \
+	--cap-add SYS_PTRACE --security-opt seccomp=unconfined --ulimit core=0 \
+	"${DK_IMAGE:-c11bench}" "$@"

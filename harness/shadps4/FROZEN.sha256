@@ -1,0 +1,16 @@
+# frozen 2026-12-09T06:15:14Z before any tool run; program shadPS4 @ 6e1902d9fd6176739b22c131e49d5584014f6fac; prompt c11tester/doc/harness-prompt.md sha256 8c2e2c352ad54596358b8975025504e5ffc4fb17289898ba6a6caf519d5afaa3
+0bf33559870eed07bc79590f59851425bbcf0b42b8b9433bf5eda4c1e2ec6a13  ./audioout/build.sh
+0444952c584c29e31f04b78bab43c00be95ce2421c945a48d5dc1e89bf559a1d  ./audioout/harness.cpp
+faa4f4b640e050ed136242559016ef1f247a76cf771ac9def42579813d4fad74  ./audioout/stubs.cpp
+383c2f541153e7816bb9e3d74b30bd0ef30fe6e78b96e0181dbcc787548c5e1c  ./audioout/stubs.h
+06cc3302f474893c5e4f3b41ed62f8ffd7b73db372f451ba4569a79b6a5aca99  ./common/stub_common.cpp
+0dd3960980eb0472e14f5fc7db0258c37c398f532f20bbca70d8c6430cec1f04  ./font/build.sh
+43021cfbd6e977b49d5be17c2d9a456a04ccc2b7dcd0a65ccf1cc5db1eebddad  ./font/harness.cpp
+c579afa1b95034d8f1490070a4d8958189888fc9f38ba74fda9aa419686aa8c8  ./font/stubs.cpp
+2f1db4b6158d410a7d973f988d499b8b149f7abb07c497cff018bc0d8e1c598c  ./font/stubs.h
+d17a57b77e5c490e171733062347fd9dcba9e23329c24cceed3431d96f371f9e  ./pthread/build.sh
+b690239e499c96884839e45aaa51150e1aa0ad250b02b78b4dcab52223a50053  ./pthread/harness.cpp
+6f1de97c57e4d3ac67e2388766320915688f4b4e89a0f1ed9b36853f766c0ed0  ./pthread/harness_threads.h
+96f942645188237172bed3432c86bce893517bb0b49d864fa2aed53a2b717cdf  ./pthread/stub_memory.cpp
+1a406979d2299e2f08ba3e5a4460c74b9fd13a1fb2c9332d8a3ea6884dbdf83c  ./pthread/stubs.cpp
+a7880f27da7f2d57df016d473d8b0deb852755d254ffa637b1731bec2228264e  ./README.md

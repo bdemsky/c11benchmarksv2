@@ -1,0 +1,24 @@
+237c237
+<             for (int i = 0; i < 300; i++) {
+---
+>             for (int i = 0; i < 10; i++) {
+244c244
+<             for (int i = 0; i < 300; i++) {
+---
+>             for (int i = 0; i < 10; i++) {
+260c260
+<     for (int round = 0; round < 20; round++) {
+---
+>     for (int round = 0; round < 2; round++) {
+267c267
+<             for (int i = 0; i < 50; i++) {
+---
+>             for (int i = 0; i < 5; i++) {
+292c292
+<         for (int i = 0; i < 40; i++) {
+---
+>         for (int i = 0; i < 3; i++) {
+356c356
+<             for (int i = 0; i < 100; i++) {
+---
+>             for (int i = 0; i < 10; i++) {

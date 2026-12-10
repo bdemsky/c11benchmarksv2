@@ -1,0 +1,109 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 11:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 12:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 13:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 14:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 15:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 16:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 17:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 18:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 19:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+Program output from execution 20:
+---- BEGIN PROGRAM OUTPUT ----
+locked+unlocked
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 20
+Number of buggy executions: 0
+Total executions: 20

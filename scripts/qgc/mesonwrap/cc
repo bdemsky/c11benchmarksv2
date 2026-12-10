@@ -1,0 +1,7 @@
+#!/bin/bash
+# bin/cc (or bin/c++) for meson builds.  bin/cc adds -lmodel and an rpath to every
+# command and silences the "unused" warning *before* the caller's arguments;
+# meson's compile-only checks pass -Werror=unused-command-line-argument after them,
+# so every check with -c would fail.  Re-silence it last.
+# CDS_EXTRA_FLAGS (optional) is appended too, e.g. "-mllvm -cds-spin-assume=false".
+exec /home/bdemsky/mc/benchmarks/bin/$(basename "$0") "$@" $CDS_EXTRA_FLAGS -Wno-unused-command-line-argument

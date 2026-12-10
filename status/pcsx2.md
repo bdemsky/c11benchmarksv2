@@ -1,0 +1,180 @@
+# M4 PCSX2: status
+
+**Result: it builds (instrumented and native). It cannot run a protocol-conformant
+workload on the target components.** No test or headless mode reaches
+MTGS/MTVU/GSCapture/VMManager without a PS2 BIOS or a GS dump, and neither is
+available. Two C11Tester gaps would also block MTGS/MTVU if a workload existed
+(see "Tool problems").
+
+* Repo: PCSX2/pcsx2 @ `90d95dd5a695e716177ea94d38af577c6f676f75` (shallow fetch), in `src/pcsx2`.
+* Top atomic files (CSV): `pcsx2/MTGS.cpp` (SPSC ring, CPU thread to GS thread),
+  `pcsx2/GS/GSCapture.cpp` (encoder thread), `pcsx2/MTVU.cpp` (VU1 ring),
+  `pcsx2/VMManager.cpp`.
+
+## Build
+
+Dependencies missing from the c11bench image were built natively (clang-21, not
+instrumented) into `deps/pcsx2/prefix` by `scripts/pcsx2/deps.sh`:
+plutovg 1.3.2, plutosvg 0.0.7, rapidyaml 0.12.1, libpcap 1.10.5, and FFmpeg 7.1.1
+(headers plus shared libraries, `--disable-everything`; PCSX2 needs only the headers
+and dlopens the libraries). The apt equivalents would be: libavcodec-dev,
+libavformat-dev, libavutil-dev, libswresample-dev, libswscale-dev, libpcap-dev,
+plus plutovg/plutosvg/rapidyaml dev packages.
+
+Features turned off to avoid more missing dependencies: `ENABLE_QT_UI=OFF` (would
+need KDDockWidgets; the Qt UI would also hit the Qt problems in `status/qgc.md`),
+`USE_VULKAN=OFF` (shaderc), `WAYLAND_API=OFF` (ECM), `USE_BACKTRACE=OFF` (libbacktrace).
+
+```
+bin/dk scripts/pcsx2/deps.sh
+bin/dk scripts/pcsx2/build.sh native   # -> src/pcsx2/build-native/bin/{pcsx2-gsrunner,common_test,core_test}
+bin/dk scripts/pcsx2/build.sh c11      # -> src/pcsx2/build-c11/bin/...
+```
+Both builds pass (703 steps, `-j8`). The instrumented build reports no CDSPass
+crash or error; logs are in `scripts/pcsx2/build-{native,c11}.log`.
+The script passes `--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/15`, because clang
+picks gcc 16, which has no libstdc++ headers in the image.
+Instrumentation exceptions: none (no PLAIN_SKIP or NATIVE).
+
+## Workload search (protocol §2.6)
+
+* (a) Existing tests: `tests/ctest` contains only `common_test` (string, path,
+  filesystem, byteswap, x86emitter codegen) and `core_test` (patch parser, GS
+  swizzle). Both are single-threaded, and neither touches MTGS, MTVU, GSCapture or
+  VMManager. No other test exists in the tree.
+* (c) Whole program: there are two entry points.
+  * `pcsx2-qt`: VMManager refuses to boot anything except a GS dump without a PS2
+    BIOS (`VMManager.cpp:1457`: "Playing GS dumps don't need a BIOS"). We have no BIOS.
+  * `pcsx2-gsrunner` (headless, `-surfaceless`) replays a GS dump through VMManager
+    and MTGS. It needs no BIOS, but it does need a `.gs` dump, which is captured
+    from a game. The tree contains none, and the regression dumps are game-derived,
+    so they were not downloaded. Without a dump, gsrunner exits before it creates
+    its CPU thread.
+* What would be needed: either (b) a new harness for the MTGS ring and MTVU ring,
+  written by a separate session, or a synthetic GS dump (header, register state, a
+  few GIF/vsync packets per `pcsx2/GS/GSDump.h`) fed to gsrunner. A synthetic dump
+  is new workload authoring, so I did not write one. Even with a workload, the
+  semaphore gap below would block MTGS/MTVU.
+
+## Smoke runs (not target workloads)
+
+| binary | native | C11Tester `-x2` | result |
+|---|---|---|---|
+| common_test | <0.01 s | 0.05 s | 37/37 PASSED under the model (no threads, so nothing to explore) |
+| core_test | 0.01 s | 0.11 s | 82/82 PASSED |
+
+## Findings
+None. No target workload ran.
+
+## Tool problems (relevant to running PCSX2)
+1. **POSIX semaphores are not modelled.** PCSX2's `Threading::KernelSemaphore` /
+   `WorkSema` (`common/Semaphore.cpp`), which the MTGS and MTVU wakeups use, is a
+   `sem_t`, and libmodel does not intercept `sem_wait`/`sem_post`/`sem_timedwait`. When the
+   waiter blocks in the kernel futex, the whole model stops.
+   Repro: `scripts/pcsx2/semrepro/sem.c`. The waiter sets an atomic flag and calls
+   `sem_wait`; main spins on the flag and then calls `sem_post`. Natively it prints "ok".
+   Under the model, `C11TESTER=-x20 bin/dk timeout -s KILL 20 ./sem` hangs on every run
+   (rc 124).
+2. `common/Linux/LnxThreads.cpp` passes `pthread_self()` to
+   `pthread_getcpuclockid` and stores it as a native handle. libmodel's
+   `pthread_self()` returns a small integer, so glibc would dereference it. This is
+   the same class of bug as the libgomp/`pthread_getaffinity_np` crash in
+   `status/qgc.md`. Not exercised here.
+
+## What remains
+A workload for MTGS/MTVU: a (b) harness, or a synthetic or permitted GS dump.
+After that, sem_t support in libmodel.
+
+## Harness runs 2026-12-09 (protocol arm D: C11Tester, non-agentic, frozen harnesses)
+
+Harnesses: `harness/pcsx2/{mtgs,threadedfilereader,mtvu}` (written by a separate
+session, README there). `sha256sum -c` on the 16 files in `FROZEN.sha256`: all OK,
+before and after the runs. No harness file was modified.
+Script: `scripts/pcsx2/harness_runs.sh build|fuzz|tfrloop|exhaustive`; outputs in
+`scripts/pcsx2/hbuild/`.
+
+### Build
+`bin/dk env OUT=scripts/pcsx2/hbuild/<c> CXX=bin/c++ harness/pcsx2/<c>/build.sh`
+(absolute paths in the script). All three build; CDSPass reports nothing; no
+PLAIN_SKIP/NATIVE. Note: `bin/dk` does not forward `OUT`/`CXX`, so my first attempt
+(`OUT=... CXX=... bin/dk build.sh`) silently rebuilt the *native* binaries into
+`harness/pcsx2/<c>/build/` (untracked build output, not in FROZEN.sha256, same
+default compiler as the author's build). Native timing below uses those binaries.
+
+| harness | native | C11Tester per execution | `-x1000` result |
+|---|---|---|---|
+| mtgs | 0.83 ms | 34 ms (34.2 s / 1000) | 578 bug-free, **422 "Deadlock detected"** (F1) |
+| threadedfilereader | 1.39 ms | 3.2 ms (invalid, see H1); 17.6 ms per fresh `-x1` process | in one process: exec 1 race F2, execs 2–1000 abort (H1). 1000 fresh `-x1` processes: 706 clean, **294 report F2**, 0 assertion failures |
+| mtvu | 0.91 ms | 56 ms (55.9 s / 1000) | 1000 bug-free, no race |
+
+Exhaustive (`-g`, 30 min cap): no harness gets past the first execution.
+mtgs 6 runs: 3 SIGSEGV, 3 stop after 1 execution; mtvu 6+6 runs (`-b 5000000` for the
+second six): 7 SIGSEGV, 5 stop after 1 execution; threadedfilereader 7/7 SIGSEGV.
+The non-crashing runs print "Model-checking complete … Total executions: 1" with
+"TruSt: complete 0, blocked 1, pruned 1", i.e. nothing was explored (and the
+fuzzing-mode deadlock F1 is not found). Each run took < 1 s. See T1.
+
+### Findings
+**F1 – MTGS shutdown deadlock (mtgs, 422/1000). Classification: C11-only
+behaviour in PCSX2 (allowed by the C++ memory model for the orders used; not
+observable on x86-TSO, and I believe not on ARMv8 either).**
+gdb at `ModelChecker::assert_bug` (`hbuild/gdb/loop.sh`, `deadlock.gdb`; three
+captures, outputs `hbuild/gdb/mtgs.deadlock*.out`): CPU thread completed (all
+CHECKs passed), main blocked in `pthread_join` (in `MTGS::ShutdownThread`), GS
+thread blocked in `sem_wait` from `WorkSema::WaitForWork` at MTGS.cpp:168. Memory at
+that point: `s_shutdown_flag == true`, `s_open_flag == false`,
+`s_sem_event.m_state == INT_MIN+2` (Kill's INT_MIN plus main's `fetch_add(2)`).
+Sequence: after `WaitForClose` the GS thread posts `s_open_or_close_done`, then runs
+`s_sem_event.Reset()` (`m_state = RUNNING_0`, plain seq_cst store, MTGS.cpp:197).
+Main's `ShutdownThread` stores `s_shutdown_flag=true` (release) and
+`NotifyOfWork()` (`fetch_add(2, release)`, reads the DEAD value, so no `sem_post`).
+C11 lets the `fetch_add` sit before `Reset` in modification order; the GS thread
+then reads its own `RUNNING_0`, has no happens-before edge to main's flag store,
+reads `s_shutdown_flag == false` (MTGS.cpp:162), goes to SLEEPING and waits
+forever. On hardware, the locked RMW and the seq_cst store are totally ordered, so
+the flag would be visible. The harness call sequence (WaitForClose, then
+ShutdownThread) mirrors VMManager.cpp:1768/456.
+
+**F2 – data race on `ThreadedFileReader::m_quit` (threadedfilereader). Classification:
+real data race in PCSX2 (UB by the standard, benign in practice).**
+`~ThreadedFileReader` writes `m_quit = true` (plain `bool`) at
+ThreadedFileReader.cpp:27 *before* taking `m_mtx`; the read thread reads it under
+`m_mtx` at :64 (`while (!m_requestSize && !m_quit)`) and :67 (`if (m_quit)`).
+Threads: main (C11Tester thread 1) writes, read thread (thread 2) reads.
+Trace (from `hbuild/threadedfilereader.x1000.out`, symbolized with addr2line):
+```
+Race detected at location: raceCheckWrite8 <- ThreadedFileReader::~ThreadedFileReader()
+  ThreadedFileReader.cpp:27 <- unique_ptr dtor <- main (harness.cpp:100)
+Data race detected @ address ...108:  Access 1: read in thread 2   Access 2: write in thread 1
+```
+Read-side variant: `raceCheckRead8` at ThreadedFileReader.cpp:64 and :67, thread 2,
+against the write in thread 1. 166 of the 294 failing processes report the write side, 128
+the read side. Benign because the writer then locks/unlocks `m_mtx` and notifies,
+so the reader cannot miss the flag; fixing it needs `std::atomic<bool>` or a write
+under the lock.
+
+### Harness note (for the author; evidence only, not changed)
+**H1 – threadedfilereader is valid for one execution per process only.**
+`main` creates the image with `mkstemp` before the first `pthread_create` (the
+snapshot point) and `unlink`s it after the threads finish (harness.cpp:95,101).
+C11Tester restores memory but not the file system, so execution 2 onwards fails:
+`hbuild/threadedfilereader.x1000.out`, 999 × `CHECK failed: reader->Open(s_path,
+nullptr) (harness.cpp:55)` / `[BUG] Abort`, "bug-free 1, buggy 999". This is a
+harness/tool interaction, not a PCSX2 bug. Workaround used without changing the
+harness: 1000 fresh processes with `C11TESTER=-x1` (seed is the clock,
+model.cc:611), `hbuild/tfr_loop.sh`. A fix would move `unlink` out of the explored
+region or recreate the file per execution; needs the author's confirmation.
+
+### Tool problems
+**T1 – `-g` crash: SIGSEGV at 0x48 in `ModelExecution::should_wake_up`** called from
+`wake_up_sleeping_actions` <- `check_current_action` <- `take_step`, during
+`pthread_cond_wait`/`pthread_mutex_lock` (a sleep-set thread has a NULL pending
+action). Minimal repro without PCSX2 code: `scripts/pcsx2/grepro/cv.cc` (one waiter on
+a condition variable, one notifier), 24/40 `-g` runs crash; see `grepro/README` and
+`grepro/cv.segv.out`. Not fixed. Second `-g` symptom (repro: the harnesses
+themselves): runs that do not crash stop after one blocked + one pruned execution
+and report completion.
+
+### Not found / what remains
+mtvu: no report in 1000 executions. Exhaustive results need T1 fixed (and the
+early stop investigated); threadedfilereader exhaustive also needs H1 resolved.

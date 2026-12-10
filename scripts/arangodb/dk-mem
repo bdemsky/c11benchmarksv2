@@ -1,0 +1,10 @@
+#!/bin/bash
+# bin/dk with a container memory cap (DK_MEM, default 32g) for C11Tester runs: a
+# run-away execution must not take the host down (it did once: 200 GB, host OOM).
+DK_MEM=${DK_MEM:-32g}
+exec docker run --rm -i --memory=$DK_MEM --memory-swap=$DK_MEM $( [ -t 0 ] && echo -t ) \
+	-u "$(id -u):$(id -g)" -e HOME="$HOME" -e C11TESTER -e C11TESTER_PLAIN_SKIP \
+	-e C11TESTER_NATIVE -e PATH="/home/bdemsky/mc/benchmarks/bin:/usr/local/bin:/usr/bin:/bin" \
+	-v /home/bdemsky/mc:/home/bdemsky/mc -w "$PWD" \
+	--cap-add SYS_PTRACE --security-opt seccomp=unconfined --ulimit core=0 \
+	"${DK_IMAGE:-c11bench}" "$@"

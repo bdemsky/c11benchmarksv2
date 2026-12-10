@@ -1,0 +1,11 @@
+#!/bin/bash
+# Compiler selector for the instrumented ArangoDB build: the bundled V8 and
+# ICU external builds (make-based, run mksnapshot/icu tools at build time) are
+# compiled natively with plain clang-21 and not linked with libmodel; everything
+# else goes through bin/cc / bin/c++ (CDSPass + libmodel).
+B=/home/bdemsky/mc/benchmarks
+case "$(basename "$0")" in c++-sel) N=clang++-21; I=$B/bin/c++ ;; *) N=clang-21; I=$B/bin/cc ;; esac
+# omp.h (from libgomp; image has no libomp-dev) for faiss headers
+OMPI=(-isystem $B/scripts/arangodb/ompinc)
+case "$PWD" in */3rdParty/v8-build*|*/3rdParty/icu-legacy*) exec $N "$@" ;; esac
+exec $I "${OMPI[@]}" "$@"

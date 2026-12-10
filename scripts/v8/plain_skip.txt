@@ -1,0 +1,3 @@
+# T1 (mixed-size plain store + atomic load at an inner offset -> SIGFPE in Fuzzer::selectWrite):
+# cppgc writes HeapObjectHeader with plain stores; callers then do 16-bit atomic_ref loads.
+# (src/heap/cppgc/ was skipped for one run against the old libmodel; removed: T10 fixed in 304a33d)

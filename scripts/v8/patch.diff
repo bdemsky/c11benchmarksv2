@@ -1,0 +1,62 @@
+diff --git a/test/unittests/BUILD.gn b/test/unittests/BUILD.gn
+index ee31e5f4..20d21dec 100644
+--- a/test/unittests/BUILD.gn
++++ b/test/unittests/BUILD.gn
+@@ -1271,3 +1271,44 @@ if (v8_enable_fuzztest && use_centipede) {
+     deps = [ ":v8_gen_fuzztest_configs" ]
+   }
+ }
++
++# C11Tester bring-up (benchmarks/scripts/v8/patch.sh): only the tests for the components that
++# own the top atomic files (tagged-field-inl.h, js-dispatch-table-inl.h, wasm-code-manager.h).
++v8_executable("v8_unittests_c11") {
++  testonly = true
++  sources = [
++    "compiler/concurrent-shared-function-info-unittest.cc",
++    "heap/heap-utils.cc",
++    "heap/heap-utils.h",
++    "objects/concurrent-descriptor-array-unittest.cc",
++    "objects/concurrent-feedback-vector-unittest.cc",
++    "objects/concurrent-js-array-unittest.cc",
++    "objects/concurrent-module-namespace-unittest.cc",
++    "objects/concurrent-prototype-unittest.cc",
++    "objects/concurrent-script-context-table-unittest.cc",
++    "objects/concurrent-string-unittest.cc",
++    "objects/concurrent-transition-array-unittest.cc",
++    "run-all-unittests.cc",
++    "test-utils.cc",
++    "test-utils.h",
++    "wasm/wasm-shared-engine-unittest.cc",
++  ]
++  configs = [
++    "../..:cppgc_base_config",
++    "../..:external_config",
++    "../..:internal_config_base",
++    "../..:v8_tracing_config",
++    ":gcc_warnings_not_errors",
++  ]
++  deps = [
++    "..:common_test_headers",
++    "../..:v8_for_testing",
++    "../..:v8_libbase",
++    "../..:v8_libplatform",
++    "../..:v8_shared_internal_headers",
++    "../..:v8_version",
++    "../..:wasm_test_common",
++    "//testing/gmock",
++    "//testing/gtest",
++  ]
++}
+diff --git a/test/unittests/test-utils.h b/test/unittests/test-utils.h
+index 851986e2..dd8c1538 100644
+--- a/test/unittests/test-utils.h
++++ b/test/unittests/test-utils.h
+@@ -73,7 +73,7 @@ class WithDefaultPlatformMixin : public TMixin {
+  public:
+   WithDefaultPlatformMixin() {
+     platform_ = v8::platform::NewDefaultPlatform(
+-        0, v8::platform::IdleTaskSupport::kEnabled);
++        2, v8::platform::IdleTaskSupport::kEnabled);
+     CHECK_NOT_NULL(platform_.get());
+     i::V8::InitializePlatformForTesting(platform_.get());
+     // Allow changing flags in unit tests.

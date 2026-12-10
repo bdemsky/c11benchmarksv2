@@ -1,0 +1,107 @@
+diff --git a/arangod/Aql/ExecutionEngine.cpp b/arangod/Aql/ExecutionEngine.cpp
+index 89797d81..62dba1fb 100644
+--- a/arangod/Aql/ExecutionEngine.cpp
++++ b/arangod/Aql/ExecutionEngine.cpp
+@@ -54,8 +54,10 @@
+ #include "Cluster/RebootTracker.h"
+ #include "Cluster/ServerState.h"
+ #include "Containers/FlatHashMap.h"
++#ifdef USE_ENTERPRISE
+ #include "Enterprise/VocBase/VirtualClusterSmartEdgeCollection.h"
+ #include "Enterprise/VocBase/VirtualSmartEdgeCollection.h"
++#endif
+ #include "ExecutionNode/IndexNode.h"
+ #include "Logger/LogMacros.h"
+ #include "RestServer/DatabaseFeature.h"
+diff --git a/arangod/Aql/Optimizer/Rule/HandleViews.cpp b/arangod/Aql/Optimizer/Rule/HandleViews.cpp
+index eff95d9b..cb3b92b2 100644
+--- a/arangod/Aql/Optimizer/Rule/HandleViews.cpp
++++ b/arangod/Aql/Optimizer/Rule/HandleViews.cpp
+@@ -61,13 +61,13 @@
+ namespace arangodb::iresearch {
+ 
+ #ifndef USE_ENTERPRISE
+-Variable const* replaceOffsetInfo(aql::CalculationNode& calcNode,
++aql::Variable const* replaceOffsetInfo(aql::CalculationNode& calcNode,
+                                   aql::Variable const& ref,
+                                   aql::AstNode const& node);
+-Variable const* replaceOffsetInfo(aql::CalculationNode& calcNode,
++aql::Variable const* replaceOffsetInfo(aql::CalculationNode& calcNode,
+                                   aql::Variable const& ref,
+                                   aql::AstNode const& node) {
+-  functions::NotImplementedEE(nullptr, node, {});  // will throw
++  aql::functions::NotImplementedEE(nullptr, node, {});  // will throw
+   return nullptr;
+ }
+ #endif
+diff --git a/arangod/Cluster/ClusterHotBackup.cpp b/arangod/Cluster/ClusterHotBackup.cpp
+index 8b177247..68c0f010 100644
+--- a/arangod/Cluster/ClusterHotBackup.cpp
++++ b/arangod/Cluster/ClusterHotBackup.cpp
+@@ -41,6 +41,7 @@
+ #include "Transaction/ManagerFeature.h"
+ #include "Utils/Events.h"
+ #include "Utils/ExecContext.h"
++#include "VocBase/Methods/Version.h"
+ 
+ #ifdef USE_ENTERPRISE
+ #include "Enterprise/RocksDBEngine/RocksDBHotBackup/RocksDBHotBackup.h"
+diff --git a/arangod/Graph/algorithm-aliases.h b/arangod/Graph/algorithm-aliases.h
+index 25f407a6..bbaefeb4 100644
+--- a/arangod/Graph/algorithm-aliases.h
++++ b/arangod/Graph/algorithm-aliases.h
+@@ -42,6 +42,11 @@
+ 
+ #ifdef USE_ENTERPRISE
+ #include "Enterprise/Graph/Providers/SmartGraphProvider.h"
++#else
++namespace arangodb::graph::enterprise {
++template<class StepImpl>
++class SmartGraphProvider;
++}
+ #endif
+ 
+ namespace arangodb::graph {
+diff --git a/arangod/RestServer/ArangodServer.cpp b/arangod/RestServer/ArangodServer.cpp
+index fb14bffe..f9d0d712 100644
+--- a/arangod/RestServer/ArangodServer.cpp
++++ b/arangod/RestServer/ArangodServer.cpp
+@@ -91,6 +91,9 @@ void assertNoTLSWithFips(
+   }
+ }
+ 
++#ifndef USE_ENTERPRISE
++struct EncryptionOptions {};
++#endif
+ void assertNoEncryptionAtRestWithFips(
+     [[maybe_unused]] FipsFeatureOptions const& fipsOptions,
+     [[maybe_unused]] RocksDBEngineOptions const& rocksDBEngineOptions,
+@@ -234,7 +237,11 @@ void ArangodServer::processOptions() {
+   auto& sslServerOption = mutableOptions<SslServerOptionsProvider>();
+   assertNoTLSWithFips(fipsOptions, endpointOptions, sslServerOption);
+   auto const& rocksDBEngineOptions = getOptions<RocksDBEngineOptionsProvider>();
++#ifdef USE_ENTERPRISE
+   auto const& encryptionOptions = getOptions<EncryptionOptionsProvider>();
++#else
++  EncryptionOptions const encryptionOptions{};
++#endif
+   auto const& tempStorageOptions =
+       getOptions<TemporaryStorageOptionsProvider>();
+   assertNoEncryptionAtRestWithFips(fipsOptions, rocksDBEngineOptions,
+diff --git a/tests/Scheduler/CMakeLists.txt b/tests/Scheduler/CMakeLists.txt
+index b4c1949b..c95e8dba 100644
+--- a/tests/Scheduler/CMakeLists.txt
++++ b/tests/Scheduler/CMakeLists.txt
+@@ -10,5 +10,12 @@ if (BUILD_SCHEDULER_PERF_TEST)
+     gtest
+     gtest_main
+     arango_tests_basics 
++    arango_scheduler
++    arangoserver
++    arango_rocksdb
++    arango_cluster_engine
++    arango_agency
++    arango
++    arango_icu
+     arango_lightweight)
+ endif()

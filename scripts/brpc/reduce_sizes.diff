@@ -1,0 +1,152 @@
+diff --git a/test/brpc_socket_unittest.cpp b/test/brpc_socket_unittest.cpp
+index 4f60825..e2bb0bf 100644
+--- a/test/brpc_socket_unittest.cpp
++++ b/test/brpc_socket_unittest.cpp
+@@ -1558,12 +1558,12 @@ void* Writer(void* void_arg) {
+ }
+ 
+ TEST_F(SocketTest, multi_threaded_write) {
+-    const size_t REP = 20000;
++    const size_t REP = 20;
+     int fds[2];
+     for (int k = 0; k < 2; ++k) {
+         printf("Round %d\n", k + 1);
+         ASSERT_EQ(0, socketpair(AF_UNIX, SOCK_STREAM, 0, fds));
+-        pthread_t th[8];
++        pthread_t th[2];
+         WriterArg args[ARRAY_SIZE(th)];
+         std::vector<size_t> result;
+         result.reserve(ARRAY_SIZE(th) * REP);
+diff --git a/test/object_pool_unittest.cpp b/test/object_pool_unittest.cpp
+index 9555e55..ecbe732 100644
+--- a/test/object_pool_unittest.cpp
++++ b/test/object_pool_unittest.cpp
+@@ -132,7 +132,7 @@ struct DescribeObjectsArgs {
+     std::atomic<bool>* done;
+ };
+ 
+-const size_t kDescribeRaceObjectCount = 100000;
++const size_t kDescribeRaceObjectCount = 300;
+ 
+ void* create_objects_while_describing(void* arg) {
+     DescribeObjectsArgs* args = static_cast<DescribeObjectsArgs*>(arg);
+@@ -425,7 +425,7 @@ struct D { int val[1]; };
+ 
+ void* get_and_return_int(void*) {
+     // Perf of this test is affected by previous case.
+-    const size_t N = 100000;
++    const size_t N = 300;
+     std::vector<D*> v;
+     v.reserve(N);
+     butil::Timer tm0, tm1, tm2;
+@@ -439,7 +439,7 @@ void* get_and_return_int(void*) {
+ 
+     printf("[%lu] warmup=%" PRId64 "\n", (size_t)pthread_self(), tm0.n_elapsed());
+ 
+-    for (int j = 0; j < 5; ++j) {
++    for (int j = 0; j < 2; ++j) {
+         v.clear();
+         sr = 0;
+         
+@@ -471,13 +471,13 @@ void* get_and_return_int(void*) {
+ }
+ 
+ void* new_and_delete_int(void*) {
+-    const size_t N = 100000;
++    const size_t N = 50;
+     std::vector<D*> v2;
+     v2.reserve(N);
+     butil::Timer tm0, tm1, tm2;
+     D tmp = D();
+ 
+-    for (int j = 0; j < 3; ++j) {
++    for (int j = 0; j < 1; ++j) {
+         v2.clear();
+         
+         // warm up
+@@ -513,7 +513,7 @@ TEST_F(ObjectPoolTest, get_and_return_int_single_thread) {
+ }
+ 
+ TEST_F(ObjectPoolTest, get_and_return_int_multiple_threads) {
+-    pthread_t tid[16];
++    pthread_t tid[2];
+     for (size_t i = 0; i < ARRAY_SIZE(tid); ++i) {
+         ASSERT_EQ(0, pthread_create(&tid[i], nullptr, get_and_return_int, nullptr));
+     }
+@@ -521,7 +521,7 @@ TEST_F(ObjectPoolTest, get_and_return_int_multiple_threads) {
+         pthread_join(tid[i], nullptr);
+     }
+ 
+-    pthread_t tid2[16];
++    pthread_t tid2[2];
+     for (size_t i = 0; i < ARRAY_SIZE(tid2); ++i) {
+         ASSERT_EQ(0, pthread_create(&tid2[i], nullptr, new_and_delete_int, nullptr));
+     }
+@@ -703,9 +703,9 @@ TEST_F(ObjectPoolIdleTest, concurrent_borrow_return_and_process) {
+         } while (!stop.load());
+     });
+     std::vector<std::thread> workers;
+-    for (int i = 0; i < 4; ++i) {
++    for (int i = 0; i < 2; ++i) {
+         workers.emplace_back([] {
+-            for (int j = 0; j < 1000; ++j) {
++            for (int j = 0; j < 3; ++j) {
+                 IdleObject* held[16];
+                 for (IdleObject*& obj : held) {
+                     obj = butil::get_object<IdleObject>();
+diff --git a/test/resource_pool_unittest.cpp b/test/resource_pool_unittest.cpp
+index d3f6fbf..d930ca6 100644
+--- a/test/resource_pool_unittest.cpp
++++ b/test/resource_pool_unittest.cpp
+@@ -323,7 +323,7 @@ struct D { int val[1]; };
+ 
+ void* get_and_return_int(void*) {
+     // Perf of this test is affected by previous case.
+-    const size_t N = 100000;
++    const size_t N = 300;
+     std::vector<ResourceId<D> > v;
+     v.reserve(N);
+     butil::Timer tm0, tm1, tm2;
+@@ -340,7 +340,7 @@ void* get_and_return_int(void*) {
+ 
+     printf("[%lu] warmup=%lu\n", pthread_self(), tm0.n_elapsed());
+ 
+-    for (int j = 0; j < 5; ++j) {
++    for (int j = 0; j < 2; ++j) {
+         v.clear();
+         sr = 0;
+         
+@@ -370,13 +370,13 @@ void* get_and_return_int(void*) {
+ }
+ 
+ void* new_and_delete_int(void*) {
+-    const size_t N = 100000;
++    const size_t N = 50;
+     std::vector<D*> v2;
+     v2.reserve(N);
+     butil::Timer tm0, tm1, tm2;
+     D tmp = D();
+ 
+-    for (int j = 0; j < 3; ++j) {
++    for (int j = 0; j < 1; ++j) {
+         v2.clear();
+         
+         // warm up
+@@ -411,7 +411,7 @@ TEST_F(ResourcePoolTest, get_and_return_int_single_thread) {
+ }
+ 
+ TEST_F(ResourcePoolTest, get_and_return_int_multiple_threads) {
+-    pthread_t tid[16];
++    pthread_t tid[2];
+     for (size_t i = 0; i < ARRAY_SIZE(tid); ++i) {
+         ASSERT_EQ(0, pthread_create(&tid[i], nullptr, get_and_return_int, nullptr));
+     }
+@@ -419,7 +419,7 @@ TEST_F(ResourcePoolTest, get_and_return_int_multiple_threads) {
+         pthread_join(tid[i], nullptr);
+     }
+ 
+-    pthread_t tid2[16];
++    pthread_t tid2[2];
+     for (size_t i = 0; i < ARRAY_SIZE(tid2); ++i) {
+         ASSERT_EQ(0, pthread_create(&tid2[i], nullptr, new_and_delete_int, nullptr));
+     }

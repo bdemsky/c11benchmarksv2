@@ -1,0 +1,57 @@
+diff --git a/src/common-tests/threading_tests.cpp b/src/common-tests/threading_tests.cpp
+index 84effbf..4b6de64 100644
+--- a/src/common-tests/threading_tests.cpp
++++ b/src/common-tests/threading_tests.cpp
+@@ -57,8 +57,8 @@ TEST(ThreadingMutex, StandardLockWrappers)
+ 
+ TEST(ThreadingMutex, MutualExclusion)
+ {
+-  static constexpr u32 NUM_THREADS = 4;
+-  static constexpr u32 NUM_INCREMENTS = 10000;
++  static constexpr u32 NUM_THREADS = 2;
++  static constexpr u32 NUM_INCREMENTS = 50;
+ 
+   Threading::Mutex mutex;
+   u32 value = 0;
+@@ -162,8 +162,8 @@ TEST(ThreadingSharedLockGuard, LocksSharedAndUnlocksOnDestruction)
+ 
+ TEST(ThreadingSharedMutex, MutualExclusion)
+ {
+-  static constexpr u32 NUM_THREADS = 4;
+-  static constexpr u32 NUM_INCREMENTS = 10000;
++  static constexpr u32 NUM_THREADS = 2;
++  static constexpr u32 NUM_INCREMENTS = 50;
+ 
+   Threading::SharedMutex mutex;
+   u32 value = 0;
+@@ -214,7 +214,7 @@ TEST(ThreadingConditionVariable, NotifyOneAndPredicateWait)
+ 
+ TEST(ThreadingConditionVariable, NotifyAll)
+ {
+-  static constexpr u32 NUM_THREADS = 4;
++  static constexpr u32 NUM_THREADS = 2;
+ 
+   Threading::Mutex mutex;
+   Threading::ConditionVariable condition;
+diff --git a/src/util-tests/core_audio_stream_tests.cpp b/src/util-tests/core_audio_stream_tests.cpp
+index e925045..a631c66 100644
+--- a/src/util-tests/core_audio_stream_tests.cpp
++++ b/src/util-tests/core_audio_stream_tests.cpp
+@@ -796,7 +796,7 @@ TEST_F(CoreAudioStreamTest, ThreadedOutputMatchesInput)
+ {
+   Create(AudioStretchMode::Off);
+ 
+-  static constexpr u32 TOTAL_FRAMES = 1u << 21;
++  static constexpr u32 TOTAL_FRAMES = 1u << 12;
+   const u32 size = m_stream.GetBufferSize();
+ 
+   std::atomic<u32> mismatches{0};
+@@ -875,7 +875,7 @@ TEST_F(CoreAudioStreamTest, ThreadedControlCalls)
+ 
+     XorShift128PlusPlus rng;
+     float speed = 1.0f;
+-    for (u32 iteration = 0; iteration < 2000; iteration++)
++    for (u32 iteration = 0; iteration < 100; iteration++)
+     {
+       WriteFrames(FRAMES_PER_HOST_FRAME, generate);
+ 

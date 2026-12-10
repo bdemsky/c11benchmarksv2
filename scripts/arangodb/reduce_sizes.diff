@@ -1,0 +1,79 @@
+diff --git a/tests/Scheduler/ThreadPoolPerfTest.cpp b/tests/Scheduler/ThreadPoolPerfTest.cpp
+index 9e167e94..e0302998 100644
+--- a/tests/Scheduler/ThreadPoolPerfTest.cpp
++++ b/tests/Scheduler/ThreadPoolPerfTest.cpp
+@@ -31,6 +31,7 @@
+ 
+ #include "GeneralServer/RequestLane.h"
+ #include "Scheduler/LockfreeThreadPool.h"
++#include "Basics/SharedPRNG.h"
+ #include "Scheduler/SupervisedScheduler.h"
+ #include "Scheduler/WorkStealingThreadPool.h"
+ #include "Mocks/Servers.h"
+@@ -51,7 +52,8 @@ struct SupervisedSchedulerPool {
+             LazyApplicationFeatureReference<ClusterFeature>(nullptr))),
+         scheduler(mockApplicationServer.server(), numThreads, numThreads, limit,
+                   limit, limit, limit, limit, 0.0,
+-                  std::make_shared<SchedulerMetrics>(*metricsFeature)) {
++                  std::make_shared<SchedulerMetrics>(*metricsFeature),
++                  sharedPRNG) {
+     scheduler.start();
+   }
+ 
+@@ -62,6 +64,7 @@ struct SupervisedSchedulerPool {
+   // we create multiple schedulers, so each one needs its own metrics feature to
+   // register its metrics
+   std::shared_ptr<arangodb::metrics::MetricsFeature> metricsFeature;
++  basics::SharedPRNG sharedPRNG;
+   SupervisedScheduler scheduler;
+ 
+   template<std::invocable Fn>
+@@ -153,7 +156,7 @@ void spawnWorkTest(unsigned numThreads) {
+     auto start = std::chrono::steady_clock::now();
+     pool.push(createLambda(counter, pool, 0, stop));
+ 
+-    std::this_thread::sleep_for(std::chrono::seconds{5});
++    std::this_thread::sleep_for(std::chrono::milliseconds{50});
+     stop.store(true);
+     durationMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - start)
+@@ -176,9 +179,7 @@ TYPED_TEST(ThreadPoolPerfTest, spawn_work) {
+   } else {
+     spawnWorkTest<TypeParam>(1);
+   }
+-  spawnWorkTest<TypeParam>(5);
+-  spawnWorkTest<TypeParam>(11);
+-  spawnWorkTest<TypeParam>(19);
++  spawnWorkTest<TypeParam>(4);
+ }
+ 
+ enum class WorkSimulation { None, Deterministic, Random };
+@@ -202,7 +203,7 @@ struct PingPong {
+         static constexpr unsigned randomWorkLimit = 2 << 14;
+         unsigned workLimit = work == WorkSimulation::Deterministic
+                                  ? deterministicWorkLimit
+-                                 : std::mt19937_64{ping + id * 123456789}() &
++                                 : std::mt19937_64{static_cast<std::uint64_t>(ping + id * 123456789)}() &
+                                        (randomWorkLimit - 1);
+         while (++i < workLimit) {
+           // not doing the stop check in every iteration is especially important
+@@ -246,7 +247,7 @@ std::size_t pingPongTest(unsigned numThreads, unsigned numBalls,
+           PingPong<Pool>(&pool1, &pool2, i, 0, stopSignal, counter, work));
+     }
+ 
+-    std::this_thread::sleep_for(std::chrono::seconds{2});
++    std::this_thread::sleep_for(std::chrono::milliseconds{20});
+     stopSignal.store(true);
+ 
+     durationMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+@@ -270,8 +271,8 @@ std::size_t pingPongTest(unsigned numThreads, unsigned numBalls,
+ 
+ template<typename Pool>
+ void runPingPong(WorkSimulation work) {
+-  std::array<unsigned, 5> threads = {1, 5, 13, 41, 67};
+-  std::array<unsigned, 7> balls = {1, 4, 8, 16, 64, 128, 256};
++  std::array<unsigned, 2> threads = {1, 4};
++  std::array<unsigned, 2> balls = {1, 4};
+ 
+   std::cout << "              ";
+   for (auto b : balls) {

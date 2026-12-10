@@ -1,0 +1,27 @@
+#!/bin/bash
+# C11Tester compiler wrapper for the paper benchmarks (installed as cc/c++).
+#   C11TESTER_DIR, CDSPASS_PLUGIN  locations (defaults: sibling checkouts)
+#   C11TESTER_PLAIN_SKIP           extended regex; a compile whose source path
+#                                  matches skips race instrumentation of plain
+#                                  accesses (atomics stay instrumented)
+#   C11TESTER_NATIVE               regex; matching sources get no plugin at all
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MC="$HERE/../.."
+C11TESTER_DIR="${C11TESTER_DIR:-$MC/c11tester}"
+CDSPASS_PLUGIN="${CDSPASS_PLUGIN:-$MC/c11tester-llvm/build/libCDSPass.so}"
+case "$(basename "$0")" in
+	c++|clang++) CC=clang++-21 ;;
+	*) CC=clang-21 ;;
+esac
+SRC=""
+for a in "$@"; do
+	case "$a" in *.c|*.cc|*.cpp|*.cxx|*.C) SRC="$a" ;; esac
+done
+# -Xclang -load registers the plugin's -mllvm options before clang parses them
+EXTRA=(-Xclang -load -Xclang "$CDSPASS_PLUGIN" -fpass-plugin="$CDSPASS_PLUGIN")
+if [ -n "$SRC" ] && [ -n "$C11TESTER_NATIVE" ] && [[ "$SRC" =~ $C11TESTER_NATIVE ]]; then
+	EXTRA=()
+elif [ -n "$SRC" ] && [ -n "$C11TESTER_PLAIN_SKIP" ] && [[ "$SRC" =~ $C11TESTER_PLAIN_SKIP ]]; then
+	EXTRA+=(-mllvm -cds-instrument-plain=false)
+fi
+exec $CC "${EXTRA[@]}" -L"$C11TESTER_DIR" -Wl,-rpath,"$C11TESTER_DIR" -lmodel -Wno-unused-command-line-argument "$@"
