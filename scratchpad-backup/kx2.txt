@@ -1,0 +1,1410 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+Initializing board with boardXSize 9 boardYSize 9
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 200
+Number of buggy executions: 0
+Total executions: 200

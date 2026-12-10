@@ -1,0 +1,43 @@
+OK    correct/synthetic/CoA/variants/coa0.c -DN=1 (3)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=2 (12)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=3 (27)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=4 (48)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=5 (75)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=1 (3)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=2 (12)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=3 (27)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=4 (48)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=5 (75)
+OK    correct/synthetic/N-writers/variants/N_writers_a_reader0.c -DN=4 (6)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr0.c -DN=100 (407)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr1.c -DN=100 (407)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr2.c -DN=100 (407)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=2 (2)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=3 (6)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=4 (24)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=5 (120)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=6 (720)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=7 (5040)
+OK    correct/synthetic/barrier-det/variants/barrier-det0.c -DDIM=4 (2)
+OK    correct/synthetic/barrier-lock/variants/barrier-lock0.c (24)
+OK    correct/synthetic/barrier-transc/variants/trans.c (2048)
+OK    correct/synthetic/barrier1/variants/barrier10.c -DN=3 (6)
+OK    correct/synthetic/barrier1/variants/barrier10.c -DN=4 (24)
+OK    correct/synthetic/barrier1/variants/barrier10.c -DN=5 (120)
+OK    correct/synthetic/barrier2/variants/barrier20.c -DN=3 (216)
+FAIL  correct/synthetic/barrier2/variants/barrier20.c -DN=4: c11tester timeout
+SKIP  correct/synthetic/barrier2/variants/barrier20.c -DN=5: genmc timeout
+OK    correct/synthetic/barrier3/variants/barrier30.c -DN=2 (4)
+OK    correct/synthetic/barrier3/variants/barrier30.c -DN=3 (36)
+FAIL  correct/synthetic/barrier3/variants/barrier30.c -DN=4: c11tester timeout
+OK    correct/synthetic/barrier3/variants/barrier30.c -DN=3 (36)
+OK    correct/synthetic/barrier4/variants/barrier40.c (2)
+FAIL  correct/synthetic/barrier5/variants/barrier50.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big00.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big00r.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big01.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big02.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big03.c: c11tester timeout
+SKIP  correct/synthetic/big1/variants/big10.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big10r.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big11.c: genmc timeout

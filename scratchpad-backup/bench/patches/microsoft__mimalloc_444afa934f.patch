@@ -1,0 +1,22 @@
+From 444afa934ff8d53bf8c53602246bfc65828dc1d9 Mon Sep 17 00:00:00 2001
+From: daan <daanl@outlook.com>
+Date: Wed, 22 Jul 2020 13:58:00 -0700
+Subject: [PATCH] fix memory order for weak CAS, issue #130, thanks @mary3000!
+
+---
+ include/mimalloc-atomic.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/include/mimalloc-atomic.h b/include/mimalloc-atomic.h
+index a0452f5c4..ae9fbbdf6 100644
+--- a/include/mimalloc-atomic.h
++++ b/include/mimalloc-atomic.h
+@@ -219,7 +219,7 @@ static inline uintptr_t mi_atomic_or(volatile _Atomic(uintptr_t)* p, uintptr_t x
+ }
+ static inline bool mi_atomic_cas_weak(volatile _Atomic(uintptr_t)* p, uintptr_t desired, uintptr_t expected) {
+   MI_USING_STD
+-  return atomic_compare_exchange_weak_explicit(p, &expected, desired, memory_order_release, memory_order_relaxed);
++  return atomic_compare_exchange_weak_explicit(p, &expected, desired, memory_order_acq_rel, memory_order_relaxed);
+ }
+ static inline bool mi_atomic_cas_strong(volatile _Atomic(uintptr_t)* p, uintptr_t desired, uintptr_t expected) {
+   MI_USING_STD

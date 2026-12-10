@@ -1,0 +1,8 @@
+#include <pthread.h>
+#include <stdatomic.h>
+atomic_int x, y;
+pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
+void *t0(void *a){ int r = 0; r = atomic_fetch_add_explicit(&y, 1, memory_order_relaxed); r = atomic_exchange_explicit(&x, 1, memory_order_acq_rel); r = atomic_load_explicit(&y, memory_order_seq_cst); atomic_store_explicit(&y, 2, memory_order_release); return 0; }
+void *t1(void *a){ int r = 0; r = atomic_fetch_add_explicit(&y, 1, memory_order_seq_cst); return 0; }
+int main(){ pthread_t p[2]; int r = 0;
+ pthread_create(&p[0],0,t0,0); pthread_create(&p[1],0,t1,0); pthread_join(p[0],0); pthread_join(p[1],0); return 0; }

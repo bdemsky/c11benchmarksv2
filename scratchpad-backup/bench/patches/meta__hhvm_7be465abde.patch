@@ -1,0 +1,29 @@
+From 7be465abded3e817095066b745536db6f1e473aa Mon Sep 17 00:00:00 2001
+From: Yedidya Feldblum <yfeldblum@meta.com>
+Date: Tue, 12 Aug 2025 12:07:50 -0700
+Subject: [PATCH] fix memory ordering in IntrusiveSharedPtr
+
+Summary: There is a store-release but it does not synchronize-with anything - the expected load-acquire is missing.
+
+Reviewed By: praihan
+
+Differential Revision: D80057097
+
+fbshipit-source-id: 9543ad991c0cbf4178824a465e58b9103b7ce785
+---
+ .../thrift/src/thrift/lib/cpp2/util/IntrusiveSharedPtr.h        | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/third-party/thrift/src/thrift/lib/cpp2/util/IntrusiveSharedPtr.h b/third-party/thrift/src/thrift/lib/cpp2/util/IntrusiveSharedPtr.h
+index a955d56af21755..e5811b2e1608c1 100644
+--- a/third-party/thrift/src/thrift/lib/cpp2/util/IntrusiveSharedPtr.h
++++ b/third-party/thrift/src/thrift/lib/cpp2/util/IntrusiveSharedPtr.h
+@@ -298,7 +298,7 @@ struct BasicIntrusiveSharedPtrControlBlock {
+         old >= 0, "call to acquireRef() revealed that ref count is negative");
+   }
+   RefCount releaseRef() noexcept {
+-    auto old = refCount_.fetch_sub(1, std::memory_order_release);
++    auto old = refCount_.fetch_sub(1, std::memory_order_acq_rel);
+     FOLLY_SAFE_DCHECK(
+         old >= 1, "call to releaseRef() when ref count is already 0");
+     return old - 1;

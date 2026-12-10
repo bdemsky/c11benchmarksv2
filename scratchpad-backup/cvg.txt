@@ -1,0 +1,38 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+[Attaching after Thread 0x7ffff7ef9780 (LWP 3589523) fork to child process 3589526]
+[New inferior 2 (process 3589526)]
+[Detaching after fork from parent process 3589523]
+[Inferior 1 (process 3589523) detached]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7fffd154f6c0 (LWP 3589527)]
+[Thread 0x7ffff7ef9780 (LWP 3589526) exited]
+[Thread 0x7fffd154f6c0 (LWP 3589527) exited]
+[New process 3589526]
+[Inferior 2 (process 3589526) exited normally]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/cvg.gdb:7: Error in sourced command file:
+No stack.
+Segmentation fault at 0000000000000048
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : ()+0x153ad
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : ModelExecution::should_wake_up(ModelAction const*) const+0x4
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : ModelExecution::wake_up_sleeping_actions()+0x5a
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : ModelExecution::check_current_action(ModelAction*)+0x7b
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : ModelExecution::take_step(ModelAction*)+0x27
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : ModelChecker::handleChosenThread(Thread*)+0x65
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : ModelChecker::startRunExecution(Thread*)+0x3a
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : ModelChecker::switch_thread(ModelAction*)+0x1be
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : cdsc::mutex::lock()+0x73
+  /home/bdemsky/mc/benchmarks/wt-once/libmodel.so : pthread_mutex_lock()+0xde
+  /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/cv : ()+0x1312
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/cv : ()+0x11c5
+C11Tester: execution process 3589532 exited with status 139; run aborted

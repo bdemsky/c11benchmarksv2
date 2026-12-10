@@ -1,0 +1,65 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+[Attaching after Thread 0x7ffff7eda380 (LWP 70947) fork to child process 70960]
+[New inferior 2 (process 70960)]
+[Detaching after fork from parent process 70947]
+[Inferior 1 (process 70947) detached]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+[New Thread 0x7fffd00186c0 (LWP 70988)]
+Initializing board with boardXSize 19 boardYSize 19
+[New Thread 0x7fffcf0146c0 (LWP 70989)]
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+[Thread 0x7fffcf0146c0 (LWP 70989) exited]
+[Thread 0x7fffd00186c0 (LWP 70988) exited]
+[New Thread 0x7fffd00186c0 (LWP 70990)]
+Initializing board with boardXSize 9 boardYSize 9
+[New Thread 0x7fffcf0146c0 (LWP 70991)]
+
+Thread 2.1 "katago" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7fffcf0146c0 (LWP 70960)]
+0x00007ffff7f62908 in CycleNode::getRMW (this=this@entry=0x7fffe0eb4978) at cyclegraph.cc:406
+406	}
+#13 0x00005555557174a8 in Search::runSinglePlayout (this=0x555555f4e770, thread=..., upperBoundVisitsLeft=19) at /home/bdemsky/mc/benchmarks/src/katago/cpp/search/search.cpp:1277
+1277	  bool finishedPlayout = playoutDescend(thread,*rootNode,true);
+finishedPlayout = <optimized out>
+
+Thread 2.5 (Thread 0x7fffcf0146c0 (LWP 70991) "katago"):
+#0  futex_wait (futex_word=0x7fffd53d8e08, expected=2, private=0) at ../sysdeps/nptl/futex-internal.h:126
+#1  __GI___lll_lock_wait (futex=futex@entry=0x7fffd53d8e08, private=0) at ./nptl/lowlevellock.c:49
+#2  0x00007ffff78a7714 in lll_mutex_lock_optimized (mutex=0x7fffd53d8e08) at ./nptl/pthread_mutex_lock.c:48
+#3  ___pthread_mutex_lock (mutex=0x7fffd53d8e08) at ./nptl/pthread_mutex_lock.c:87
+#4  0x00007ffff7f5f434 in finalize_helper_thread () at threads.cc:252
+#5  0x00007ffff7862ea0 in ?? () at ../sysdeps/unix/sysv/linux/x86_64/__start_context.S:66 from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2.4 (Thread 0x7fffd00186c0 (LWP 70990) "katago"):
+#0  futex_wait (futex_word=0x7fffd53d47a0, expected=2, private=0) at ../sysdeps/nptl/futex-internal.h:126
+#1  __GI___lll_lock_wait (futex=futex@entry=0x7fffd53d47a0, private=0) at ./nptl/lowlevellock.c:49
+#2  0x00007ffff78a7714 in lll_mutex_lock_optimized (mutex=0x7fffd53d47a0) at ./nptl/pthread_mutex_lock.c:48
+#3  ___pthread_mutex_lock (mutex=0x7fffd53d47a0) at ./nptl/pthread_mutex_lock.c:87
+#4  0x00007ffff7f5f434 in finalize_helper_thread () at threads.cc:252
+#5  0x00007ffff7862ea0 in ?? () at ../sysdeps/unix/sysv/linux/x86_64/__start_context.S:66 from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2.1 (Thread 0x7fffcf0146c0 (LWP 70960) "katago"):
+#0  0x00007ffff7f62908 in CycleNode::getRMW (this=this@entry=0x7fffe0eb4978) at cyclegraph.cc:406
+#1  0x00007ffff7f629b0 in CycleGraph::addNodeEdge (this=0x7fffd12b7790, fromnode=0x7fffe0eb4978, tonode=0x7fffaf7d0368, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f74f7e in ModelExecution::process_read (this=this@entry=0x7fffd129b3e8, curr=0x7fffaf7db5f8, rf_set=rf_set@entry=0x7fffaf7db6a0) at execution.cc:469
+#3  0x00007ffff7f75269 in ModelExecution::check_current_action (this=this@entry=0x7fffd129b3e8, curr=<optimized out>, curr@entry=0x7fffaf7db5f8) at execution.cc:944
+#4  0x00007ffff7f75557 in ModelExecution::take_step (this=0x7fffd129b3e8, curr=0x7fffaf7db5f8) at execution.cc:1853
+#5  0x00007ffff7f5ecd5 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe994b3e0, old=old@entry=0x7fffd53d85f0) at model.cc:561

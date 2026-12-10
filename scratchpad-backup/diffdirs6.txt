@@ -1,0 +1,16 @@
+/home/bdemsky/mc/ref/genmc/tests/correct/ipr/lock-inplace3
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-set
+/home/bdemsky/mc/ref/genmc/tests/correct/litmus/WWmerge1
+/home/bdemsky/mc/ref/genmc/tests/correct/litmus/Z6.U
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/loop-peel
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/loop-peel2
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-2cas-const
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-cas5
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-cas8
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-cas-onebranch
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-cas-res
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-lock
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-nonnatural
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-plain+se
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/spin-samecas
+/home/bdemsky/mc/ref/genmc/tests/correct/synthetic/hwqueue-ra

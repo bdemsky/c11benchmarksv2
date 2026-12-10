@@ -1,0 +1,98 @@
+diff --git a/CDSPass.cpp b/CDSPass.cpp
+index 34aabee..acb5599 100644
+--- a/CDSPass.cpp
++++ b/CDSPass.cpp
+@@ -1341,25 +1343,52 @@ static bool isAtomicWrite(Instruction &I)
+ 
+ /* Can an atomic write of L be followed, in the same iteration of L, by the
+  * header of one of the loops in Inner (where cds_spin_start clears the
+- * thread's "the iteration wrote" flag)?  An iteration of L ends at L's
+- * header. */
+-static bool writeReachesHeader(Loop *L, const SmallPtrSetImpl<BasicBlock *> &Inner)
++ * thread's "the iteration wrote" flags)?  An iteration of L ends at L's
++ * header.  RMWs: count fetch-and-ops and exchanges too (spin loops); FAI
++ * ZNE waits look only at the flag of other writes, and find the FAIs
++ * in the thread's events. */
++static bool writeReachesHeader(Loop *L, const SmallPtrSetImpl<BasicBlock *> &Inner,
++		bool RMWs)
+ {
++	auto isWrite = [RMWs](Instruction &I) {
++		return isAtomicWrite(I) && (RMWs || !isa<AtomicRMWInst>(I));
++	};
+ 	SmallPtrSet<BasicBlock *, 16> Seen;
+ 	SmallVector<BasicBlock *, 16> W;
+-	for (BasicBlock *BB : L->blocks())
+-		if (any_of(*BB, isAtomicWrite) && Seen.insert(BB).second)
++	auto visit = [&](BasicBlock *S) {
++		if (!L->contains(S) || S == L->getHeader())
++			return false;
++		if (Inner.count(S))
++			return true;
++		if (Seen.insert(S).second)
++			W.push_back(S);
++		return false;
++	};
++	for (BasicBlock *BB : L->blocks()) {
++		if (!any_of(*BB, isWrite))
++			continue;
++		/* A CAS writes only when it succeeds: if its block's only
++		 * writes are CASes and it branches on the success of one of
++		 * them, only the success edge follows a write. */
++		BranchInst *BI = dyn_cast<BranchInst>(BB->getTerminator());
++		AtomicCmpXchgInst *C = BI && BI->isConditional()
++			? extractsFromCAS(BI->getCondition(), 1) : NULL;
++		bool onlyCAS = all_of(*BB, [&](Instruction &I) {
++			return !isWrite(I) || isa<AtomicCmpXchgInst>(I);
++		});
++		if (C && C->getParent() == BB && onlyCAS &&
++				count_if(*BB, [](Instruction &I) { return isa<AtomicCmpXchgInst>(I); }) == 1) {
++			if (visit(BI->getSuccessor(0)))
++				return true;
++		} else if (Seen.insert(BB).second) {
+ 			W.push_back(BB);
++		}
++	}
+ 	while (!W.empty()) {
+ 		BasicBlock *BB = W.pop_back_val();
+-		for (BasicBlock *S : successors(BB)) {
+-			if (!L->contains(S) || S == L->getHeader())
+-				continue;
+-			if (Inner.count(S))
++		for (BasicBlock *S : successors(BB))
++			if (visit(S))
+ 				return true;
+-			if (Seen.insert(S).second)
+-				W.push_back(S);
+-		}
+ 	}
+ 	return false;
+ }
+@@ -1627,7 +1656,8 @@ static bool markSpinLoops(Function &F)
+ 	 * iteration would block although it wrote (or its FAI ZNE wait would
+ 	 * miss its CAS).  So a loop is not marked if one of its atomic writes
+ 	 * can reach the header of a marked inner loop before the iteration
+-	 * ends; an inner loop entered only before the writes is harmless.
++	 * ends (for FAI ZNE, a write other than a fetch-and-op or exchange);
++	 * an inner loop entered only before the writes is harmless.
+ 	 * Children come after their parent in preorder, so visit it
+ 	 * reversed. */
+ 	SmallPtrSet<Loop *, 8> UsesFlag;
+@@ -1637,7 +1667,8 @@ static bool markSpinLoops(Function &F)
+ 		for (Loop *C : UsesFlag)
+ 			if (C != L && L->contains(C))
+ 				InnerHeaders.insert(C->getHeader());
+-		bool inner = !InnerHeaders.empty() && writeReachesHeader(L, InnerHeaders);
++		bool inner = !InnerHeaders.empty() && writeReachesHeader(L, InnerHeaders, true);
++		bool innerFai = !InnerHeaders.empty() && writeReachesHeader(L, InnerHeaders, false);
+ 		bool spin = !inner && isSpinLoop(L);
+ 		if (spin) {
+ 			Spins.push_back(L);
+@@ -1650,7 +1681,7 @@ static bool markSpinLoops(Function &F)
+ 		SmallDenseMap<BasicBlock *, Instruction *, 4> LockLatches;
+ 		for (BasicBlock *Latch : Latches) {
+ 			Value *Ptr = NULL;
+-			Instruction *D = inner ? NULL : faiZNE(L, Latch, DT, Ptr);
++			Instruction *D = innerFai ? NULL : faiZNE(L, Latch, DT, Ptr);
+ 			if (D) {
+ 				Znes.push_back({L, Latch, D, true, Ptr});
+ 				ZneLoops.insert(L);

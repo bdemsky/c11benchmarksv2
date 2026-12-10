@@ -1,0 +1,253 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+[Attaching after Thread 0x7ffff7e8cb00 (LWP 21) fork to child process 24]
+[Detaching after fork from parent process 21]
+[Inferior 1 (process 21) detached]
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(+0x1a594) [0x7ffff7f60594]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z14raceCheckRead8iPKv+0x1e) [0x7ffff7f6183e]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil24IsIOBufProfilerSamplableEv+0x25) [0x7ffff6822c25]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil5iobuf12create_blockEm+0x158) [0x7ffff68224c8]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil8IOPortal28pappend_from_file_descriptorEilm+0x119) [0x7ffff681c859]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xbc652) [0x555555610652]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x14b765) [0x55555569f765]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x124ae6) [0x555555678ae6]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xfa1de) [0x55555564e1de]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xfae23) [0x55555564ee23]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xfb87e) [0x55555564f87e]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x10f172) [0x555555663172]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x1526f5) [0x5555556a66f5]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x127c86) [0x55555567bc86]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x10e81f) [0x55555566281f]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x9860a) [0x5555555ec60a]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7ffff539e601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7ffff539e718]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x31ee5) [0x555555585ee5]
+
+Data race detected @ address 00007FFFF7152E04:
+    Access 1: write in thread  8 @ clock 1229
+    Access 2:  read in thread  1 @ clock 1240
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(+0x1a594) [0x7ffff7f60594]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z14raceCheckRead8iPKv+0x1e) [0x7ffff7f6183e]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil24IsIOBufProfilerSamplableEv+0x25) [0x7ffff6822c25]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil5iobuf12create_blockEm+0x158) [0x7ffff68224c8]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil5iobuf15share_tls_blockEv+0xe2) [0x7ffff6816c62]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil5IOBuf6appendEPKvm+0x11d) [0x7ffff681a0bd]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xbb8d3) [0x55555560f8d3]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z14thread_startupv+0xc7) [0x7ffff7f5a287]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z13helper_threadPv+0xb4) [0x7ffff7f5a384]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7ffff5417eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7ffff54ab70c]
+
+Data race detected @ address 00007FFFF7152E04:
+    Access 1: write in thread  8 @ clock 1229
+    Access 2:  read in thread  4 @ clock 1249
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(+0x1a594) [0x7ffff7f60594]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z14raceCheckRead8iPKv+0x1e) [0x7ffff7f6183e]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/VmRSS:	  135688 kB
+libbrpc-shared-debug.so(_ZN5butil22IsIOBufProfilerEnabledEv+0x23) [0x7ffff6822973]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil5iobuf23release_tls_block_chainEPNS_5IOBuf5BlockE+0x3d) [0x7ffff6816cdd]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN5butil8IOPortal28pappend_from_file_descriptorEilm+0x3f8) [0x7ffff681cb38]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xbc652) [0x555555610652]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x14b765) [0x55555569f765]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x124ae6) [0x555555678ae6]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xfa1de) [0x55555564e1de]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xfae23) [0x55555564ee23]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0xfb87e) [0x55555564f87e]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x10f172) [0x555555663172]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x1526f5) [0x5555556a66f5]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x127c86) [0x55555567bc86]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x10e81f) [0x55555566281f]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x9860a) [0x5555555ec60a]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7ffff539e601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7ffff539e718]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/brpc_socket_unittest(+0x31ee5) [0x555555585ee5]
+
+Data race detected @ address 00007FFFF7152E04:
+    Access 1: write in thread  8 @ clock 1229
+    Access 2:  read in thread  1 @ clock 1292
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(+0x1abfe) [0x7ffff7f60bfe]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z15raceCheckRead64iPKv+0x55) [0x7ffff7f615b5]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN7bthread11TaskControl13worker_threadEPv+0x299) [0x7ffff6901729]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z14thread_startupv+0xc7) [0x7ffff7f5a287]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z13helper_threadPv+0xb4) [0x7ffff7f5a384]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7ffff5417eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7ffff54ab70c]
+
+Data race detected @ address 00007FFFF7050200:
+    Access 1: write in thread 13 @ clock 3689
+    Access 2:  read in thread 16 @ clock 3709
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(+0x1abfe) [0x7ffff7f60bfe]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z15raceCheckRead32iPKv+0x55) [0x7ffff7f616e5]
+/home/bdemsky/mc/benchmarks/src/brpc/build-c11/test/libbrpc-shared-debug.so(_ZN7bthread11TaskControl13worker_threadEPv+0x2a8) [0x7ffff6901738]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z14thread_startupv+0xc7) [0x7ffff7f5a287]
+/home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so(_Z13helper_threadPv+0xb4) [0x7ffff7f5a384]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7ffff5417eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7ffff54ab70c]
+
+Data race detected @ address 00007FFF98020E18:
+    Access 1: write in thread 13 @ clock 3660
+    Access 2:  read in thread 16 @ clock 3709
+
+
+Thread 2.1 "brpc_socket_uni" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7fff9effd6c0 (LWP 24)]
+0x00007ffff54a8c0d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2.20 (Thread 0x7fff9cff96c0 (LWP 43) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.19 (Thread 0x7fff9d7fa6c0 (LWP 42) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.18 (Thread 0x7fff9dffb6c0 (LWP 41) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.17 (Thread 0x7fff9e7fc6c0 (LWP 40) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.16 (Thread 0x7fff9effd6c0 (LWP 39) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.15 (Thread 0x7fff9f7fe6c0 (LWP 38) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.14 (Thread 0x7fff9ffff6c0 (LWP 37) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.13 (Thread 0x7fffc4ff96c0 (LWP 36) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.12 (Thread 0x7fffc57fa6c0 (LWP 35) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.11 (Thread 0x7fffc5ffb6c0 (LWP 34) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.10 (Thread 0x7fffc67fc6c0 (LWP 33) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.9 (Thread 0x7fffc6ffd6c0 (LWP 32) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.8 (Thread 0x7fffc77fe6c0 (LWP 31) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.7 (Thread 0x7fffc7fff6c0 (LWP 30) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.6 (Thread 0x7fffccc3e6c0 (LWP 29) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.5 (Thread 0x7fffcd43f6c0 (LWP 28) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.4 (Thread 0x7fffcdc406c0 (LWP 27) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.3 (Thread 0x7fffce4416c0 (LWP 26) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.2 (Thread 0x7fffcf0006c0 (LWP 25) "brpc_socket_uni"):
+#0  0x00007ffff5414a00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff541b834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f5a434 in finalize_helper_thread () at threads.cc:252
+#3  0x00007ffff53d6ea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.1 (Thread 0x7fff9effd6c0 (LWP 24) "brpc_socket_uni"):
+#0  0x00007ffff54a8c0d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff692a4c4 in bthread::futex_wait_private (addr1=0x7fffa800d080, timeout=0x0, expected=<optimized out>) at /home/bdemsky/mc/benchmarks/src/brpc/src/bthread/sys_futex.h:40
+#2  bthread::ParkingLot::wait (this=0x7fffa800d080, expected_state=...) at /home/bdemsky/mc/benchmarks/src/brpc/src/bthread/parking_lot.h:109
+#3  bthread::TaskGroup::wait_task (this=this@entry=0x7fff90000b80, tid=tid@entry=0x7fff9effc960) at /home/bdemsky/mc/benchmarks/src/brpc/src/bthread/task_group.cpp:132
+#4  0x00007ffff692a79b in bthread::TaskGroup::run_main_task (this=0x7fff90000b80) at /home/bdemsky/mc/benchmarks/src/brpc/src/bthread/task_group.cpp:172
+#5  0x00007ffff69018cf in bthread::TaskControl::worker_thread (arg=<optimized out>) at /home/bdemsky/mc/benchmarks/src/brpc/src/bthread/task_control.cpp:135
+#6  0x00007ffff7f5a287 in thread_startup () at threads.cc:139
+#7  0x00007ffff7f5a384 in helper_thread (ptr=<optimized out>) at threads.cc:284
+#8  0x00007ffff5417eda in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#9  0x00007ffff54ab70c in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 2 (process 24) killed]

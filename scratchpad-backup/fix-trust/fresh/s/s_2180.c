@@ -1,0 +1,19 @@
+#include <pthread.h>
+#include <stdatomic.h>
+#include <assert.h>
+atomic_int v[2];
+pthread_mutex_t m=PTHREAD_MUTEX_INITIALIZER; int pl;
+void *t0(void *a){ int r=0,e; (void)e;
+  pthread_mutex_lock(&m); pl++; pthread_mutex_unlock(&m);
+  return 0;}
+void *t1(void *a){ int r=0,e; (void)e;
+  atomic_store(&v[1],1);
+  {e=0; while(!atomic_compare_exchange_strong(&v[0],&e,2)) e=0;}
+  while (atomic_load(&v[1]) == 0) ;
+  return 0;}
+int main(){ pthread_t t[2];
+  pthread_create(&t[0],0,t0,0);
+  pthread_create(&t[1],0,t1,0);
+  pthread_join(t[0],0);
+  pthread_join(t[1],0);
+  return 0;}

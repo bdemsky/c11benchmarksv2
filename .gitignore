@@ -9,6 +9,7 @@
 !/harness/
 !/docker/
 !/bin/
+!/scratchpad-backup/
 # run logs, build trees, binaries
 logs/
 logs-*/

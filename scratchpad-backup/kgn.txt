@@ -1,0 +1,35 @@
+Running rng and hash tests
+Running fancy math tests
+Running base64 tests
+Running thread tests
+Running board IO tests
+Running board basic tests
+Running board area tests
+Running rules tests
+Ran pass-alive suicide mode tests
+Ran exclude-territory-adjacent-to-atari mode tests
+Running board undo test
+Running board handicap test
+Running board stress test
+Running sgf tests
+Sgf tolerateIllegalMoves tests passed
+Sgf pass for ko and cleanup phase tests passed
+Sgf position sample weight validation tests passed
+Sgf komi range tests passed
+Sgf first player and starting phase round trip tests passed
+Running near end by ownership tests
+Running basic symmetries tests
+Running board symmetry tests
+Running symmetry difference tests
+Running board replay test
+Running config tests
+Config reading param OK
+Config duplicate param error triggering OK
+Config param overriding in the same file OK
+Config overriding error triggering OK
+Config overriding test OK
+Config circular inclusion error triggering OK
+Config inclusion from parent dir OK
+Config overriding from command line OK
+Config per-model keys for multiple models OK
+All tests passed

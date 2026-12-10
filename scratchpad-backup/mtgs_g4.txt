@@ -1,0 +1,197 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 2 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 3 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 4 tid 1 <- (seq 0 tid 0 type 9) (seq 2 tid 1 type 11)
+w_mo: write seq 5 tid 1 <- (seq 0 tid 0 type 9) (seq 3 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 6 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 7 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 8 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 9 tid 1 <- (seq 7 tid 1 type 11)
+w_mo: write seq 10 tid 1 <- (seq 8 tid 1 type 11)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 11 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 12 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 13 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 14 tid 1 <- (seq 12 tid 1 type 11)
+w_mo: write seq 15 tid 1 <- (seq 13 tid 1 type 11)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 16 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 17 tid 1 <- (seq 0 tid 0 type 9) (seq 4 tid 1 type 11)
+w_mo: write seq 18 tid 1 <- (seq 0 tid 0 type 9) (seq 5 tid 1 type 11)
+w_mo: write seq 19 tid 1 <- (seq 0 tid 0 type 9) (seq 6 tid 1 type 11)
+w_mo: write seq 20 tid 1 <- (seq 9 tid 1 type 11)
+w_mo: write seq 21 tid 1 <- (seq 10 tid 1 type 11)
+w_mo: write seq 22 tid 1 <- (seq 11 tid 1 type 11)
+w_mo: write seq 23 tid 1 <- (seq 14 tid 1 type 11)
+w_mo: write seq 24 tid 1 <- (seq 15 tid 1 type 11)
+w_mo: write seq 25 tid 1 <- (seq 16 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 25 tid 1 <-
+w_mo: write seq 27 tid 1 <- (seq 25 tid 1 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 28 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 30 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 32 tid 1 <- (seq 0 tid 0 type 9) (seq 30 tid 1 type 12)
+w_mo: write seq 35 tid 2 <- (seq 0 tid 0 type 9) (seq 32 tid 1 type 11)
+w_mo: write seq 36 tid 2 <- (seq 0 tid 0 type 9) (seq 0 tid 0 type 9)
+TruSt: revisit #48 by #53: yes
+w_mo: write seq 37 tid 2 <- (seq 0 tid 0 type 9) (seq 32 tid 1 type 11) (seq 35 tid 2 type 12)
+w_mo: write seq 41 tid 2 <- (seq 27 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 42 tid 2 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 44 tid 2 <- (seq 0 tid 0 type 9) (seq 42 tid 2 type 12)
+TruSt: no thread: T1 complete=0 pending=27 enabled=0 at cond wait (blocked)
+TruSt: no thread: T2 complete=0 pending=27 enabled=0 at cond wait (blocked)
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+Number of complete, bug-free executions: 1
+Number of buggy executions: 0
+Total executions: 1
+
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 2 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 3 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 4 tid 1 <- (seq 0 tid 0 type 9) (seq 2 tid 1 type 11)
+w_mo: write seq 5 tid 1 <- (seq 0 tid 0 type 9) (seq 3 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 6 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 7 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 8 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 9 tid 1 <- (seq 7 tid 1 type 11)
+w_mo: write seq 10 tid 1 <- (seq 8 tid 1 type 11)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 11 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 12 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 13 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 14 tid 1 <- (seq 12 tid 1 type 11)
+w_mo: write seq 15 tid 1 <- (seq 13 tid 1 type 11)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 16 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 17 tid 1 <- (seq 0 tid 0 type 9) (seq 4 tid 1 type 11)
+w_mo: write seq 18 tid 1 <- (seq 0 tid 0 type 9) (seq 5 tid 1 type 11)
+w_mo: write seq 19 tid 1 <- (seq 0 tid 0 type 9) (seq 6 tid 1 type 11)
+w_mo: write seq 20 tid 1 <- (seq 9 tid 1 type 11)
+w_mo: write seq 21 tid 1 <- (seq 10 tid 1 type 11)
+w_mo: write seq 22 tid 1 <- (seq 11 tid 1 type 11)
+w_mo: write seq 23 tid 1 <- (seq 14 tid 1 type 11)
+w_mo: write seq 24 tid 1 <- (seq 15 tid 1 type 11)
+w_mo: write seq 25 tid 1 <- (seq 16 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 25 tid 1 <-
+w_mo: write seq 27 tid 1 <- (seq 25 tid 1 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 28 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+TruSt: read #42 wants #43; feasible: #67
+TruSt: abandoning execution: recorded reads-from is not consistent
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 2 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 3 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 4 tid 1 <- (seq 0 tid 0 type 9) (seq 2 tid 1 type 11)
+w_mo: write seq 5 tid 1 <- (seq 0 tid 0 type 9) (seq 3 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 6 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 7 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 8 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 9 tid 1 <- (seq 7 tid 1 type 11)
+w_mo: write seq 10 tid 1 <- (seq 8 tid 1 type 11)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 11 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 12 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 13 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 14 tid 1 <- (seq 12 tid 1 type 11)
+w_mo: write seq 15 tid 1 <- (seq 13 tid 1 type 11)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 16 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 17 tid 1 <- (seq 0 tid 0 type 9) (seq 4 tid 1 type 11)
+w_mo: write seq 18 tid 1 <- (seq 0 tid 0 type 9) (seq 5 tid 1 type 11)
+w_mo: write seq 19 tid 1 <- (seq 0 tid 0 type 9) (seq 6 tid 1 type 11)
+w_mo: write seq 20 tid 1 <- (seq 9 tid 1 type 11)
+w_mo: write seq 21 tid 1 <- (seq 10 tid 1 type 11)
+w_mo: write seq 22 tid 1 <- (seq 11 tid 1 type 11)
+w_mo: write seq 23 tid 1 <- (seq 14 tid 1 type 11)
+w_mo: write seq 24 tid 1 <- (seq 15 tid 1 type 11)
+w_mo: write seq 25 tid 1 <- (seq 16 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 25 tid 1 <-
+w_mo: write seq 27 tid 1 <- (seq 25 tid 1 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 28 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+TruSt: read #42 wants #43; feasible: #67
+TruSt: abandoning execution: recorded reads-from is not consistent
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 2 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 3 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 4 tid 1 <- (seq 0 tid 0 type 9) (seq 2 tid 1 type 11)
+w_mo: write seq 5 tid 1 <- (seq 0 tid 0 type 9) (seq 3 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 6 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 7 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 8 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 9 tid 1 <- (seq 7 tid 1 type 11)
+w_mo: write seq 10 tid 1 <- (seq 8 tid 1 type 11)
+w_mo: write seq 6 tid 1 <-
+w_mo: write seq 11 tid 1 <- (seq 6 tid 1 type 9)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 12 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 13 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 14 tid 1 <- (seq 12 tid 1 type 11)
+w_mo: write seq 15 tid 1 <- (seq 13 tid 1 type 11)
+w_mo: write seq 11 tid 1 <-
+w_mo: write seq 16 tid 1 <- (seq 11 tid 1 type 9)
+w_mo: write seq 17 tid 1 <- (seq 0 tid 0 type 9) (seq 4 tid 1 type 11)
+w_mo: write seq 18 tid 1 <- (seq 0 tid 0 type 9) (seq 5 tid 1 type 11)
+w_mo: write seq 19 tid 1 <- (seq 0 tid 0 type 9) (seq 6 tid 1 type 11)
+w_mo: write seq 20 tid 1 <- (seq 9 tid 1 type 11)
+w_mo: write seq 21 tid 1 <- (seq 10 tid 1 type 11)
+w_mo: write seq 22 tid 1 <- (seq 11 tid 1 type 11)
+w_mo: write seq 23 tid 1 <- (seq 14 tid 1 type 11)
+w_mo: write seq 24 tid 1 <- (seq 15 tid 1 type 11)
+w_mo: write seq 25 tid 1 <- (seq 16 tid 1 type 11)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 25 tid 1 <-
+w_mo: write seq 27 tid 1 <- (seq 25 tid 1 type 9)
+w_mo: write seq 0 tid 0 <-
+w_mo: write seq 28 tid 1 <- (seq 0 tid 0 type 9)
+w_mo: write seq 0 tid 0 <-
+TruSt: read #42 wants #43; feasible: #68
+TruSt: abandoning execution: recorded reads-from is not consistent
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 1
+Number of buggy executions: 0
+Total executions: 1
+TruSt: complete executions: 0
+TruSt: blocked executions: 1
+TruSt: pruned (inconsistent) executions: 3
+TruSt: buggy executions: 0
+TruSt: time in executions 0.020s of 0.025s

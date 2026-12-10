@@ -1,0 +1,27 @@
+From 1c320bc94248368b504a6bf1da1239e2c6ebade4 Mon Sep 17 00:00:00 2001
+From: Robin Cheng <hpmv@fb.com>
+Date: Mon, 3 Aug 2020 20:31:17 -0700
+Subject: [PATCH] Fix a memory ordering issue in Baton::timedWaitThread.
+
+Summary: The memory ordering when loading the `waiter_` atomic must be at least memory_order_acquire to ensure that anything sequenced after timedWaitThread happens before the corresponding post call. In fact, this is already the memory ordering used in the non-timed version Baton::waitThread.
+
+Differential Revision: D22901656
+
+fbshipit-source-id: 8e8156bdfda02d6b26565b91054ef3cc59a28e8a
+---
+ folly/fibers/Baton-inl.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/folly/fibers/Baton-inl.h b/folly/fibers/Baton-inl.h
+index 7cbcfa6141e..949a64d832f 100644
+--- a/folly/fibers/Baton-inl.h
++++ b/folly/fibers/Baton-inl.h
+@@ -87,7 +87,7 @@ bool Baton::timedWaitThread(
+       if (wait_rv == folly::detail::FutexResult::TIMEDOUT) {
+         return false;
+       }
+-      waiter = waiter_.load(std::memory_order_relaxed);
++      waiter = waiter_.load(std::memory_order_acquire);
+     } while (waiter == THREAD_WAITING);
+   }
+ 

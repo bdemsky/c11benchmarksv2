@@ -1,0 +1,21 @@
+T 20 stage1 182 eligible 104 uncoded []
+SELECTED L1 kvcache-ai/Mooncake
+SELECTED L2 yugabyte/yugabyte-db
+SELECTED M1 gnif/LookingGlass
+SELECTED L3 meta/hhvm
+SELECTED M2 apache/brpc
+SELECTED L4 grpc/grpc
+SELECTED L5 meta/rocksdb
+SELECTED L6 arangodb/arangodb
+SELECTED M3 lightvector/KataGo
+SELECTED L7 catboost/catboost
+SELECTED L8 ClickHouse/ClickHouse
+SELECTED L9 stenzek/duckstation
+SELECTED L10 v8/v8
+SELECTED M4 PCSX2/pcsx2
+SELECTED M5 ztxz16/fastllm
+SELECTED M6 shadps4-emu/shadPS4
+SELECTED M7 jart/blink
+SELECTED M8 halide/Halide
+SELECTED M9 wolfpld/tracy
+SELECTED M10 mavlink/qgroundcontrol

@@ -1,0 +1,25 @@
+diff --git a/CDSPass.cpp b/CDSPass.cpp
+index 4f087ca..264c20a 100644
+--- a/CDSPass.cpp
++++ b/CDSPass.cpp
+@@ -1225,6 +1229,11 @@ static bool invertConstEntryLoop(Loop *L)
+ 	SmallVector<BasicBlock *, 4> Exiting;
+ 	L->getExitingBlocks(Exiting);
+ 	bool onlyHeaderExits = all_of(Exiting, [&](BasicBlock *E) { return E == H; });
++	/* Nor may a header phi feed a header phi (through a latch, or
++	 * itself): that phi takes the previous iteration's header value,
++	 * which the first iteration, skipping the header, does not have.
++	 * Folding it would read the current value instead (`prev = cur;
++	 * cur = ...` exits one iteration early). */
+ 	for (PHINode &P : H->phis())
+ 		for (User *U : P.users()) {
+ 			Instruction *I = dyn_cast<Instruction>(U);
+@@ -1232,6 +1241,8 @@ static bool invertConstEntryLoop(Loop *L)
+ 				return false;
+ 			if (I->getParent() != H && !onlyHeaderExits)
+ 				return false;
++			if (isa<PHINode>(I) && I->getParent() == H)
++				return false;
+ 		}
+ 	ICmpInst *Cmp = cast<ICmpInst>(BI->getCondition());
+ 	ConstantInt *C = cast<ConstantInt>(Crit->getIncomingValueForBlock(Pre));

@@ -1,0 +1,38 @@
+From 10fd5ec8ad4521ab7f283591b72f92a7e88f0385 Mon Sep 17 00:00:00 2001
+From: Matias Garcia <matias.garcia@wazuh.com>
+Date: Thu, 12 Nov 2026 14:35:07 +0000
+Subject: [PATCH] fix(engine): keep the CMSync shutdown flag relaxed
+
+m_shutdownRequested publishes no associated data, so relaxed ordering was
+already correct, and the three checkpoint reads in synchronize() still
+use it. Storing it with release and reading it with acquire in
+isShutdownRequested() only left the file with two conventions. The abort
+classification does not depend on it: a failure caused by the
+orchestrator shutdown is observed through the orchestrator's own
+release/acquire on its shutdown state, which is set after this flag.
+This reverts the memory-order part of "log CMSync space failures caused
+by the shutdown as aborts".
+---
+ src/engine/source/cmsync/src/cmsync.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/engine/source/cmsync/src/cmsync.cpp b/src/engine/source/cmsync/src/cmsync.cpp
+index 297e99dc8c1..ed8af9029bb 100644
+--- a/src/engine/source/cmsync/src/cmsync.cpp
++++ b/src/engine/source/cmsync/src/cmsync.cpp
+@@ -922,13 +922,13 @@ bool CMSync::synchronize()
+ 
+ void CMSync::requestShutdown()
+ {
+-    m_shutdownRequested.store(true, std::memory_order_release);
++    m_shutdownRequested.store(true, std::memory_order_relaxed);
+     LOG_INFO("[{}] Shutdown requested", LOG_MODULE_NAME);
+ }
+ 
+ bool CMSync::isShutdownRequested() const
+ {
+-    return m_shutdownRequested.load(std::memory_order_acquire);
++    return m_shutdownRequested.load(std::memory_order_relaxed);
+ }
+ 
+ void CMSync::updateSpacesStatusSnapshot()

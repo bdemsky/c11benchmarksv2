@@ -1,0 +1,18 @@
+diff --git a/CDSPass.cpp b/CDSPass.cpp
+index 1a7f457..d2514f0 100644
+--- a/CDSPass.cpp
++++ b/CDSPass.cpp
+@@ -1442,8 +1442,11 @@ static bool localStoreHarmless(StoreInst *SI, Loop *L, DominatorTree &DT)
+ 			if (L->contains(S))
+ 				Stores.push_back(S);
+ 		} else if (LoadInst *LD = dyn_cast<LoadInst>(I)) {
+-			if (L->contains(LD))
+-				Loads.push_back(LD);
++			/* read after the loop: the value of a blocked
++			 * iteration could be the one read there */
++			if (!L->contains(LD))
++				return false;
++			Loads.push_back(LD);
+ 		} else if (!I->isLifetimeStartOrEnd() && !isa<DbgInfoIntrinsic>(I)) {
+ 			return false;
+ 		}

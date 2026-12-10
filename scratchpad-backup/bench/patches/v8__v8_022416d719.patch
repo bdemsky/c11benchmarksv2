@@ -1,0 +1,300 @@
+From 022416d71981da357da05dc995950af25b62f67a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Dominik=20Inf=C3=BChr?= <dinfuehr@chromium.org>
+Date: Tue, 26 Nov 2024 11:41:52 +0100
+Subject: [PATCH] [heap] Use relaxed CAS in Scavenger to install forward
+ pointer
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+We were only using acquire/release semantics here for reading the page
+flags of the forwarded object. However, we are guaranteed to never
+read uninitialized memory from the page flags because we manually
+emit a memory fence after page header initialization. Which means
+we were only using acquire/release semantics just to make TSAN happy.
+
+However, we can address the TSAN races also by using
+SynchronizedLoad() on the MemoryChunk. This is the same mechanism we
+already use e.g. in the marking visitor. This allows us to use the
+relaxed memory ordering throughout the scavenger.
+
+Thanks to primarystu@gmail.com for making me aware of this!
+
+Change-Id: Id2eed9f98d5e08b0287ca9721f74113aa18402c8
+Reviewed-on: https://chromium-review.googlesource.com/c/v8/v8/+/6038848
+Reviewed-by: Michael Lippautz <mlippautz@chromium.org>
+Commit-Queue: Dominik Inführ <dinfuehr@chromium.org>
+Cr-Commit-Position: refs/heads/main@{#97404}
+---
+ src/heap/marking-visitor.h     |  2 +-
+ src/heap/scavenger-inl.h       | 49 +++++++++++++++++++++-------------
+ src/heap/scavenger.cc          |  2 +-
+ src/heap/scavenger.h           |  2 +-
+ src/objects/heap-object.h      |  9 +++++++
+ src/objects/objects-inl.h      | 14 ++++++++++
+ src/objects/tagged-field-inl.h | 12 +++++++++
+ src/objects/tagged-field.h     |  2 ++
+ 8 files changed, 70 insertions(+), 22 deletions(-)
+
+diff --git a/src/heap/marking-visitor.h b/src/heap/marking-visitor.h
+index c37a6d00b7fd..5c7b74cb3475 100644
+--- a/src/heap/marking-visitor.h
++++ b/src/heap/marking-visitor.h
+@@ -163,7 +163,7 @@ class MarkingVisitorBase : public ConcurrentHeapVisitor<ConcreteVisitor> {
+     VisitStrongPointerImpl(host, slot);
+   }
+ 
+-  void SynchronizePageAccess(Tagged<HeapObject> heap_object) {
++  void SynchronizePageAccess(Tagged<HeapObject> heap_object) const {
+ #ifdef THREAD_SANITIZER
+     // This is needed because TSAN does not process the memory fence
+     // emitted after page initialization.
+diff --git a/src/heap/scavenger-inl.h b/src/heap/scavenger-inl.h
+index 299f7cbece0c..cdfbaf89cbfc 100644
+--- a/src/heap/scavenger-inl.h
++++ b/src/heap/scavenger-inl.h
+@@ -80,7 +80,7 @@ size_t Scavenger::PromotionList::Size() const {
+          large_object_promotion_list_.Size();
+ }
+ 
+-void Scavenger::PageMemoryFence(Tagged<MaybeObject> object) {
++void Scavenger::SynchronizePageAccess(Tagged<MaybeObject> object) const {
+ #ifdef THREAD_SANITIZER
+   // Perform a dummy acquire load to tell TSAN that there is no data race
+   // with  page initialization.
+@@ -94,18 +94,24 @@ void Scavenger::PageMemoryFence(Tagged<MaybeObject> object) {
+ bool Scavenger::MigrateObject(Tagged<Map> map, Tagged<HeapObject> source,
+                               Tagged<HeapObject> target, int size,
+                               PromotionHeapChoice promotion_heap_choice) {
+-  // Copy the content of source to target.
+-  target->set_map_word(map, kRelaxedStore);
+-  heap()->CopyBlock(target.address() + kTaggedSize,
+-                    source.address() + kTaggedSize, size - kTaggedSize);
+-
+-  // This release CAS is paired with the load acquire in ScavengeObject.
+-  if (!source->release_compare_and_swap_map_word_forwarded(
++  // This CAS can be relaxed because we do not access the object body if the
++  // object was already copied by another thread. We only access the page header
++  // of such objects and this is safe because of the memory fence after page
++  // header initialization.
++  if (!source->relaxed_compare_and_swap_map_word_forwarded(
+           MapWord::FromMap(map), target)) {
+     // Other task migrated the object.
+     return false;
+   }
+ 
++  // Copy the content of source to target. Note that we do this on purpose
++  // *after* the CAS. This avoids copying of the object in the (unlikely)
++  // failure case. It also helps us to ensure that we do not rely on non-relaxed
++  // memory ordering for the CAS above.
++  target->set_map_word(map, kRelaxedStore);
++  heap()->CopyBlock(target.address() + kTaggedSize,
++                    source.address() + kTaggedSize, size - kTaggedSize);
++
+   if (V8_UNLIKELY(is_logging_)) {
+     heap()->OnMoveEvent(source, target, size);
+   }
+@@ -139,8 +145,9 @@ CopyAndForwardResult Scavenger::SemiSpaceCopyObject(
+         MigrateObject(map, object, target, object_size, kPromoteIntoLocalHeap);
+     if (!self_success) {
+       allocator_.FreeLast(NEW_SPACE, target, object_size);
+-      MapWord map_word = object->map_word(kAcquireLoad);
++      MapWord map_word = object->map_word(kRelaxedLoad);
+       UpdateHeapObjectReferenceSlot(slot, map_word.ToForwardingAddress(object));
++      SynchronizePageAccess(*slot);
+       DCHECK(!Heap::InFromPage(*slot));
+       return Heap::InToPage(*slot)
+                  ? CopyAndForwardResult::SUCCESS_YOUNG_GENERATION
+@@ -183,8 +190,9 @@ CopyAndForwardResult Scavenger::PromoteObject(Tagged<Map> map,
+                               : SHARED_SPACE,
+                           target, object_size);
+ 
+-      MapWord map_word = object->map_word(kAcquireLoad);
++      MapWord map_word = object->map_word(kRelaxedLoad);
+       UpdateHeapObjectReferenceSlot(slot, map_word.ToForwardingAddress(object));
++      SynchronizePageAccess(*slot);
+       DCHECK(!Heap::InFromPage(*slot));
+       return Heap::InToPage(*slot)
+                  ? CopyAndForwardResult::SUCCESS_YOUNG_GENERATION
+@@ -215,7 +223,7 @@ bool Scavenger::HandleLargeObject(Tagged<Map> map, Tagged<HeapObject> object,
+   if (NEW_LO_SPACE ==
+       MutablePageMetadata::FromHeapObject(object)->owner_identity()) {
+     DCHECK(MemoryChunk::FromHeapObject(object)->InNewLargeObjectSpace());
+-    if (object->release_compare_and_swap_map_word_forwarded(
++    if (object->relaxed_compare_and_swap_map_word_forwarded(
+             MapWord::FromMap(map), object)) {
+       local_surviving_new_large_objects_.insert({object, map});
+       promoted_size_ += object_size;
+@@ -317,23 +325,24 @@ SlotCallbackResult Scavenger::EvacuateShortcutCandidate(
+     UpdateHeapObjectReferenceSlot(slot, first);
+ 
+     if (!HeapLayout::InYoungGeneration(first)) {
+-      object->set_map_word_forwarded(first, kReleaseStore);
++      object->set_map_word_forwarded(first, kRelaxedStore);
+       return REMOVE_SLOT;
+     }
+ 
+-    MapWord first_word = first->map_word(kAcquireLoad);
++    MapWord first_word = first->map_word(kRelaxedLoad);
+     if (first_word.IsForwardingAddress()) {
+       Tagged<HeapObject> target = first_word.ToForwardingAddress(first);
+ 
+       UpdateHeapObjectReferenceSlot(slot, target);
+-      object->set_map_word_forwarded(target, kReleaseStore);
++      SynchronizePageAccess(target);
++      object->set_map_word_forwarded(target, kRelaxedStore);
+       return HeapLayout::InYoungGeneration(target) ? KEEP_SLOT : REMOVE_SLOT;
+     }
+     Tagged<Map> first_map = first_word.ToMap();
+     SlotCallbackResult result = EvacuateObjectDefault(
+         first_map, slot, first, first->SizeFromMap(first_map),
+         Map::ObjectFieldsFrom(first_map->visitor_id()));
+-    object->set_map_word_forwarded(slot.ToHeapObject(), kReleaseStore);
++    object->set_map_word_forwarded(slot.ToHeapObject(), kRelaxedStore);
+     return result;
+   }
+   DCHECK_EQ(ObjectFields::kMaybePointers,
+@@ -401,16 +410,18 @@ SlotCallbackResult Scavenger::ScavengeObject(THeapObjectSlot p,
+                 "Only FullHeapObjectSlot and HeapObjectSlot are expected here");
+   DCHECK(Heap::InFromPage(object));
+ 
+-  // Synchronized load that consumes the publishing CAS of MigrateObject. We
+-  // need memory ordering in order to read the page header of the forwarded
+-  // object (using Heap::InYoungGeneration).
+-  MapWord first_word = object->map_word(kAcquireLoad);
++  // Check whether object was already successfully forwarded by the CAS in
++  // MigrateObject. No memory ordering required because we only access the page
++  // header of a relocated object. Page header initialization uses a memory
++  // fence.
++  MapWord first_word = object->map_word(kRelaxedLoad);
+ 
+   // If the first word is a forwarding address, the object has already been
+   // copied.
+   if (first_word.IsForwardingAddress()) {
+     Tagged<HeapObject> dest = first_word.ToForwardingAddress(object);
+     UpdateHeapObjectReferenceSlot(p, dest);
++    SynchronizePageAccess(dest);
+     DCHECK_IMPLIES(HeapLayout::InYoungGeneration(dest),
+                    Heap::InToPage(dest) || Heap::IsLargeObject(dest));
+ 
+diff --git a/src/heap/scavenger.cc b/src/heap/scavenger.cc
+index c69342074f4f..1f6eeefac6ad 100644
+--- a/src/heap/scavenger.cc
++++ b/src/heap/scavenger.cc
+@@ -153,7 +153,7 @@ class IterateAndScavengePromotedObjectsVisitor final
+         std::is_same<THeapObjectSlot, FullHeapObjectSlot>::value ||
+             std::is_same<THeapObjectSlot, HeapObjectSlot>::value,
+         "Only FullHeapObjectSlot and HeapObjectSlot are expected here");
+-    scavenger_->PageMemoryFence(target);
++    scavenger_->SynchronizePageAccess(target);
+ 
+     if (Heap::InFromPage(target)) {
+       SlotCallbackResult result = scavenger_->ScavengeObject(slot, target);
+diff --git a/src/heap/scavenger.h b/src/heap/scavenger.h
+index d0d04b6b50ac..4232f45815c2 100644
+--- a/src/heap/scavenger.h
++++ b/src/heap/scavenger.h
+@@ -120,7 +120,7 @@ class Scavenger {
+ 
+   inline Heap* heap() { return heap_; }
+ 
+-  inline void PageMemoryFence(Tagged<MaybeObject> object);
++  inline void SynchronizePageAccess(Tagged<MaybeObject> object) const;
+ 
+   void AddPageToSweeperIfNecessary(MutablePageMetadata* page);
+ 
+diff --git a/src/objects/heap-object.h b/src/objects/heap-object.h
+index 5348e8b086e0..52a66998a126 100644
+--- a/src/objects/heap-object.h
++++ b/src/objects/heap-object.h
+@@ -68,6 +68,10 @@ V8_OBJECT class HeapObjectLayout {
+   inline void set_map_word_forwarded(Tagged<HeapObject> target_object,
+                                      ReleaseStoreTag);
+ 
++  // Set the map word using relaxed store.
++  inline void set_map_word_forwarded(Tagged<HeapObject> target_object,
++                                     RelaxedStoreTag);
++
+   // Returns the tagged pointer to this HeapObject.
+   // TODO(leszeks): Consider bottlenecking this through Tagged<>.
+   inline Address ptr() const { return address() + kHeapObjectTag; }
+@@ -183,6 +187,11 @@ class HeapObject : public TaggedImpl<HeapObjectReferenceType::STRONG, Address> {
+   inline bool release_compare_and_swap_map_word_forwarded(
+       MapWord old_map_word, Tagged<HeapObject> new_target_object);
+ 
++  // Compare-and-swaps map word using relaxed store, returns true if the map
++  // word was actually swapped.
++  inline bool relaxed_compare_and_swap_map_word_forwarded(
++      MapWord old_map_word, Tagged<HeapObject> new_target_object);
++
+   // Initialize the map immediately after the object is allocated.
+   // Do not use this outside Heap.
+   template <typename IsolateT>
+diff --git a/src/objects/objects-inl.h b/src/objects/objects-inl.h
+index 4302185b8a51..ab46d4aa45af 100644
+--- a/src/objects/objects-inl.h
++++ b/src/objects/objects-inl.h
+@@ -1497,6 +1497,12 @@ void HeapObjectLayout::set_map_word_forwarded(Tagged<HeapObject> target_object,
+   Tagged<HeapObject>(this)->set_map_word_forwarded(target_object, tag);
+ }
+ 
++void HeapObjectLayout::set_map_word_forwarded(Tagged<HeapObject> target_object,
++                                              RelaxedStoreTag tag) {
++  // TODO(leszeks): Support MapWord members and access via that instead.
++  Tagged<HeapObject>(this)->set_map_word_forwarded(target_object, tag);
++}
++
+ void HeapObject::set_map_word_forwarded(Tagged<HeapObject> target_object,
+                                         ReleaseStoreTag) {
+   MapField::Release_Store_Map_Word(
+@@ -1511,6 +1517,14 @@ bool HeapObject::release_compare_and_swap_map_word_forwarded(
+   return result == static_cast<Tagged_t>(old_map_word.ptr());
+ }
+ 
++bool HeapObject::relaxed_compare_and_swap_map_word_forwarded(
++    MapWord old_map_word, Tagged<HeapObject> new_target_object) {
++  Tagged_t result = MapField::Relaxed_CompareAndSwap(
++      *this, old_map_word,
++      MapWord::FromForwardingAddress(*this, new_target_object));
++  return result == static_cast<Tagged_t>(old_map_word.ptr());
++}
++
+ int HeapObjectLayout::Size() const { return Tagged<HeapObject>(this)->Size(); }
+ 
+ // TODO(v8:11880): consider dropping parameterless version.
+diff --git a/src/objects/tagged-field-inl.h b/src/objects/tagged-field-inl.h
+index c768a8ca2617..e8bb316d273e 100644
+--- a/src/objects/tagged-field-inl.h
++++ b/src/objects/tagged-field-inl.h
+@@ -372,6 +372,18 @@ TaggedField<T, kFieldOffset, CompressionScheme>::Release_CompareAndSwap(
+   return result;
+ }
+ 
++// static
++template <typename T, int kFieldOffset, typename CompressionScheme>
++Tagged_t
++TaggedField<T, kFieldOffset, CompressionScheme>::Relaxed_CompareAndSwap(
++    Tagged<HeapObject> host, PtrType old, PtrType value) {
++  Tagged_t old_value = full_to_tagged(old.ptr());
++  Tagged_t new_value = full_to_tagged(value.ptr());
++  Tagged_t result = AsAtomicTagged::Relaxed_CompareAndSwap(
++      location(host), old_value, new_value);
++  return result;
++}
++
+ // static
+ template <typename T, int kFieldOffset, typename CompressionScheme>
+ typename TaggedField<T, kFieldOffset, CompressionScheme>::PtrType
+diff --git a/src/objects/tagged-field.h b/src/objects/tagged-field.h
+index 7310ee130fc4..0d0654b8467d 100644
+--- a/src/objects/tagged-field.h
++++ b/src/objects/tagged-field.h
+@@ -236,6 +236,8 @@ class TaggedField : public AllStatic {
+ 
+   static inline Tagged_t Release_CompareAndSwap(Tagged<HeapObject> host,
+                                                 PtrType old, PtrType value);
++  static inline Tagged_t Relaxed_CompareAndSwap(Tagged<HeapObject> host,
++                                                PtrType old, PtrType value);
+   static inline PtrType SeqCst_CompareAndSwap(Tagged<HeapObject> host,
+                                               int offset, PtrType old,
+                                               PtrType value);

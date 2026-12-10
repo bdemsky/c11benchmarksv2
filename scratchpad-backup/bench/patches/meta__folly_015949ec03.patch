@@ -1,0 +1,39 @@
+From 015949ec03036826bf2a0c0e988516cb523979d4 Mon Sep 17 00:00:00 2001
+From: Robin Cheng <hpmv@fb.com>
+Date: Thu, 6 Aug 2020 14:51:10 -0700
+Subject: [PATCH] Fix an atomic memory ordering issue in SIMD version of the
+ ConcurrentHashMap.
+
+Summary: The find path reads a node that the insert path writes; they need to have acquire/release semantics due to the node being allocated on the fly.
+
+Reviewed By: yfeldblum, magedm
+
+Differential Revision: D22937394
+
+fbshipit-source-id: c1497ed1764cd43e396bc520e9b716cdfe29e5ca
+---
+ folly/concurrency/detail/ConcurrentHashMap-detail.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/folly/concurrency/detail/ConcurrentHashMap-detail.h b/folly/concurrency/detail/ConcurrentHashMap-detail.h
+index edf3fdf1274..5259537e305 100644
+--- a/folly/concurrency/detail/ConcurrentHashMap-detail.h
++++ b/folly/concurrency/detail/ConcurrentHashMap-detail.h
+@@ -865,7 +865,7 @@ class alignas(64) SIMDTable {
+       FOLLY_SAFE_DCHECK(
+           index < kCapacity && (tag == 0x0 || (tag >= 0x80 && tag <= 0xff)),
+           "");
+-      item(index).store(node, std::memory_order_relaxed);
++      item(index).store(node, std::memory_order_release);
+       setTag(index, tag);
+     }
+ 
+@@ -1441,7 +1441,7 @@ class alignas(64) SIMDTable {
+       auto hits = chunk->tagMatchIter(hp.second);
+       while (hits.hasNext()) {
+         tag_idx = hits.next();
+-        Node* node = chunk->item(tag_idx).load(std::memory_order_relaxed);
++        Node* node = chunk->item(tag_idx).load(std::memory_order_acquire);
+         if (LIKELY(node && KeyEqual()(k, node->getItem().first))) {
+           chunk_idx = (chunk_idx & (ccount - 1));
+           return node;

@@ -1,0 +1,22 @@
+From e6c8b737dc72e694395945a0da82a6ffa92a811b Mon Sep 17 00:00:00 2001
+From: David Wu <lightvector@gmail.com>
+Date: Tue, 8 Jun 2021 01:16:40 +0000
+Subject: [PATCH] Fix bad memory order
+
+---
+ cpp/search/search.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cpp/search/search.cpp b/cpp/search/search.cpp
+index 6924b1fae2..b3a870b76b 100644
+--- a/cpp/search/search.cpp
++++ b/cpp/search/search.cpp
+@@ -1774,7 +1774,7 @@ struct PolicySortEntry {
+ //Finds the top n moves, or fewer if there are fewer than that many total legal moves.
+ //Returns the number of legal moves found
+ int Search::findTopNPolicy(const SearchNode* node, int n, PolicySortEntry* sortedPolicyBuf) const {
+-  const std::shared_ptr<NNOutput>* nnOutput = node->nnOutput.load(std::memory_order_release);
++  const std::shared_ptr<NNOutput>* nnOutput = node->nnOutput.load(std::memory_order_acquire);
+   if(nnOutput == NULL)
+     return 0;
+   const float* policyProbs = (*nnOutput)->policyProbs;

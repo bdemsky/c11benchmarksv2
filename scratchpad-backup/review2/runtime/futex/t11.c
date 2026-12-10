@@ -1,0 +1,9 @@
+// lost wakeup: waker changes the word but never wakes
+#include <pthread.h>
+#include <stdatomic.h>
+#include <linux/futex.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+atomic_uint w;
+void *t(void *a){ syscall(SYS_futex,&w,FUTEX_WAIT_PRIVATE,0,0,0,0); return 0; }
+int main(){ pthread_t a; pthread_create(&a,0,t,0); atomic_store(&w,1); pthread_join(a,0); return 0; }

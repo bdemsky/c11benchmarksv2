@@ -1,0 +1,34 @@
+From e13f34c9d05fa65e50a3588663b6ef16f0acf556 Mon Sep 17 00:00:00 2001
+From: gitamohr <gitamohr@users.noreply.github.com>
+Date: Mon, 23 Feb 2026 18:41:37 -0800
+Subject: [PATCH] sdf: Read and write _deadThreshold with relaxed memory order.
+  Race conditions are fine here since this is just to ensure we clean up from
+ time-to-time.  It's just atomic to avoid a data race.
+
+(Internal change: 2397151)
+---
+ pxr/usd/sdf/identity.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pxr/usd/sdf/identity.cpp b/pxr/usd/sdf/identity.cpp
+index 9fc77a1557f..fb4939e9f47 100644
+--- a/pxr/usd/sdf/identity.cpp
++++ b/pxr/usd/sdf/identity.cpp
+@@ -69,7 +69,7 @@ class Sdf_IdRegistryImpl
+         // since we're just trying to make sure we clean up occasionally without
+         // constantly thrashing.
+         int64_t newDeadCount = ++_deadCount;
+-        if (newDeadCount >= _deadThreshold &&
++        if (newDeadCount >= _deadThreshold.load(std::memory_order_relaxed) &&
+             _deadCount.compare_exchange_strong(newDeadCount, 0)) {
+             TfSpinMutex::ScopedLock lock(_idsMutex);
+             for (auto iter = _ids.begin(); iter != _ids.end();) {
+@@ -130,7 +130,7 @@ class Sdf_IdRegistryImpl
+             (static_cast<int64_t>(_ids.size()) / (8 * _MinDeadThreshold) + 1) *
+             _MinDeadThreshold;
+         if (newThreshold != curThreshold) {
+-            _deadThreshold = newThreshold;
++            _deadThreshold.store(newThreshold, std::memory_order_relaxed);
+         }
+     }
+     

@@ -1,0 +1,523 @@
+/* Synchronization that bypasses pthreads: raw futex syscalls, POSIX
+ * semaphores, and the glibc pthread functions that take a pthread_t.
+ *
+ * Futexes.  Qt (QMutex, QWaitCondition, QSemaphore), GLib (GMutex, GCond)
+ * and libstdc++ (atomic<T>::wait, counting_semaphore) call
+ * syscall(SYS_futex, ...) through libc's syscall() wrapper.  Under the model
+ * only one thread runs at a time, so a real FUTEX_WAIT would block the
+ * process.  Each futex word gets a model mutex and condition variable: a
+ * waiter takes the mutex, re-checks the word, and waits on the condition;
+ * a waker takes the mutex and notifies.  Since the waker takes the mutex,
+ * a wake cannot fall between the waiter's check and its wait.  The accesses
+ * to the word itself are made by uninstrumented library code; the mutex
+ * gives the wake-to-wait happens-before edge.
+ *
+ * Semaphores are a counter guarded by the same kind of mutex/condition pair.
+ *
+ * pthread_t.  The model hands out its own small thread numbers as pthread_t
+ * values (pthread_create, pthread_self).  glibc functions that dereference
+ * a pthread_t (affinity, names, scheduling, signals) would crash on them,
+ * so they are wrapped to translate a model number to the real thread that
+ * runs that model thread.
+ */
+#include <dlfcn.h>
+#include <errno.h>
+#include <limits.h>
+#include <linux/futex.h>
+#include <pthread.h>
+#include <sched.h>
+#include <semaphore.h>
+#include <signal.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <string.h>
+#include <sys/syscall.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "common.h"
+#include "model.h"
+#include "execution.h"
+#include "threads-model.h"
+#include "mymemory.h"
+#include "trust.h"
+#include "datarace.h"
+#include "cmodelint.h"
+
+/* ------------------------------------------------------------------ */
+/* Per-address model mutex + condition variable                         */
+/* ------------------------------------------------------------------ */
+
+struct waitq {
+	uintptr_t addr;
+	pthread_mutex_t m;
+	pthread_cond_t c;
+	int waiters;
+	struct waitq *next;
+};
+
+#define WQ_BUCKETS 1024
+/* Every execution runs in a fresh child forked from the snapshot, so this
+ * table (in model memory) starts empty in each execution as long as it is
+ * first used after the snapshot. */
+static struct waitq *wq_table[WQ_BUCKETS];
+
+static struct waitq *wq_get(uintptr_t addr)
+{
+	size_t b = (addr >> 2) % WQ_BUCKETS;
+	for (struct waitq *q = wq_table[b];q;q = q->next)
+		if (q->addr == addr)
+			return q;
+	struct waitq *q = (struct waitq *)model_calloc(1, sizeof(*q));
+	q->addr = addr;
+	pthread_mutex_init(&q->m, NULL);
+	pthread_cond_init(&q->c, NULL);
+	q->next = wq_table[b];
+	wq_table[b] = q;
+	return q;
+}
+
+/* deadline: CLOCK_MONOTONIC nanoseconds, or 0 for none */
+static int wq_wait(struct waitq *q, uint64_t deadline)
+{
+	int r = 0;
+	q->waiters++;
+	if (deadline) {
+		struct timespec ts = { (time_t)(deadline / 1000000000), (long)(deadline % 1000000000) };
+		r = pthread_cond_clockwait(&q->c, &q->m, CLOCK_MONOTONIC, &ts);
+	} else {
+		pthread_cond_wait(&q->c, &q->m);
+	}
+	q->waiters--;
+	return r;
+}
+
+static uint64_t now_ns(clockid_t clk)
+{
+	struct timespec t;
+	clock_gettime(clk, &t);
+	return (uint64_t)t.tv_sec * 1000000000 + t.tv_nsec;
+}
+
+static uint64_t ts_ns(const struct timespec *t)
+{
+	return (uint64_t)t->tv_sec * 1000000000 + t->tv_nsec;
+}
+
+/* ------------------------------------------------------------------ */
+/* syscall(SYS_futex, ...)                                              */
+/* ------------------------------------------------------------------ */
+
+typedef long (*syscall_fn)(long, ...);
+static syscall_fn real_syscall_p;
+
+static long real_syscall6(long n, long a, long b, long c, long d, long e, long f)
+{
+	if (!real_syscall_p)
+		real_syscall_p = (syscall_fn)dlsym(RTLD_NEXT, "syscall");
+	return real_syscall_p(n, a, b, c, d, e, f);
+}
+
+static long futex_ret(long r)
+{
+	if (r < 0) {
+		errno = (int)-r;
+		return -1;
+	}
+	return r;
+}
+
+static long wake(uintptr_t addr, long n)
+{
+	struct waitq *q = wq_get(addr);
+	pthread_mutex_lock(&q->m);
+	long woken = 0;
+	if (n >= q->waiters) {
+		woken = q->waiters;
+		if (woken)
+			pthread_cond_broadcast(&q->c);
+	} else {
+		for (;woken < n;woken++)
+			pthread_cond_signal(&q->c);
+	}
+	pthread_mutex_unlock(&q->m);
+	return woken;
+}
+
+static int wakeop_apply(uint32_t *uaddr2, uint32_t encoded)
+{
+	uint32_t op = (encoded >> 28) & 7, cmp = (encoded >> 24) & 15;
+	uint32_t oparg = (encoded >> 12) & 0xfff, cmparg = encoded & 0xfff;
+	if ((encoded >> 28) & 8)	/* FUTEX_OP_OPARG_SHIFT */
+		oparg = 1u << (oparg & 31);
+	uint32_t old = *uaddr2, nv = old;
+	switch (op) {
+	case FUTEX_OP_SET: nv = oparg; break;
+	case FUTEX_OP_ADD: nv = old + oparg; break;
+	case FUTEX_OP_OR: nv = old | oparg; break;
+	case FUTEX_OP_ANDN: nv = old & ~oparg; break;
+	case FUTEX_OP_XOR: nv = old ^ oparg; break;
+	}
+	*uaddr2 = nv;
+	switch (cmp) {
+	case FUTEX_OP_CMP_EQ: return old == cmparg;
+	case FUTEX_OP_CMP_NE: return old != cmparg;
+	case FUTEX_OP_CMP_LT: return (int32_t)old < (int32_t)cmparg;
+	case FUTEX_OP_CMP_LE: return (int32_t)old <= (int32_t)cmparg;
+	case FUTEX_OP_CMP_GT: return (int32_t)old > (int32_t)cmparg;
+	case FUTEX_OP_CMP_GE: return (int32_t)old >= (int32_t)cmparg;
+	}
+	return 0;
+}
+
+/* TruSt mode (-g): futexes and semaphores are encoded with model atomics on
+ * the program's own word, as GenMC does, so that every value the program
+ * sees is an event in the execution graph and replays agree with it:
+ *  - FUTEX_WAIT reads the word (acquire); a different value returns EAGAIN,
+ *    the same value blocks the thread (assume) until a later store revisits
+ *    the read, or times out if the call has a timeout (the read's
+ *    reads-from choice explores both);
+ *  - wakes do nothing: the waker's own store to the word is what revisits a
+ *    blocked waiter.
+ * Memory order indices: 2 acquire, 3 release, 4 acq_rel. */
+#define T_ACQ 2
+#define T_REL 3
+#define T_ACQREL 4
+
+static long trust_futex(uint32_t *uaddr, int cmd, uint32_t val, const struct timespec *timeout)
+{
+	switch (cmd) {
+	case FUTEX_WAIT:
+	case FUTEX_WAIT_BITSET:
+		if (cds_atomic_load32(uaddr, T_ACQ, "futex wait") != val)
+			return futex_ret(-EAGAIN);
+		if (timeout)
+			return futex_ret(-ETIMEDOUT);
+		cds_assume(0, "futex wait (blocked)");
+		return 0;
+	case FUTEX_WAKE:
+	case FUTEX_WAKE_BITSET:
+	case FUTEX_WAKE_OP:
+	case FUTEX_REQUEUE:
+	case FUTEX_CMP_REQUEUE:
+		return 0;
+	default:
+		model_print("C11Tester: unsupported futex operation %d\n", cmd);
+		return futex_ret(-ENOSYS);
+	}
+}
+
+static long model_futex(uint32_t *uaddr, int op, uint32_t val,
+		const struct timespec *timeout, uint32_t *uaddr2, uint32_t val3)
+{
+	int cmd = op & FUTEX_CMD_MASK;
+	if (trust)
+		return trust_futex(uaddr, cmd, val, timeout);
+	switch (cmd) {
+	case FUTEX_WAIT:
+	case FUTEX_WAIT_BITSET: {
+		uint64_t deadline = 0;
+		if (timeout) {
+			if (cmd == FUTEX_WAIT)		/* relative, monotonic */
+				deadline = now_ns(CLOCK_MONOTONIC) + ts_ns(timeout);
+			else if (op & FUTEX_CLOCK_REALTIME) {
+				int64_t d = (int64_t)ts_ns(timeout) - (int64_t)now_ns(CLOCK_REALTIME);
+				deadline = now_ns(CLOCK_MONOTONIC) + (d > 0 ? d : 0);
+			} else
+				deadline = ts_ns(timeout);
+			if (deadline == 0)
+				deadline = 1;
+		}
+		struct waitq *q = wq_get((uintptr_t)uaddr);
+		pthread_mutex_lock(&q->m);
+		if (__atomic_load_n(uaddr, __ATOMIC_SEQ_CST) != val) {
+			pthread_mutex_unlock(&q->m);
+			return futex_ret(-EAGAIN);
+		}
+		int r = wq_wait(q, deadline);
+		pthread_mutex_unlock(&q->m);
+		return futex_ret(r == ETIMEDOUT ? -ETIMEDOUT : 0);
+	}
+	case FUTEX_WAKE:
+	case FUTEX_WAKE_BITSET:
+		return wake((uintptr_t)uaddr, val > INT_MAX ? INT_MAX : val);
+	case FUTEX_WAKE_OP: {
+		long n2 = (long)(uintptr_t)timeout;	/* val2 is passed in the timeout slot */
+		int hit = wakeop_apply(uaddr2, val3);
+		long w = wake((uintptr_t)uaddr, val);
+		if (hit)
+			w += wake((uintptr_t)uaddr2, n2);
+		return w;
+	}
+	case FUTEX_REQUEUE:
+	case FUTEX_CMP_REQUEUE:
+		/* requeueing is an optimization of waking all: waiters re-check */
+		if (cmd == FUTEX_CMP_REQUEUE && __atomic_load_n(uaddr, __ATOMIC_SEQ_CST) != val3)
+			return futex_ret(-EAGAIN);
+		return wake((uintptr_t)uaddr, INT_MAX);
+	default:
+		model_print("C11Tester: unsupported futex operation %d\n", cmd);
+		return futex_ret(-ENOSYS);
+	}
+}
+
+extern "C" long syscall(long number, ...)
+{
+	va_list ap;
+	va_start(ap, number);
+	long a = va_arg(ap, long), b = va_arg(ap, long), c = va_arg(ap, long);
+	long d = va_arg(ap, long), e = va_arg(ap, long), f = va_arg(ap, long);
+	va_end(ap);
+	if (number == SYS_futex && model && !GET_MODEL_FLAG && thread_current() != NULL)
+		return model_futex((uint32_t *)a, (int)b, (uint32_t)c,
+			(const struct timespec *)d, (uint32_t *)e, (uint32_t)f);
+	return real_syscall6(number, a, b, c, d, e, f);
+}
+
+/* ------------------------------------------------------------------ */
+/* POSIX semaphores                                                     */
+/* ------------------------------------------------------------------ */
+
+/* The count lives in the sem_t; the queue is found by the sem_t's
+ * address. */
+static uint32_t *sem_count(sem_t *s)
+{
+	return (uint32_t *)s;
+}
+
+int sem_init(sem_t *s, int pshared, unsigned int value)
+{
+	createModelIfNotExist();
+	memset(s, 0, sizeof(*s));
+	*sem_count(s) = value;
+	/* -g: the next atomic access takes the current value as the initial
+	 * store (as for mutex words) */
+	if (trust)
+		resetShadow(s, sizeof(uint32_t));
+	return 0;
+}
+
+/* -g: sem_wait is an acquire read and a CAS that decrements a positive
+ * count; a zero count blocks (assume), or fails for trywait and timed
+ * waits; sem_post is a release increment. */
+static int trust_sem_wait(sem_t *s, bool may_fail, int err)
+{
+	uint32_t v = cds_atomic_load32(sem_count(s), T_ACQ, "sem_wait");
+	if (v != 0 && cds_atomic_compare_exchange32_v1(sem_count(s), v, v - 1, T_ACQREL, T_ACQ, "sem_wait") == v)
+		return 0;
+	if (may_fail) {
+		errno = err;
+		return -1;
+	}
+	cds_assume(0, "sem_wait (blocked)");
+	return 0;
+}
+
+int sem_destroy(sem_t *s)
+{
+	return 0;
+}
+
+static int sem_wait_until(sem_t *s, uint64_t deadline, bool try_only)
+{
+	if (trust)
+		return trust_sem_wait(s, try_only || deadline != 0, try_only ? EAGAIN : ETIMEDOUT);
+	struct waitq *q = wq_get((uintptr_t)s);
+	pthread_mutex_lock(&q->m);
+	while (*sem_count(s) == 0) {
+		if (try_only) {
+			pthread_mutex_unlock(&q->m);
+			errno = EAGAIN;
+			return -1;
+		}
+		if (wq_wait(q, deadline) == ETIMEDOUT && *sem_count(s) == 0) {
+			pthread_mutex_unlock(&q->m);
+			errno = ETIMEDOUT;
+			return -1;
+		}
+	}
+	(*sem_count(s))--;
+	pthread_mutex_unlock(&q->m);
+	return 0;
+}
+
+int sem_wait(sem_t *s)
+{
+	return sem_wait_until(s, 0, false);
+}
+
+int sem_trywait(sem_t *s)
+{
+	return sem_wait_until(s, 0, true);
+}
+
+int sem_timedwait(sem_t *s, const struct timespec *abstime)
+{
+	int64_t d = (int64_t)ts_ns(abstime) - (int64_t)now_ns(CLOCK_REALTIME);
+	uint64_t deadline = now_ns(CLOCK_MONOTONIC) + (d > 0 ? d : 0);
+	return sem_wait_until(s, deadline ? deadline : 1, false);
+}
+
+int sem_clockwait(sem_t *s, clockid_t clk, const struct timespec *abstime)
+{
+	uint64_t deadline;
+	if (clk == CLOCK_MONOTONIC)
+		deadline = ts_ns(abstime);
+	else {
+		int64_t d = (int64_t)ts_ns(abstime) - (int64_t)now_ns(clk);
+		deadline = now_ns(CLOCK_MONOTONIC) + (d > 0 ? d : 0);
+	}
+	return sem_wait_until(s, deadline ? deadline : 1, false);
+}
+
+int sem_post(sem_t *s)
+{
+	createModelIfNotExist();
+	if (trust) {
+		cds_atomic_fetch_add32(sem_count(s), 1, T_REL, "sem_post");
+		return 0;
+	}
+	struct waitq *q = wq_get((uintptr_t)s);
+	pthread_mutex_lock(&q->m);
+	(*sem_count(s))++;
+	if (q->waiters)
+		pthread_cond_signal(&q->c);
+	pthread_mutex_unlock(&q->m);
+	return 0;
+}
+
+int sem_getvalue(sem_t *s, int *sval)
+{
+	if (trust) {
+		*sval = (int)cds_atomic_load32(sem_count(s), T_ACQ, "sem_getvalue");
+		return 0;
+	}
+	*sval = (int)*sem_count(s);
+	return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* pthread_t translation                                                */
+/* ------------------------------------------------------------------ */
+
+static pthread_t main_real_thread;
+
+static void *real_fn(const char *name)
+{
+	return dlsym(RTLD_NEXT, name);
+}
+
+/* Called when the model is created, on the program's initial thread. */
+void record_main_real_thread()
+{
+	pthread_t (*self)(void) = (pthread_t (*)(void))real_fn("pthread_self");
+	main_real_thread = self();
+}
+
+/* A model thread number to the real thread running it; anything that is
+ * not a model number (a real handle from before the model, or from
+ * uninstrumented code) is passed through. */
+static pthread_t real_thread(pthread_t t)
+{
+	if (!model || t > 0xffff)
+		return t;
+	Thread *th = model->get_execution()->get_pthread(t);
+	if (th == NULL)
+		return t;
+	if (th == thread_current()) {
+		pthread_t (*self)(void) = (pthread_t (*)(void))real_fn("pthread_self");
+		return self();
+	}
+	if (th->thread)
+		return th->thread;
+	return main_real_thread;
+}
+
+#define WRAP(ret, name, params, args)					\
+	extern "C" ret name params {					\
+		static ret (*real) params;				\
+		if (!real)						\
+			real = (ret (*) params)real_fn(#name);		\
+		return real args;					\
+	}
+
+WRAP(int, pthread_getaffinity_np, (pthread_t t, size_t n, cpu_set_t *s), (real_thread(t), n, s))
+WRAP(int, pthread_setaffinity_np, (pthread_t t, size_t n, const cpu_set_t *s), (real_thread(t), n, s))
+WRAP(int, pthread_getname_np, (pthread_t t, char *buf, size_t n), (real_thread(t), buf, n))
+WRAP(int, pthread_getschedparam, (pthread_t t, int *pol, struct sched_param *p), (real_thread(t), pol, p))
+WRAP(int, pthread_setschedparam, (pthread_t t, int pol, const struct sched_param *p), (real_thread(t), pol, p))
+WRAP(int, pthread_setschedprio, (pthread_t t, int prio), (real_thread(t), prio))
+WRAP(int, pthread_getcpuclockid, (pthread_t t, clockid_t *c), (real_thread(t), c))
+WRAP(int, pthread_kill, (pthread_t t, int sig), (real_thread(t), sig))
+WRAP(int, pthread_sigqueue, (pthread_t t, int sig, const union sigval v), (real_thread(t), sig, v))
+
+/* Real names are cosmetic; set them on the real thread when we can. */
+extern "C" int pthread_setname_np(pthread_t t, const char *name)
+{
+	static int (*real)(pthread_t, const char *);
+	if (!real)
+		real = (int (*)(pthread_t, const char *))real_fn("pthread_setname_np");
+	real(real_thread(t), name);
+	return 0;
+}
+
+/* Joins with a timeout: the model decides when threads finish, so wait
+ * as pthread_join does. */
+extern "C" int pthread_timedjoin_np(pthread_t t, void **ret, const struct timespec *abstime)
+{
+	return pthread_join(t, ret);
+}
+
+extern "C" int pthread_clockjoin_np(pthread_t t, void **ret, clockid_t clk,
+		const struct timespec *abstime)
+{
+	return pthread_join(t, ret);
+}
+
+extern "C" int pthread_tryjoin_np(pthread_t t, void **ret)
+{
+	Thread *th = model ? model->get_execution()->get_pthread(t) : NULL;
+	if (th != NULL && !th->is_complete()) {
+		sched_yield();	/* a scheduling point, so the thread can finish */
+		if (!th->is_complete())
+			return EBUSY;
+	}
+	return pthread_join(t, ret);
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Heap reuse (fuzzing mode): see ModelExecution::forget_range.          */
+/* ------------------------------------------------------------------ */
+extern "C" void __libc_free(void *);
+extern "C" void *__libc_realloc(void *, size_t);
+extern "C" size_t malloc_usable_size(void *);
+
+static bool track_frees()
+{
+	return model && !trust && !GET_MODEL_FLAG && thread_current() != NULL;
+}
+
+extern "C" void free(void *p)
+{
+	if (p && track_frees()) {
+		ENTER_MODEL_FLAG;
+		model->get_execution()->forget_range(p, malloc_usable_size(p));
+		EXIT_MODEL_FLAG;
+	}
+	__libc_free(p);
+}
+
+extern "C" void *realloc(void *p, size_t n)
+{
+	if (!p || !track_frees())
+		return __libc_realloc(p, n);
+	size_t old = malloc_usable_size(p);
+	void *q = __libc_realloc(p, n);
+	if (q && q != p) {
+		ENTER_MODEL_FLAG;
+		model->get_execution()->forget_range(p, old);
+		EXIT_MODEL_FLAG;
+	}
+	return q;
+}

@@ -1,0 +1,20 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Segmentation fault at 0000000000000008
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix-fuzzrt/libmodel.so : ()+0x14f9d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /home/bdemsky/mc/benchmarks/wt-fix-fuzzrt/libmodel.so : ClockVector::merge(ClockVector const*)+0xb
+  /home/bdemsky/mc/benchmarks/wt-fix-fuzzrt/libmodel.so : ModelAction::synchronize_with(ModelAction const*)+0x21
+  /home/bdemsky/mc/benchmarks/wt-fix-fuzzrt/libmodel.so : ModelExecution::check_current_action(ModelAction*)+0xad
+  /home/bdemsky/mc/benchmarks/wt-fix-fuzzrt/libmodel.so : ModelExecution::take_step(ModelAction*)+0x27
+  /home/bdemsky/mc/benchmarks/wt-fix-fuzzrt/libmodel.so : ModelChecker::handleChosenThread(Thread*)+0x65
+  /home/bdemsky/mc/benchmarks/wt-fix-fuzzrt/libmodel.so : ModelChecker::startRunExecution(Thread*)+0x3a
+  /home/bdemsky/mc/benchmarks/wt-fix-fuzzrt/libmodel.so : ModelChecker::switch_thread(ModelAction*)+0x1be
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa0db2
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3c50
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+For debugging, place breakpoint at: model.cc:57

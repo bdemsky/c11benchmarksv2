@@ -1,0 +1,117 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_Z18raceCheckReadMemopiPKvm+0x287) [0x76cf440e9f87]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(memcpy+0x7a) [0x76cf440f26ea]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(mspace_realloc+0xca) [0x76cf440f152a]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_ZN14ModelExecution17mark_block_regionEi+0x109) [0x76cf440f98d9]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_ZN4cdsc5mutex4lockEv+0x39) [0x76cf440f3379]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(pthread_mutex_lock+0xde) [0x76cf440faa1e]
+./li(+0x11d3) [0x5d79be2d61d3]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_Z14thread_startupv+0xc7) [0x76cf440e1937]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_Z13helper_threadPv+0xb4) [0x76cf440e1a34]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3dba) [0x76cf43ea3dba]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13758c) [0x76cf43f3758c]
+
+Data race detected @ address 000076CF1D76C6F8:
+    Access 1: write in thread  2 @ clock   9
+    Access 2:  read in thread  8 @ clock  45
+
+Race detected at location: 
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_Z18raceCheckReadMemopiPKvm+0x287) [0x76cf440e9f87]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(memcpy+0x7a) [0x76cf440f26ea]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(mspace_realloc+0xca) [0x76cf440f152a]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_ZN14ModelExecution17mark_block_regionEi+0xd9) [0x76cf440f98a9]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_ZN4cdsc5mutex4lockEv+0x39) [0x76cf440f3379]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(pthread_mutex_lock+0xde) [0x76cf440faa1e]
+./li(+0x11d3) [0x5d79be2d61d3]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_Z14thread_startupv+0xc7) [0x76cf440e1937]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/wtc/libmodel.so(_Z13helper_threadPv+0xb4) [0x76cf440e1a34]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3dba) [0x76cf43ea3dba]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13758c) [0x76cf43f3758c]
+
+Data race detected @ address 000076CF1D76C720:
+    Access 1: write in thread  2 @ clock   9
+    Access 2:  read in thread  8 @ clock  45
+
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 64 bugs detected
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c6f8 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+  [BUG] Data race @ address 0x76cf1d76c720 (write in thread 2 / read in thread 8)
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 0
+Number of buggy executions: 1
+Total executions: 1
+TruSt: complete executions: 0
+TruSt: blocked executions: 0
+TruSt: pruned (inconsistent) executions: 0
+TruSt: buggy executions: 1

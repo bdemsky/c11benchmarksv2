@@ -1,0 +1,2083 @@
+From 26b83878e51da51a6a5a9d313c3bb8c0a2f23a0f Mon Sep 17 00:00:00 2001
+From: Guilherme Ottoni <ottoni@meta.com>
+Date: Tue, 28 May 2024 09:46:29 -0700
+Subject: [PATCH] Strengthen memory order of atomic operations across HHVM
+
+Summary:
+This change replaces all `memory_ordering_relaxed` in hphp/ with:
+- `memory_order_acquire` for loads
+- `memory_order_release` for stores
+- `memory_order_acq_rel` for read-modify-write operations
+
+Reviewed By: mdko
+
+Differential Revision: D57841181
+
+fbshipit-source-id: f9d53191654884cf03cbf16851c9e0dba72b7778
+---
+ hphp/hhbbc/type-system.cpp                    |  8 ++---
+ hphp/runtime/base/apc-handle.h                |  4 +--
+ .../runtime/base/bespoke/layout-selection.cpp |  2 +-
+ hphp/runtime/base/bespoke/layout.cpp          |  2 +-
+ hphp/runtime/base/bespoke/logging-profile.cpp | 10 +++---
+ hphp/runtime/base/concurrent-shared-store.cpp | 18 +++++-----
+ hphp/runtime/base/concurrent-shared-store.h   | 10 +++---
+ hphp/runtime/base/countable.h                 |  6 ++--
+ hphp/runtime/base/crash-reporter.cpp          |  2 +-
+ hphp/runtime/base/memory-manager.cpp          |  4 +--
+ hphp/runtime/base/memory-manager.h            |  2 +-
+ hphp/runtime/base/perf-warning-inl.h          |  4 +--
+ hphp/runtime/base/preg.cpp                    |  4 +--
+ hphp/runtime/base/rds.cpp                     |  2 +-
+ hphp/runtime/base/request-id.cpp              |  2 +-
+ hphp/runtime/base/request-info.cpp            |  8 ++---
+ hphp/runtime/base/request-injection-data.cpp  | 10 +++---
+ hphp/runtime/base/request-injection-data.h    |  2 +-
+ hphp/runtime/base/request-tracing-inl.h       |  5 ++-
+ hphp/runtime/base/runtime-option.cpp          |  8 ++---
+ hphp/runtime/base/user-attributes.cpp         |  4 +--
+ hphp/runtime/ext/apache/ext_apache.cpp        |  2 +-
+ hphp/runtime/ext/thrift/spec-holder.cpp       |  2 +-
+ hphp/runtime/server/admin-request-handler.cpp |  6 ++--
+ hphp/runtime/server/cli-server.cpp            |  8 ++---
+ hphp/runtime/server/host-health-monitor.cpp   |  2 +-
+ hphp/runtime/server/memory-stats.cpp          | 22 ++++++------
+ hphp/runtime/server/memory-stats.h            | 12 +++----
+ .../server/proxygen/proxygen-server.cpp       |  4 +--
+ .../runtime/server/warmup-request-handler.cpp |  2 +-
+ hphp/runtime/vm/class-inl.h                   |  2 +-
+ hphp/runtime/vm/func.cpp                      |  6 ++--
+ hphp/runtime/vm/func.h                        | 14 ++++----
+ hphp/runtime/vm/jit/fixup.cpp                 |  2 +-
+ hphp/runtime/vm/jit/mcgen-translate.cpp       | 14 ++++----
+ hphp/runtime/vm/jit/prof-data.cpp             | 12 +++----
+ hphp/runtime/vm/jit/prof-data.h               | 34 +++++++++----------
+ hphp/runtime/vm/jit/region-selection.cpp      |  6 ++--
+ hphp/runtime/vm/jit/service-requests.cpp      |  8 ++---
+ hphp/runtime/vm/jit/tc-internal.cpp           |  8 ++---
+ hphp/runtime/vm/jit/tc-record.cpp             | 16 ++++-----
+ hphp/runtime/vm/jit/tc-recycle.cpp            |  2 +-
+ hphp/runtime/vm/jit/vasm-xls.cpp              |  2 +-
+ hphp/runtime/vm/jit/vm-protect.cpp            |  4 +--
+ hphp/runtime/vm/jit/write-lease.cpp           |  6 ++--
+ hphp/runtime/vm/treadmill.cpp                 | 16 ++++-----
+ hphp/runtime/vm/type-profile.cpp              |  4 +--
+ hphp/runtime/vm/unit-inl.h                    |  2 +-
+ hphp/runtime/vm/unit.cpp                      | 20 +++++------
+ hphp/util/address-range.h                     |  4 +--
+ hphp/util/alloc.cpp                           |  2 +-
+ hphp/util/atomic-vector-inl.h                 |  2 +-
+ hphp/util/bump-mapper.cpp                     | 12 +++----
+ hphp/util/copy-ptr.h                          |  6 ++--
+ hphp/util/coro.cpp                            |  8 ++---
+ hphp/util/default-ptr.h                       | 11 +++---
+ hphp/util/extent-hooks.cpp                    |  2 +-
+ hphp/util/extent-hooks.h                      |  2 +-
+ hphp/util/lock-free-lazy.h                    |  4 +--
+ hphp/util/lock-free-ptr-wrapper.h             | 12 +++----
+ hphp/util/low-ptr.h                           |  5 ++-
+ hphp/util/lru-cache-key.h                     |  5 ++-
+ hphp/util/numa.cpp                            |  2 +-
+ hphp/util/process.cpp                         | 12 +++----
+ hphp/util/process.h                           | 16 ++++-----
+ hphp/util/ringbuffer.cpp                      |  2 +-
+ hphp/util/service-data.h                      | 10 +++---
+ hphp/util/slab-manager.h                      | 29 ++++++++--------
+ hphp/util/sync-signal.cpp                     |  4 +--
+ 69 files changed, 250 insertions(+), 255 deletions(-)
+
+diff --git a/hphp/hhbbc/type-system.cpp b/hphp/hhbbc/type-system.cpp
+index a6a25e2978b657..65c982c2f04755 100644
+--- a/hphp/hhbbc/type-system.cpp
++++ b/hphp/hhbbc/type-system.cpp
+@@ -2022,9 +2022,9 @@ struct KeysetAppendInit : KeysetInit {
+ struct DCls::IsectWrapper {
+   IsectSet isects;
+   std::atomic<uint32_t> refcount{1};
+-  void acquire() { refcount.fetch_add(1, std::memory_order_relaxed); }
++  void acquire() { refcount.fetch_add(1, std::memory_order_acq_rel); }
+   void release() {
+-    if (refcount.fetch_sub(1, std::memory_order_relaxed) == 1) {
++    if (refcount.fetch_sub(1, std::memory_order_acq_rel) == 1) {
+       delete this;
+     }
+   }
+@@ -2034,9 +2034,9 @@ struct DCls::IsectAndExactWrapper {
+   res::Class exact;
+   IsectSet isects;
+   std::atomic<uint32_t> refcount{1};
+-  void acquire() { refcount.fetch_add(1, std::memory_order_relaxed); }
++  void acquire() { refcount.fetch_add(1, std::memory_order_acq_rel); }
+   void release() {
+-    if (refcount.fetch_sub(1, std::memory_order_relaxed) == 1) {
++    if (refcount.fetch_sub(1, std::memory_order_acq_rel) == 1) {
+       delete this;
+     }
+   }
+diff --git a/hphp/runtime/base/apc-handle.h b/hphp/runtime/base/apc-handle.h
+index 6b798c9cb9fd9d..f34e6ba989a727 100644
+--- a/hphp/runtime/base/apc-handle.h
++++ b/hphp/runtime/base/apc-handle.h
+@@ -225,13 +225,13 @@ struct APCHandle {
+     assertx(m_kind == APCKind::SerializedObject ||
+            m_kind == APCKind::SharedObject ||
+            m_kind == APCKind::SharedCollection);
+-    return m_obj_attempted.load(std::memory_order_relaxed);
++    return m_obj_attempted.load(std::memory_order_acquire);
+   }
+   void setObjAttempted() {
+     assertx(m_kind == APCKind::SerializedObject ||
+            m_kind == APCKind::SharedObject ||
+            m_kind == APCKind::SharedCollection);
+-    m_obj_attempted.store(true, std::memory_order_relaxed);
++    m_obj_attempted.store(true, std::memory_order_release);
+   }
+ 
+   /*
+diff --git a/hphp/runtime/base/bespoke/layout-selection.cpp b/hphp/runtime/base/bespoke/layout-selection.cpp
+index aa718ddb0689b7..04e18ec0d87f3a 100644
+--- a/hphp/runtime/base/bespoke/layout-selection.cpp
++++ b/hphp/runtime/base/bespoke/layout-selection.cpp
+@@ -63,7 +63,7 @@ struct Decision {
+ };
+ 
+ uint64_t load(const std::atomic<uint64_t>& x) {
+-  return x.load(std::memory_order_relaxed);
++  return x.load(std::memory_order_acquire);
+ }
+ 
+ double probabilityOfEscalation(const LoggingProfile& profile) {
+diff --git a/hphp/runtime/base/bespoke/layout.cpp b/hphp/runtime/base/bespoke/layout.cpp
+index 97980c6e614734..88241e263ddf7d 100644
+--- a/hphp/runtime/base/bespoke/layout.cpp
++++ b/hphp/runtime/base/bespoke/layout.cpp
+@@ -593,7 +593,7 @@ ArrayData* maybeBespokifyForTesting(ArrayData* ad,
+                                     std::atomic<ArrayData*>& cache,
+                                     Bespokify bespokify) {
+   if (!profile->data) return ad;
+-  auto const bad = cache.load(std::memory_order_relaxed);
++  auto const bad = cache.load(std::memory_order_acquire);
+   if (bad) return bad;
+ 
+   auto const result = bespokify(ad, profile);
+diff --git a/hphp/runtime/base/bespoke/logging-profile.cpp b/hphp/runtime/base/bespoke/logging-profile.cpp
+index 9cfe1ee4d21638..5922534f081934 100644
+--- a/hphp/runtime/base/bespoke/logging-profile.cpp
++++ b/hphp/runtime/base/bespoke/logging-profile.cpp
+@@ -697,7 +697,7 @@ std::vector<SinkTypeData> populateSortedCounts(
+     const std::atomic<uint64_t> (&counts)[N], Fn fn) {
+   std::vector<SinkTypeData> result;
+   for (auto i = 0; i < N; i++) {
+-    auto const count = counts[i].load(std::memory_order_relaxed);
++    auto const count = counts[i].load(std::memory_order_acquire);
+     if (count) result.push_back({fn(i), count});
+   }
+   std::sort(result.begin(), result.end());
+@@ -770,8 +770,8 @@ struct SinkOutputData {
+     keyCounts = populateSortedCounts(profile->data->keyCounts, getKeyTypeStr);
+     valCounts = populateSortedCounts(profile->data->valCounts, getValTypeStr);
+ 
+-    sampledCount = profile->data->sampledCount.load(std::memory_order_relaxed);
+-    unsampledCount = profile->data->unsampledCount.load(std::memory_order_relaxed);
++    sampledCount = profile->data->sampledCount.load(std::memory_order_acquire);
++    unsampledCount = profile->data->unsampledCount.load(std::memory_order_acquire);
+ 
+     weight = sampledCount + unsampledCount;
+ 
+@@ -1180,10 +1180,10 @@ LoggingProfile* getLoggingProfile(APCKey ak) {
+ }
+ 
+ LoggingProfile* getLoggingProfile(RuntimeStruct* runtimeStruct) {
+-  auto const profile = runtimeStruct->m_profile.load(std::memory_order_relaxed);
++  auto const profile = runtimeStruct->m_profile.load(std::memory_order_acquire);
+   if (profile) return profile;
+   auto const newProfile = getLoggingProfile(LoggingProfileKey(runtimeStruct));
+-  runtimeStruct->m_profile.store(newProfile, std::memory_order_relaxed);
++  runtimeStruct->m_profile.store(newProfile, std::memory_order_release);
+   return newProfile;
+ }
+ 
+diff --git a/hphp/runtime/base/concurrent-shared-store.cpp b/hphp/runtime/base/concurrent-shared-store.cpp
+index f3decd44a0095b..634934a826c84c 100644
+--- a/hphp/runtime/base/concurrent-shared-store.cpp
++++ b/hphp/runtime/base/concurrent-shared-store.cpp
+@@ -65,7 +65,7 @@ void StoreValue::set(APCHandle* v, int64_t expire_ttl, int64_t max_ttl, int64_t
+   setHandle(v);
+   uint32_t mtime = time(nullptr);
+   if (c_time == 0)  c_time = mtime;
+-  expireRequestId.store(RequestId(), std::memory_order_relaxed);
++  expireRequestId.store(RequestId(), std::memory_order_release);
+   expireTime.store(expire_ttl ? mtime + expire_ttl : 0, std::memory_order_release);
+   bumpTTL.store(bump_ttl, std::memory_order_release);
+   maxExpireTime.store(max_ttl ? mtime + max_ttl : 0, std::memory_order_release);
+@@ -212,7 +212,7 @@ struct HotCache {
+    * under read/write locks like ConcurrentTableSharedStore::get/store/erase).
+    */
+   bool clearValue(const StoreValue& sval) {
+-    return clearValueIdx(sval.hotIndex.load(std::memory_order_relaxed));
++    return clearValueIdx(sval.hotIndex.load(std::memory_order_acquire));
+   }
+ 
+   /*
+@@ -323,7 +323,7 @@ bool HotCache::hasValue(const StringData* key) const {
+   if (!maybeHotFast(key)) return false;
+   HotMap::const_iterator it = m_hotMap->find(key);
+   return it != m_hotMap->end() &&
+-         it->second.load(std::memory_order_relaxed) != nullptr;
++         it->second.load(std::memory_order_acquire) != nullptr;
+ }
+ 
+ bool HotCache::get(const StringData* key, Variant& value, Idx& idx, bool pure) const {
+@@ -336,7 +336,7 @@ bool HotCache::get(const StringData* key, Variant& value, Idx& idx, bool pure) c
+     idx = StoreValue::kHotCacheUnknown;
+     return false;
+   }
+-  if (auto const handle = it->second.load(std::memory_order_relaxed)) {
++  if (auto const handle = it->second.load(std::memory_order_acquire)) {
+     value = handle->toLocal(pure);
+     return true;
+   }
+@@ -350,17 +350,17 @@ bool HotCache::store(Idx idx, const StringData* key,
+   if (!svar || !supportedKind(svar)) return false;
+   if (idx == StoreValue::kHotCacheUnknown) {
+     if (!maybeHot(key->data())) return false;
+-    if (m_isFull.load(std::memory_order_relaxed)) return false;
++    if (m_isFull.load(std::memory_order_acquire)) return false;
+     auto p = m_hotMap->emplace(key, svar);
+     if (p.first == m_hotMap->end()) {
+-      m_isFull.store(true, std::memory_order_relaxed);
++      m_isFull.store(true, std::memory_order_release);
+       return false;
+     }
+     idx = p.first.getIndex();
+   }
+   assertx(idx >= 0);
+-  sval->hotIndex.store(idx, std::memory_order_relaxed);
+-  m_hotMap->findAt(idx)->second.store(svar, std::memory_order_relaxed);
++  sval->hotIndex.store(idx, std::memory_order_release);
++  m_hotMap->findAt(idx)->second.store(svar, std::memory_order_release);
+   return true;
+ }
+ 
+@@ -368,7 +368,7 @@ bool HotCache::clearValueIdx(Idx idx) {
+   if (idx == StoreValue::kHotCacheUnknown) return false;
+   assertx(idx >= 0);
+   auto it = m_hotMap->findAt(idx);
+-  it->second.store(nullptr, std::memory_order_relaxed);
++  it->second.store(nullptr, std::memory_order_release);
+   return true;
+ }
+ 
+diff --git a/hphp/runtime/base/concurrent-shared-store.h b/hphp/runtime/base/concurrent-shared-store.h
+index 28d8f9fe59884d..ee8deedfc06759 100644
+--- a/hphp/runtime/base/concurrent-shared-store.h
++++ b/hphp/runtime/base/concurrent-shared-store.h
+@@ -52,15 +52,15 @@ struct StoreValue {
+   StoreValue() = default;
+   StoreValue(const StoreValue& o)
+     : m_data{o.m_data.load(std::memory_order_acquire)}
+-    , expireTime{o.expireTime.load(std::memory_order_relaxed)}
++    , expireTime{o.expireTime.load(std::memory_order_acquire)}
+     , dataSize{o.dataSize}
+     , kind(o.kind)
+-    , bumpTTL{o.bumpTTL.load(std::memory_order_relaxed)}
++    , bumpTTL{o.bumpTTL.load(std::memory_order_acquire)}
+     , c_time{o.c_time}
+-    , maxExpireTime{o.maxExpireTime.load(std::memory_order_relaxed)}
++    , maxExpireTime{o.maxExpireTime.load(std::memory_order_acquire)}
+   {
+-    hotIndex.store(o.hotIndex.load(std::memory_order_relaxed),
+-                   std::memory_order_relaxed);
++    hotIndex.store(o.hotIndex.load(std::memory_order_acquire),
++                   std::memory_order_release);
+   }
+ 
+   APCHandle* data() const {
+diff --git a/hphp/runtime/base/countable.h b/hphp/runtime/base/countable.h
+index 3d73ac0f80d797..cded59354e2d32 100644
+--- a/hphp/runtime/base/countable.h
++++ b/hphp/runtime/base/countable.h
+@@ -139,19 +139,19 @@ struct Countable : MaybeCountable {
+ ALWAYS_INLINE void MaybeCountable::uncountedIncRef() const {
+   assertx(isUncounted());
+   auto& count = m_atomic_count;
+-  auto const DEBUG_ONLY val = count.fetch_sub(1, std::memory_order_relaxed);
++  auto const DEBUG_ONLY val = count.fetch_sub(1, std::memory_order_acq_rel);
+   assertx(val <= UncountedValue);
+ }
+ 
+ ALWAYS_INLINE bool MaybeCountable::uncountedDecRef() const {
+   assertx(isUncounted());
+-  auto const val = m_atomic_count.fetch_add(1, std::memory_order_relaxed);
++  auto const val = m_atomic_count.fetch_add(1, std::memory_order_acq_rel);
+   return val == UncountedValue;
+ }
+ 
+ ALWAYS_INLINE bool MaybeCountable::uncountedCowCheck() const {
+   assertx(!isRefCounted());
+-  auto const val = m_atomic_count.load(std::memory_order_relaxed);
++  auto const val = m_atomic_count.load(std::memory_order_acquire);
+   return val != UncountedValue;
+ }
+ 
+diff --git a/hphp/runtime/base/crash-reporter.cpp b/hphp/runtime/base/crash-reporter.cpp
+index b6875ad0a3f942..2cb67f25c78e54 100644
+--- a/hphp/runtime/base/crash-reporter.cpp
++++ b/hphp/runtime/base/crash-reporter.cpp
+@@ -111,7 +111,7 @@ void bt_handler(int sigin, siginfo_t* info, void* args) {
+   auto tid = Process::GetThreadPid();
+   pid_t expected{};
+   if (CrashingThread.compare_exchange_strong(expected, tid,
+-                                             std::memory_order_relaxed)) {
++                                             std::memory_order_acq_rel)) {
+     // We're the first crashing thread, go ahead and report everything.
+     if (RuntimeOption::StackTraceTimeout > 0) {
+       signal(SIGALRM, bt_timeout_handler);
+diff --git a/hphp/runtime/base/memory-manager.cpp b/hphp/runtime/base/memory-manager.cpp
+index e2c1d035b02fff..02b16e7ad560e9 100644
+--- a/hphp/runtime/base/memory-manager.cpp
++++ b/hphp/runtime/base/memory-manager.cpp
+@@ -179,7 +179,7 @@ void MemoryManager::resetAllStats() {
+ 
+   // Reset this memory managers portion of the bytes used across all memory
+   // managers.
+-  s_req_heap_usage.fetch_sub(m_lastUsage, std::memory_order_relaxed);
++  s_req_heap_usage.fetch_sub(m_lastUsage, std::memory_order_acq_rel);
+   m_lastUsage = 0;
+ 
+   if (Trace::enabled) tl_heap_id = ++s_heap_id;
+@@ -298,7 +298,7 @@ void MemoryManager::refreshStatsImpl(MemoryUsageStats& stats) {
+ void MemoryManager::refreshStats() {
+   refreshStatsImpl(m_stats);
+   auto usage = m_stats.usage();
+-  s_req_heap_usage.fetch_add(usage - m_lastUsage, std::memory_order_relaxed);
++  s_req_heap_usage.fetch_add(usage - m_lastUsage, std::memory_order_acq_rel);
+   m_lastUsage = usage;
+   if (usage > m_usageLimit && m_couldOOM) {
+     refreshStatsHelperExceeded();
+diff --git a/hphp/runtime/base/memory-manager.h b/hphp/runtime/base/memory-manager.h
+index d5265ece1d847b..ca3061dcca3f66 100644
+--- a/hphp/runtime/base/memory-manager.h
++++ b/hphp/runtime/base/memory-manager.h
+@@ -783,7 +783,7 @@ struct MemoryManager {
+    * to track it are performed with relaxed ordering constraints.
+    */
+   static ssize_t getAllMMUsage() {
+-    return s_req_heap_usage.load(std::memory_order_relaxed);
++    return s_req_heap_usage.load(std::memory_order_acquire);
+   }
+ 
+   /*
+diff --git a/hphp/runtime/base/perf-warning-inl.h b/hphp/runtime/base/perf-warning-inl.h
+index 5b546d838fe8b6..2e5b08701510b8 100644
+--- a/hphp/runtime/base/perf-warning-inl.h
++++ b/hphp/runtime/base/perf-warning-inl.h
+@@ -56,8 +56,8 @@ template<typename AHM>
+ void checkAHMSubMaps(const AHM& map, folly::StringPiece mapName,
+                      std::atomic<bool>& done) {
+   if (LIKELY(map.numSubMaps() == 1) ||
+-      done.load(std::memory_order_relaxed) ||
+-      done.exchange(true, std::memory_order_relaxed)) {
++      done.load(std::memory_order_acquire) ||
++      done.exchange(true, std::memory_order_acq_rel)) {
+     return;
+   }
+ 
+diff --git a/hphp/runtime/base/preg.cpp b/hphp/runtime/base/preg.cpp
+index a9a9087a4a0545..4564816efb18b2 100644
+--- a/hphp/runtime/base/preg.cpp
++++ b/hphp/runtime/base/preg.cpp
+@@ -480,7 +480,7 @@ void PCRECache::clearStatic() {
+   if (!lock) return;
+ 
+   auto newExpire = time(nullptr) + Cfg::PCRE::ExpireInterval;
+-  m_expire.store(newExpire, std::memory_order_relaxed);
++  m_expire.store(newExpire, std::memory_order_release);
+ 
+   auto tmpMap = CreateStatic();
+   tmpMap = m_staticCache.exchange(tmpMap, std::memory_order_acq_rel);
+@@ -639,7 +639,7 @@ static void init_local_extra(pcre_extra* local, pcre_extra* shared) {
+ static const char* const*
+ get_subpat_names(const pcre_cache_entry* pce) {
+   assertx(!pce->literal_data);
+-  char **subpat_names = pce->subpat_names.load(std::memory_order_relaxed);
++  char **subpat_names = pce->subpat_names.load(std::memory_order_acquire);
+   if (subpat_names) return subpat_names;
+ 
+   /*
+diff --git a/hphp/runtime/base/rds.cpp b/hphp/runtime/base/rds.cpp
+index e85b227542a4b1..d052bdf929f737 100644
+--- a/hphp/runtime/base/rds.cpp
++++ b/hphp/runtime/base/rds.cpp
+@@ -328,7 +328,7 @@ Handle alloc(Mode mode, size_t numBytes,
+           return handle;
+         }
+ 
+-        auto const oldFrontier = s_normal_frontier.load(std::memory_order_relaxed);
++        auto const oldFrontier = s_normal_frontier.load(std::memory_order_acquire);
+         s_normal_frontier.store(roundUp(oldFrontier, align), std::memory_order_release);
+ 
+         addFreeBlock(s_normal_free_lists, oldFrontier,
+diff --git a/hphp/runtime/base/request-id.cpp b/hphp/runtime/base/request-id.cpp
+index 38e622079fedbf..a847306dd3d46d 100644
+--- a/hphp/runtime/base/request-id.cpp
++++ b/hphp/runtime/base/request-id.cpp
+@@ -28,7 +28,7 @@ std::atomic<int64_t> s_nextRequestId{1};
+ 
+ RequestId RequestId::allocate() {
+   RequestId ret;
+-  ret.m_id = s_nextRequestId.fetch_add(1, std::memory_order_relaxed);
++  ret.m_id = s_nextRequestId.fetch_add(1, std::memory_order_acq_rel);
+   return ret;
+ }
+ 
+diff --git a/hphp/runtime/base/request-info.cpp b/hphp/runtime/base/request-info.cpp
+index dc857538b101b6..b97a8630b65c17 100644
+--- a/hphp/runtime/base/request-info.cpp
++++ b/hphp/runtime/base/request-info.cpp
+@@ -117,11 +117,11 @@ int RequestInfo::SetPendingGCForAllOnRequest() {
+ }
+ 
+ void RequestInfo::InvokeOOMKiller(int maxToKill) {
+-  auto pendingOOMs = s_pendingOOMs.load(std::memory_order_relaxed);
++  auto pendingOOMs = s_pendingOOMs.load(std::memory_order_acquire);
+   while (!s_pendingOOMs.compare_exchange_weak(pendingOOMs,
+                                               std::max(pendingOOMs, maxToKill),
+-                                              std::memory_order_relaxed,
+-                                              std::memory_order_relaxed));
++                                              std::memory_order_acq_rel,
++                                              std::memory_order_acq_rel));
+   ExecutePerRequest(
+     [] (RequestInfo* t) {
+       t->m_reqInjectionData.setHostOOMFlag();
+@@ -324,7 +324,7 @@ size_t handle_request_surprise(c_WaitableWaitHandle* wh, size_t mask) {
+       // TODO(#T25950158): add flags to indicate whether a request is safe to
+       // retry, etc. to help the OOM killer to make better decisions.
+       if (currUsage > RequestInfo::OOMKillThreshold() && !p.shouldOOMAbort() &&
+-          s_pendingOOMs.fetch_sub(1, std::memory_order_relaxed) > 0) {
++          s_pendingOOMs.fetch_sub(1, std::memory_order_acq_rel) > 0) {
+         p.setRequestOOMAbort();
+       }
+       if (p.shouldOOMAbort()) {
+diff --git a/hphp/runtime/base/request-injection-data.cpp b/hphp/runtime/base/request-injection-data.cpp
+index 8a48361965a96f..ea1e4a020418d7 100644
+--- a/hphp/runtime/base/request-injection-data.cpp
++++ b/hphp/runtime/base/request-injection-data.cpp
+@@ -109,11 +109,11 @@ void RequestTimer::setTimeout(int seconds) {
+     }
+   }
+   if (m_timeoutSeconds) {
+-    m_timerActive.store(true, std::memory_order_relaxed);
++    m_timerActive.store(true, std::memory_order_release);
+     ts.it_value.tv_sec = m_timeoutSeconds;
+     timer_settime(m_timerId, 0, &ts, nullptr);
+   } else {
+-    m_timerActive.store(false, std::memory_order_relaxed);
++    m_timerActive.store(false, std::memory_order_release);
+   }
+ }
+ 
+@@ -454,7 +454,7 @@ void RequestInjectionData::setCPUTimeout(int seconds) {
+ 
+ void RequestInjectionData::setUserTimeout(int seconds) {
+   if (seconds == 0) {
+-    m_userTimeoutTimer.m_timerActive.store(false, std::memory_order_relaxed);
++    m_userTimeoutTimer.m_timerActive.store(false, std::memory_order_release);
+   }
+ 
+   m_userTimeoutTimer.setTimeout(seconds);
+@@ -559,7 +559,7 @@ void RequestInjectionData::resetUserTimeoutTimer(int seconds /* = 0 */) {
+ void RequestInjectionData::reset() {
+   m_sflagsAndStkPtr->fetch_and(kSurpriseFlagStackMask);
+   m_timeoutFlags.fetch_and(TimeoutNone);
+-  m_hostOutOfMemory.store(false, std::memory_order_relaxed);
++  m_hostOutOfMemory.store(false, std::memory_order_release);
+   m_OOMAbort = false;
+   m_coverage = RuntimeOption::RecordCodeCoverage;
+   m_jittingDisabled = false;
+@@ -624,7 +624,7 @@ int RequestInjectionData::getAndClearNextPendingSignal() {
+       assertx(index);
+       --index;             // folly::findFirstSet() returns 1-64 instead of 0-63
+       // Clear the bit.
+-      chunk.fetch_and(~(1ull << index), std::memory_order_relaxed);
++      chunk.fetch_and(~(1ull << index), std::memory_order_acq_rel);
+       return i * 64 + index;
+     }
+   }
+diff --git a/hphp/runtime/base/request-injection-data.h b/hphp/runtime/base/request-injection-data.h
+index 761c8b02caca04..da73ec81802166 100644
+--- a/hphp/runtime/base/request-injection-data.h
++++ b/hphp/runtime/base/request-injection-data.h
+@@ -172,7 +172,7 @@ struct RequestInjectionData {
+   }
+   void clearHostOOMFlag() {
+     clearFlag(MemExceededFlag);
+-    m_hostOutOfMemory.store(false, std::memory_order_relaxed);
++    m_hostOutOfMemory.store(false, std::memory_order_release);
+   }
+   bool hostOOMFlag() const {
+     return m_hostOutOfMemory.load(std::memory_order_acquire);
+diff --git a/hphp/runtime/base/request-tracing-inl.h b/hphp/runtime/base/request-tracing-inl.h
+index 9cae91d72a76e3..081b72019f2713 100644
+--- a/hphp/runtime/base/request-tracing-inl.h
++++ b/hphp/runtime/base/request-tracing-inl.h
+@@ -35,8 +35,8 @@ struct AtomicEventStats {
+ 
+   operator EventStats() {
+     return {
+-      total_duration.load(std::memory_order_relaxed),
+-      total_count.load(std::memory_order_relaxed)
++      total_duration.load(std::memory_order_acquire),
++      total_count.load(std::memory_order_acquire)
+     };
+   }
+ 
+@@ -351,4 +351,3 @@ void visit_process_stats(F&& fun) {
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+ }
+-
+diff --git a/hphp/runtime/base/runtime-option.cpp b/hphp/runtime/base/runtime-option.cpp
+index 2a664a5b7ef1d3..9e4a41845c69c5 100644
+--- a/hphp/runtime/base/runtime-option.cpp
++++ b/hphp/runtime/base/runtime-option.cpp
+@@ -166,8 +166,8 @@ struct CachedRepoOptions {
+   CachedRepoOptions(const CachedRepoOptions& opts)
+     : options(nullptr)
+   {
+-    if (auto o = opts.options.load(std::memory_order_relaxed)) {
+-      options.store(new RepoOptions(*o), std::memory_order_relaxed);
++    if (auto o = opts.options.load(std::memory_order_acquire)) {
++      options.store(new RepoOptions(*o), std::memory_order_release);
+     }
+   }
+   ~CachedRepoOptions() {
+@@ -175,7 +175,7 @@ struct CachedRepoOptions {
+   }
+ 
+   CachedRepoOptions& operator=(const CachedRepoOptions& opts) {
+-    auto const o = opts.options.load(std::memory_order_relaxed);
++    auto const o = opts.options.load(std::memory_order_acquire);
+     auto const old = options.exchange(o ? new RepoOptions(*o) : nullptr);
+     if (old) Treadmill::enqueue([old] { delete old; });
+     return *this;
+@@ -206,7 +206,7 @@ struct CachedRepoOptions {
+   }
+ 
+   const RepoOptions* fetch(const RepoOptionStats& st) const {
+-    auto const opts = options.load(std::memory_order_relaxed);
++    auto const opts = options.load(std::memory_order_acquire);
+     return opts && !isChanged(opts, st) ? opts : nullptr;
+   }
+ 
+diff --git a/hphp/runtime/base/user-attributes.cpp b/hphp/runtime/base/user-attributes.cpp
+index 60381ba59c6129..9918957985229a 100644
+--- a/hphp/runtime/base/user-attributes.cpp
++++ b/hphp/runtime/base/user-attributes.cpp
+@@ -69,7 +69,7 @@ void UserAttributeMap::lookup(Map&& m) {
+   static tbb::concurrent_unordered_set<copy_ptr<Map>,
+                                        UserAttributeMap::MapCompare,
+                                        UserAttributeMap::MapCompare> s_maps;
+-  s_count.fetch_add(1, std::memory_order_relaxed);
++  s_count.fetch_add(1, std::memory_order_acq_rel);
+   m_map.emplace(std::move(m));
+ 
+   auto ret = s_maps.insert(m_map);
+@@ -77,7 +77,7 @@ void UserAttributeMap::lookup(Map&& m) {
+     FTRACE(3, "Adding User Attributes {}; {} out of {}\n",
+            user_attrs(this),
+            s_maps.size(),
+-           s_count.load(std::memory_order_relaxed));
++           s_count.load(std::memory_order_acquire));
+   } else {
+     m_map = *ret.first;
+   }
+diff --git a/hphp/runtime/ext/apache/ext_apache.cpp b/hphp/runtime/ext/apache/ext_apache.cpp
+index 67f15e1637f4d8..800639032694a5 100644
+--- a/hphp/runtime/ext/apache/ext_apache.cpp
++++ b/hphp/runtime/ext/apache/ext_apache.cpp
+@@ -114,7 +114,7 @@ Array HHVM_FUNCTION(apache_get_config) {
+   if (HttpServer::Server) {
+     workers = HttpServer::Server->getPageServer()->getActiveWorker();
+     queued = HttpServer::Server->getPageServer()->getQueuedJobs();
+-    queued -= HttpServer::QueueDiscount.load(std::memory_order_relaxed);
++    queued -= HttpServer::QueueDiscount.load(std::memory_order_acquire);
+     if (queued < 0)
+       queued = 0;
+     health_level = (int)(ApacheExtension::GetHealthLevel());
+diff --git a/hphp/runtime/ext/thrift/spec-holder.cpp b/hphp/runtime/ext/thrift/spec-holder.cpp
+index 1ea83d6bcfca9c..2864e9c6624840 100644
+--- a/hphp/runtime/ext/thrift/spec-holder.cpp
++++ b/hphp/runtime/ext/thrift/spec-holder.cpp
+@@ -305,7 +305,7 @@ const StructSpec& SpecHolder::getSpec(const Class* cls) {
+     void* expected = nullptr;
+     if (specSlot->compare_exchange_strong(
+           expected, (void*)compiled.get(),
+-          std::memory_order_release, std::memory_order_relaxed)) {
++          std::memory_order_acq_rel, std::memory_order_relaxed)) {
+       return *compiled.release();
+     }
+     return *static_cast<StructSpec*>(expected);
+diff --git a/hphp/runtime/server/admin-request-handler.cpp b/hphp/runtime/server/admin-request-handler.cpp
+index 194b7e955fbf1f..c04bdc6e0bf3f8 100644
+--- a/hphp/runtime/server/admin-request-handler.cpp
++++ b/hphp/runtime/server/admin-request-handler.cpp
+@@ -839,7 +839,7 @@ void AdminRequestHandler::handleRequest(Transport *transport) {
+         transport->sendString("Invalid load factor spec: " + factorStr, 400);
+         break;
+       }
+-      HttpServer::LoadFactor.store(factor, std::memory_order_relaxed);
++      HttpServer::LoadFactor.store(factor, std::memory_order_release);
+       transport->sendString(folly::sformat("Load factor updated to {}\n",
+                                            factor));
+       Logger::Info("Load factor updated to %lf", factor);
+@@ -849,7 +849,7 @@ void AdminRequestHandler::handleRequest(Transport *transport) {
+       auto const discountStr = transport->getParam("set");
+       if (discountStr.empty()) {
+         transport->sendString(folly::to<string>(
+-          HttpServer::QueueDiscount.load(std::memory_order_relaxed)));
++          HttpServer::QueueDiscount.load(std::memory_order_acquire)));
+         break;
+       }
+       int queue_discount = 0;
+@@ -860,7 +860,7 @@ void AdminRequestHandler::handleRequest(Transport *transport) {
+         break;
+       }
+       HttpServer::QueueDiscount.store(queue_discount,
+-        std::memory_order_relaxed);
++        std::memory_order_release);
+       transport->sendString(folly::sformat("Queue Discount updated to {}\n",
+         queue_discount));
+       Logger::Info("Queue Discount updated to %d", queue_discount);
+diff --git a/hphp/runtime/server/cli-server.cpp b/hphp/runtime/server/cli-server.cpp
+index 297a81a389e1ec..128aeb7332fb62 100644
+--- a/hphp/runtime/server/cli-server.cpp
++++ b/hphp/runtime/server/cli-server.cpp
+@@ -497,22 +497,22 @@ struct CLIServer final : folly::AsyncServerSocket::AcceptCallback {
+   void waitFor(State s) {
+     auto lock = lockState();
+     m_stateCV.wait(lock, [=] {
+-      return m_state.load(std::memory_order_relaxed) == s;
++      return m_state.load(std::memory_order_acquire) == s;
+     });
+   }
+   void waitWhile(State s) {
+     auto lock = lockState();
+     m_stateCV.wait(lock, [=] {
+-      return m_state.load(std::memory_order_relaxed) != s;
++      return m_state.load(std::memory_order_acquire) != s;
+     });
+   }
+   void setState(State s) {
+     auto lock = lockState();
+-    m_state.store(s, std::memory_order_relaxed);
++    m_state.store(s, std::memory_order_release);
+     lock.unlock();
+     m_stateCV.notify_all();
+   }
+-  State getState() const { return m_state.load(std::memory_order_relaxed); }
++  State getState() const { return m_state.load(std::memory_order_acquire); }
+ 
+   folly::EventBase* m_ev{nullptr};
+   std::atomic<State> m_state{State::UNINIT};
+diff --git a/hphp/runtime/server/host-health-monitor.cpp b/hphp/runtime/server/host-health-monitor.cpp
+index 7419b73b9ea3d9..89884383677492 100644
+--- a/hphp/runtime/server/host-health-monitor.cpp
++++ b/hphp/runtime/server/host-health-monitor.cpp
+@@ -116,7 +116,7 @@ void HostHealthMonitor::monitor() {
+                                   {ServiceData::StatsType::AVG},
+                                   {std::chrono::seconds(5),
+                                    std::chrono::seconds(60)});
+-  m_stopped.store(false, std::memory_order_relaxed);
++  m_stopped.store(false, std::memory_order_release);
+   std::unique_lock<std::mutex> guard(m_condvar_lock);
+   std::chrono::milliseconds dura(MaxUpdatePeriod);
+   auto next = std::chrono::steady_clock::now();
+diff --git a/hphp/runtime/server/memory-stats.cpp b/hphp/runtime/server/memory-stats.cpp
+index 9ecc569de4013f..b3263fa5b7bf13 100644
+--- a/hphp/runtime/server/memory-stats.cpp
++++ b/hphp/runtime/server/memory-stats.cpp
+@@ -55,14 +55,14 @@ void MemoryStats::ReportMemory(std::string& output, Writer::Format format) {
+   }
+   w->beginObject("Memory");
+ 
+-  w->writeEntry("VmSize", ProcStatus::VmSizeKb.load(std::memory_order_relaxed));
+-  w->writeEntry("VmRSS", ProcStatus::VmRSSKb.load(std::memory_order_relaxed));
+-  w->writeEntry("mem.rss", ProcStatus::VmRSSKb.load(std::memory_order_relaxed));
++  w->writeEntry("VmSize", ProcStatus::VmSizeKb.load(std::memory_order_acquire));
++  w->writeEntry("VmRSS", ProcStatus::VmRSSKb.load(std::memory_order_acquire));
++  w->writeEntry("mem.rss", ProcStatus::VmRSSKb.load(std::memory_order_acquire));
+   w->writeEntry("PeakUsage",
+-                ProcStatus::VmHWMKb.load(std::memory_order_relaxed));
+-  w->writeEntry("VmSwap", ProcStatus::VmSwapKb.load(std::memory_order_relaxed));
++                ProcStatus::VmHWMKb.load(std::memory_order_acquire));
++  w->writeEntry("VmSwap", ProcStatus::VmSwapKb.load(std::memory_order_acquire));
+   w->writeEntry("HugetlbPages",
+-                ProcStatus::HugetlbPagesKb.load(std::memory_order_relaxed));
++                ProcStatus::HugetlbPagesKb.load(std::memory_order_acquire));
+   w->writeEntry("adjustedRSS", ProcStatus::adjustedRssKb());
+   w->writeEntry("mem.rss_adjusted", ProcStatus::adjustedRssKb());
+ 
+@@ -106,15 +106,15 @@ ServiceData::CounterCallback s_counters(
+     counters["mem.struct-layout-count"] = bespoke::numStructLayouts();
+ 
+     counters["mem.huge-tlb-pages-kb"] =
+-      ProcStatus::HugetlbPagesKb.load(std::memory_order_relaxed);
++      ProcStatus::HugetlbPagesKb.load(std::memory_order_acquire);
+     counters["mem.vm-size-kb"] =
+-      ProcStatus::VmSizeKb.load(std::memory_order_relaxed);
++      ProcStatus::VmSizeKb.load(std::memory_order_acquire);
+     counters["mem.vm-rss-kb"] =
+-      ProcStatus::VmRSSKb.load(std::memory_order_relaxed);
++      ProcStatus::VmRSSKb.load(std::memory_order_acquire);
+     counters["mem.peak-usage-kb"] =
+-      ProcStatus::VmHWMKb.load(std::memory_order_relaxed);
++      ProcStatus::VmHWMKb.load(std::memory_order_acquire);
+     counters["mem.vm-swap-kb"] =
+-      ProcStatus::VmSwapKb.load(std::memory_order_relaxed);
++      ProcStatus::VmSwapKb.load(std::memory_order_acquire);
+     if (ProcStatus::valid()) {
+       counters["mem.vm-rss-adjusted-kb"] = ProcStatus::adjustedRssKb();
+     }
+diff --git a/hphp/runtime/server/memory-stats.h b/hphp/runtime/server/memory-stats.h
+index ec701a1b9d8ffc..5b4ba7834ce691 100644
+--- a/hphp/runtime/server/memory-stats.h
++++ b/hphp/runtime/server/memory-stats.h
+@@ -39,26 +39,26 @@ struct MemoryStats {
+ 
+   static void ResetStaticStringSize() {
+     s_allocCounts[static_cast<unsigned>(AllocKind::StaticString)]
+-      .store(0, std::memory_order_relaxed);
++      .store(0, std::memory_order_release);
+     s_allocSizes[static_cast<unsigned>(AllocKind::StaticString)]
+-      .store(0, std::memory_order_relaxed);
++      .store(0, std::memory_order_release);
+   }
+ 
+   static void LogAlloc(AllocKind kind, size_t bytes) {
+     s_allocCounts[static_cast<unsigned>(kind)]
+-      .fetch_add(1, std::memory_order_relaxed);
++      .fetch_add(1, std::memory_order_acq_rel);
+     s_allocSizes[static_cast<unsigned>(kind)]
+-      .fetch_add(bytes, std::memory_order_relaxed);
++      .fetch_add(bytes, std::memory_order_acq_rel);
+   }
+ 
+   static auto Count(AllocKind kind) {
+     return s_allocCounts[static_cast<unsigned>(kind)]
+-      .load(std::memory_order_relaxed);
++      .load(std::memory_order_acquire);
+   }
+ 
+   static size_t TotalSize(AllocKind kind) {
+     return s_allocSizes[static_cast<unsigned>(kind)]
+-      .load(std::memory_order_relaxed);
++      .load(std::memory_order_acquire);
+   }
+ 
+  private:
+diff --git a/hphp/runtime/server/proxygen/proxygen-server.cpp b/hphp/runtime/server/proxygen/proxygen-server.cpp
+index a330e39985deb9..e8ab07690b0d28 100644
+--- a/hphp/runtime/server/proxygen/proxygen-server.cpp
++++ b/hphp/runtime/server/proxygen/proxygen-server.cpp
+@@ -730,7 +730,7 @@ void ProxygenServer::forceStop() {
+   evb->checkIsInEventBaseThread();
+   if (getStatus() == RunStatus::STOPPED) return;
+   Logger::Info("%p: forceStop ProxygenServer port=%d, enqueued=%d, conns=%d",
+-               this, m_port, m_enqueuedCount.load(std::memory_order_relaxed),
++               this, m_port, m_enqueuedCount.load(std::memory_order_acquire),
+                getLibEventConnectionCount());
+   m_httpServerSocket.reset();
+   m_httpsServerSocket.reset();
+@@ -926,7 +926,7 @@ wangle::SSLContextConfig ProxygenServer::createContextConfig(
+ }
+ 
+ void ProxygenServer::onRequest(std::shared_ptr<ProxygenTransport> transport) {
+-  if (CrashingThread.load(std::memory_order_relaxed) != 0) {
++  if (CrashingThread.load(std::memory_order_acquire) != 0) {
+     Logger::Error("Discarding request while crashing");
+     if (m_shutdownState == ShutdownState::SHUTDOWN_NONE) {
+       m_shutdownState = ShutdownState::DRAINING_READS;
+diff --git a/hphp/runtime/server/warmup-request-handler.cpp b/hphp/runtime/server/warmup-request-handler.cpp
+index f7a1a09d51a3e0..7ba9e63487177f 100644
+--- a/hphp/runtime/server/warmup-request-handler.cpp
++++ b/hphp/runtime/server/warmup-request-handler.cpp
+@@ -71,7 +71,7 @@ std::unique_ptr<RequestHandler> WarmupRequestHandlerFactory::createHandler() {
+ void WarmupRequestHandlerFactory::bumpReqCount() {
+   // Bump the request count.  When we hit m_warmupReqThreshold,
+   // add additional threads to the server.
+-  auto const oldReqNum = m_reqNumber.fetch_add(1, std::memory_order_relaxed);
++  auto const oldReqNum = m_reqNumber.fetch_add(1, std::memory_order_acq_rel);
+   if (oldReqNum != m_warmupReqThreshold) {
+     return;
+   }
+diff --git a/hphp/runtime/vm/class-inl.h b/hphp/runtime/vm/class-inl.h
+index 1c80cd8c532c91..0a7dae3836a980 100644
+--- a/hphp/runtime/vm/class-inl.h
++++ b/hphp/runtime/vm/class-inl.h
+@@ -209,7 +209,7 @@ inline bool Class::classofNonIFace(const Class* cls) const {
+ }
+ 
+ inline bool Class::classof(const Class* cls) const {
+-  auto const bit = cls->m_instanceBitsIndex.load(std::memory_order_relaxed);
++  auto const bit = cls->m_instanceBitsIndex.load(std::memory_order_acquire);
+   assertx(bit == kNoInstanceBit || kProfileInstanceBit || bit > 0);
+   if (bit > 0) {
+     return m_instanceBits.test(bit);
+diff --git a/hphp/runtime/vm/func.cpp b/hphp/runtime/vm/func.cpp
+index bcee73cf90ea8c..3a2564cbcb59dd 100644
+--- a/hphp/runtime/vm/func.cpp
++++ b/hphp/runtime/vm/func.cpp
+@@ -380,12 +380,12 @@ std::pair<const StringData*, const StringData*> Func::getMethCallerNames(
+ // FuncId manipulation.
+ 
+ FuncId::Int Func::maxFuncIdNum() {
+-  return s_nextFuncId.load(std::memory_order_relaxed);
++  return s_nextFuncId.load(std::memory_order_acquire);
+ }
+ 
+ #ifdef USE_LOWPTR
+ void Func::setNewFuncId() {
+-  s_nextFuncId.fetch_add(1, std::memory_order_relaxed);
++  s_nextFuncId.fetch_add(1, std::memory_order_acq_rel);
+   s_funcid_counter->increment();
+ }
+ 
+@@ -401,7 +401,7 @@ bool Func::isFuncIdValid(FuncId id) {
+ #else
+ void Func::setNewFuncId() {
+   assertx(m_funcId.isInvalid());
+-  m_funcId = {s_nextFuncId.fetch_add(1, std::memory_order_relaxed)};
++  m_funcId = {s_nextFuncId.fetch_add(1, std::memory_order_acq_rel)};
+   s_funcid_counter->increment();
+ 
+   s_funcVec.ensureSize(m_funcId.toInt() + 1);
+diff --git a/hphp/runtime/vm/func.h b/hphp/runtime/vm/func.h
+index 451cb1e9964ff6..6af29cf1469ff7 100644
+--- a/hphp/runtime/vm/func.h
++++ b/hphp/runtime/vm/func.h
+@@ -1551,16 +1551,16 @@ struct Func final {
+     explicit AtomicAttr(Attr attrs) : m_attrs{attrs} {}
+ 
+     AtomicAttr(const AtomicAttr& o)
+-      : m_attrs{o.m_attrs.load(std::memory_order_relaxed)}
++      : m_attrs{o.m_attrs.load(std::memory_order_acquire)}
+     {}
+ 
+     AtomicAttr& operator=(Attr attrs) {
+-      m_attrs.store(attrs, std::memory_order_relaxed);
++      m_attrs.store(attrs, std::memory_order_release);
+       return *this;
+     }
+ 
+     /* implicit */ operator Attr() const {
+-      return m_attrs.load(std::memory_order_relaxed);
++      return m_attrs.load(std::memory_order_acquire);
+     }
+ 
+   private:
+@@ -1607,7 +1607,7 @@ struct Func final {
+ 
+     // Assignments
+     UnionWrapper& operator=(UnionWrapper r) {
+-      m_u.store(r.m_u, std::memory_order_relaxed);
++      m_u.store(r.m_u, std::memory_order_release);
+       return *this;
+     }
+ 
+@@ -1615,15 +1615,15 @@ struct Func final {
+     void setCls(Class *cls) {
+       U u;
+       u.m_cls = to_low(cls);
+-      m_u.store(u, std::memory_order_relaxed);
++      m_u.store(u, std::memory_order_release);
+     }
+     Class* cls() const {
+-      auto cls = m_u.load(std::memory_order_relaxed).m_cls;
++      auto cls = m_u.load(std::memory_order_acquire).m_cls;
+       assertx(!(cls & kMethCallerBit));
+       return reinterpret_cast<Class*>(cls);
+     }
+     StringData* name() const {
+-     auto n = m_u.load(std::memory_order_relaxed).m_methCallerClsName;
++     auto n = m_u.load(std::memory_order_acquire).m_methCallerClsName;
+      assertx(n & kMethCallerBit);
+      return reinterpret_cast<StringData*>(n - kMethCallerBit);
+     }
+diff --git a/hphp/runtime/vm/jit/fixup.cpp b/hphp/runtime/vm/jit/fixup.cpp
+index 81a0495a589a57..74c8e21eb96786 100644
+--- a/hphp/runtime/vm/jit/fixup.cpp
++++ b/hphp/runtime/vm/jit/fixup.cpp
+@@ -227,7 +227,7 @@ void syncVMRegsWork(bool soft) {
+ static std::atomic<int32_t> s_nextFakeAddress{-1};
+ 
+ int32_t getNextFakeReturnAddress() {
+-  return s_nextFakeAddress.fetch_sub(1, std::memory_order_relaxed);
++  return s_nextFakeAddress.fetch_sub(1, std::memory_order_acq_rel);
+ }
+ 
+ }}
+diff --git a/hphp/runtime/vm/jit/mcgen-translate.cpp b/hphp/runtime/vm/jit/mcgen-translate.cpp
+index c5bb718810fe89..4a1e75ece9095b 100644
+--- a/hphp/runtime/vm/jit/mcgen-translate.cpp
++++ b/hphp/runtime/vm/jit/mcgen-translate.cpp
+@@ -626,7 +626,7 @@ bool retranslateAllEnabled() {
+ void checkRetranslateAll(bool force, bool skipSerialize) {
+   assertx(IMPLIES(skipSerialize, force));
+ 
+-  if (s_retranslateAllScheduled.load(std::memory_order_relaxed) ||
++  if (s_retranslateAllScheduled.load(std::memory_order_acquire) ||
+       !retranslateAllEnabled()) {
+     assertx(!force);
+     return;
+@@ -706,10 +706,10 @@ bool retranslateAllComplete() {
+ }
+ 
+ int getActiveWorker() {
+-  if (s_retranslateAllComplete.load(std::memory_order_relaxed)) {
++  if (s_retranslateAllComplete.load(std::memory_order_acquire)) {
+     return 0;
+   }
+-  if (auto disp = s_dispatcher.load(std::memory_order_relaxed)) {
++  if (auto disp = s_dispatcher.load(std::memory_order_acquire)) {
+     return disp->getActiveWorker();
+   }
+   return 0;
+@@ -726,8 +726,8 @@ CompactVector<Trace::BumpRelease> unbumpFunctions() {
+ }
+ 
+ void checkSerializeOptProf() {
+-  if (!s_serializeOptProfScheduled.load(std::memory_order_relaxed) ||
+-      s_serializeOptProfTriggered.load(std::memory_order_relaxed)) {
++  if (!s_serializeOptProfScheduled.load(std::memory_order_acquire) ||
++      s_serializeOptProfTriggered.load(std::memory_order_acquire)) {
+     return;
+   }
+ 
+@@ -737,9 +737,9 @@ void checkSerializeOptProf() {
+ 
+   auto const uptime = HHVM_FN(server_uptime)(); // may be -1
+   auto const triggerSeconds =
+-    s_serializeOptProfSeconds.load(std::memory_order_relaxed);
++    s_serializeOptProfSeconds.load(std::memory_order_acquire);
+   auto const triggerRequest =
+-    s_serializeOptProfRequest.load(std::memory_order_relaxed);
++    s_serializeOptProfRequest.load(std::memory_order_acquire);
+   const bool trigger =
+     ((triggerSeconds > 0 && uptime >= 0 && uptime >= triggerSeconds) ||
+      (triggerRequest > 0 && requestCount() >= triggerRequest));
+diff --git a/hphp/runtime/vm/jit/prof-data.cpp b/hphp/runtime/vm/jit/prof-data.cpp
+index fe20ac7eb79f1e..655a74c90bdb60 100644
+--- a/hphp/runtime/vm/jit/prof-data.cpp
++++ b/hphp/runtime/vm/jit/prof-data.cpp
+@@ -250,11 +250,11 @@ RDS_LOCAL_NO_CHECK(ProfData*, rl_profData)(nullptr);
+ void processInitProfData() {
+   if (!Cfg::Jit::PGO) return;
+ 
+-  s_profData.store(new ProfData(), std::memory_order_relaxed);
++  s_profData.store(new ProfData(), std::memory_order_release);
+ }
+ 
+ void requestInitProfData() {
+-  *rl_profData = s_profData.load(std::memory_order_relaxed);
++  *rl_profData = s_profData.load(std::memory_order_acquire);
+ }
+ 
+ void requestExitProfData() {
+@@ -262,16 +262,16 @@ void requestExitProfData() {
+ }
+ 
+ const ProfData* globalProfData() {
+-  return s_profData.load(std::memory_order_relaxed);
++  return s_profData.load(std::memory_order_acquire);
+ }
+ 
+ void discardProfData() {
+-  if (s_profData.load(std::memory_order_relaxed) == nullptr) return;
++  if (s_profData.load(std::memory_order_acquire) == nullptr) return;
+ 
+   // Make sure s_profData is nullptr so any new requests won't try to use the
+   // object we're deleting, then send it to the Treadmill for deletion.
+   std::unique_ptr<ProfData> data{
+-    s_profData.exchange(nullptr, std::memory_order_relaxed)
++    s_profData.exchange(nullptr, std::memory_order_acq_rel)
+   };
+   if (data != nullptr) {
+     if (RuntimeOption::ServerExecutionMode()) {
+@@ -287,7 +287,7 @@ void ProfData::maybeResetCounters() {
+   if (requestCount() < Cfg::Jit::ResetProfCountersRequest) return;
+ 
+   std::unique_lock lock{m_transLock};
+-  if (m_countersReset.load(std::memory_order_relaxed)) return;
++  if (m_countersReset.load(std::memory_order_acquire)) return;
+   m_counters.resetAllCounters(Cfg::Jit::PGOThreshold);
+   m_countersReset.store(true, std::memory_order_release);
+ }
+diff --git a/hphp/runtime/vm/jit/prof-data.h b/hphp/runtime/vm/jit/prof-data.h
+index 221f2a10c933cc..8ce34dee9093ce 100644
+--- a/hphp/runtime/vm/jit/prof-data.h
++++ b/hphp/runtime/vm/jit/prof-data.h
+@@ -260,41 +260,41 @@ struct ProfData {
+   };
+ 
+   static bool triedDeserialization() {
+-    return s_triedDeserialization.load(std::memory_order_relaxed);
++    return s_triedDeserialization.load(std::memory_order_acquire);
+   }
+   static void setTriedDeserialization() {
+-    s_triedDeserialization.store(true, std::memory_order_relaxed);
++    s_triedDeserialization.store(true, std::memory_order_release);
+     s_tried_deserialze->setValue(1);
+   }
+ 
+   static bool wasDeserialized() {
+-    return s_wasDeserialized.load(std::memory_order_relaxed);
++    return s_wasDeserialized.load(std::memory_order_acquire);
+   }
+   static int64_t buildTime() {
+-    return s_buildTime.load(std::memory_order_relaxed);
++    return s_buildTime.load(std::memory_order_acquire);
+   }
+   static const StringData* buildHost() {
+-    return s_buildHost.load(std::memory_order_relaxed);
++    return s_buildHost.load(std::memory_order_acquire);
+   }
+   static const StringData* tag() {
+-    return s_tag.load(std::memory_order_relaxed);
++    return s_tag.load(std::memory_order_acquire);
+   }
+   static void setDeserialized(const std::string& buildHost,
+                               const std::string& tag,
+                               int64_t buildTime) {
+-    s_buildHost.store(makeStaticString(buildHost), std::memory_order_relaxed);
+-    s_tag.store(makeStaticString(tag), std::memory_order_relaxed);
+-    s_buildTime.store(buildTime, std::memory_order_relaxed);
+-    s_wasDeserialized.store(true, std::memory_order_relaxed);
++    s_buildHost.store(makeStaticString(buildHost), std::memory_order_release);
++    s_tag.store(makeStaticString(tag), std::memory_order_release);
++    s_buildTime.store(buildTime, std::memory_order_release);
++    s_wasDeserialized.store(true, std::memory_order_release);
+     s_deserialize_succ->setValue(1);
+   }
+ 
+   static size_t prevProfSize() {
+-    return s_prevProfSize.load(std::memory_order_relaxed);
++    return s_prevProfSize.load(std::memory_order_acquire);
+   }
+   static void setPrevProfSize(size_t s) {
+     assertx(isJitSerializing());
+-    s_prevProfSize.store(s, std::memory_order_relaxed);
++    s_prevProfSize.store(s, std::memory_order_release);
+   }
+ 
+   /*
+@@ -428,7 +428,7 @@ struct ProfData {
+     DEBUG_ONLY auto const previousValue =
+       func->atomicFlags().set(Func::Flags::Optimized);
+     assertx(!previousValue);
+-    m_optimizedFuncCount.fetch_add(1, std::memory_order_relaxed);
++    m_optimizedFuncCount.fetch_add(1, std::memory_order_acq_rel);
+     s_optimized_funcs_counter->increment();
+     // reset the counter for live translations.
+     func->resetJitReqCount();
+@@ -438,7 +438,7 @@ struct ProfData {
+     DEBUG_ONLY auto const previousValue =
+       func->atomicFlags().unset(Func::Flags::Optimized);
+     assertx(previousValue);
+-    m_optimizedFuncCount.fetch_sub(1, std::memory_order_relaxed);
++    m_optimizedFuncCount.fetch_sub(1, std::memory_order_acq_rel);
+     s_optimized_funcs_counter->decrement();
+   }
+   void setOptimized(SrcKey sk) {
+@@ -482,7 +482,7 @@ struct ProfData {
+     }
+ 
+     auto const bcSize = func->bclen();
+-    m_profilingBCSize.fetch_add(bcSize, std::memory_order_relaxed);
++    m_profilingBCSize.fetch_add(bcSize, std::memory_order_acq_rel);
+ 
+     static auto const bcSizeCounter =
+       ServiceData::createCounter("jit.profile-bc-size");
+@@ -509,7 +509,7 @@ struct ProfData {
+     return m_profilingFuncs.size();
+   }
+   int64_t optimizedFuncs() const {
+-    return m_optimizedFuncCount.load(std::memory_order_relaxed);
++    return m_optimizedFuncCount.load(std::memory_order_acquire);
+   }
+ 
+   /*
+@@ -517,7 +517,7 @@ struct ProfData {
+    * profiling.
+    */
+   int64_t profilingBCSize() const {
+-    return m_profilingBCSize.load(std::memory_order_relaxed);
++    return m_profilingBCSize.load(std::memory_order_acquire);
+   }
+ 
+   /*
+diff --git a/hphp/runtime/vm/jit/region-selection.cpp b/hphp/runtime/vm/jit/region-selection.cpp
+index 9d3fa147b465fd..fd8e9505ca2ea3 100644
+--- a/hphp/runtime/vm/jit/region-selection.cpp
++++ b/hphp/runtime/vm/jit/region-selection.cpp
+@@ -685,14 +685,14 @@ RegionDesc::Block::Block(BlockId     id,
+   , m_profTransID(kInvalidTransID)
+ {
+   if (id == kInvalidTransID) {
+-    m_id = s_nextId.fetch_sub(1, std::memory_order_relaxed);
++    m_id = s_nextId.fetch_sub(1, std::memory_order_acq_rel);
+   } else {
+     m_id = id;
+     while (true) {
+-      auto expected = s_nextId.load(std::memory_order_relaxed);
++      auto expected = s_nextId.load(std::memory_order_acquire);
+       if (id > expected) break;
+       if (s_nextId.compare_exchange_weak(expected, id - 1,
+-                                         std::memory_order_relaxed)) {
++                                         std::memory_order_acq_rel)) {
+         break;
+       }
+     }
+diff --git a/hphp/runtime/vm/jit/service-requests.cpp b/hphp/runtime/vm/jit/service-requests.cpp
+index 3328ad2ce5cae2..90cd79705f9f31 100644
+--- a/hphp/runtime/vm/jit/service-requests.cpp
++++ b/hphp/runtime/vm/jit/service-requests.cpp
+@@ -100,7 +100,7 @@ TCA emitStub(StubType type, SrcKey sk, SBInvOffset spOff) {
+          typeToName(type), showShort(sk), spOff.offset);
+   assertx(!sk.prologue());
+ 
+-  if (s_fullForStub.load(std::memory_order_relaxed)) {
++  if (s_fullForStub.load(std::memory_order_acquire)) {
+     FTRACE(4, "  no space for {}, bailing\n", showShort(sk));
+     return nullptr;
+   }
+@@ -149,7 +149,7 @@ TCA emitStub(StubType type, SrcKey sk, SBInvOffset spOff) {
+   // just get a nullptr address.
+   if (!start) {
+     FTRACE(4, "  ran out of space while making stub for {}\n", showShort(sk));
+-    s_fullForStub.store(true, std::memory_order_relaxed);
++    s_fullForStub.store(true, std::memory_order_release);
+     return nullptr;
+   }
+ 
+@@ -206,7 +206,7 @@ TCA emit_interp_no_translate_stub(SBInvOffset spOff, SrcKey sk) {
+   FTRACE(2, "interp_no_translate_stub @{} {}\n", showShort(sk), spOff.offset);
+ 
+   // No point on trying to emit if we already failed once.
+-  if (s_fullForStub.load(std::memory_order_relaxed)) {
++  if (s_fullForStub.load(std::memory_order_acquire)) {
+     FTRACE(4, "  no space for {}, bailing\n", showShort(sk));
+     return nullptr;
+   }
+@@ -234,7 +234,7 @@ TCA emit_interp_no_translate_stub(SBInvOffset spOff, SrcKey sk) {
+   // just get a nullptr address.
+   if (!start) {
+     FTRACE(4, "  ran out of space while making stub for {}\n", showShort(sk));
+-    s_fullForStub.store(true, std::memory_order_relaxed);
++    s_fullForStub.store(true, std::memory_order_release);
+   }
+   FTRACE(4, "  emitted stub {} for {}\n", start, showShort(sk));
+   return start;
+diff --git a/hphp/runtime/vm/jit/tc-internal.cpp b/hphp/runtime/vm/jit/tc-internal.cpp
+index a30764de919868..1fc65601a287b8 100644
+--- a/hphp/runtime/vm/jit/tc-internal.cpp
++++ b/hphp/runtime/vm/jit/tc-internal.cpp
+@@ -136,7 +136,7 @@ TransLoc TransRange::loc() const {
+ }
+ 
+ bool canTranslate() {
+-  return s_numTrans.load(std::memory_order_relaxed) <
++  return s_numTrans.load(std::memory_order_acquire) <
+     Cfg::Jit::GlobalTranslationLimit;
+ }
+ 
+@@ -223,7 +223,7 @@ static std::atomic_flag s_did_log = ATOMIC_FLAG_INIT;
+ static std::atomic<bool> s_TCisFull{false};
+ 
+ TranslationResult::Scope shouldTranslate(SrcKey sk, TransKind kind) {
+-  if (s_TCisFull.load(std::memory_order_relaxed)) {
++  if (s_TCisFull.load(std::memory_order_acquire)) {
+     return TranslationResult::Scope::Process;
+   }
+ 
+@@ -244,7 +244,7 @@ TranslationResult::Scope shouldTranslate(SrcKey sk, TransKind kind) {
+ 
+   // Set a flag so we quickly bail from trying to generate new
+   // translations next time.
+-  s_TCisFull.store(true, std::memory_order_relaxed);
++  s_TCisFull.store(true, std::memory_order_release);
+ 
+   if (main_under && !s_did_log.test_and_set() &&
+       RuntimeOption::EvalProfBranchSampleFreq == 0) {
+@@ -264,7 +264,7 @@ TranslationResult::Scope shouldTranslate(SrcKey sk, TransKind kind) {
+ }
+ 
+ bool newTranslation() {
+-  if (s_numTrans.fetch_add(1, std::memory_order_relaxed) >=
++  if (s_numTrans.fetch_add(1, std::memory_order_acq_rel) >=
+       Cfg::Jit::GlobalTranslationLimit) {
+     return false;
+   }
+diff --git a/hphp/runtime/vm/jit/tc-record.cpp b/hphp/runtime/vm/jit/tc-record.cpp
+index ebecfb57c1cf41..28b54833fa0325 100644
+--- a/hphp/runtime/vm/jit/tc-record.cpp
++++ b/hphp/runtime/vm/jit/tc-record.cpp
+@@ -199,9 +199,9 @@ void recordTranslationSizes(const TransRec& tr) {
+   auto constexpr iMain   = static_cast<size_t>(AreaIndex::Main);
+   auto constexpr iCold   = static_cast<size_t>(AreaIndex::Cold);
+   auto constexpr iFrozen = static_cast<size_t>(AreaIndex::Frozen);
+-  trans_counter[iMain].fetch_add(tr.aLen, std::memory_order_relaxed);
+-  trans_counter[iCold].fetch_add(tr.acoldLen, std::memory_order_relaxed);
+-  trans_counter[iFrozen].fetch_add(tr.afrozenLen, std::memory_order_relaxed);
++  trans_counter[iMain].fetch_add(tr.aLen, std::memory_order_acq_rel);
++  trans_counter[iCold].fetch_add(tr.acoldLen, std::memory_order_acq_rel);
++  trans_counter[iFrozen].fetch_add(tr.afrozenLen, std::memory_order_acq_rel);
+ }
+ 
+ void updateCodeSizeCounters() {
+@@ -232,19 +232,19 @@ void updateCodeSizeCounters() {
+ size_t getLiveMainUsage() {
+   constexpr auto liveIdx = static_cast<size_t>(TransKind::Live);
+   constexpr auto mainIdx = static_cast<size_t>(AreaIndex::Main);
+-  return s_trans_counters[liveIdx][mainIdx].load(std::memory_order_relaxed);
++  return s_trans_counters[liveIdx][mainIdx].load(std::memory_order_acquire);
+ }
+ 
+ size_t getProfMainUsage() {
+   constexpr auto profIdx = static_cast<size_t>(TransKind::Profile);
+   constexpr auto mainIdx = static_cast<size_t>(AreaIndex::Main);
+-  return s_trans_counters[profIdx][mainIdx].load(std::memory_order_relaxed);
++  return s_trans_counters[profIdx][mainIdx].load(std::memory_order_acquire);
+ }
+ 
+ size_t getOptMainUsage() {
+   constexpr auto optIdx = static_cast<size_t>(TransKind::Optimize);
+   constexpr auto mainIdx = static_cast<size_t>(AreaIndex::Main);
+-  return s_trans_counters[optIdx][mainIdx].load(std::memory_order_relaxed);
++  return s_trans_counters[optIdx][mainIdx].load(std::memory_order_acquire);
+ }
+ 
+ /*
+@@ -510,7 +510,7 @@ std::string warmupStatusString() {
+   // Three conditions necessary for the jit to qualify as "warmed-up":
+   std::string status_str;
+ 
+-  if (!s_warmedUp.load(std::memory_order_relaxed)) {
++  if (!s_warmedUp.load(std::memory_order_acquire)) {
+     if (jit::mcgen::retranslateAllPending()) {
+       status_str = "Waiting on retranslateAll().\n";
+     } else {
+@@ -543,7 +543,7 @@ std::string warmupStatusString() {
+       if (RuntimeOption::EvalJitSerdesMode == JitSerdesMode::SerializeAndExit) {
+         status_str = "JIT running in SerializeAndExit mode";
+       } else {
+-        s_warmedUp.store(true, std::memory_order_relaxed);
++        s_warmedUp.store(true, std::memory_order_release);
+       }
+     }
+   }
+diff --git a/hphp/runtime/vm/jit/tc-recycle.cpp b/hphp/runtime/vm/jit/tc-recycle.cpp
+index 4a03244e9528db..6710d7bb6db621 100644
+--- a/hphp/runtime/vm/jit/tc-recycle.cpp
++++ b/hphp/runtime/vm/jit/tc-recycle.cpp
+@@ -142,7 +142,7 @@ Optional<Job> dequeueJob() {
+     return !s_running.load(std::memory_order_acquire) || !s_jobq.empty();
+   });
+ 
+-  if (!s_running.load(std::memory_order_relaxed)) return std::nullopt;
++  if (!s_running.load(std::memory_order_acquire)) return std::nullopt;
+   assertx(!s_jobq.empty());
+   auto ret = s_jobq.front();
+   s_jobq.pop();
+diff --git a/hphp/runtime/vm/jit/vasm-xls.cpp b/hphp/runtime/vm/jit/vasm-xls.cpp
+index b3a234aaff82d0..74b29a4d58faf6 100644
+--- a/hphp/runtime/vm/jit/vasm-xls.cpp
++++ b/hphp/runtime/vm/jit/vasm-xls.cpp
+@@ -3061,7 +3061,7 @@ void dumpStats(const Vunit& unit, const ResolutionPlan& resolution) {
+ 
+ void allocateRegistersWithXLS(Vunit& unit, const Abi& abi) {
+   Timer timer(Timer::vasm_reg_alloc, unit.log_entry);
+-  auto const counter = s_counter.fetch_add(1, std::memory_order_relaxed);
++  auto const counter = s_counter.fetch_add(1, std::memory_order_acq_rel);
+ 
+   assertx(check(unit));
+   assertx(checkNoCriticalEdges(unit));
+diff --git a/hphp/runtime/vm/jit/vm-protect.cpp b/hphp/runtime/vm/jit/vm-protect.cpp
+index 46b987ac0de67b..2c96e4e4d433b4 100644
+--- a/hphp/runtime/vm/jit/vm-protect.cpp
++++ b/hphp/runtime/vm/jit/vm-protect.cpp
+@@ -35,7 +35,7 @@ __thread const VMProtect* tl_active_prot{nullptr};
+ void protect() {
+   if (UNLIKELY(!s_fakeRdsBase.load(std::memory_order_acquire))) {
+     std::lock_guard<std::mutex> guard(s_lock);
+-    if (!s_fakeRdsBase.load(std::memory_order_relaxed)) {
++    if (!s_fakeRdsBase.load(std::memory_order_acquire)) {
+       rds::tl_base = nullptr;
+       rds::threadInit(false /* shouldRegister */);
+       regState() = VMRegState::DIRTY;
+@@ -61,7 +61,7 @@ void protect() {
+ }
+ 
+ void unprotect(void* base) {
+-  assertx(rds::tl_base == s_fakeRdsBase.load(std::memory_order_relaxed));
++  assertx(rds::tl_base == s_fakeRdsBase.load(std::memory_order_acquire));
+   rds::tl_base = base;
+   VMProtect::is_protected = false;
+ }
+diff --git a/hphp/runtime/vm/jit/write-lease.cpp b/hphp/runtime/vm/jit/write-lease.cpp
+index 6cd3ee17efcb44..c0f793ace53905 100644
+--- a/hphp/runtime/vm/jit/write-lease.cpp
++++ b/hphp/runtime/vm/jit/write-lease.cpp
+@@ -229,10 +229,10 @@ LeaseHolder::LeaseHolder(const Func* func, TransKind kind, bool isWorker)
+       tl_ownedFunc.insert(fid);
+       m_acquiredFunc = true;
+       if (!isWorker && level == LockLevel::Func && !isProfiling(kind)) {
+-        auto threads = s_jittingThreads.load(std::memory_order_relaxed);
++        auto threads = s_jittingThreads.load(std::memory_order_acquire);
+         if (threads >= Cfg::Jit::Threads) return;
+ 
+-        threads = s_jittingThreads.fetch_add(1, std::memory_order_relaxed);
++        threads = s_jittingThreads.fetch_add(1, std::memory_order_acq_rel);
+         m_acquiredThread = true;
+         if (threads >= Cfg::Jit::Threads) return;
+       }
+@@ -264,7 +264,7 @@ bool LeaseHolder::acquireKind(TransKind kind) {
+ 
+ void LeaseHolder::dropLocks() {
+   if (m_acquiredThread) {
+-    s_jittingThreads.fetch_sub(1, std::memory_order_relaxed);
++    s_jittingThreads.fetch_sub(1, std::memory_order_acq_rel);
+     m_acquiredThread = false;
+   }
+ 
+diff --git a/hphp/runtime/vm/treadmill.cpp b/hphp/runtime/vm/treadmill.cpp
+index 555660dafc9a19..9c8ad45719c5cd 100644
+--- a/hphp/runtime/vm/treadmill.cpp
++++ b/hphp/runtime/vm/treadmill.cpp
+@@ -68,8 +68,8 @@ struct TreadmillRequestInfo {
+ pthread_mutex_t s_stateLock = PTHREAD_MUTEX_INITIALIZER;
+ std::vector<TreadmillRequestInfo> s_inflightRequests;
+ 
+-// Start time of the oldest request in flight. We use std::memory_order_relaxed,
+-// as all writes happen under the s_stateLock.
++// Start time of the oldest request in flight. All writes happen under the
++// s_stateLock.
+ std::atomic<Clock::time_point> s_oldestRequestInFlight{kNoStartTime};
+ 
+ std::string s_killMessage;
+@@ -100,7 +100,7 @@ struct StateGuard {
+ int64_t requestIdx() {
+   if (UNLIKELY(*rl_thisRequestIdx == kInvalidRequestIdx)) {
+     *rl_thisRequestIdx =
+-      g_nextThreadIdx.fetch_add(1, std::memory_order_relaxed);
++      g_nextThreadIdx.fetch_add(1, std::memory_order_acq_rel);
+   }
+   return *rl_thisRequestIdx;
+ }
+@@ -280,10 +280,10 @@ void startRequest(SessionKind session_kind) {
+   // Set the oldest request in flight if there is none set yet. We obtained
+   // the monotonic timestamp under the state guard, so there can't be a later
+   // one set.
+-  auto const oldest = s_oldestRequestInFlight.load(std::memory_order_relaxed);
++  auto const oldest = s_oldestRequestInFlight.load(std::memory_order_acquire);
+   assertx(oldest <= startTime);
+   if (oldest == kNoStartTime) {
+-    s_oldestRequestInFlight.store(startTime, std::memory_order_relaxed);
++    s_oldestRequestInFlight.store(startTime, std::memory_order_release);
+   }
+ 
+   if (!RequestInfo::s_requestInfo.isNull()) {
+@@ -307,7 +307,7 @@ void finishRequest() {
+     // to fire and update the time of the oldest request in flight.
+     // However if the request just finished is not the current oldest we
+     // don't need to check anything as there cannot be any WorkItem to run.
+-    if (s_oldestRequestInFlight.load(std::memory_order_relaxed) == startTime) {
++    if (s_oldestRequestInFlight.load(std::memory_order_acquire) == startTime) {
+       auto limit = Clock::time_point::max();
+       for (auto& val : s_inflightRequests) {
+         if (val.startTime != kNoStartTime && val.startTime < limit) {
+@@ -317,7 +317,7 @@ void finishRequest() {
+       // update "oldest in flight" or kill it if there are no running requests
+       s_oldestRequestInFlight.store(
+         limit == Clock::time_point::max() ? kNoStartTime : limit,
+-        std::memory_order_relaxed
++        std::memory_order_release
+       );
+ 
+       // collect WorkItems to run
+@@ -369,7 +369,7 @@ void finishRequest() {
+ }
+ 
+ Clock::time_point getOldestRequestStartTime() {
+-  return s_oldestRequestInFlight.load(std::memory_order_relaxed);
++  return s_oldestRequestInFlight.load(std::memory_order_acquire);
+ }
+ 
+ Clock::time_point getRequestStartTime() {
+diff --git a/hphp/runtime/vm/type-profile.cpp b/hphp/runtime/vm/type-profile.cpp
+index 967e60046038bb..774c5f8600f01e 100644
+--- a/hphp/runtime/vm/type-profile.cpp
++++ b/hphp/runtime/vm/type-profile.cpp
+@@ -68,7 +68,7 @@ void profileWarmupEnd() {
+ }
+ 
+ uint64_t requestCount() {
+-  return numRequests.load(std::memory_order_relaxed);
++  return numRequests.load(std::memory_order_acquire);
+ }
+ 
+ static inline RequestKind getRequestKind() {
+@@ -126,7 +126,7 @@ void profileRequestStart() {
+ 
+ void profileRequestEnd() {
+   if (!isStandardRequest()) return;
+-  numRequests.fetch_add(1, std::memory_order_relaxed);
++  numRequests.fetch_add(1, std::memory_order_acq_rel);
+   static auto const requestSeries = ServiceData::createTimeSeries(
+     "vm.requests",
+     {ServiceData::StatsType::RATE, ServiceData::StatsType::SUM},
+diff --git a/hphp/runtime/vm/unit-inl.h b/hphp/runtime/vm/unit-inl.h
+index 5ef153fd0f9955..062943447ec259 100644
+--- a/hphp/runtime/vm/unit-inl.h
++++ b/hphp/runtime/vm/unit-inl.h
+@@ -350,7 +350,7 @@ inline const StringData* Unit::moduleName() const {
+ // Merge.
+ 
+ inline bool Unit::isEmpty() const {
+-  return m_mergeState.load(std::memory_order_relaxed) == MergeState::Merged;
++  return m_mergeState.load(std::memory_order_acquire) == MergeState::Merged;
+ }
+ 
+ ///////////////////////////////////////////////////////////////////////////////
+diff --git a/hphp/runtime/vm/unit.cpp b/hphp/runtime/vm/unit.cpp
+index 764d6a4e0243cf..2411b3ed4b4187 100644
+--- a/hphp/runtime/vm/unit.cpp
++++ b/hphp/runtime/vm/unit.cpp
+@@ -126,7 +126,7 @@ Unit::Unit()
+ 
+ Unit::~Unit() {
+   if (RuntimeOption::EvalEnableReverseDataMap &&
+-      m_mergeState.load(std::memory_order_relaxed) != MergeState::Unmerged) {
++      m_mergeState.load(std::memory_order_acquire) != MergeState::Unmerged) {
+     // Units are registered to data_map in Unit::initialMerge().
+     data_map::deregister(this);
+   }
+@@ -351,13 +351,13 @@ bool isEvalName(const StringData* name) {
+ 
+ void Unit::initialMerge() {
+   unitInitLock.assertOwnedBySelf();
+-  if (m_mergeState.load(std::memory_order_relaxed) != MergeState::Unmerged) {
++  if (m_mergeState.load(std::memory_order_acquire) != MergeState::Unmerged) {
+     return;
+   }
+ 
+   auto const nrecord = RuntimeOption::EvalRecordFirstUnits;
+-  if (s_loadedUnits.load(std::memory_order_relaxed) < nrecord) {
+-    auto const index = s_loadedUnits.fetch_add(1, std::memory_order_relaxed);
++  if (s_loadedUnits.load(std::memory_order_acquire) < nrecord) {
++    auto const index = s_loadedUnits.fetch_add(1, std::memory_order_acq_rel);
+     if (index < nrecord) {
+       StructuredLogEntry ent;
+       ent.setStr("path", m_origFilepath->data());
+@@ -380,11 +380,11 @@ void Unit::initialMerge() {
+     );
+   }
+ 
+-  m_mergeState.store(MergeState::InitialMerged, std::memory_order_relaxed);
++  m_mergeState.store(MergeState::InitialMerged, std::memory_order_release);
+ }
+ 
+ void Unit::merge() {
+-  auto mergeState = m_mergeState.load(std::memory_order_relaxed);
++  auto mergeState = m_mergeState.load(std::memory_order_acquire);
+   if (mergeState == MergeState::Merged) return;
+ 
+   if (m_fatalInfo) {
+@@ -396,7 +396,7 @@ void Unit::merge() {
+   if (mergeState == MergeState::Unmerged) {
+     SimpleLock lock(unitInitLock);
+     initialMerge();
+-    mergeState = m_mergeState.load(std::memory_order_relaxed);
++    mergeState = m_mergeState.load(std::memory_order_acquire);
+     assertx(mergeState >= MergeState::InitialMerged);
+   }
+ 
+@@ -434,9 +434,9 @@ void Unit::merge() {
+ 
+   if (RuntimeOption::RepoAuthoritative ||
+     (isSystemLib() && !Cfg::Jit::EnableRenameFunction)) {
+-    m_mergeState.store(MergeState::Merged, std::memory_order_relaxed);
++    m_mergeState.store(MergeState::Merged, std::memory_order_release);
+   } else {
+-    m_mergeState.store(MergeState::NeedsNonPersistentMerged, std::memory_order_relaxed);
++    m_mergeState.store(MergeState::NeedsNonPersistentMerged, std::memory_order_release);
+   }
+ }
+ 
+@@ -584,7 +584,7 @@ static bool defineSymbols(
+ 
+ template<bool mergeOnlyNonPersistentFuncs>
+ void Unit::mergeImpl() {
+-  assertx(m_mergeState.load(std::memory_order_relaxed) >=
++  assertx(m_mergeState.load(std::memory_order_acquire) >=
+           MergeState::InitialMerged);
+   autoTypecheck(this);
+ 
+diff --git a/hphp/util/address-range.h b/hphp/util/address-range.h
+index 2cee391f50191b..0cd0d9132d39ea 100644
+--- a/hphp/util/address-range.h
++++ b/hphp/util/address-range.h
+@@ -246,11 +246,11 @@ struct RangeState {
+   // the operation was successful.
+   bool tryFreeLow(void* ptr, size_t size) {
+     auto const p = reinterpret_cast<uintptr_t>(ptr);
+-    assertx(p < low_use.load(std::memory_order_relaxed));
++    assertx(p < low_use.load(std::memory_order_acquire));
+     assertx(p >= low());
+     uintptr_t expected = p + size;
+     return low_use.compare_exchange_strong(expected, p,
+-                                           std::memory_order_relaxed);
++                                           std::memory_order_acq_rel);
+   }
+ 
+   std::atomic<uintptr_t> low_use{0};
+diff --git a/hphp/util/alloc.cpp b/hphp/util/alloc.cpp
+index ebdaeee54332af..6f45abfe5822b9 100644
+--- a/hphp/util/alloc.cpp
++++ b/hphp/util/alloc.cpp
+@@ -415,7 +415,7 @@ DefaultArena* next_extra_arena(int node) {
+   if (node < 0) node = 0;
+   auto const n = static_cast<unsigned>(node);
+   auto counter = s_extra_arenas[n].second;
+-  auto const next = counter->fetch_add(1, std::memory_order_relaxed);
++  auto const next = counter->fetch_add(1, std::memory_order_acq_rel);
+   return s_extra_arenas[n].first[next % s_extra_arena_per_node];
+ }
+ 
+diff --git a/hphp/util/atomic-vector-inl.h b/hphp/util/atomic-vector-inl.h
+index 2a39520024f485..ac10455cf66793 100644
+--- a/hphp/util/atomic-vector-inl.h
++++ b/hphp/util/atomic-vector-inl.h
+@@ -51,7 +51,7 @@ AtomicGrowableVector<T,D>::~AtomicGrowableVector() {
+   FTRACE(1, "{} {} destructing\n",
+          type_name<T>(), this);
+ 
+-  delete m_next.load(std::memory_order_relaxed);
++  delete m_next.load(std::memory_order_acquire);
+ }
+ 
+ template<typename T, typename D>
+diff --git a/hphp/util/bump-mapper.cpp b/hphp/util/bump-mapper.cpp
+index f18b3db65b8be7..daf8aeba230781 100644
+--- a/hphp/util/bump-mapper.cpp
++++ b/hphp/util/bump-mapper.cpp
+@@ -48,10 +48,10 @@ bool Bump1GMapper::addMappingImpl() {
+   if (get_huge1g_info().free_hugepages <= 0) return false;
+ 
+   auto _ = m_state.lock();
+-  auto const currFrontier = m_state.low_map.load(std::memory_order_relaxed);
++  auto const currFrontier = m_state.low_map.load(std::memory_order_acquire);
+   if (currFrontier % size1g != 0) return false;
+   auto const newFrontier = currFrontier + size1g;
+-  if (newFrontier > m_state.high_map.load(std::memory_order_relaxed)) {
++  if (newFrontier > m_state.high_map.load(std::memory_order_acquire)) {
+     return false;
+   }
+ #ifdef HAVE_NUMA
+@@ -97,13 +97,13 @@ bool Bump2MMapper::addMappingImpl() {
+ 
+   auto _ = m_state.lock();
+   // Recheck the mapping frontiers after grabbing the lock
+-  auto const currFrontier = m_state.low_map.load(std::memory_order_relaxed);
++  auto const currFrontier = m_state.low_map.load(std::memory_order_acquire);
+   if (currFrontier % size2m != 0) return false;
+   auto nPages = std::min(m_maxHugePages - m_currHugePages, freePages);
+   if (nPages <= 0) return false;
+   auto const hugeSize = std::min(kChunkSize, size2m * nPages);
+   auto const newFrontier = currFrontier + hugeSize;
+-  if (newFrontier > m_state.high_map.load(std::memory_order_relaxed)) {
++  if (newFrontier > m_state.high_map.load(std::memory_order_acquire)) {
+     return false;
+   }
+   void* newPages = mmap((void*)currFrontier, hugeSize,
+@@ -146,8 +146,8 @@ bool Bump2MMapper::addMappingImpl() {
+ template<Direction D>
+ bool BumpNormalMapper<D>::addMappingImpl() {
+   auto _ = m_state.lock();
+-  auto const high = m_state.high_map.load(std::memory_order_relaxed);
+-  auto const low = m_state.low_map.load(std::memory_order_relaxed);
++  auto const high = m_state.high_map.load(std::memory_order_acquire);
++  auto const low = m_state.low_map.load(std::memory_order_acquire);
+   auto const maxSize = static_cast<size_t>(high - low);
+   if (maxSize == 0) return false;       // fully mapped
+   auto const size = std::min(kChunkSize, maxSize);
+diff --git a/hphp/util/copy-ptr.h b/hphp/util/copy-ptr.h
+index 74e52974d98d51..26697ec78f8992 100644
+--- a/hphp/util/copy-ptr.h
++++ b/hphp/util/copy-ptr.h
+@@ -120,13 +120,13 @@ struct copy_ptr {
+   }
+ 
+   static uint32_t get_ref(T* p) {
+-    return get_ref_ptr(p)->load(std::memory_order_relaxed);
++    return get_ref_ptr(p)->load(std::memory_order_acquire);
+   }
+ 
+   static void dec_ref(T* p) {
+     if (!p) return;
+     auto ref = get_ref_ptr(p);
+-    if (ref->fetch_sub(1, std::memory_order_relaxed) == 1) {
++    if (ref->fetch_sub(1, std::memory_order_acq_rel) == 1) {
+       p->~T();
+       ref->~refcount_type();
+       std::free(ref);
+@@ -135,7 +135,7 @@ struct copy_ptr {
+ 
+   static void inc_ref(T* p) {
+     if (!p) return;
+-    get_ref_ptr(p)->fetch_add(1, std::memory_order_relaxed);
++    get_ref_ptr(p)->fetch_add(1, std::memory_order_acq_rel);
+   }
+ };
+ 
+diff --git a/hphp/util/coro.cpp b/hphp/util/coro.cpp
+index 98270ecf02ad01..0d9990da0e2bc2 100644
+--- a/hphp/util/coro.cpp
++++ b/hphp/util/coro.cpp
+@@ -159,7 +159,7 @@ struct StickyTicketExecutor : Executor {
+   // KeepAlive interface:
+   bool keepAliveAcquire() noexcept override {
+     auto const DEBUG_ONLY count =
+-      m_counter.fetch_add(1, std::memory_order_relaxed);
++      m_counter.fetch_add(1, std::memory_order_acq_rel);
+     assertx(count > 0);
+     return true;
+   }
+@@ -212,9 +212,9 @@ void TicketExecutor::addWithTicket(Func func, Ticket ticket) {
+ 
+   // See CPUThreadPoolExecutor.cpp why this is needed
+   auto const mayNeedToAddThreads =
+-    minThreads_.load(std::memory_order_relaxed) == 0 ||
+-    (activeThreads_.load(std::memory_order_relaxed) <
+-     maxThreads_.load(std::memory_order_relaxed));
++    minThreads_.load(std::memory_order_acquire) == 0 ||
++    (activeThreads_.load(std::memory_order_acquire) <
++     maxThreads_.load(std::memory_order_acquire));
+ 
+   Executor::KeepAlive<> ka = mayNeedToAddThreads
+     ? getKeepAliveToken(this)
+diff --git a/hphp/util/default-ptr.h b/hphp/util/default-ptr.h
+index 7a44782ea3f0f3..dbcb9cae138c20 100644
+--- a/hphp/util/default-ptr.h
++++ b/hphp/util/default-ptr.h
+@@ -45,7 +45,7 @@ struct default_ptr {
+     auto ptr = new T();
+     T* expected = fallback();
+     if (!m_p.compare_exchange_strong(
+-          expected, ptr, std::memory_order_relaxed)) {
++          expected, ptr, std::memory_order_acq_rel)) {
+       // Already set by someone else, use theirs.
+       delete ptr;
+       return expected;
+@@ -58,11 +58,11 @@ struct default_ptr {
+    * Assignments.
+    */
+   default_ptr& operator=(std::nullptr_t /*p*/) {
+-    m_p.store(fallback(), std::memory_order_relaxed);
++    m_p.store(fallback(), std::memory_order_release);
+     return *this;
+   }
+   default_ptr& operator=(T* p) {
+-    m_p.store(p ? p : fallback(), std::memory_order_relaxed);
++    m_p.store(p ? p : fallback(), std::memory_order_release);
+     return *this;
+   }
+ 
+@@ -70,7 +70,7 @@ struct default_ptr {
+    * Observers.
+    */
+   const T* get() const {
+-    return m_p.load(std::memory_order_relaxed);
++    return m_p.load(std::memory_order_acquire);
+   }
+   const T& operator*() const {
+     return *get();
+@@ -80,7 +80,7 @@ struct default_ptr {
+   }
+ 
+   T* raw() const {
+-    auto p = m_p.load(std::memory_order_relaxed);
++    auto p = m_p.load(std::memory_order_acquire);
+     return p == &s_default ? nullptr : p;
+   }
+   explicit operator bool() const {
+@@ -112,4 +112,3 @@ const T default_ptr<T>::s_default;
+ 
+ ///////////////////////////////////////////////////////////////////////////////
+ }
+-
+diff --git a/hphp/util/extent-hooks.cpp b/hphp/util/extent-hooks.cpp
+index e5941e863561ac..f9d164ee5c03de 100644
+--- a/hphp/util/extent-hooks.cpp
++++ b/hphp/util/extent-hooks.cpp
+@@ -117,7 +117,7 @@ extent_alloc(extent_hooks_t* extent_hooks, void* addr,
+     // RangeMapper::addMappingImpl() holds the lock on RangeState when adding
+     // new mappings, so no additional locking is needed here.
+     if (auto addr = rangeMapper->alloc(size, alignment)) {
+-      extAlloc->m_allocatedSize.fetch_add(size, std::memory_order_relaxed);
++      extAlloc->m_allocatedSize.fetch_add(size, std::memory_order_acq_rel);
+       return addr;
+     }
+   }
+diff --git a/hphp/util/extent-hooks.h b/hphp/util/extent-hooks.h
+index 8eddeb1e5ffc8b..161dec7565f703 100644
+--- a/hphp/util/extent-hooks.h
++++ b/hphp/util/extent-hooks.h
+@@ -98,7 +98,7 @@ struct MultiRangeExtentAllocator {
+   void appendMapper(RangeMapper* m);
+ 
+   size_t allocatedSize() const {
+-    return m_allocatedSize.load(std::memory_order_relaxed);
++    return m_allocatedSize.load(std::memory_order_acquire);
+   }
+ 
+   size_t maxCapacity() const;
+diff --git a/hphp/util/lock-free-lazy.h b/hphp/util/lock-free-lazy.h
+index 8b58beca54f782..d1d6492172ef4a 100644
+--- a/hphp/util/lock-free-lazy.h
++++ b/hphp/util/lock-free-lazy.h
+@@ -150,7 +150,7 @@ const T& LockFreeLazy<T>::get(const F& f) {
+       // that we're updating the value.
+     } else if (m_state.compare_exchange_weak(current,
+                                              State::Updating,
+-                                             std::memory_order_relaxed)) {
++                                             std::memory_order_acq_rel)) {
+       // We updated the state, so we're responsible now for updating
+       // the value.
+       SCOPE_FAIL{
+@@ -190,7 +190,7 @@ template<typename T> bool LockFreeLazy<T>::reset() {
+       );
+     } else if (m_state.compare_exchange_weak(current,
+                                              State::Updating,
+-                                             std::memory_order_relaxed)) {
++                                             std::memory_order_acq_rel)) {
+       std::launder(reinterpret_cast<T*>(&m_storage))->~T();
+       m_state.store(State::Empty, std::memory_order_release);
+       futex_wake(reinterpret_cast<std::atomic<uint32_t>*>(&m_state), INT_MAX);
+diff --git a/hphp/util/lock-free-ptr-wrapper.h b/hphp/util/lock-free-ptr-wrapper.h
+index 9ea353f9851130..3bd9969ed1bc27 100644
+--- a/hphp/util/lock-free-ptr-wrapper.h
++++ b/hphp/util/lock-free-ptr-wrapper.h
+@@ -166,9 +166,9 @@ struct LockFreePtrWrapper {
+ 
+   T update_and_unlock(T&& v);
+ 
+-  raw_type raw() const { return bits.load(std::memory_order_relaxed); }
++  raw_type raw() const { return bits.load(std::memory_order_acquire); }
+   const bool notLocked() {
+-    return !(low_bits.load(std::memory_order_relaxed) & ~kPtrMask);
++    return !(low_bits.load(std::memory_order_acquire) & ~kPtrMask);
+   }
+ 
+   template<typename U>
+@@ -260,7 +260,7 @@ struct UnsafeLockFreePtrWrapper : LockFreePtrWrapper<T> {
+     : LockFreePtrWrapper<T>(o.raw()) {}
+   auto const& operator=(const UnsafeLockFreePtrWrapper& o) {
+     assertx(notLocked());
+-    LockFreePtrWrapper<T>::bits.store(o.raw(), std::memory_order_relaxed);
++    LockFreePtrWrapper<T>::bits.store(o.raw(), std::memory_order_release);
+     assertx(notLocked());
+     return *this;
+   }
+@@ -280,14 +280,14 @@ LockFreePtrWrapper<T>::lock_for_update() {
+     auto c = raw() & kPtrMask;
+     // writing is expected to be unusual, so start by assuming the low
+     // two bits are clear, and attempt to set the appropriate low bit.
+-    if (bits.compare_exchange_weak(c, c + lockBit, std::memory_order_relaxed)) {
++    if (bits.compare_exchange_weak(c, c + lockBit, std::memory_order_acq_rel)) {
+       return ScopedLock{*this};
+     }
+     // We didn't get the lock, so someone else had it. c holds the
+     // value we found there.
+     if (c & kLockNoWaitersBit) {
+       auto const desired = (c & kPtrMask) + kLockWithWaitersBit;
+-      if (!bits.compare_exchange_weak(c, desired, std::memory_order_relaxed)) {
++      if (!bits.compare_exchange_weak(c, desired, std::memory_order_acq_rel)) {
+         // We failed, so someone else got in before us. start over.
+         continue;
+       }
+@@ -313,7 +313,7 @@ LockFreePtrWrapper<T>::try_lock_for_update() {
+   auto const success = bits.compare_exchange_weak(
+     c,
+     c + kLockNoWaitersBit,
+-    std::memory_order_relaxed
++    std::memory_order_acq_rel
+   );
+   if (!success) return std::nullopt;
+   return ScopedLock{*this};
+diff --git a/hphp/util/low-ptr.h b/hphp/util/low-ptr.h
+index 744028279bcad3..88f7e0dc69d55d 100644
+--- a/hphp/util/low-ptr.h
++++ b/hphp/util/low-ptr.h
+@@ -294,8 +294,8 @@ struct TaggedLowPtr {
+ };
+ 
+ template<class T,
+-         std::memory_order read_order = std::memory_order_relaxed,
+-         std::memory_order write_order = std::memory_order_relaxed>
++         std::memory_order read_order = std::memory_order_acquire,
++         std::memory_order write_order = std::memory_order_release>
+ using AtomicLowPtr =
+   detail::LowPtrImpl<T, detail::AtomicStorage<detail::low_storage_t,
+                                               read_order,
+@@ -330,4 +330,3 @@ template<class T> class FormatValue<HPHP::LowPtr<T>> {
+   const HPHP::LowPtr<T> m_val;
+ };
+ }
+-
+diff --git a/hphp/util/lru-cache-key.h b/hphp/util/lru-cache-key.h
+index 97881b3b0d204a..7e8083e654a1e1 100644
+--- a/hphp/util/lru-cache-key.h
++++ b/hphp/util/lru-cache-key.h
+@@ -82,7 +82,7 @@ struct LRUCacheKey {
+     mutable std::atomic<size_t> m_hash;
+ 
+     size_t hash() const {
+-      size_t h = m_hash.load(std::memory_order_relaxed);
++      size_t h = m_hash.load(std::memory_order_acquire);
+       if (h == 0) {
+         uint64_t h128[2];
+         MurmurHash3::hash128<true>(m_data, m_size, 0, h128);
+@@ -90,7 +90,7 @@ struct LRUCacheKey {
+         if (h == 0) {
+           h = 1;
+         }
+-        m_hash.store(h, std::memory_order_relaxed);
++        m_hash.store(h, std::memory_order_release);
+       }
+       return h;
+     }
+@@ -100,4 +100,3 @@ struct LRUCacheKey {
+ };
+ 
+ } // namespace HPHP
+-
+diff --git a/hphp/util/numa.cpp b/hphp/util/numa.cpp
+index 6f487a03fadd24..544cb06a17e862 100644
+--- a/hphp/util/numa.cpp
++++ b/hphp/util/numa.cpp
+@@ -123,7 +123,7 @@ uint32_t next_numa_node(std::atomic<uint32_t>& curr_node) {
+   if (!use_numa) return 0;
+   uint32_t node;
+   do {
+-    node = curr_node.fetch_add(1u, std::memory_order_relaxed);
++    node = curr_node.fetch_add(1u, std::memory_order_acq_rel);
+     node &= numa_node_mask;
+   } while (!((numa_node_set >> node) & 1));
+   return node;
+diff --git a/hphp/util/process.cpp b/hphp/util/process.cpp
+index 2c023bf853b695..199cdc9c306808 100644
+--- a/hphp/util/process.cpp
++++ b/hphp/util/process.cpp
+@@ -427,7 +427,7 @@ void ProcStatus::update() {
+       } else if (!strncmp(line, "HugetlbPages:", 13)) {
+         hugetlb = readSize(line, true);
+       } else if (!strncmp(line, "Threads:", 8)) {
+-        threads.store(readSize(line, false), std::memory_order_relaxed);
++        threads.store(readSize(line, false), std::memory_order_release);
+       }
+     }
+     fclose(f);
+@@ -435,11 +435,11 @@ void ProcStatus::update() {
+       // Invalid
+       lastUpdate.store(0, std::memory_order_release);
+     } else {
+-      VmSizeKb.store(vmsize, std::memory_order_relaxed);
+-      VmRSSKb.store(vmrss, std::memory_order_relaxed);
+-      VmSwapKb.store(vmswap, std::memory_order_relaxed);
+-      VmHWMKb.store(vmhwm + hugetlb, std::memory_order_relaxed);
+-      HugetlbPagesKb.store(hugetlb, std::memory_order_relaxed);
++      VmSizeKb.store(vmsize, std::memory_order_release);
++      VmRSSKb.store(vmrss, std::memory_order_release);
++      VmSwapKb.store(vmswap, std::memory_order_release);
++      VmHWMKb.store(vmhwm + hugetlb, std::memory_order_release);
++      HugetlbPagesKb.store(hugetlb, std::memory_order_release);
+       lastUpdate.store(time(), std::memory_order_release);
+     }
+ #ifdef USE_JEMALLOC
+diff --git a/hphp/util/process.h b/hphp/util/process.h
+index 4f6bb1cdcfbf4c..c7ae2c7eb1fe61 100644
+--- a/hphp/util/process.h
++++ b/hphp/util/process.h
+@@ -75,21 +75,21 @@ struct ProcStatus {
+ 
+  public:
+   static auto totalRssKb() {            // include hugetlb pages
+-    return VmRSSKb.load(std::memory_order_relaxed) +
+-      HugetlbPagesKb.load(std::memory_order_relaxed);
++    return VmRSSKb.load(std::memory_order_acquire) +
++      HugetlbPagesKb.load(std::memory_order_acquire);
+   }
+   static auto adjustedRssKb() {
+     assert(valid());
+-    return VmRSSKb.load(std::memory_order_relaxed)
+-      + VmSwapKb.load(std::memory_order_relaxed)
+-      + HugetlbPagesKb.load(std::memory_order_relaxed)
+-      - UnusedKb.load(std::memory_order_relaxed);
++    return VmRSSKb.load(std::memory_order_acquire)
++      + VmSwapKb.load(std::memory_order_acquire)
++      + HugetlbPagesKb.load(std::memory_order_acquire)
++      - UnusedKb.load(std::memory_order_acquire);
+   }
+   static auto nThreads() {
+-    return threads.load(std::memory_order_relaxed);
++    return threads.load(std::memory_order_acquire);
+   }
+   static void updateUnused(int64_t unusedKb) {
+-    UnusedKb.store(unusedKb, std::memory_order_relaxed);
++    UnusedKb.store(unusedKb, std::memory_order_release);
+   }
+   static bool valid() {
+     return static_cast<bool>(lastUpdate.load(std::memory_order_acquire));
+diff --git a/hphp/util/ringbuffer.cpp b/hphp/util/ringbuffer.cpp
+index e76f6949af6cd8..7150041dbfbe7c 100644
+--- a/hphp/util/ringbuffer.cpp
++++ b/hphp/util/ringbuffer.cpp
+@@ -105,7 +105,7 @@ RingBufferEntry* allocEntry(RingBufferType t) {
+     newRingPos = (oldRingPos + 1) % kMaxRBEntries;
+   } while (!g_ringIdx.compare_exchange_weak(oldRingPos, newRingPos,
+                                             std::memory_order_acq_rel));
+-  rb->seq = g_seqnum.fetch_add(1, std::memory_order_relaxed);
++  rb->seq = g_seqnum.fetch_add(1, std::memory_order_acq_rel);
+   rb->type = t;
+   rb->threadId = (uint32_t)((int64_t)pthread_self() & 0xFFFFFFFF);
+   return rb;
+diff --git a/hphp/util/service-data.h b/hphp/util/service-data.h
+index 2e04e92d35ee95..54e1bcc0aa9544 100644
+--- a/hphp/util/service-data.h
++++ b/hphp/util/service-data.h
+@@ -245,15 +245,15 @@ Optional<int64_t> exportCounterByKey(const std::string& key);
+ // Interface for a flat counter. All methods are thread safe.
+ struct ExportedCounter {
+   ExportedCounter() : m_value(0) {}
+-  void increment() { m_value.fetch_add(1, std::memory_order_relaxed); }
+-  void decrement() { m_value.fetch_sub(1, std::memory_order_relaxed); }
++  void increment() { m_value.fetch_add(1, std::memory_order_acq_rel); }
++  void decrement() { m_value.fetch_sub(1, std::memory_order_acq_rel); }
+   void addValue(int64_t value) {
+-    m_value.fetch_add(value, std::memory_order_relaxed);
++    m_value.fetch_add(value, std::memory_order_acq_rel);
+   }
+   void setValue(int64_t value) {
+-    m_value.store(value, std::memory_order_relaxed);
++    m_value.store(value, std::memory_order_release);
+   }
+-  int64_t getValue() const { return m_value.load(std::memory_order_relaxed); }
++  int64_t getValue() const { return m_value.load(std::memory_order_acquire); }
+ 
+  private:
+   friend struct detail::FriendDeleter<ExportedCounter>;
+diff --git a/hphp/util/slab-manager.h b/hphp/util/slab-manager.h
+index b2eafbbf2c368f..b92cea2eff4f6a 100644
+--- a/hphp/util/slab-manager.h
++++ b/hphp/util/slab-manager.h
+@@ -68,10 +68,10 @@ using AtomicTaggedSlabPtr = std::atomic<TaggedSlabPtr>;
+  */
+ struct TaggedSlabList {
+   bool empty() const {
+-    return !m_head.load(std::memory_order_relaxed);
++    return !m_head.load(std::memory_order_acquire);
+   }
+   TaggedSlabPtr head() {
+-    return m_head.load(std::memory_order_relaxed);
++    return m_head.load(std::memory_order_acquire);
+   }
+   /*
+    * Return the number of bytes held in the tagged slab list.
+@@ -80,21 +80,21 @@ struct TaggedSlabList {
+    * negative as the operations are executed with a relaxed ordering.
+    */
+   ssize_t bytes() const {
+-    return m_bytes.load(std::memory_order_relaxed);
++    return m_bytes.load(std::memory_order_acquire);
+   }
+   /*
+    * Add a slab to the list. If `local`, assume the list is only accessed in a
+    * single thread.
+    */
+   template<bool local = false> void push_front(void* p, uint16_t tag) {
+-    m_bytes.fetch_add(kSlabSize, std::memory_order_relaxed);
++    m_bytes.fetch_add(kSlabSize, std::memory_order_acq_rel);
+     ++tag;
+     TaggedSlabPtr tagged{p, tag};
+     auto ptr = reinterpret_cast<AtomicTaggedSlabPtr*>(p);
+     if (local) {
+-      auto currHead = m_head.load(std::memory_order_relaxed);
+-      ptr->store(currHead, std::memory_order_relaxed);
+-      m_head.store(tagged, std::memory_order_relaxed);
++      auto currHead = m_head.load(std::memory_order_acquire);
++      ptr->store(currHead, std::memory_order_release);
++      m_head.store(tagged, std::memory_order_release);
+       return;
+     }
+     auto currHead = m_head.load(std::memory_order_acquire);
+@@ -112,8 +112,7 @@ struct TaggedSlabList {
+    * unless access happens only in a single thread.
+    */
+   template<bool local = false> TaggedSlabPtr unsafe_peek() {
+-    return m_head.load(local ? std::memory_order_relaxed
+-                             : std::memory_order_acquire);
++    return m_head.load(std::memory_order_acquire);
+   }
+ 
+   /*
+@@ -121,12 +120,12 @@ struct TaggedSlabList {
+    * single thread. Return a nullptr when list is empty.
+    */
+   TaggedSlabPtr try_local_pop() {
+-    if (auto const currHead = m_head.load(std::memory_order_relaxed)) {
++    if (auto const currHead = m_head.load(std::memory_order_acquire)) {
+       auto const ptr = reinterpret_cast<AtomicTaggedSlabPtr*>(currHead.ptr());
+-      auto next = ptr->load(std::memory_order_relaxed);
++      auto next = ptr->load(std::memory_order_acquire);
+       assertx(m_head.load(std::memory_order_acquire) == currHead);
+-      m_head.store(next, std::memory_order_relaxed);
+-      m_bytes.fetch_sub(kSlabSize, std::memory_order_relaxed);
++      m_head.store(next, std::memory_order_release);
++      m_bytes.fetch_sub(kSlabSize, std::memory_order_acq_rel);
+       return currHead;
+     }
+     return nullptr;
+@@ -143,7 +142,7 @@ struct TaggedSlabList {
+       auto next = ptr->load(std::memory_order_acquire);
+       if (m_head.compare_exchange_weak(currHead, next,
+                                        std::memory_order_release)) {
+-        m_bytes.fetch_sub(kSlabSize, std::memory_order_relaxed);
++        m_bytes.fetch_sub(kSlabSize, std::memory_order_acq_rel);
+         return currHead;
+       } // otherwise currHead is updated with latest value of m_head.
+     }
+@@ -178,7 +177,7 @@ struct SlabManager : TaggedSlabList {
+   void merge(TaggedSlabList&& other, void* otherTail) {
+     auto const newHead = other.head();
+     assertx(newHead);
+-    m_bytes.fetch_add(other.bytes(), std::memory_order_relaxed);
++    m_bytes.fetch_add(other.bytes(), std::memory_order_acq_rel);
+     // No need to bump the tag here, as it is already bumped when forming the
+     // local list.
+     auto last = reinterpret_cast<AtomicTaggedSlabPtr*>(otherTail);
+diff --git a/hphp/util/sync-signal.cpp b/hphp/util/sync-signal.cpp
+index 58881c84095094..350f9635e594c6 100644
+--- a/hphp/util/sync-signal.cpp
++++ b/hphp/util/sync-signal.cpp
+@@ -106,8 +106,8 @@ void block_and_raise(int signo, siginfo_t* info, void* args) {
+     auto canStore = g_state.m_siState.compare_exchange_strong(
+       state,
+       StoredInfoState::Recording,
+-      std::memory_order_acquire,
+-      std::memory_order_relaxed
++      std::memory_order_acq_rel,
++      std::memory_order_acquire
+     );
+     if (canStore) {
+       g_state.m_storedInfo.store(*info, std::memory_order::release);

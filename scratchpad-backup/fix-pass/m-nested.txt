@@ -1,0 +1,35 @@
+amend! Spin loops: do not mark a loop whose writes reach a marked inner loop
+
+Spin loops: do not mark a loop whose writes reach a marked inner loop
+
+The runtime keeps one "the iteration wrote" flag per thread, cleared by
+cds_spin_start.  When both a loop and a loop nested in it were marked
+(spin loop or FAI ZNE), the inner loop's cds_spin_start, reached after a
+write of the enclosing iteration (a successful CAS before the inner
+loop), cleared the flag for that iteration: it was then blocked on the
+outer backedge as if it had no effect.  -g reported nested.c bug-free,
+with a complete exploration, while GenMC reports the assertion violation.
+
+Visit loops innermost first, and do not mark a loop as a spin loop if
+one of its atomic writes (CAS, RMW or atomic store) can reach the header
+of a marked inner loop before the outer iteration ends (at the outer
+header).  A CAS writes only on success: when its block branches on its
+success, only the success edge is followed.  For FAI ZNE only writes
+other than fetch-and-ops and exchanges count: the runtime's ZNE wait
+reads the flag for those alone and finds the FAIs in the thread's
+events.  So outer loops whose writes come after their inner marked loops
+(saver/spin-cas-onebranch), whose CASes leave the loop on success
+(saver/spin-cas4), FAI ZNE loops around a spin loop (linuxrwlocks), and
+loops without atomic writes stay marked, as before.
+
+This is sound but loses reduction where it applies: the unmarked outer
+loop of nested.c now repeats without effect until the event bound, and
+-g reports the exploration as cut off (INCOMPLETE) instead of finding the
+bug.  Finding it needs per-loop flags in the runtime (cds_spin_start
+returning the thread's write count, kept by the pass per loop and passed
+to cds_spin_block).
+
+Tests: test/regress/pass-nested-spin.c, pass-nested-spin-noeffect.c.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013MDUP1Vq1Ku3exogn76YYv

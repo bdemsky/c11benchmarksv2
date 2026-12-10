@@ -1,0 +1,37 @@
+amend! Spin loops: a CAS retry loop that reuses the failed CAS's value is no spin
+
+Spin loops: a CAS retry loop that reuses the failed CAS's value is no spin
+
+headerPhisOK accepted a header phi that feeds a CAS's expected value when
+it takes the old value of a CAS in the loop, or a load of the CAS's
+location, whatever their orderings.  So `r = x; while (!CAS(&x, &r, 42));`
+was a spin loop: -g blocked the thread after one failed CAS, although the
+failed CAS hands the value it read to the next iteration, whose CAS can
+then succeed.  GenMC's saver/spin-cas5 and spin-cas8 (whose comments say
+the transformation must fail) gave 2 complete executions instead of 3,
+and a deadlock check sees the blocked thread stuck with its reads at the
+latest writes.
+
+ - As GenMC does, a load or CAS feeding the expected value must read with
+   the CAS's ordering (GenMC's areSameLoadOrdering: acq_rel reads as
+   acquire, release as relaxed).  This alone rejects spin-cas8 (seq_cst
+   load, acq_rel CAS).
+ - Stricter than GenMC: the expected value may not be the old value of a
+   CAS in the loop itself.  GenMC accepts that shape, and rejects
+   spin-cas5 only because of a counter phi (a++) that clang deletes at
+   -O1; without the counter GenMC also gives 2 executions, and its
+   --check-liveness reports a false "non-terminating spinloop".
+
+The price is reduction where GenMC blocks such loops: mpmc-queue's
+read_fetch and linuxrwlocks retry a CAS with the value the failed CAS
+read, so -g now explores them (more complete executions than GenMC).
+-cds-spin-cas-retry (off by default) restores GenMC's rule for them.
+
+compare.py on saver/spin-cas5 and spin-cas8: DIFF (c11=2, genmc=3) before,
+OK (3) after.
+
+Tests: test/regress/pass-spin-cas-retry.c, pass-spin-cas-order.c.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013MDUP1Vq1Ku3exogn76YYv
+

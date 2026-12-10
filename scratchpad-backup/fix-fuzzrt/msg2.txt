@@ -1,0 +1,33 @@
+amend! forget_range: do not leave freed actions for collectActions to trip on
+
+forget_range: do not leave freed actions for collectActions to trip on
+
+forget_range dropped a freed location's obj_thrd_map, obj_wr_thrd_map
+and obj_map entries but left the location's actions in action_trace.  In
+memory-bounded mode (-m), collectActions later removed those actions:
+removeAction looked the location up again with get_safe_ptr_vect_action,
+got a fresh empty vector and indexed it by thread id, and erased the
+actions' list references (into the dropped lists) from the lists of the
+location's next life.  freecol.c (two threads malloc, use and free an
+atomic) crashed with SIGSEGV in every run with -m 1 -f 1.
+
+forget_range now forgets each location through forget_location, which
+  - marks the location's writes ready to free (READY_FREE), so
+    collectActions deletes them and removes every read of them, including
+    reads pruned from obj_thrd_map that only action_trace still holds;
+  - clears the actions' references into the obj_wr_thrd_map and obj_map
+    lists (unlocks of a lock in the block, waits that released it) and
+    frees the dropped lists;
+removeAction no longer creates or indexes past the end of a location's
+per-thread vector, and CycleGraph::freeAction accepts a write that has no
+node (a converted store never ordered against another write, as when a
+block is only loaded before it is freed).  The actions themselves stay in
+action_trace: one may be a thread's last action.
+
+Test: test/regress/free-collect.c (also frees a block with a mutex and a
+condition variable, and a block that is only loaded; the latter crashed
+before this commit too).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013MDUP1Vq1Ku3exogn76YYv
+

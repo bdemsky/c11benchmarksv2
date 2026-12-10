@@ -1,0 +1,70 @@
+diff --git a/CDSPass.cpp b/CDSPass.cpp
+index 1a7f457..d2514f0 100644
+--- a/CDSPass.cpp
++++ b/CDSPass.cpp
+@@ -1442,8 +1442,11 @@ static bool localStoreHarmless(StoreInst *SI, Loop *L, DominatorTree &DT)
+ 			if (L->contains(S))
+ 				Stores.push_back(S);
+ 		} else if (LoadInst *LD = dyn_cast<LoadInst>(I)) {
+-			if (L->contains(LD))
+-				Loads.push_back(LD);
++			/* read after the loop: the value of a blocked
++			 * iteration could be the one read there */
++			if (!L->contains(LD))
++				return false;
++			Loads.push_back(LD);
+ 		} else if (!I->isLifetimeStartOrEnd() && !isa<DbgInfoIntrinsic>(I)) {
+ 			return false;
+ 		}
+@@ -1739,7 +1742,7 @@ static LoadInst *spinExitLoad(Loop *L, DominatorTree &DT, CmpInst::Predicate &Pr
+ static bool atomicLeftNative(Instruction &I, const DataLayout &DL)
+ {
+ 	Type *Ty;
+-	if (I.isAtomic() && nonZeroAddrSpace(I))
++	if ((I.isAtomic() || I.isVolatile()) && nonZeroAddrSpace(I))
+ 		return true;
+ 	if (LoadInst *LI = dyn_cast<LoadInst>(&I)) {
+ 		if (!LI->isAtomic())
+@@ -1864,6 +1867,16 @@ static int carriedPhis(Loop *L)
+ 	bool cloneable = headerTestCone(L, Cone) == 1;
+ 	SmallPtrSet<Instruction *, 8> InCone(Cone.begin(), Cone.end());
+ 	Instruction *T = L->getHeader()->getTerminator();
++	/* With an exit besides the header's, the next iteration can leave the
++	 * loop without the header's test, carrying the value read by an
++	 * iteration that the backedge would block: then no use after the
++	 * loop either. */
++	SmallVector<BasicBlock *, 4> Exiting;
++	L->getExitingBlocks(Exiting);
++	bool otherExit = any_of(Exiting, [&](BasicBlock *B) { return B != L->getHeader(); });
++	auto badUse = [&](Instruction *I) {
++		return L->contains(I) ? !InCone.count(I) && I != T : otherExit;
++	};
+ 	bool any = false;
+ 	for (PHINode &P : L->getHeader()->phis()) {
+ 		if (!carriesLoad(L, &P))
+@@ -1871,21 +1884,17 @@ static int carriedPhis(Loop *L)
+ 		any = true;
+ 		if (!cloneable)
+ 			return 2;
+-		for (User *U : P.users()) {
+-			Instruction *I = cast<Instruction>(U);
+-			if (L->contains(I) && !InCone.count(I) && I != T)
++		for (User *U : P.users())
++			if (badUse(cast<Instruction>(U)))
+ 				return 2;
+-		}
+ 	}
+ 	if (!any)
+ 		return 0;
+ 	/* nor may the test's intermediate values be used in the body */
+ 	for (Instruction *I : Cone)
+-		for (User *U : I->users()) {
+-			Instruction *J = cast<Instruction>(U);
+-			if (L->contains(J) && !InCone.count(J) && J != T)
++		for (User *U : I->users())
++			if (badUse(cast<Instruction>(U)))
+ 				return 2;
+-		}
+ 	return 1;
+ }
+ 

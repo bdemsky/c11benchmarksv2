@@ -1,0 +1,26 @@
+#include <pthread.h>
+#include <stdatomic.h>
+atomic_int v[2];
+void *t0(void *a){ int r=0,e; pthread_t k; int hk=0; (void)e;
+  r=atomic_fetch_add_explicit(&v[1],1,memory_order_release);
+  return 0;}
+void *c0(void *a){ int r=0,e; pthread_t k; int hk=0; (void)e;
+  atomic_store_explicit(&v[1],1,memory_order_seq_cst);
+  return 0;}
+void *c1(void *a){ int r=0,e; pthread_t k; int hk=0; (void)e;
+  r=atomic_load_explicit(&v[1],memory_order_seq_cst);
+  atomic_store_explicit(&v[0],1,memory_order_seq_cst);
+  return 0;}
+void *t1(void *a){ int r=0,e; pthread_t k; int hk=0; (void)e;
+  pthread_create(&k,0,c0,0);
+  pthread_join(k,0);
+  if (r==1) r=atomic_fetch_add_explicit(&v[0],1,memory_order_release);
+  pthread_create(&k,0,c1,0);
+  pthread_join(k,0);
+  return 0;}
+int main(){ pthread_t t[2];
+  pthread_create(&t[0],0,t0,0);
+  pthread_create(&t[1],0,t1,0);
+  pthread_join(t[0],0);
+  pthread_join(t[1],0);
+  return 0;}

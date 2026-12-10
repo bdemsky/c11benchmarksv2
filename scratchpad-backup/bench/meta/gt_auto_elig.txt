@@ -1,0 +1,141 @@
+arangodb/arangodb 47a53688a0 2024-06-13 Use correct memory order to properly synchronize with stopping thread (#21042)
+arangodb/arangodb 50f2ffaaaf 2014-04-02 fixed misbehaving memory barriers for Visual Studio 2013
+arangodb/arangodb ef52434a6a 2025-06-25 Fix load memory order (#21818)
+audacity/audacity fcdfd68d73 2018-06-21 Stricter memory ordering in RingBuffer
+blender/blender 0a10571501 2023-03-05 GPU: Replace GPU_finish by correct memory barrier
+blender/blender 7fb1c4c573 2024-05-23 Vulkan: Incorrect memory barrier when presenting
+capnproto/capnproto 3485dd7316 2020-04-18 Fix fiber teardown ordering.
+catboost/catboost 559c4cc4a3 2026-11-20 feat build: enable zstd debug symbols compression in Linux release builds
+catboost/catboost e3b664c76a 2025-05-31 rm unused includes + fix memory_order
+ceph/ceph 8bcf327c64 2025-07-03 common/mutex_debug: fix arm64 SIGBUS/segfault due to data race
+ceph/ceph 966c78e18e 2021-01-05 common/mutex_debug: add memory barrier before load/store nlock
+ClickHouse/ClickHouse bd371cf5f3 2026-09-11 Publish the trace threshold with release, consume it with acquire
+ClickHouse/ClickHouse d71f8329a1 2026-02-28 Use acquire/release ordering for `removal_csn` to fix race in `isVisible`
+ClickHouse/ClickHouse e3b61a4ea7 2023-04-12 Fix memory order in number_mt
+cloudflare/workerd 95edab081e 2026-09-15 fix(server): facet channel UaF after alarm timeout
+duckdb/duckdb 650b22a486 2026-08-19 ARM64 portability hardening: mechanical UB fixes without behavior change
+duckdb/duckdb c04478b357 2026-08-20 ARM64 portability hardening: mechanical UB fixes without behavior change (#24884)
+duckdb/duckdb eb19510c21 2026-11-03 Remove gating optional orderings before demoting a starved exchange consumer
+falcosecurity/falco 9c184af2a1 2022-09-12 fix(userspace/falco): adopt stricter memory order semantics
+FFmpeg/FFmpeg 1db03e952b 2017-09-12 vp9: fix explicit memory order for report_progress.
+google/filament 995bbd17ec 2026-11-20 utils: fix ThreadMap acquire/release ordering (#10867)
+google/skia 212ff0512d 2019-04-09 Fix to barrier batching.
+google/skia 3f219cb76c 2019-03-25 Ensure we don't skip image memory barriers when queue change needed
+google/skia 4888cda29f 2020-11-10 Fix up a ton of implicit memory_order_seq_cst for unique id gen
+google/skia 729a37f9f7 2020-11-06 Fix ST array storage for vulkan memory barriers.
+google/tcmalloc 9f385356c3 2020-11-03 Strengthen the memory order and improve the comments on why.
+grpc/grpc 16c13451f0 2016-04-05 Fix init ordering,memory leaks
+grpc/grpc 39bc63c88c 2019-07-26 change memory order of operations on disconnect_error_ in client_channel
+grpc/grpc f01a138e8b 2026-04-24 [Core] Fix completion queue shutdown race on weak memory models (ARM) (#41510)
+grpc/grpc fb7ced6416 2017-02-15 use correct memory barriers
+halide/Halide fbabe0603b 2018-04-25 Strengthen memory ordering in word_lock per errors reports from
+hrydgard/ppsspp b828497fe2 2018-06-08 Debugger: Avoid some lock ordering issues.
+jemalloc/jemalloc 3b5ee5e857 2010-02-11 Fix #include ordering for mb.h.
+kvcache-ai/Mooncake ef0f40cd2d 2026-05-12 [Store] Fix SpinLock memory order for weakly-ordered architectures (#2076)
+lightvector/KataGo e6c8b737dc 2021-06-08 Fix bad memory order
+mamedev/mame a9c5a5a27e 2010-01-11 Fixed memory freeing so that is it released in the opposite order
+manticoresoftware/manticoresearch 8da5ebecd4 2021-09-01 fix memory ordering
+manticoresoftware/manticoresearch f3b9bb1f45 2020-07-20 fix memory order for parallel processing
+MariaDB/server 53360fd45f 2014-07-31 MDEV-6450 - MariaDB crash on Power8 when built with advance
+MariaDB/server 5569132ffe 2014-08-19 MDEV-6450 - MariaDB crash on Power8 when built with advance tool chain
+MariaDB/server 6192f0bffa 2014-07-24 MDEV-6483 - Deadlock around rw_lock_debug_mutex on PPC64
+MariaDB/server 70bc0a3ef4 2015-05-26 Fixes MDEV-7658: MDEV-7026 fix reintroduces MDEV-6615 on AArch64
+MariaDB/server 759deaa0a2 2021-06-26 MDEV-26010 fixup: Use acquire/release memory order
+MariaDB/server c0ebb3f388 2014-07-18 MDEV-6450 - MariaDB crash on Power8 when built with advance tool
+MariaDB/server caa79081c3 2019-11-14 MDEV-20707: Missing memory barrier in parallel replication error handler in wait_for_prior_commit()
+meta/folly 015949ec03 2020-08-06 Fix an atomic memory ordering issue in SIMD version of the ConcurrentHashMap.
+meta/folly 1c320bc942 2020-08-03 Fix a memory ordering issue in Baton::timedWaitThread.
+meta/folly 3335485fc0 2026-04-20 Fix memory_order_relaxed on callbacks_ pointer publication
+meta/folly 46183b6c92 2019-04-29 Fix compare_exchange_strong memory order in Core
+meta/folly 4bd057b29a 2018-01-30 Fix missing "last-minute-reprieve" load-acquire in Baton and SaturatingSemaphore
+meta/folly 5eeb75092e 2012-07-13 fix memory order in AtomicHashMap<>::findInternal()
+meta/folly 621b5b0b62 2021-02-19 Fix memory ordering for EventBase::isRunning().
+meta/folly 737ccb70ff 2020-08-04 Fix atomic memory orderings in RelaxedConcurrencyPriorityQueue.
+meta/folly 7dd33144a6 2016-07-19 Fix macro check in SysMembarrier
+meta/folly 8eda5c6b51 2012-06-05 Fix some memory_order parameters in AtomicHashMap
+meta/folly b172ccdfe0 2020-09-09 Fix an atomic memory ordering in DefaultKeepAliveExecutor.
+meta/folly b1d8ae680c 2018-11-08 Fix memory order usage in SerialExecutor::run
+meta/folly d2600ef7d6 2018-04-10 DeterministicSchedule: Fix namespace for default_failure_memory_order
+meta/folly d8ed9cd286 2022-10-29 Fix memory order in Latch
+meta/folly db330e7cee 2021-04-23 fix memory order in hazptr example
+meta/folly ff7ab9dbee 2021-06-27 Fix ParkingLot memory ordering bug
+meta/hhvm 204d6cf3b4 2019-02-06 HHVM Debugger: Add memory barriers to extension
+meta/hhvm 26b83878e5 2024-05-28 Strengthen memory order of atomic operations across HHVM
+meta/hhvm 2ab9e9d540 2022-10-29 Fix memory order in Latch
+meta/hhvm 364bc62dcd 2024-06-24 Fix memory ordering for some compare_exchanges
+meta/hhvm 440009ad15 2024-06-26 Fix more memory order issues with atomic operations
+meta/hhvm 5931272399 2024-05-01 fix some memory ordering in RDS
+meta/hhvm 7be465abde 2025-08-12 fix memory ordering in IntrusiveSharedPtr
+meta/hhvm 9a1819814a 2026-04-20 Fix memory_order_relaxed on callbacks_ pointer publication
+meta/hhvm f50141dafa 2024-06-24 Fix memory ordering for various atomic fetch_* operations
+meta/hhvm fe077a37fa 2023-06-12 Fix memory order of RDS binding
+microsoft/mimalloc 444afa934f 2020-07-22 fix memory order for weak CAS, issue #130, thanks @mary3000!
+microsoft/mimalloc a468430772 2020-07-26 strengthen memory order of bit operations; insert memory fences
+microsoft/mimalloc a9a21f39d8 2020-07-23 fix memory order for CAS failure, issue #130
+microsoft/mimalloc b74caddcc1 2020-07-23 fix memory order to acq_rel for atomic and/or, issue #130, thanks @mpoeter!
+mysql/mysql-server 09eefae206 2014-06-19 Bug#11755438: Bug#47213: INNODB MUTEX/RW_LOCK SHOULD BE CONSCIOUS ABOUT MEMORY ORDERING OTHER THAN I
+mysql/mysql-server 145987997d 2022-04-19 Bug#33650674 Missing memory barriers - Apple M1
+mysql/mysql-server 19b3f570fc 2014-06-19 Bug#11755438: Bug#47213: INNODB MUTEX/RW_LOCK SHOULD BE CONSCIOUS ABOUT MEMORY ORDERING OTHER THAN I
+mysql/mysql-server 1e7e87f727 2019-03-27 Bug #29508001 MYSQL DEADLOCK AND BUGCHECK ON AARCH64 UNDER STRESS TEST
+mysql/mysql-server 4434adbd2c 2022-11-10 Bug #34616560 - Assertion failure: row0sel.cc:4708:prebuilt->sql_stat_start || trx->state.load(std::
+mysql/mysql-server 5fa26a3f2d 2019-03-27 Bug #29508001 MYSQL DEADLOCK AND BUGCHECK ON AARCH64 UNDER STRESS TEST
+mysql/mysql-server 6eda713bb5 2021-12-16 BUG#33589359 Fix PB2 release build issues on Apple ARM
+mysql/mysql-server 8870f822d8 2016-03-24 BUG#22608616 SEVERAL CRASHES ON ARM64 WITH MYSQL 5.7 AND LATER
+mysql/mysql-server b031b71ef7 2020-09-03 Bug#31589019 Using optimal memory-barrier (in form of acquire/release) for event-mutex
+mysql/mysql-server cf00ba14c9 2022-04-19 Bug#33650674 Missing memory barriers - Apple M1
+mysql/mysql-server d4e5370aeb 2015-04-06 BUG#20093172 LOG_STATE DECLARED VOLATILE, MISSING MEMORY BARRIERS
+mysql/mysql-server d85e5a52fd 2019-03-27 Bug #29508001 MYSQL DEADLOCK AND BUGCHECK ON AARCH64 UNDER STRESS TEST
+mysql/mysql-server f26840f6a5 2025-09-01 Bug#32679024 PURGE CAN REMOVE TOO MUCH BECAUSE OF MISSING FENCE
+o3de/o3de 4ee2f341dc 2021-11-19 Fix several Prefab outliner ordering issues (#5747)
+openssl/openssl 3bf273b21b 2024-12-10 Fix memory ordering guarantees and TSAN errors
+openssl/openssl 4a1a7fe5ce 2025-03-17 Fix a memory order issue with weakly ordered systems
+openssl/openssl d296f96533 2025-09-19 Fix another memory order issue
+panda3d/panda3d a55860bf49 2025-01-27 glgsg: Fix memory barrier for extract_shader_buffer_data
+panda3d/panda3d efa258ebf3 2014-07-15 Memory barriers, immutable texture storage, bindless textures, fixes for multisample FBOs, code clea
+PCSX2/pcsx2 2693544faa 2024-02-05 GS/Vulkan: Fix incorrect memory order arg
+PixarAnimationStudios/OpenUSD e13f34c9d0 2026-02-24 sdf: Read and write _deadThreshold with relaxed memory order.  Race conditions
+PixarAnimationStudios/OpenUSD ff78dd5346 2025-08-22 [hgiVulkan, hdSt, hdx] Fix memory barrier issues
+pocoproject/poco 1dd27806a2 2026-07-22 fix(data): release MemoryDB's SQLite Connector registration via RAII … (#5412)
+qemu/qemu 1f19e0dea1 2026-11-17 target/riscv: Fix RCsc ordering of Zalasr store-release
+qemu/qemu 3054b0ca4b 2019-02-26 target/ppc: Fix ordering of hash MMU accesses
+qemu/qemu 3f814b8037 2018-05-01 tcg/arm: Fix memory barrier encoding
+qemu/qemu 7428c46c06 2025-07-25 target/arm: Fix LD1W, LD1D to 128-bit elements
+qemu/qemu 9567b4d2c3 2026-11-17 target/arm: Fix RCsc ordering of store-release instructions
+qemu/qemu ab4f174bae 2024-05-24 target/ppc: Fix embedded memory barriers
+qemu/qemu b8dec1443e 2013-01-18 PPC: e500: Change in-memory order of load blobs
+qemu/qemu c28900fbcd 2025-05-29 hw/arm/boot: Include missing 'system/memory.h' header
+qemu/qemu e8d3b1a25f 2015-04-09 aio: strengthen memory barriers for bottom half scheduling
+qemu/qemu fcb830af30 2022-05-26 target/ppc: Fix eieio memory ordering semantics
+RPCS3/rpcs3 086ecf4ba6 2020-01-16 vk: Add some missing image memory barriers causing artifacting on AMD cards
+RPCS3/rpcs3 1bb0caed6f 2022-10-22 gl: Add missing memory barrier after texture decode
+RPCS3/rpcs3 2b5c24b304 2020-02-06 gl: Fix memory barrier implementation and stub for RCB/RDB
+RPCS3/rpcs3 69422a2bb3 2026-11-02 Aarch64/atomic.hpp: Fix memory ordering issues
+RPCS3/rpcs3 cebc0ec4a1 2022-12-17 vk: Add missing memory barrier
+RPCS3/rpcs3 e791678dfc 2020-10-28 atomic.cpp: fix memory ordering loads and release stores
+shadps4-emu/shadPS4 2338a06f92 2026-09-30 video_core: Fix sparse backing offsets, barriers, and memory budgeting (#5193)
+signalwire/freeswitch ea3e61f3d8 2007-02-09 tweak the defines for memory barriers.  This should fix the freebsd build, and adds proper memory ba
+Snapchat/KeyDB 2ea5bf4f55 2020-05-24 Incorrect memory order on weak ordered architectures
+Snapchat/KeyDB 3d2a59d7ae 2021-01-28 compare_exchange in connSocketRead, explicitly enforce memory order (even if redundant)
+Snapchat/KeyDB 51976e2be8 2020-05-24 Incorrect memory order on weak ordered architectures
+Snapchat/KeyDB 67d6665795 2021-01-28 compare_exchange in connSocketRead, explicitly enforce memory order (even if redundant)
+Snapchat/KeyDB 718c31000e 2021-03-14 Fix incorrect memory order on refcounted strings
+Snapchat/KeyDB 7197ba2fe5 2021-03-14 Fix incorrect memory order on refcounted strings
+sysown/proxysql b5342a533b 2026-09-03 fix(query_processor): snapshot Top-K ordering keys before ranking digests
+v8/v8 022416d719 2024-11-26 [heap] Use relaxed CAS in Scavenger to install forward pointer
+v8/v8 68a0ee4aa9 2026-09-18 [handles, cppgc] Use release store when allocating TracedNode
+v8/v8 8f66deead7 2013-06-11 MIPS: Fix memory barriers for atomic operations.
+v8/v8 9867a8a26e 2016-03-09 [turbofan] Fix register constraint for memory barrier.
+v8/v8 c055ccbcde 2026-05-13 [cppgc] Fix memory ordering race in ObjectStartBitmap
+v8/v8 d21acd91e9 2014-04-02 ARM64: Fix and improve atomic operations.
+v8/v8 faa4a23b32 2026-05-20 cppgc: Fix memory order for OSB store
+videolan/vlc d3814fc94a 2021-09-28 win32: fix memory order in vlc_cancel()
+WasmEdge/WasmEdge d2a32bd670 2026-11-27 fix(executor): use seq_cst for memory.atomic.fence in interpreter (#5670)
+wazuh/wazuh 10fd5ec8ad 2026-11-12 fix(engine): keep the CMSync shutdown flag relaxed
+wazuh/wazuh d40e5f8643 2026-11-05 fix(analysisd): release the previous value when a decoder sets a static field again
+wolfpld/tracy b892dd0b96 2026-09-10 Cherry-pick queue memory-ordering fixes from concurrentqueue v1.0.5.
+xbmc/xbmc 92bab651e2 2011-08-14 fixed:[ios] Add memory barriers to cas() assembly to ensure alignment of memory accesses.
+xbmc/xbmc 9a10c48710 2011-08-14 fixed:[ios] Add memory barriers to atomic Add/Subtract and Increment/Decrement functions to ensure s
+XRPLF/rippled bb529d0317 2026-01-26 fix: Stop embedded tests from hanging on ARM by using `atomic_flag` (#6248)
+XRPLF/rippled e923ec6d36 2025-04-04 Fix to correct memory ordering for compare_exchange_weak and wait in the intrusive reference countin
+yugabyte/yugabyte-db 8f9d006383 2023-09-12 [#18770] DocDB: Stricter memory order in PreparerImpl::Run to prevent re-ordering of instructions
+yugabyte/yugabyte-db e6018541fb 2018-01-05 Fix the test result return value and TSAN build (invalid memory order for store)

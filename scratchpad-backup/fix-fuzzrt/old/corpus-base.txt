@@ -1,0 +1,1 @@
+OK    correct/data-structures/barrier/variants/barrier0.c (2)

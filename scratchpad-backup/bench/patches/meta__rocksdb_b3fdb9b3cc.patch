@@ -1,0 +1,619 @@
+From b3fdb9b3cc67625869c1e2958caf8051233f22b0 Mon Sep 17 00:00:00 2001
+From: Peter Dillinger <peterd@meta.com>
+Date: Thu, 14 Aug 2025 21:54:52 -0700
+Subject: [PATCH] Use safer atomic APIs for some memtable code (#13844)
+
+Summary:
+Two instances of change that are not just cosmetic:
+
+* InlineSkipList<>::Node::CASNext() was implicitly using memory_order_seq_cst to access `next_` while it's intended to be accessed with acquire/release. This is probably not a correctness issue for compare_exchange_strong but potentially a previously missed optimization.
+* Similar for `max_height_` in Insert which is otherwise accessed with relaxed memory order.
+* One non-relaxed access to `is_range_del_table_empty_` in a function only used in assertions. Access to this atomic is otherwise relaxed (and should be - comment added)
+
+Didn't do all of memtable.h because some of them are more complicated changes and I should probably add FetchMin and FetchMax functions to simplify and take advantage of C++27 functions where available (intended follow-up).
+
+Pull Request resolved: https://github.com/facebook/rocksdb/pull/13844
+
+Test Plan: existing tests
+
+Reviewed By: xingbowang
+
+Differential Revision: D79742552
+
+Pulled By: pdillinger
+
+fbshipit-source-id: d97ce72ba9af6c105694b7d40622db9e994720cd
+---
+ db/memtable.cc            | 35 ++++++++++------------
+ db/memtable.h             | 61 +++++++++++++++++----------------------
+ memtable/inlineskiplist.h | 35 ++++++++++------------
+ memtable/skiplist.h       | 23 +++++++--------
+ util/atomic.h             |  6 ++++
+ util/dynamic_bloom.cc     |  4 +--
+ util/dynamic_bloom.h      | 29 ++++++++++---------
+ 7 files changed, 92 insertions(+), 101 deletions(-)
+
+diff --git a/db/memtable.cc b/db/memtable.cc
+index 6fbd44a3b76f..3ef4db0ee277 100644
+--- a/db/memtable.cc
++++ b/db/memtable.cc
+@@ -179,7 +179,7 @@ size_t MemTable::ApproximateMemoryUsage() {
+     }
+     total_usage += usage;
+   }
+-  approximate_memory_usage_.store(total_usage, std::memory_order_relaxed);
++  approximate_memory_usage_.StoreRelaxed(total_usage);
+   // otherwise, return the actual usage
+   return total_usage;
+ }
+@@ -193,12 +193,12 @@ bool MemTable::ShouldFlushNow() {
+   // This is set if memtable_max_range_deletions is > 0,
+   // and that many range deletions are done
+   if (memtable_max_range_deletions_ > 0 &&
+-      num_range_deletes_.load(std::memory_order_relaxed) >=
++      num_range_deletes_.LoadRelaxed() >=
+           static_cast<uint64_t>(memtable_max_range_deletions_)) {
+     return true;
+   }
+ 
+-  size_t write_buffer_size = write_buffer_size_.load(std::memory_order_relaxed);
++  size_t write_buffer_size = write_buffer_size_.LoadRelaxed();
+   // In a lot of times, we cannot allocate arena blocks that exactly matches the
+   // buffer size. Thus we have to decide if we should over-allocate or
+   // under-allocate.
+@@ -214,7 +214,7 @@ bool MemTable::ShouldFlushNow() {
+   auto allocated_memory =
+       table_->ApproximateMemoryUsage() + arena_.MemoryAllocatedBytes();
+ 
+-  approximate_memory_usage_.store(allocated_memory, std::memory_order_relaxed);
++  approximate_memory_usage_.StoreRelaxed(allocated_memory);
+ 
+   // if we can still allocate one more block without exceeding the
+   // over-allocation ratio, then we should not flush.
+@@ -756,7 +756,7 @@ FragmentedRangeTombstoneIterator* MemTable::NewRangeTombstoneIterator(
+     const ReadOptions& read_options, SequenceNumber read_seq,
+     bool immutable_memtable) {
+   if (read_options.ignore_range_deletions ||
+-      is_range_del_table_empty_.load(std::memory_order_relaxed)) {
++      is_range_del_table_empty_.LoadRelaxed()) {
+     return nullptr;
+   }
+   return NewRangeTombstoneIteratorInternal(read_options, read_seq,
+@@ -767,7 +767,7 @@ FragmentedRangeTombstoneIterator*
+ MemTable::NewTimestampStrippingRangeTombstoneIterator(
+     const ReadOptions& read_options, SequenceNumber read_seq, size_t ts_sz) {
+   if (read_options.ignore_range_deletions ||
+-      is_range_del_table_empty_.load(std::memory_order_relaxed)) {
++      is_range_del_table_empty_.LoadRelaxed()) {
+     return nullptr;
+   }
+   if (!timestamp_stripping_fragmented_range_tombstone_list_) {
+@@ -831,7 +831,7 @@ void MemTable::ConstructFragmentedRangeTombstones() {
+   // There should be no concurrent Construction.
+   // We could also check fragmented_range_tombstone_list_ to avoid repeate
+   // constructions. We just construct them here again to be safe.
+-  if (!is_range_del_table_empty_.load(std::memory_order_relaxed)) {
++  if (!is_range_del_table_empty_.LoadRelaxed()) {
+     // TODO: plumb Env::IOActivity, Env::IOPriority
+     auto* unfragmented_iter = new MemTableIterator(
+         MemTableIterator::kRangeDelEntries, *this, ReadOptions());
+@@ -854,7 +854,7 @@ ReadOnlyMemTable::MemTableStats MemTable::ApproximateStats(
+   if (entry_count == 0) {
+     return {0, 0};
+   }
+-  uint64_t n = num_entries_.load(std::memory_order_relaxed);
++  uint64_t n = num_entries_.LoadRelaxed();
+   if (n == 0) {
+     return {0, 0};
+   }
+@@ -864,7 +864,7 @@ ReadOnlyMemTable::MemTableStats MemTable::ApproximateStats(
+     // the inaccuracy.
+     entry_count = n;
+   }
+-  uint64_t data_size = data_size_.load(std::memory_order_relaxed);
++  uint64_t data_size = data_size_.LoadRelaxed();
+   return {entry_count * (data_size / n), entry_count};
+ }
+ 
+@@ -994,17 +994,14 @@ Status MemTable::Add(SequenceNumber s, ValueType type,
+ 
+     // this is a bit ugly, but is the way to avoid locked instructions
+     // when incrementing an atomic
+-    num_entries_.store(num_entries_.load(std::memory_order_relaxed) + 1,
+-                       std::memory_order_relaxed);
+-    data_size_.store(data_size_.load(std::memory_order_relaxed) + encoded_len,
+-                     std::memory_order_relaxed);
++    num_entries_.StoreRelaxed(num_entries_.LoadRelaxed() + 1);
++    data_size_.StoreRelaxed(data_size_.LoadRelaxed() + encoded_len);
+     if (type == kTypeDeletion || type == kTypeSingleDeletion ||
+         type == kTypeDeletionWithTimestamp) {
+-      num_deletes_.store(num_deletes_.load(std::memory_order_relaxed) + 1,
+-                         std::memory_order_relaxed);
++      num_deletes_.StoreRelaxed(num_deletes_.LoadRelaxed() + 1);
+     } else if (type == kTypeRangeDeletion) {
+-      uint64_t val = num_range_deletes_.load(std::memory_order_relaxed) + 1;
+-      num_range_deletes_.store(val, std::memory_order_relaxed);
++      uint64_t val = num_range_deletes_.LoadRelaxed() + 1;
++      num_range_deletes_.StoreRelaxed(val);
+     }
+ 
+     if (bloom_filter_ && prefix_extractor_ &&
+@@ -1105,7 +1102,7 @@ Status MemTable::Add(SequenceNumber s, ValueType type,
+     if (allow_concurrent) {
+       range_del_mutex_.unlock();
+     }
+-    is_range_del_table_empty_.store(false, std::memory_order_relaxed);
++    is_range_del_table_empty_.StoreRelaxed(false);
+   }
+   UpdateOldestKeyTime();
+ 
+@@ -1524,7 +1521,7 @@ void MemTable::MultiGet(const ReadOptions& read_options, MultiGetRange* range,
+   // range tombstones. This is the simplest way to ensure range tombstones are
+   // handled. TODO: allow Bloom checks where max_covering_tombstone_seq==0
+   bool no_range_del = read_options.ignore_range_deletions ||
+-                      is_range_del_table_empty_.load(std::memory_order_relaxed);
++                      is_range_del_table_empty_.LoadRelaxed();
+   MultiGetRange temp_range(*range, range->begin(), range->end());
+   if (bloom_filter_ && no_range_del) {
+     bool whole_key =
+diff --git a/db/memtable.h b/db/memtable.h
+index da0067297e03..b3e6069531b8 100644
+--- a/db/memtable.h
++++ b/db/memtable.h
+@@ -8,7 +8,6 @@
+ // found in the LICENSE file. See the AUTHORS file for names of contributors.
+ 
+ #pragma once
+-#include <atomic>
+ #include <deque>
+ #include <functional>
+ #include <memory>
+@@ -568,7 +567,7 @@ class MemTable final : public ReadOnlyMemTable {
+   // As a cheap version of `ApproximateMemoryUsage()`, this function doesn't
+   // require external synchronization. The value may be less accurate though
+   size_t ApproximateMemoryUsageFast() const {
+-    return approximate_memory_usage_.load(std::memory_order_relaxed);
++    return approximate_memory_usage_.LoadRelaxed();
+   }
+ 
+   size_t MemoryAllocatedBytes() const override {
+@@ -689,16 +688,13 @@ class MemTable final : public ReadOnlyMemTable {
+   // Used in concurrent memtable inserts.
+   void BatchPostProcess(const MemTablePostProcessInfo& update_counters) {
+     table_->BatchPostProcess();
+-    num_entries_.fetch_add(update_counters.num_entries,
+-                           std::memory_order_relaxed);
+-    data_size_.fetch_add(update_counters.data_size, std::memory_order_relaxed);
++    num_entries_.FetchAddRelaxed(update_counters.num_entries);
++    data_size_.FetchAddRelaxed(update_counters.data_size);
+     if (update_counters.num_deletes != 0) {
+-      num_deletes_.fetch_add(update_counters.num_deletes,
+-                             std::memory_order_relaxed);
++      num_deletes_.FetchAddRelaxed(update_counters.num_deletes);
+     }
+     if (update_counters.num_range_deletes > 0) {
+-      num_range_deletes_.fetch_add(update_counters.num_range_deletes,
+-                                   std::memory_order_relaxed);
++      num_range_deletes_.FetchAddRelaxed(update_counters.num_range_deletes);
+       // noop for skip-list memtable
+       // Besides correctness test in stress test, memtable flush record count
+       // check will catch this if it were not noop.
+@@ -707,35 +703,26 @@ class MemTable final : public ReadOnlyMemTable {
+     UpdateFlushState();
+   }
+ 
+-  uint64_t NumEntries() const override {
+-    return num_entries_.load(std::memory_order_relaxed);
+-  }
++  uint64_t NumEntries() const override { return num_entries_.LoadRelaxed(); }
+ 
+-  uint64_t NumDeletion() const override {
+-    return num_deletes_.load(std::memory_order_relaxed);
+-  }
++  uint64_t NumDeletion() const override { return num_deletes_.LoadRelaxed(); }
+ 
+   uint64_t NumRangeDeletion() const override {
+-    return num_range_deletes_.load(std::memory_order_relaxed);
++    return num_range_deletes_.LoadRelaxed();
+   }
+ 
+-  uint64_t GetDataSize() const override {
+-    return data_size_.load(std::memory_order_relaxed);
+-  }
++  uint64_t GetDataSize() const override { return data_size_.LoadRelaxed(); }
+ 
+-  size_t write_buffer_size() const {
+-    return write_buffer_size_.load(std::memory_order_relaxed);
+-  }
++  size_t write_buffer_size() const { return write_buffer_size_.LoadRelaxed(); }
+ 
+   // Dynamically change the memtable's capacity. If set below the current usage,
+   // the next key added will trigger a flush. Can only increase size when
+   // memtable prefix bloom is disabled, since we can't easily allocate more
+-  // space.
++  // space. Non-atomic update ok because this is only called with DB mutex held.
+   void UpdateWriteBufferSize(size_t new_write_buffer_size) {
+     if (bloom_filter_ == nullptr ||
+-        new_write_buffer_size < write_buffer_size_) {
+-      write_buffer_size_.store(new_write_buffer_size,
+-                               std::memory_order_relaxed);
++        new_write_buffer_size < write_buffer_size_.LoadRelaxed()) {
++      write_buffer_size_.StoreRelaxed(new_write_buffer_size);
+     }
+   }
+ 
+@@ -827,7 +814,7 @@ class MemTable final : public ReadOnlyMemTable {
+ 
+   bool IsFragmentedRangeTombstonesConstructed() const override {
+     return fragmented_range_tombstone_list_.get() != nullptr ||
+-           is_range_del_table_empty_;
++           is_range_del_table_empty_.LoadRelaxed();
+   }
+ 
+   //  Gets the newest user defined timestamps in the memtable. This should only
+@@ -853,16 +840,22 @@ class MemTable final : public ReadOnlyMemTable {
+   ConcurrentArena arena_;
+   std::unique_ptr<MemTableRep> table_;
+   std::unique_ptr<MemTableRep> range_del_table_;
+-  std::atomic_bool is_range_del_table_empty_;
++  // This is OK to be relaxed access because consistency between table_ and
++  // range_del_table_ is provided by explicit multi-versioning with sequence
++  // numbers. It's ok for stale memory to say the range_del_table_ is empty when
++  // it's actually not because if it was relevant to our read (based on sequence
++  // number), the relaxed memory read would get a sufficiently updated value
++  // because of the ordering provided by LastPublishedSequence().
++  RelaxedAtomic<bool> is_range_del_table_empty_;
+ 
+   // Total data size of all data inserted
+-  std::atomic<uint64_t> data_size_;
+-  std::atomic<uint64_t> num_entries_;
+-  std::atomic<uint64_t> num_deletes_;
+-  std::atomic<uint64_t> num_range_deletes_;
++  RelaxedAtomic<uint64_t> data_size_;
++  RelaxedAtomic<uint64_t> num_entries_;
++  RelaxedAtomic<uint64_t> num_deletes_;
++  RelaxedAtomic<uint64_t> num_range_deletes_;
+ 
+   // Dynamically changeable memtable option
+-  std::atomic<size_t> write_buffer_size_;
++  RelaxedAtomic<size_t> write_buffer_size_;
+ 
+   // The sequence number of the kv that was inserted first
+   std::atomic<SequenceNumber> first_seqno_;
+@@ -898,7 +891,7 @@ class MemTable final : public ReadOnlyMemTable {
+ 
+   // keep track of memory usage in table_, arena_, and range_del_table_.
+   // Gets refreshed inside `ApproximateMemoryUsage()` or `ShouldFlushNow`
+-  std::atomic<uint64_t> approximate_memory_usage_;
++  RelaxedAtomic<uint64_t> approximate_memory_usage_;
+ 
+   // max range deletions in a memtable,  before automatic flushing, 0 for
+   // unlimited.
+diff --git a/memtable/inlineskiplist.h b/memtable/inlineskiplist.h
+index 9fdf618fa550..caa4c3aec4fa 100644
+--- a/memtable/inlineskiplist.h
++++ b/memtable/inlineskiplist.h
+@@ -44,8 +44,6 @@
+ #include <assert.h>
+ #include <stdlib.h>
+ 
+-#include <algorithm>
+-#include <atomic>
+ #include <type_traits>
+ 
+ #include "memory/allocator.h"
+@@ -53,7 +51,7 @@
+ #include "port/port.h"
+ #include "rocksdb/slice.h"
+ #include "test_util/sync_point.h"
+-#include "util/coding.h"
++#include "util/atomic.h"
+ #include "util/random.h"
+ 
+ namespace ROCKSDB_NAMESPACE {
+@@ -215,18 +213,17 @@ class InlineSkipList {
+   Comparator const compare_;
+   Node* const head_;
+ 
+-  // Modified only by Insert().  Read racily by readers, but stale
+-  // values are ok.
+-  std::atomic<int> max_height_;  // Height of the entire list
++  // Maximum height of any node in the list (or in the process of being added).
++  //  Modified only by Insert().  Relaxed reads are always OK because starting
++  // from higher levels only helps efficiency, not correctness.
++  RelaxedAtomic<int> max_height_;
+ 
+   // seq_splice_ is a Splice used for insertions in the non-concurrent
+   // case.  It caches the prev and next found during the most recent
+   // non-concurrent insertion.
+   Splice* seq_splice_;
+ 
+-  inline int GetMaxHeight() const {
+-    return max_height_.load(std::memory_order_relaxed);
+-  }
++  inline int GetMaxHeight() const { return max_height_.LoadRelaxed(); }
+ 
+   int RandomHeight();
+ 
+@@ -311,7 +308,7 @@ struct InlineSkipList<Comparator>::Node {
+   // Stores the height of the node in the memory location normally used for
+   // next_[0].  This is used for passing data from AllocateKey to Insert.
+   void StashHeight(const int height) {
+-    assert(sizeof(int) <= sizeof(next_[0]));
++    static_assert(sizeof(int) <= sizeof(next_[0]));
+     memcpy(static_cast<void*>(&next_[0]), &height, sizeof(int));
+   }
+ 
+@@ -332,30 +329,30 @@ struct InlineSkipList<Comparator>::Node {
+     assert(n >= 0);
+     // Use an 'acquire load' so that we observe a fully initialized
+     // version of the returned Node.
+-    return ((&next_[0] - n)->load(std::memory_order_acquire));
++    return ((&next_[0] - n)->Load());
+   }
+ 
+   void SetNext(int n, Node* x) {
+     assert(n >= 0);
+     // Use a 'release store' so that anybody who reads through this
+     // pointer observes a fully initialized version of the inserted node.
+-    (&next_[0] - n)->store(x, std::memory_order_release);
++    (&next_[0] - n)->Store(x);
+   }
+ 
+   bool CASNext(int n, Node* expected, Node* x) {
+     assert(n >= 0);
+-    return (&next_[0] - n)->compare_exchange_strong(expected, x);
++    return (&next_[0] - n)->CasStrong(expected, x);
+   }
+ 
+   // No-barrier variants that can be safely used in a few locations.
+   Node* NoBarrier_Next(int n) {
+     assert(n >= 0);
+-    return (&next_[0] - n)->load(std::memory_order_relaxed);
++    return (&next_[0] - n)->LoadRelaxed();
+   }
+ 
+   void NoBarrier_SetNext(int n, Node* x) {
+     assert(n >= 0);
+-    (&next_[0] - n)->store(x, std::memory_order_relaxed);
++    (&next_[0] - n)->StoreRelaxed(x);
+   }
+ 
+   // Insert node after prev on specific level.
+@@ -369,7 +366,7 @@ struct InlineSkipList<Comparator>::Node {
+  private:
+   // next_[0] is the lowest level link (level 0).  Higher levels are
+   // stored _earlier_, so level 1 is at next_[-1].
+-  std::atomic<Node*> next_[1];
++  AcqRelAtomic<Node*> next_[1];
+ };
+ 
+ template <class Comparator>
+@@ -789,7 +786,7 @@ char* InlineSkipList<Comparator>::AllocateKey(size_t key_size) {
+ template <class Comparator>
+ typename InlineSkipList<Comparator>::Node*
+ InlineSkipList<Comparator>::AllocateNode(size_t key_size, int height) {
+-  auto prefix = sizeof(std::atomic<Node*>) * (height - 1);
++  auto prefix = sizeof(AcqRelAtomic<Node*>) * (height - 1);
+ 
+   // prefix is space for the height - 1 pointers that we store before
+   // the Node instance (next_[-(height - 1) .. -1]).  Node starts at
+@@ -923,9 +920,9 @@ bool InlineSkipList<Comparator>::Insert(const char* key, Splice* splice,
+   int height = x->UnstashHeight();
+   assert(height >= 1 && height <= kMaxHeight_);
+ 
+-  int max_height = max_height_.load(std::memory_order_relaxed);
++  int max_height = max_height_.LoadRelaxed();
+   while (height > max_height) {
+-    if (max_height_.compare_exchange_weak(max_height, height)) {
++    if (max_height_.CasWeakRelaxed(max_height, height)) {
+       // successfully updated it
+       max_height = height;
+       break;
+diff --git a/memtable/skiplist.h b/memtable/skiplist.h
+index aabbe75c8615..979cffd111c7 100644
+--- a/memtable/skiplist.h
++++ b/memtable/skiplist.h
+@@ -34,10 +34,9 @@
+ #include <assert.h>
+ #include <stdlib.h>
+ 
+-#include <atomic>
+-
+ #include "memory/allocator.h"
+ #include "port/port.h"
++#include "util/atomic.h"
+ #include "util/random.h"
+ 
+ namespace ROCKSDB_NAMESPACE {
+@@ -128,7 +127,7 @@ class SkipList {
+ 
+   // Modified only by Insert().  Read racily by readers, but stale
+   // values are ok.
+-  std::atomic<int> max_height_;  // Height of the entire list
++  RelaxedAtomic<int> max_height_;  // Height of the entire list
+ 
+   // Used for optimizing sequential insert patterns.  Tricky.  prev_[i] for
+   // i up to max_height_ is the predecessor of prev_[0] and prev_height_
+@@ -137,9 +136,7 @@ class SkipList {
+   int32_t prev_height_;
+   Node** prev_;
+ 
+-  inline int GetMaxHeight() const {
+-    return max_height_.load(std::memory_order_relaxed);
+-  }
++  inline int GetMaxHeight() const { return max_height_.LoadRelaxed(); }
+ 
+   Node* NewNode(const Key& key, int height);
+   int RandomHeight();
+@@ -179,35 +176,35 @@ struct SkipList<Key, Comparator>::Node {
+     assert(n >= 0);
+     // Use an 'acquire load' so that we observe a fully initialized
+     // version of the returned Node.
+-    return (next_[n].load(std::memory_order_acquire));
++    return (next_[n].Load());
+   }
+   void SetNext(int n, Node* x) {
+     assert(n >= 0);
+     // Use a 'release store' so that anybody who reads through this
+     // pointer observes a fully initialized version of the inserted node.
+-    next_[n].store(x, std::memory_order_release);
++    next_[n].Store(x);
+   }
+ 
+   // No-barrier variants that can be safely used in a few locations.
+   Node* NoBarrier_Next(int n) {
+     assert(n >= 0);
+-    return next_[n].load(std::memory_order_relaxed);
++    return next_[n].LoadRelaxed();
+   }
+   void NoBarrier_SetNext(int n, Node* x) {
+     assert(n >= 0);
+-    next_[n].store(x, std::memory_order_relaxed);
++    next_[n].StoreRelaxed(x);
+   }
+ 
+  private:
+   // Array of length equal to the node height.  next_[0] is lowest level link.
+-  std::atomic<Node*> next_[1];
++  AcqRelAtomic<Node*> next_[1];
+ };
+ 
+ template <typename Key, class Comparator>
+ typename SkipList<Key, Comparator>::Node* SkipList<Key, Comparator>::NewNode(
+     const Key& key, int height) {
+   char* mem = allocator_->AllocateAligned(
+-      sizeof(Node) + sizeof(std::atomic<Node*>) * (height - 1));
++      sizeof(Node) + sizeof(AcqRelAtomic<Node*>) * (height - 1));
+   return new (mem) Node(key);
+ }
+ 
+@@ -494,7 +491,7 @@ void SkipList<Key, Comparator>::Insert(const Key& key) {
+     // the loop below.  In the former case the reader will
+     // immediately drop to the next level since nullptr sorts after all
+     // keys.  In the latter case the reader will use the new node.
+-    max_height_.store(height, std::memory_order_relaxed);
++    max_height_.StoreRelaxed(height);
+   }
+ 
+   Node* x = NewNode(key, height);
+diff --git a/util/atomic.h b/util/atomic.h
+index afb3dc540050..94575fc7ca8e 100644
+--- a/util/atomic.h
++++ b/util/atomic.h
+@@ -20,6 +20,12 @@ namespace ROCKSDB_NAMESPACE {
+ // https://en.cppreference.com/w/cpp/atomic/memory_order
+ // * It's easy to use nonsensical (UB) combinations like store with
+ // std::memory_order_acquire.
++// * It is unlikely that anything in RocksDB will need std::memory_order_seq_cst
++// because sequential consistency for the user, potentially writing from
++// multiple threads, is provided by explicit versioning with sequence numbers.
++// If threads A & B update separate atomics, it's typically OK if threads C & D
++// see those updates in different orders.
++//
+ // For such reasons, we provide wrappers below to make safe usage easier.
+ 
+ // Wrapper around std::atomic to avoid certain bugs (see Background above).
+diff --git a/util/dynamic_bloom.cc b/util/dynamic_bloom.cc
+index 0ff3b4a758eb..96e1e0f4367c 100644
+--- a/util/dynamic_bloom.cc
++++ b/util/dynamic_bloom.cc
+@@ -62,9 +62,9 @@ DynamicBloom::DynamicBloom(Allocator* allocator, uint32_t total_bits,
+     // Align on block_bytes boundary
+     raw += block_bytes - block_offset;
+   }
+-  static_assert(sizeof(std::atomic<uint64_t>) == sizeof(uint64_t),
++  static_assert(sizeof(RelaxedAtomic<uint64_t>) == sizeof(uint64_t),
+                 "Expecting zero-space-overhead atomic");
+-  data_ = reinterpret_cast<std::atomic<uint64_t>*>(raw);
++  data_ = reinterpret_cast<RelaxedAtomic<uint64_t>*>(raw);
+ }
+ 
+ }  // namespace ROCKSDB_NAMESPACE
+diff --git a/util/dynamic_bloom.h b/util/dynamic_bloom.h
+index 0ff1053ca6a8..e478a60d4102 100644
+--- a/util/dynamic_bloom.h
++++ b/util/dynamic_bloom.h
+@@ -7,12 +7,10 @@
+ 
+ #include <array>
+ #include <atomic>
+-#include <memory>
+-#include <string>
+ 
+-#include "port/port.h"
+ #include "rocksdb/slice.h"
+ #include "table/multiget_context.h"
++#include "util/atomic.h"
+ #include "util/hash.h"
+ 
+ namespace ROCKSDB_NAMESPACE {
+@@ -50,16 +48,20 @@ class DynamicBloom {
+ 
+   ~DynamicBloom() {}
+ 
+-  // Assuming single threaded access to this function.
++  // Assuming single thread adding to the DynamicBloom
+   void Add(const Slice& key);
+ 
+-  // Like Add, but may be called concurrent with other functions.
++  // Like Add, but may be called concurrently with other functions. Does not
++  // establish happens-before relationship with other functions so requires some
++  // external mechanism to ensure other threads can see the change.
+   void AddConcurrently(const Slice& key);
+ 
+   // Assuming single threaded access to this function.
+   void AddHash(uint32_t hash);
+ 
+-  // Like AddHash, but may be called concurrent with other functions.
++  // Like AddHash, but may be called concurrently with other functions. Does not
++  // establish happens-before relationship with other functions so requires some
++  // external mechanism to ensure other threads can see the change.
+   void AddHashConcurrently(uint32_t hash);
+ 
+   // Multithreaded access to this function is OK
+@@ -80,7 +82,7 @@ class DynamicBloom {
+   // this stores k/2, the number of words to double-probe.
+   const uint32_t kNumDoubleProbes;
+ 
+-  std::atomic<uint64_t>* data_;
++  RelaxedAtomic<uint64_t>* data_;
+ 
+   // or_func(ptr, mask) should effect *ptr |= mask with the appropriate
+   // concurrency safety, working with bytes.
+@@ -97,21 +99,20 @@ inline void DynamicBloom::AddConcurrently(const Slice& key) {
+ }
+ 
+ inline void DynamicBloom::AddHash(uint32_t hash) {
+-  AddHash(hash, [](std::atomic<uint64_t>* ptr, uint64_t mask) {
+-    ptr->store(ptr->load(std::memory_order_relaxed) | mask,
+-               std::memory_order_relaxed);
++  AddHash(hash, [](RelaxedAtomic<uint64_t>* ptr, uint64_t mask) {
++    ptr->StoreRelaxed(ptr->LoadRelaxed() | mask);
+   });
+ }
+ 
+ inline void DynamicBloom::AddHashConcurrently(uint32_t hash) {
+-  AddHash(hash, [](std::atomic<uint64_t>* ptr, uint64_t mask) {
++  AddHash(hash, [](RelaxedAtomic<uint64_t>* ptr, uint64_t mask) {
+     // Happens-before between AddHash and MaybeContains is handled by
+     // access to versions_->LastSequence(), so all we have to do here is
+     // avoid races (so we don't give the compiler a license to mess up
+     // our code) and not lose bits.  std::memory_order_relaxed is enough
+     // for that.
+-    if ((mask & ptr->load(std::memory_order_relaxed)) != mask) {
+-      ptr->fetch_or(mask, std::memory_order_relaxed);
++    if ((mask & ptr->LoadRelaxed()) != mask) {
++      ptr->FetchOrRelaxed(mask);
+     }
+   });
+ }
+@@ -183,7 +184,7 @@ inline bool DynamicBloom::DoubleProbe(uint32_t h32, size_t byte_offset) const {
+     // Two bit probes per uint64_t probe
+     uint64_t mask =
+         ((uint64_t)1 << (h & 63)) | ((uint64_t)1 << ((h >> 6) & 63));
+-    uint64_t val = data_[byte_offset ^ i].load(std::memory_order_relaxed);
++    uint64_t val = data_[byte_offset ^ i].LoadRelaxed();
+     if (i + 1 >= kNumDoubleProbes) {
+       return (val & mask) == mask;
+     } else if ((val & mask) != mask) {

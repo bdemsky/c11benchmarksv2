@@ -1,0 +1,113 @@
+OK    correct/synthetic/rwlock-r/variants/rwlock-r.c (1)
+OK    correct/synthetic/rwlock-w/variants/rwlock-w.c (8)
+OK    correct/saver/IRIW-iter/variants/IRIW-iter0.c (1)
+OK    correct/saver/assume-2vars/variants/assume-2vars0.c (1)
+OK    correct/saver/assume-2vars-cond/variants/assume-2vars-cond0.c (1)
+OK    correct/saver/assume-cas/variants/assume-cas0.c (1)
+OK    correct/saver/assume-cas2/variants/assume-cas20.c (1)
+OK    correct/saver/assume-conj/variants/assume-conj0.c (1)
+OK    correct/saver/assume-disj/variants/assume-disj0.c (43)
+OK    correct/saver/assume-exp/variants/assume-exp0.c -DNUM=1 (256)
+OK    correct/saver/assume-mult-paths/variants/assume-mult-paths0.c (1)
+OK    correct/saver/assume-nonclear-path/variants/assume-nonclear-path0.c (1)
+OK    correct/saver/assume-not-postdom/variants/assume-not-postdom0.c (1)
+OK    correct/saver/assume-postdom/variants/assume-postdom0.c (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_DEC_WHILE1 (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_DEC_WHILE2 (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_LONG_WHILE (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_INC_WHILE (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_FOR (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_IF (1)
+OK    correct/saver/loop-peel/variants/loop-peel0.c (2)
+OK    correct/saver/loop-peel2/variants/loop-peel20.c (4)
+FAIL  correct/saver/loop-undef/variants/loop-undef0.c: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/saver/loop-undef/variants/loop-undef0.c:7:
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/loop-undef/variants/../loop-undef.c:22:9: error: use of undeclared identifier 'true'
+   22 |         while (true) {
+      |                ^~~~
+1 error generated.
+OK    correct/saver/no-inline/variants/no-inline0.c (1)
+OK    correct/saver/spin+phi-header/variants/spin+phi-header0.c (42)
+FAIL  correct/saver/spin-2cas/variants/spin-2cas10.c: c11tester timeout
+OK    correct/saver/spin-2cas-const/variants/spin-2cas-const0.c (0)
+OK    correct/saver/spin-2cas-join/variants/spin-2cas0.c (1)
+FAIL  correct/saver/spin-2cas-join2/variants/spin-2cas-join20.c: c11tester timeout
+OK    correct/saver/spin-2cas-samebranch/variants/spin-2cas-samebranch0.c (43)
+FAIL  correct/saver/spin-2cas-se/variants/spin-2cas-se0.c: c11tester timeout
+OK    correct/saver/spin-cas-onebranch/variants/spin-cas-onebranch0.c (1)
+OK    correct/saver/spin-cas-res/variants/spin-cas-res0.c (3)
+SKIP  correct/saver/spin-cas-res-invalid/variants/spin-cas-res-invalid0.c: genmc timeout
+OK    correct/saver/spin-cas-res-invalid2/variants/spin-cas-res-invalid20.c (4)
+OK    correct/saver/spin-cas1/variants/spin-cas10.c (1)
+OK    correct/saver/spin-cas2/variants/spin-cas20.c (42)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=3 (6)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=4 (24)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=5 (120)
+OK*   correct/saver/spin-cas4/variants/spin-cas40.c (4; = GenMC without spin-assume, 2 with)
+DIFF  correct/saver/spin-cas5/variants/spin-cas50.c: complete: genmc rf-classes=3 (no spin-assume: 3) c11=2
+OK    correct/saver/spin-cas6/variants/spin-cas60.c (2)
+OK    correct/saver/spin-cas7/variants/spin-cas70.c (4)
+DIFF  correct/saver/spin-cas8/variants/spin-cas80.c: complete: genmc rf-classes=3 (no spin-assume: 3) c11=2
+OK    correct/saver/spin-counter/variants/spin-counter0.c (6)
+OK    correct/saver/spin-dowhile1/variants/spin-dowhile10.c (2)
+SKIP  correct/saver/spin-fai-fail/variants/spin-fai-fail0.c: genmc timeout
+OK    correct/saver/spin-fai1/variants/spin-fai10.c (0)
+OK    correct/saver/spin-fai2/variants/spin-fai20.c (0)
+DIFF  correct/saver/spin-load/variants/spin-load0.c: complete: genmc rf-classes=1 (no spin-assume: ?) c11=3
+OK    correct/saver/spin-lock/variants/spin-lock0.c (6)
+OK    correct/saver/spin-nonnatural/variants/spin-nonnatural0.c (0)
+OK    correct/saver/spin-plain+phi/variants/spin-plain+phi0.c (1)
+OK    correct/saver/spin-plain+se/variants/spin-plain+se0.c (0)
+OK    correct/saver/spin-samecas/variants/spin-samecas0.c (1)
+SKIP  wrong/barriers/destroyed-barrier/variants/destroyed-barrier0.c: genmc failed: REATE [thread 1]
+	(0, 5): THREAD_CREATE [thread 2]
+	(0, 6): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Rrlx (, 1) [(0, 2)]
+	(1, 2): URar (, 0) [(0, 3)]
+	(1, 3): UWar (, 1)
+	(1, 4): Racq (, 1) [(1, 3)]
+	(1, 5): Rrlx (, 1) [(0, 2)]
+	(1, 6): Wrlx (, 0)
+	(1, 7): Wrlx (, 1)
+	(1, 8): Wrel (, 1)
+	(1, 9): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (, 0) [INIT]
+	(2, 2): THREAD_END
+Coherence:
+: [ (0, 3): Wrlx (G#(0, 0), 0) (1, 3): UWar (G#(0, 0), 1) ]
+: [ (0, 2): Wrlx (G#(0, 4), 1) (1, 6): Wrlx (G#(0, 4), 0) ]
+SKIP  wrong/barriers/multiple-inits/variants/multiple-inits0.c: genmc failed: _ATOMIC_RELAXED) == 0 && "pthread_barrier_init() called on an already initialized barrier!"
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): Rrlx (, 0) [INIT]
+	(0, 2): Wrlx (, 42)
+	(0, 3): Wrlx (, 0)
+	(0, 4): THREAD_CREATE [thread 1]
+	(0, 5): THREAD_CREATE [thread 2]
+	(0, 6): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wrlx (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/barriers/uninit-barrier/variants/uninit-barrier0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Safety violation!
+Event (0, 2) in graph:
+<-1, 0>:
+	(0, 1): Rrlx (b.__count, 0) [INIT] pthread.h:705
+	(0, 2): ERROR pthread.h:707
+
+Assertion violation: iVal != 0 && "pthread_barrier_wait() called on uninitialized/destroyed barrier!"
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+summary: {'OK': 46, 'FAIL': 4, 'SKIP': 5, 'OK*': 1, 'DIFF': 3} unsupported: 2

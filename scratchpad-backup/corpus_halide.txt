@@ -1,0 +1,639 @@
+OK    correct/data-structures/barrier/variants/barrier0.c (2)
+OK    correct/data-structures/buf_ring/variants/buf_ring0.c (1218)
+OK    correct/data-structures/chase-lev/variants/chase-lev0.c (65)
+OK    correct/data-structures/dq/variants/main0.c (1924)
+OK    correct/data-structures/dq/variants/main1.c (1924)
+OK    correct/data-structures/dq-opt/variants/main0.c (1924)
+OK    correct/data-structures/fcombiner-async/variants/main0.c (24)
+OK    correct/data-structures/hw-queue/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2 (0)
+OK    correct/data-structures/linuxrwlocks/variants/linuxrwlocks0.c -DCONFIG_RWLOCK_READERS=0 -DCONFIG_RWLOCK_WRITERS=0 -DCONFIG_RWLOCK_RDWR=2 (14)
+SKIP  correct/data-structures/mcs_spinlock/variants/main0.c -DN=2 -I./tests/correct/data-structures/mcs_spinlock: genmc failed: res/mcs_spinlock/variants/../fake.h:55:53: note: expanded from macro 'cmpxchg_release'
+   55 | #define cmpxchg_release(...) __cmpxchg(__VA_ARGS__, mo_release)
+      |                                                     ^~~~~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/mcs_spinlock/variants/../ordering.h:33:21: note: expanded from macro 'mo_release'
+   33 | # define mo_release memory_order_release
+      |                     ^~~~~~~~~~~~~~~~~~~~
+1 warning and 1 error generated.
+OK    correct/data-structures/mpmc-queue/variants/main0.c (3)
+OK*   correct/data-structures/ms-queue/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2 (114; = GenMC without spin-assume, 50 with)
+FAIL  correct/data-structures/ms-queue-dynamic/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2: compile failed: rrect/data-structures/ms-queue-dynamic/variants/../my_queue.c:111:27: error: unexpected ';' before ')'
+  111 |                                                                         release, relaxed);
+      |                                                                                          ^
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ms-queue-dynamic/variants/../my_queue.c:122:21: error: use of undeclared identifier 'hp_head'
+  122 |         __VERIFIER_hp_free(hp_head);
+      |                            ^~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ms-queue-dynamic/variants/../my_queue.c:123:21: error: use of undeclared identifier 'hp_next'
+  123 |         __VERIFIER_hp_free(hp_next);
+      |                            ^~~~~~~
+17 errors generated.
+OK    correct/data-structures/mutex/variants/main0.c (12)
+SKIP  correct/data-structures/qspinlock/variants/main0.c -I./tests/correct/data-structures/qspinlock/ -I./tests/correct/data-structures/mcs_spinlock -DN=2: genmc failed:  included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/main0.c:5:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/../qspinlock.c:33:
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/../asm/qspinlock.h:22:10: fatal error: 'asm-generic/qspinlock_types.h' file not found
+   22 | #include <asm-generic/qspinlock_types.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+11 errors generated.
+OK    correct/data-structures/qu/variants/qu0.c (39)
+OK    correct/data-structures/qu-opt/variants/qu0.c (84)
+SKIP  correct/data-structures/seqlock/variants/main0.c -I./tests/correct/data-structures/seqlock-atomic: genmc failed: 10: error: 'linux/compiler.h' file not found with <angled> include; use "quotes" instead
+   39 | #include <linux/compiler.h>
+      |          ^~~~~~~~~~~~~~~~~~
+      |          "linux/compiler.h"
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/seqlock/variants/../seqlock.h:40:10: error: 'asm/processor.h' file not found with <angled> include; use "quotes" instead
+   40 | #include <asm/processor.h>
+      |          ^~~~~~~~~~~~~~~~~
+      |          "asm/processor.h"
+7 errors generated.
+SKIP  correct/data-structures/seqlock-atomic/variants/main0.c -I./tests/correct/data-structures/seqlock-atomic: genmc failed: lifiers]
+  148 |         unsigned ret = __read_seqcount_begin(s);
+      |                                              ^
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/seqlock-atomic/variants/../seqlock.h:108:68: note: passing argument to parameter 's' here
+  108 | static inline unsigned __read_seqcount_begin(/*const*/ seqcount_t *s) /* Removed const due to C11 constraints */
+      |                                                                    ^
+1 warning and 5 errors generated.
+OK    correct/data-structures/spinlock/variants/main0.c (4)
+OK    correct/data-structures/stc/variants/main0.c (37)
+OK    correct/data-structures/stc-opt/variants/main0.c (183)
+OK    correct/data-structures/ticketlock/variants/main0.c (2)
+OK    correct/data-structures/treiber-stack/variants/main0.c (18)
+FAIL  correct/data-structures/treiber-stack-dynamic/variants/main0.c: compile failed:                   ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:70:31: error: use of undeclared identifier 'hp'
+   70 |                 top = __VERIFIER_hp_protect(hp, &s->top);
+      |                                             ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:72:23: error: use of undeclared identifier 'hp'
+   72 |                         __VERIFIER_hp_free(hp);
+      |                                            ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:83:21: error: use of undeclared identifier 'hp'
+   83 |         __VERIFIER_hp_free(hp);
+      |                            ^~
+5 errors generated.
+OK    correct/data-structures/ttaslock/variants/ttaslock0.c (4)
+FAIL  correct/data-structures/ttaslock-opt/variants/ttaslock0.c: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/ttaslock0.c:8:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/../main.c:1:
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/../ttaslock.c:23:40: error: unexpected ';' before ')'
+   23 |                 __VERIFIER_optional(await_for_lock(l););
+      |                                                      ^
+1 error generated.
+OK    correct/data-structures/twalock/variants/main0.c (4)
+OK    correct/infr/TLS1/variants/tls10.c (3)
+OK    correct/infr/TLS1/variants/tls11.c (3)
+OK    correct/infr/TLS2/variants/tls20.c (1)
+OK    correct/infr/TLS2/variants/tls21.c (1)
+OK    correct/infr/TLS3/variants/tls30.c (2)
+OK    correct/infr/TLS3/variants/tls31.c (2)
+OK    correct/infr/atomic-min-max/variants/atomic-min-max0.c (1)
+OK    correct/infr/atomic-ops/variants/atomic-ops0.c (1)
+FAIL  correct/infr/c11-threads/variants/c11-threads0.c: compile failed: /home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:5:1: error: unknown type name 'mtx_t'
+    5 | mtx_t mutex;
+      | ^
+/home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:35:16: error: use of undeclared identifier 'thrd_success'
+   35 |         assert(res == thrd_success);
+      |                       ^~~~~~~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:37:16: error: use of undeclared identifier 'thrd_success'
+   37 |         assert(res == thrd_success);
+      |                       ^~~~~~~~~~~~
+3 errors generated.
+OK    correct/infr/cache-reuse/variants/cache-reuse.c (3)
+OK    correct/infr/caching/variants/main.c (6)
+OK    correct/infr/free-null/variants/free-null0.c (1)
+OK    correct/infr/gl-ptr-gl/variants/gl-ptr-gl0.c (42)
+OK    correct/infr/inliner/variants/inliner.c (1)
+OK    correct/infr/join-retval/variants/join-retval.c (2)
+OK    correct/infr/lock-inplace/variants/lock-inplace0.c (2)
+OK    correct/infr/malloc-aligned/variants/malloc-aligned.c (1)
+OK    correct/infr/malloc-mutex/variants/malloc-mutex0.c (1)
+OK    correct/infr/malloc-unfreed/variants/malloc-unfreed.c (1)
+OK    correct/infr/memcpy-constexpr/variants/memcpy-constexpr.c (1)
+OK    correct/infr/memcpy-dst-to-src/variants/memcpy-dst-to-src.c (1)
+OK    correct/infr/memcpy-incompatible-types/variants/memcpy-incompatible-types.c (1)
+OK    correct/infr/memcpy-multiple-members1/variants/memcpy-multiple-members1.c (1)
+OK    correct/infr/memcpy-multiple-members2/variants/memcpy-multiple-members2.c (1)
+OK    correct/infr/memcpy-type-i1/variants/memcpy-type-i1.c (1)
+OK    correct/infr/memcpy-zero-len/variants/memcpy-zero-len.c (1)
+OK    correct/infr/memcpy1/variants/memcpy1.c (1)
+OK    correct/infr/memcpy2/variants/memcpy2.c (1)
+OK    correct/infr/memcpy3/variants/memcpy3.c (1)
+OK    correct/infr/memcpy4/variants/memcpy4.c (1)
+OK    correct/infr/memset1/variants/memset1.c (1)
+OK    correct/infr/memset2/variants/memset2.c (1)
+OK    correct/infr/memset3/variants/memset3.c -Wno-error=int-conversion (1)
+OK    correct/infr/memset4/variants/memset.c (1)
+OK    correct/infr/nested-create/variants/nested-create.c (3)
+OK    correct/infr/no-unroll/variants/no-unroll0.c (2)
+OK    correct/infr/rmw-wraparound/variants/rmw-wraparound0.c (2)
+OK    correct/infr/sll-test/variants/sll-test0.c (4)
+OK    correct/infr/struct-temps/variants/struct-temps-live0.c -Wno-error=int-conversion (1)
+OK    correct/infr/uninit-earliest-write/variants/uninit-earliest-write.c (3)
+OK    correct/infr/uninit-multi-writer/variants/uninit-multi-writer0.c (3)
+OK    correct/infr/uninit-multi-writer/variants/uninit-multi-writer1.c (3)
+OK    correct/infr/unsigned-cas/variants/unsigned-overflow0.c (1)
+OK    correct/ipr/ax+ry+wx+wy/variants/ax+ry+wx+wy.c (2)
+OK    correct/ipr/lock-inplace2/variants/lock-inplace20.c (3)
+OK    correct/ipr/lock-inplace3/variants/locks.c (0)
+OK    correct/ipr/lock-nested/variants/lock-nested.c (12)
+OK    correct/ipr/lockrev-in-place/variants/lockrev-in-place0.c (4)
+OK    correct/ipr/ncas+fai/variants/ncas-fai0.c (6)
+OK    correct/ipr/r+nw/variants/r+nw.c (1)
+OK    correct/ipr/ry+awx+2rmwx+rmwxwy/variants/ry+awx+2rmwx+rmwxwy0.c (4)
+OK    correct/ipr/ry+ax+wx+wy/variants/ry+ax+wx+wy.c (2)
+OK    correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=6 (720)
+FAIL  correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=7: c11tester timeout
+FAIL  correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=8: c11tester timeout
+OK    correct/lapor/N-rw-lock/variants/lockN-rw0.c -DN=6 (720)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=2 (2)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=3 (6)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=4 (24)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=2 (2)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=3 (6)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=4 (24)
+OK    correct/lapor/binc-locks/variants/binc-locks0.c -DN=2 (4)
+OK    correct/lapor/binc-locks/variants/binc-locks0.c -DN=3 (36)
+OK    correct/lapor/binc-locks/variants/binc-locks0.c -DN=4 (576)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=2 (2)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=3 (6)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=4 (24)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=5 (120)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=6 (720)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=2 (6)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=3 (90)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=4 (2520)
+OK    correct/lapor/cii-locks/variants/cii-locks0.c (6)
+FAIL  correct/lapor/coarse-bst/variants/main0.c -DCONFIG_BST_SEEKERS=6 -DCONFIG_BST_ADDERS=0: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/main0.c:6:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../coarse-bst.c:125:6: error: conflicting types for 'remove'
+  125 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+FAIL  correct/lapor/coarse-bst/variants/main0.c -DCONFIG_BST_SEEKERS=3 -DCONFIG_BST_ADDERS=3: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/main0.c:6:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../coarse-bst.c:125:6: error: conflicting types for 'remove'
+  125 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+SKIP  correct/lapor/coarse-htable/variants/main0.c -DCONFIG_HTABLE_SEEKERS=6 -DCONFIG_HTABLE_ADDERS=0: genmc timeout
+SKIP  correct/lapor/coarse-htable/variants/main0.c -DCONFIG_HTABLE_SEEKERS=3 -DCONFIG_HTABLE_ADDERS=3: genmc timeout
+OK    correct/lapor/coarse-set/variants/main0.c -DCONFIG_SET_SEEKERS=6 -DCONFIG_SET_ADDERS=0 (720)
+OK    correct/lapor/coarse-set/variants/main0.c -DCONFIG_SET_SEEKERS=3 -DCONFIG_SET_ADDERS=3 (720)
+OK    correct/lapor/complex-lock/variants/lock2inc0.c -DN=2 (10)
+OK    correct/lapor/complex-lock/variants/lock2inc0.c -DN=3 (342)
+FAIL  correct/lapor/filesystem/variants/filesystem0.c -DN=19: c11tester timeout
+FAIL  correct/lapor/fine-bst/variants/main0.c -DCONFIG_BST_SEEKERS=6 -DCONFIG_BST_ADDERS=0: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/main0.c:4:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/../fine-bst.c:148:6: error: conflicting types for 'remove'
+  148 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+FAIL  correct/lapor/fine-bst/variants/main0.c -DCONFIG_BST_SEEKERS=3 -DCONFIG_BST_ADDERS=3: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/main0.c:4:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/../fine-bst.c:148:6: error: conflicting types for 'remove'
+  148 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+OK    correct/lapor/fine-heap/variants/main0.c (4)
+FAIL  correct/lapor/fine-htable/variants/main0.c -DCONFIG_HTABLE_SEEKERS=6 -DCONFIG_HTABLE_ADDERS=0: compile failed: /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/main0-982325.o: in function `remove':
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-htable/variants/../fine-htable.c:86:(.text+0x3cf): undefined reference to `free_node'
+clang-21: error: linker command failed with exit code 1 (use -v to see invocation)
+FAIL  correct/lapor/fine-htable/variants/main0.c -DCONFIG_HTABLE_SEEKERS=3 -DCONFIG_HTABLE_ADDERS=3: compile failed: /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/main0-f7a3a7.o: in function `remove':
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-htable/variants/../fine-htable.c:86:(.text+0x3cf): undefined reference to `free_node'
+clang-21: error: linker command failed with exit code 1 (use -v to see invocation)
+FAIL  correct/lapor/fine-set/variants/main0.c -DCONFIG_SET_SEEKERS=6 -DCONFIG_SET_ADDERS=0: c11tester timeout
+FAIL  correct/lapor/fine-set/variants/main0.c -DCONFIG_SET_SEEKERS=3 -DCONFIG_SET_ADDERS=3: c11tester timeout
+OK    correct/lapor/indexer/variants/indexer0.c (64)
+OK    correct/lapor/lazy01/variants/lazy010.c (6)
+SKIP  correct/lapor/lb-induces-wb/variants/lb-induces-wb0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_assume
+OK    correct/lapor/lock-r+w+r/variants/lock-r+w+r0.c (6)
+OK    correct/lapor/lock-w+w+r/variants/lock-w+w+r0.c (6)
+OK    correct/lapor/lock-wx+wy+rxry/variants/lock-wx+wy+rxry0.c (6)
+OK    correct/lapor/lock-wxwy+rxry/variants/lock-wxwy-rxry0.c (2)
+SKIP  correct/lapor/qrcu/variants/main0.c -I../tests/correct/lapor/qrcu: genmc failed: /genmc/tests/correct/lapor/qrcu/variants/../fake.h:164:53: note: expanded from macro 'cmpxchg_acq_rel'
+  164 | #define cmpxchg_acq_rel(...) __cmpxchg(__VA_ARGS__, mo_acq_rel)
+      |                                                     ^~~~~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/qrcu/variants/../ordering.h:34:21: note: expanded from macro 'mo_acq_rel'
+   34 | # define mo_acq_rel memory_order_acq_rel
+      |                     ^~~~~~~~~~~~~~~~~~~~
+2 warnings and 3 errors generated.
+OK    correct/lapor/sb+locks/variants/sb+locks0.c (4)
+OK    correct/lapor/stateful01-2/variants/stateful01-20.c (6)
+SKIP  correct/lapor/time_var_mutex/variants/time_var_mutex0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_assume
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=2 (6)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=3 (24)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=4 (120)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=5 (720)
+OK    correct/litmus/2+2W/variants/2+2W0.c (1)
+OK    correct/litmus/2+2W/variants/2+2W1.c (1)
+OK    correct/litmus/2+2W+2sc+scf/variants/2+2w+2sc+scf0.c (1)
+OK    correct/litmus/2+2W+3sc+rel1/variants/2+2w+3sc+rel10.c (1)
+OK    correct/litmus/2+2W+3sc+rel2/variants/2+2w+3sc+rel20.c (1)
+OK    correct/litmus/2+2W+4sc/variants/2+2w+4sc0.c (1)
+OK    correct/litmus/2+2W+scfs/variants/2+2w+scfs0.c (1)
+OK    correct/litmus/2CoWR/variants/2cowr0.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr0r.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr1.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr2.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr3.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr4.c (4)
+OK    correct/litmus/CoRR/variants/corr0.c (6)
+OK    correct/litmus/CoRR/variants/corr1.c (6)
+OK    correct/litmus/CoRR0/variants/corr00.c (4)
+OK    correct/litmus/CoRR0/variants/corr01.c (4)
+OK    correct/litmus/CoRR0/variants/corr02.c (4)
+OK    correct/litmus/CoRR0/variants/corr0r.c (4)
+OK    correct/litmus/CoRR1/variants/corr10.c (21)
+OK    correct/litmus/CoRR1/variants/corr10r.c (21)
+OK    correct/litmus/CoRR1/variants/corr11.c (21)
+OK    correct/litmus/CoRR1/variants/corr12.c (21)
+OK    correct/litmus/CoRR1/variants/corr13.c (21)
+OK    correct/litmus/CoRR2/variants/corr20.c (47)
+OK    correct/litmus/CoRR2/variants/corr20r.c (47)
+OK    correct/litmus/CoRR2/variants/corr21.c (47)
+OK    correct/litmus/CoRR2/variants/corr22.c (47)
+OK    correct/litmus/CoRR2/variants/corr23.c (47)
+OK    correct/litmus/CoRW/variants/corw0.c (2)
+OK    correct/litmus/CoRW/variants/corw1.c (2)
+OK    correct/litmus/CoWR/variants/cowr0.c (2)
+OK    correct/litmus/CoWR/variants/cowr1.c (2)
+OK    correct/litmus/IRIW-acq-sc/variants/IRIW-acq-sc0.c (16)
+OK    correct/litmus/IRIWish/variants/IRIWish0.c (28)
+OK    correct/litmus/JLT/variants/jlt0.c (6)
+OK    correct/litmus/JLT/variants/jlt0r.c (6)
+OK    correct/litmus/JLT/variants/jlt1.c (6)
+OK    correct/litmus/JLT/variants/jlt2.c (6)
+OK    correct/litmus/LB/variants/lb0.c (3)
+OK    correct/litmus/LB/variants/lb1.c (3)
+OK    correct/litmus/LB+acq/variants/lb+acq0.c (3)
+OK    correct/litmus/LB+addr/variants/lb+addr0.c (3)
+OK    correct/litmus/LB+addr-fun/variants/lb+addr-fun0.c (3)
+OK    correct/litmus/LB+addr-ind-fun/variants/lb+addr-fun0.c (3)
+OK    correct/litmus/LB+ctrl/variants/lb+ctrl0.c (3)
+OK    correct/litmus/LB+ctrl+rel/variants/lb+ctrl+rel0.c (3)
+OK    correct/litmus/LB+dep/variants/lb+dep0.c (3)
+OK    correct/litmus/LB+dep/variants/lb+dep1.c (3)
+OK    correct/litmus/LB+fr-fr-data+data/variants/LB+fr-fr-data+data0.c (10)
+OK    correct/litmus/LB+incMPs/variants/LB+incMPs0.c (15)
+OK    correct/litmus/LB+rel/variants/lb+rel0.c (3)
+OK    correct/litmus/LB2/variants/lb0.c (3)
+OK    correct/litmus/LB3/variants/lb30.c (7)
+OK    correct/litmus/MCP-rrw/variants/MCP-rrw0.c (3)
+OK    correct/litmus/MCP-rrw/variants/MCP-rrw0r.c (3)
+OK    correct/litmus/MCP-rrw/variants/MCP-rrw1.c (3)
+OK    correct/litmus/MP/variants/mp0.c (3)
+OK    correct/litmus/MP/variants/mp1.c (3)
+OK    correct/litmus/MP+incMP/variants/MP+incMP0.c (7)
+OK    correct/litmus/MP+rel+acq/variants/mp+rel+acq0.c (2)
+OK    correct/litmus/MP+rel+acq/variants/mp+rel+acq1.c (2)
+OK    correct/litmus/MP+rel+acqf/variants/mp+rel+acqf0.c (2)
+OK    correct/litmus/MP+relf+acq/variants/mp+relf+acq0.c (2)
+OK    correct/litmus/MP+relf+acqf/variants/mp+relf+acqf0.c (2)
+OK    correct/litmus/MP+rels+acq/variants/mp+rels+acq0.c (4)
+OK    correct/litmus/MP+rels+acq/variants/mp+rels+acq1.c (4)
+OK    correct/litmus/MP+rels+acqf/variants/mp+rels+acqf0.c (4)
+OK    correct/litmus/MP2/variants/mp20.c (9)
+OK    correct/litmus/MPU+rel+acq/variants/mpu+rel+acq0.c (6)
+OK    correct/litmus/MPU+rel+acqf/variants/mpu+rel+acqf0.c (6)
+OK    correct/litmus/MPU+relf+acq/variants/mpu+relf+acq0.c (6)
+OK    correct/litmus/MPU+relf+acqf/variants/mpu+relf+acqf0.c (6)
+OK    correct/litmus/MPU+rels+acq/variants/mpu+rels+acq0.c (12)
+OK    correct/litmus/MPU+rels+acqf/variants/mpu+rels+acqf0.c (12)
+OK    correct/litmus/MPU2+rel+acq/variants/mpu2+rel+acq0.c (14)
+OK    correct/litmus/MPU2+rel+acqf/variants/mpu2+rel+acqf0.c (14)
+OK    correct/litmus/MPU2+relf+acq/variants/mpu2+relf+acq0.c (14)
+OK    correct/litmus/MPU2+relf+acqf/variants/mpu2+relf+acqf0.c (14)
+OK    correct/litmus/MPU2+rels+acq/variants/mpu2+rels+acq0.c (35)
+OK    correct/litmus/MPU2+rels+acqf/variants/mpu2+rels+acqf0.c (35)
+OK    correct/litmus/RMWFix/variants/rmwfix0.c (4)
+OK    correct/litmus/RWC+syncs/variants/rwc+syncs0.c (7)
+OK    correct/litmus/S/variants/s0.c (2)
+OK    correct/litmus/S/variants/s1.c (2)
+OK    correct/litmus/S+rel+acq/variants/s+rel+acq0.c (2)
+OK    correct/litmus/S+rel+acq/variants/s+rel+acq1.c (2)
+OK    correct/litmus/S+rel+acqf/variants/s+rel+acqf0.c (2)
+OK    correct/litmus/S+relf+acq/variants/s+relf+acq0.c (2)
+OK    correct/litmus/S+relf+acqf/variants/s+relf+acqf0.c (2)
+OK    correct/litmus/S+rels+acq/variants/s+rels+acq0.c (3)
+OK    correct/litmus/S+rels+acq/variants/s+rels+acq1.c (3)
+OK    correct/litmus/S+rels+acqf/variants/s+rels+acqf0.c (3)
+OK    correct/litmus/SB/variants/sb0.c (4)
+OK    correct/litmus/SB/variants/sb1.c (4)
+OK    correct/litmus/SB+2sc+scf/variants/sb+2sc+scf0.c (3)
+OK    correct/litmus/SB+3sc+acq/variants/sb+3sc+acq0.c (4)
+OK    correct/litmus/SB+3sc+rel/variants/sb+3sc+rel0.c (4)
+OK    correct/litmus/SB+4sc/variants/sb+4sc0.c (3)
+OK    correct/litmus/SB+assert/variants/SB+assert0.c (3)
+OK    correct/litmus/SB+assert/variants/SB+assert1.c (3)
+OK    correct/litmus/SB+rfis/variants/SB+rfis0.c (4)
+OK    correct/litmus/SB+scfs/variants/sb+scfs0.c (3)
+OK    correct/litmus/TC1/variants/tc10.c (3)
+OK    correct/litmus/TC2/variants/tc20.c (4)
+OK    correct/litmus/W+JW/variants/W+JW0.c (1)
+OK    correct/litmus/W+JW/variants/W+JW1.c (1)
+OK    correct/litmus/W+RRR+W/variants/w+rrr+w0.c (13)
+OK    correct/litmus/W+RWC/variants/w+rwc0.c (7)
+OK    correct/litmus/WRC+dep/variants/wrc+dep0.c (8)
+OK    correct/litmus/WWR+2WR/variants/wwr+2wr0.c (0)
+DIFF  correct/litmus/WWmerge1/variants/WWmerge10.c: complete: genmc rf-classes=17 (no spin-assume: 17) c11=18
+OK    correct/litmus/WWmerge2/variants/WWmerge20.c (8)
+OK    correct/litmus/Z6+acq/variants/z6+acq0.c (4)
+OK    correct/litmus/Z6+acq/variants/z6+acq1.c (4)
+DIFF  correct/litmus/Z6.U/variants/Z6.U0.c: complete: genmc rf-classes=13 (no spin-assume: 13) c11=14
+OK    correct/litmus/assume-ctrl/variants/assume-ctrl0.c (4)
+OK    correct/litmus/atomicpo/variants/atomicpo0.c (4)
+OK    correct/litmus/casdep/variants/casdep0.c (2)
+OK    correct/litmus/ccr/variants/ccr0.c (2)
+OK    correct/litmus/cii/variants/cii0.c (6)
+OK    correct/litmus/cumul-release/variants/cumul-releas0.c (8)
+OK    correct/litmus/dangling-rfi/variants/dangling-rfi0.c (0)
+OK    correct/litmus/default/variants/default0.c (7)
+OK    correct/litmus/default/variants/default0r.c (7)
+OK    correct/litmus/default/variants/default1.c (7)
+OK    correct/litmus/default/variants/default2.c (7)
+OK    correct/litmus/detour/variants/detour0.c (6)
+OK    correct/litmus/fr+w+w+w+reads/variants/fr+w+w+w+reads0.c (73)
+OK    correct/litmus/inc+inc+RR+W+RR/variants/inc+inc+rr+w+rr0.c (600)
+OK    correct/litmus/inc2w/variants/inc2w0.c (6)
+OK    correct/litmus/isa2/variants/isa20.c (7)
+OK    correct/litmus/malloc-dep/variants/malloc-dep0.c (2)
+OK    correct/litmus/no-detour-rfi/variants/no-detour-rfi0.c (3)
+OK    correct/litmus/ori/variants/ori0.c (5)
+OK    correct/litmus/peterZ/variants/peterZ0.c (7)
+OK    correct/litmus/po-loc/variants/po-loc0.c (3)
+OK    correct/litmus/psc-ar/variants/psc-ar0.c (1)
+SKIP  correct/litmus/psc-base-notin-ar/variants/psc-base-notin-ar0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_assume
+OK    correct/litmus/psc-sbhbsb/variants/psc-sbhbsb0.c (1)
+OK    correct/litmus/rel-B-cumul-acq/variants/relbcumulacq0.c (16)
+OK    correct/litmus/rel-pporf/variants/rel-pporf0.c -DUSE_STORE (3)
+OK    correct/litmus/relacq-B-cumul/variants/relacq-B-cumul0.c (8)
+OK    correct/litmus/relseq/variants/relseq0.c (20)
+OK    correct/litmus/rfi-preserved/variants/rfi-preserved0.c (3)
+OK    correct/litmus/rfi-preserved-2/variants/rfi-preserved-20.c (4)
+OK    correct/litmus/rii/variants/rii0.c (3)
+OK    correct/litmus/rinc+wr/variants/rinc+wr0.c (3)
+OK    correct/litmus/riwi/variants/riwi0.c (3)
+OK    correct/litmus/rmw-read-nodata/variants/rmw-read-nodata0.c (4)
+OK    correct/litmus/rmw-strn-lb/variants/rmw-strn-lb0.c (3)
+OK    correct/litmus/skeleton-create/variants/skeleton-create0.c (3)
+OK    correct/litmus/small0/variants/small00.c (6)
+OK    correct/litmus/small0/variants/small00r.c (6)
+OK    correct/litmus/small0/variants/small01.c (6)
+OK    correct/litmus/small0/variants/small02.c (6)
+OK    correct/litmus/small1/variants/small10.c (8)
+OK    correct/litmus/small1/variants/small10r.c (8)
+OK    correct/litmus/small1/variants/small11.c (8)
+OK    correct/litmus/small1/variants/small12.c (8)
+OK    correct/litmus/viktor-relseq/variants/viktor-relseq0.c (180)
+OK    correct/litmus/wcii/variants/wcii0.c (24)
+OK    correct/litmus/wrw/variants/wrw0.c -DN=2 (8)
+OK    correct/litmus/wrw/variants/wrw0.c -DN=3 (50)
+OK    correct/litmus/wrw/variants/wrw0.c -DN=4 (432)
+OK    correct/liveness/doubleloop/variants/doubleloop0.c (4)
+OK    correct/liveness/dsa-live/variants/dsa-live0.c (1)
+SKIP  correct/liveness/lamport-deadlock-safe/variants/lamport-deadlock-safe0.c: genmc timeout
+OK    correct/liveness/spinloop/variants/spinloop0.c (1)
+OK    correct/saver/IRIW-iter/variants/IRIW-iter0.c (1)
+OK    correct/saver/assume-2vars/variants/assume-2vars0.c (1)
+OK    correct/saver/assume-2vars-cond/variants/assume-2vars-cond0.c (1)
+OK    correct/saver/assume-cas/variants/assume-cas0.c (1)
+OK    correct/saver/assume-cas2/variants/assume-cas20.c (1)
+OK    correct/saver/assume-conj/variants/assume-conj0.c (1)
+OK    correct/saver/assume-disj/variants/assume-disj0.c (43)
+OK    correct/saver/assume-exp/variants/assume-exp0.c -DNUM=1 (256)
+OK    correct/saver/assume-mult-paths/variants/assume-mult-paths0.c (1)
+OK    correct/saver/assume-nonclear-path/variants/assume-nonclear-path0.c (1)
+OK    correct/saver/assume-not-postdom/variants/assume-not-postdom0.c (1)
+OK    correct/saver/assume-postdom/variants/assume-postdom0.c (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_DEC_WHILE1 (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_DEC_WHILE2 (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_LONG_WHILE (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_INC_WHILE (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_FOR (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_IF (1)
+OK    correct/saver/loop-peel/variants/loop-peel0.c (2)
+OK    correct/saver/loop-peel2/variants/loop-peel20.c (4)
+FAIL  correct/saver/loop-undef/variants/loop-undef0.c: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/saver/loop-undef/variants/loop-undef0.c:7:
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/loop-undef/variants/../loop-undef.c:22:9: error: use of undeclared identifier 'true'
+   22 |         while (true) {
+      |                ^~~~
+1 error generated.
+OK    correct/saver/no-inline/variants/no-inline0.c (1)
+OK    correct/saver/spin+phi-header/variants/spin+phi-header0.c (42)
+FAIL  correct/saver/spin-2cas/variants/spin-2cas10.c: c11tester timeout
+OK    correct/saver/spin-2cas-const/variants/spin-2cas-const0.c (0)
+OK    correct/saver/spin-2cas-join/variants/spin-2cas0.c (1)
+FAIL  correct/saver/spin-2cas-join2/variants/spin-2cas-join20.c: c11tester timeout
+OK    correct/saver/spin-2cas-samebranch/variants/spin-2cas-samebranch0.c (43)
+FAIL  correct/saver/spin-2cas-se/variants/spin-2cas-se0.c: c11tester timeout
+OK    correct/saver/spin-cas-onebranch/variants/spin-cas-onebranch0.c (1)
+OK    correct/saver/spin-cas-res/variants/spin-cas-res0.c (3)
+SKIP  correct/saver/spin-cas-res-invalid/variants/spin-cas-res-invalid0.c: genmc timeout
+OK    correct/saver/spin-cas-res-invalid2/variants/spin-cas-res-invalid20.c (4)
+OK    correct/saver/spin-cas1/variants/spin-cas10.c (1)
+OK    correct/saver/spin-cas2/variants/spin-cas20.c (42)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=3 (6)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=4 (24)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=5 (120)
+OK    correct/saver/spin-cas4/variants/spin-cas40.c (2)
+DIFF  correct/saver/spin-cas5/variants/spin-cas50.c: complete: genmc rf-classes=3 (no spin-assume: 3) c11=2
+OK    correct/saver/spin-cas6/variants/spin-cas60.c (2)
+OK    correct/saver/spin-cas7/variants/spin-cas70.c (4)
+DIFF  correct/saver/spin-cas8/variants/spin-cas80.c: complete: genmc rf-classes=3 (no spin-assume: 3) c11=2
+OK    correct/saver/spin-counter/variants/spin-counter0.c (6)
+OK    correct/saver/spin-dowhile1/variants/spin-dowhile10.c (2)
+SKIP  correct/saver/spin-fai-fail/variants/spin-fai-fail0.c: genmc timeout
+OK    correct/saver/spin-fai1/variants/spin-fai10.c (0)
+OK    correct/saver/spin-fai2/variants/spin-fai20.c (0)
+OK    correct/saver/spin-load/variants/spin-load0.c (1)
+OK    correct/saver/spin-lock/variants/spin-lock0.c (6)
+OK    correct/saver/spin-nonnatural/variants/spin-nonnatural0.c (0)
+OK    correct/saver/spin-plain+phi/variants/spin-plain+phi0.c (1)
+OK    correct/saver/spin-plain+se/variants/spin-plain+se0.c (0)
+OK    correct/saver/spin-samecas/variants/spin-samecas0.c (1)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=1 (3)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=2 (12)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=3 (27)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=4 (48)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=5 (75)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=1 (3)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=2 (12)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=3 (27)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=4 (48)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=5 (75)
+OK    correct/synthetic/N-writers/variants/N_writers_a_reader0.c -DN=4 (6)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr0.c -DN=100 (407)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr1.c -DN=100 (407)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr2.c -DN=100 (407)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=2 (2)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=3 (6)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=4 (24)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=5 (120)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=6 (720)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=7 (5040)
+OK    correct/synthetic/barrier-det/variants/barrier-det0.c -DDIM=4 (2)
+OK    correct/synthetic/barrier-lock/variants/barrier-lock0.c (24)
+OK    correct/synthetic/barrier-transc/variants/trans.c (2048)
+OK    correct/synthetic/barrier1/variants/barrier10.c -DN=3 (6)
+OK    correct/synthetic/barrier1/variants/barrier10.c -DN=4 (24)
+OK    correct/synthetic/barrier1/variants/barrier10.c -DN=5 (120)
+OK    correct/synthetic/barrier2/variants/barrier20.c -DN=3 (216)
+FAIL  correct/synthetic/barrier2/variants/barrier20.c -DN=4: c11tester timeout
+SKIP  correct/synthetic/barrier2/variants/barrier20.c -DN=5: genmc timeout
+OK    correct/synthetic/barrier3/variants/barrier30.c -DN=2 (4)
+OK    correct/synthetic/barrier3/variants/barrier30.c -DN=3 (36)
+FAIL  correct/synthetic/barrier3/variants/barrier30.c -DN=4: c11tester timeout
+OK    correct/synthetic/barrier3/variants/barrier30.c -DN=3 (36)
+OK    correct/synthetic/barrier4/variants/barrier40.c (2)
+FAIL  correct/synthetic/barrier5/variants/barrier50.c: c11tester timeout
+OK    correct/synthetic/big0/variants/big00.c (82472)
+OK    correct/synthetic/big0/variants/big00r.c (82472)
+OK    correct/synthetic/big0/variants/big01.c (82472)
+OK    correct/synthetic/big0/variants/big02.c (82472)
+OK    correct/synthetic/big0/variants/big03.c (82472)
+SKIP  correct/synthetic/big1/variants/big10.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big10r.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big11.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big12.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big13.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big20.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big20r.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big21.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big22.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big23.c: genmc timeout
+OK    correct/synthetic/binc/variants/binc0.c -DN=2 (4)
+OK    correct/synthetic/binc/variants/binc0.c -DN=3 (36)
+OK    correct/synthetic/binc/variants/binc0.c -DN=4 (576)
+OK    correct/synthetic/cas/variants/cas0.c -DN=2 (2)
+OK    correct/synthetic/cas/variants/cas0.c -DN=3 (3)
+OK    correct/synthetic/cas/variants/cas0.c -DN=4 (4)
+OK    correct/synthetic/cas/variants/cas0.c -DN=5 (5)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=2 (2)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=3 (5)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=4 (14)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=5 (43)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=6 (144)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=7 (523)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=8 (2048)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=9 (8597)
+OK    correct/synthetic/casw/variants/casw0.c -DN=2 (4)
+OK    correct/synthetic/casw/variants/casw0.c -DN=3 (24)
+OK    correct/synthetic/casw/variants/casw0.c -DN=4 (200)
+OK    correct/synthetic/casw/variants/casw0.c -DN=5 (2160)
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=2 (8)
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=3 (216)
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=4 (13824)
+SKIP  correct/synthetic/commits/variants/commits0.c -DN=2: genmc timeout
+OK    correct/synthetic/dekker2-fixed/variants/dekker2-fixed0.c -DN=2 (6)
+OK    correct/synthetic/dekker2-fixed/variants/dekker2-fixed0.c -DN=3 (6)
+OK    correct/synthetic/dekker2-fixed/variants/dekker2-fixed0.c -DN=4 (6)
+OK    correct/synthetic/dekker_f/variants/dekker_f0.c (3)
+OK    correct/synthetic/eratosthenes/variants/eratosthenes0.c -DN=5 (231)
+OK    correct/synthetic/eratosthenes/variants/eratosthenes1.c -DN=5 (231)
+FAIL  correct/synthetic/fib_bench/variants/fib_bench0.c: c11tester timeout
+FAIL  correct/synthetic/fib_bench/variants/fib_bench0r.c: c11tester timeout
+FAIL  correct/synthetic/fib_bench/variants/fib_bench1.c: c11tester timeout
+DIFF  correct/synthetic/hwqueue-ra/variants/hwqueue-ra0.c: complete: genmc rf-classes=5483 (no spin-assume: 5483) c11=6068
+OK    correct/synthetic/inc/variants/inc0.c -DN=2 (3)
+OK    correct/synthetic/inc/variants/inc0.c -DN=3 (16)
+OK    correct/synthetic/inc/variants/inc0.c -DN=4 (125)
+OK    correct/synthetic/indexer/variants/indexer0.c -DN=12 (8)
+OK    correct/synthetic/indexer/variants/indexer0.c -DN=15 (4096)
+OK    correct/synthetic/lamport/variants/lamport0.c -DN=2 (12)
+OK    correct/synthetic/lastzero/variants/lastzero0.c -DN=5 (64)
+OK    correct/synthetic/lastzero/variants/lastzero0.c -DN=10 (3328)
+FAIL  correct/synthetic/lastzero/variants/lastzero0.c -DN=15: c11tester timeout
+OK    correct/synthetic/lastzero/variants/lastzero1.c -DN=5 (64)
+OK    correct/synthetic/lastzero/variants/lastzero1.c -DN=10 (3328)
+FAIL  correct/synthetic/lastzero/variants/lastzero1.c -DN=15: c11tester timeout
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=2 (2)
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=3 (6)
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=4 (24)
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=5 (120)
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=6 (720)
+FAIL  correct/synthetic/lock2inc/variants/lock2inc0.c -DN=7: c11tester timeout
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=2 (2)
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=3 (6)
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=4 (24)
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=5 (120)
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=6 (720)
+FAIL  correct/synthetic/lockinc/variants/lockinc0.c -DN=7: c11tester timeout
+OK    correct/synthetic/par_length/variants/par_length0.c -DN=400 (3)
+OK    correct/synthetic/par_length/variants/par_length0.c -DN=500 (3)
+OK    correct/synthetic/par_length/variants/par_length0.c -DN=600 (3)
+OK    correct/synthetic/peterson/variants/peterson0.c (13)
+OK    correct/synthetic/peterson-sc/variants/peterson0.c (4)
+SKIP  correct/synthetic/pgsql/variants/pgsql0.c: genmc timeout
+OK    correct/synthetic/psc-wb-fixpoint/variants/psc-wb-fixpoint0.c (0)
+OK    correct/synthetic/psc-wb-fp-sezgin/variants/wb-fp0.c (0)
+OK    correct/synthetic/psc-wb-fp-sezgin/variants/wb-fp0r.c (0)
+OK    correct/synthetic/psc-wb-fp-sezgin/variants/wb-fp1.c (0)
+OK    correct/synthetic/psc-wb-fp-sezgin/variants/wb-fp2.c (0)
+OK    correct/synthetic/psc-wb-why-fxp/variants/psc-wb0.c (0)
+OK    correct/synthetic/publish/variants/publish0.c (42)
+OK    correct/synthetic/publish/variants/publish1.c (42)
+OK    correct/synthetic/readers/variants/readers0.c -DN=2 (4)
+OK    correct/synthetic/readers/variants/readers0.c -DN=8 (256)
+OK    correct/synthetic/readers/variants/readers0.c -DN=13 (8192)
+OK    correct/synthetic/rinc/variants/rinc0.c (2)
+OK    correct/synthetic/rw/variants/rw0.c -DN=2 (3)
+OK    correct/synthetic/rw/variants/rw0.c -DN=3 (16)
+OK    correct/synthetic/rw/variants/rw0.c -DN=4 (125)
+OK    correct/synthetic/rwlock-r/variants/rwlock-r.c (1)
+OK    correct/synthetic/rwlock-w/variants/rwlock-w.c (8)
+OK    correct/synthetic/szymanski/variants/szymanski0.c (6)
+OK    correct/synthetic/szymanski/variants/szymanski1.c (6)
+OK    correct/synthetic/wainc/variants/wainc0.c -DN=2 (6)
+OK    correct/synthetic/wainc/variants/wainc0.c -DN=3 (24)
+OK    correct/synthetic/wainc/variants/wainc0.c -DN=4 (120)
+OK    correct/synthetic/wb1/variants/wb10.c (0)
+OK    correct/synthetic/wb1/variants/wb11.c (0)
+OK    correct/synthetic/wb2/variants/wb20.c (1)
+OK    correct/synthetic/wb3/variants/wb30.c (1)
+OK    correct/synthetic/wb4/variants/wb40.c (1)
+OK    correct/synthetic/wb4/variants/wb41.c (1)
+OK    correct/synthetic/wb5/variants/wb50.c (1)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=2 (5)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=3 (13)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=4 (33)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=5 (81)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=6 (193)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=7 (449)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=8 (1025)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=9 (2305)
+OK    correct/synthetic/weak-cas-loop/variants/weak-cas-loop0.c (2)
+OK    correct/synthetic/weak-cas-spurious/variants/weak-cas-spurious0.c (1)
+SKIP  correct/synthetic/weak-cas-treiber/variants/weak-cas-treiber0.c: genmc timeout
+OK    correct/synthetic/wrc11_fp/variants/wrc11_fp0.c (3)
+OK    correct/synthetic/wrc11_fp/variants/wrc11_fp1.c (3)
+SKIP  correct/weard/active-parent/variants/test0.c: genmc timeout
+SKIP  correct/weard/cas-retry-cut/variants/test0.c: genmc timeout
+OK    correct/weard/dead-then-spawn/variants/test0.c (1)
+OK    correct/weard/init-cache-sync/variants/test0.c (2)
+SKIP  correct/weard/join-chain-cut/variants/test0.c: genmc timeout
+SKIP  correct/weard/relaxed-reader-cut/variants/test0.c: genmc timeout
+OK    correct/weard/spawn-chain/variants/test0.c (1)
+OK    correct/weard/unsync-workers/variants/test0.c (1)
+summary: {'OK': 453, 'SKIP': 31, 'OK*': 1, 'FAIL': 29, 'DIFF': 5} unsupported: 12

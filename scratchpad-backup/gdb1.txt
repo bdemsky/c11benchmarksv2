@@ -1,0 +1,56 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+[Attaching after Thread 0x7ffff78f4d80 (LWP 17) fork to child process 20]
+[New inferior 2 (process 20)]
+[Detaching after fork from parent process 17]
+[Inferior 1 (process 17) detached]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7fffd160f6c0 (LWP 21)]
+[Thread 0x7fffd160f6c0 (LWP 21) exited]
+[New Thread 0x7fffd160f6c0 (LWP 22)]
+
+Thread 2.1 "c11_unit_tests_" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7ffff78f4d80 (LWP 20)]
+0x00007ffff7d8da00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  Id   Target Id                                        Frame 
+* 2.1  Thread 0x7ffff78f4d80 (LWP 20) "c11_unit_tests_" 0x00007ffff7d8da00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  2.3  Thread 0x7fffd160f6c0 (LWP 22) "c11_unit_tests_" 0x00007ffff7d8da00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+C11Tester: execution process 20 killed by signal 9; run aborted
+
+Thread 2.3 (Thread 0x7fffd160f6c0 (LWP 22) "c11_unit_tests_"):
+#0  0x00007ffff7d8da00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7d94834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7f376a4 in finalize_helper_thread () at threads.cc:267
+#3  0x00007ffff7d4fea0 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000000000000000 in ?? ()
+
+Thread 2.1 (Thread 0x7ffff78f4d80 (LWP 20) "c11_unit_tests_"):
+#0  0x00007ffff7d8da00 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7d94834 in pthread_mutex_lock () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#2  0x000055556814f16f in pthread_mutex_lock (arg=0x55556a67cef8) at ./src/Common/ThreadFuzzer.cpp:475
+#3  0x0000555568f886c6 in std::__1::__libcpp_mutex_lock[abi:fqe230100](pthread_mutex_t*) (__m=0x55556a67cef8) at contrib/llvm-project/libcxx/include/__thread/support/pthread.h:95
+#4  std::__1::mutex::lock (this=0x55556a67cef8) at ./contrib/llvm-project/libcxx/src/mutex.cpp:31
+#5  0x0000555568f3d80a in std::__1::unique_lock<std::__1::mutex>::unique_lock[abi:fqe230100](std::__1::mutex&) (this=0x7fffffffdb78, __m=...) at contrib/llvm-project/libcxx/include/__mutex/unique_lock.h:44
+#6  std::__1::__assoc_sub_state::wait (this=0x55556a67cee0) at ./contrib/llvm-project/libcxx/src/future.cpp:110
+#7  0x0000555559d5d086 in std::__1::future<void>::wait[abi:fqe230100]() const (this=0x7fffffffdbc8) at contrib/llvm-project/libcxx/include/future:1098
+#8  (anonymous namespace)::MemoryTracker_ParentLimitFailureDoesNotReleaseOvercommitWaiters_Test::TestBody (this=<optimized out>) at ./src/Common/tests/gtest_memory_tracker.cpp:254
+#9  0x000055555e6af660 in testing::internal::HandleSehExceptionsInMethodIfSupported<testing::Test, void> (method=<optimized out>, location=warning: (Error: pc 0x5555574302e2 in address map, but not in symtab.)
+0x5555574302e2 "the test body", object=<optimized out>) at contrib/googletest/googletest/src/gtest.cc:2698
+#10 testing::internal::HandleExceptionsInMethodIfSupported<testing::Test, void> (object=object@entry=0x55556a65b1c0, method=<optimized out>, location=warning: (Internal error: pc 0x5555574302e2 in read in CU, but not in symtab.)
+warning: (Error: pc 0x5555574302e2 in address map, but not in symtab.)
+0x5555574302e2 "the test body") at contrib/googletest/googletest/src/gtest.cc:2734
+#11 0x000055555e6af4b6 in testing::Test::Run (this=this@entry=0x55556a65b1c0) at contrib/googletest/googletest/src/gtest.cc:2773
+#12 0x000055555e6b0b3f in testing::TestInfo::Run (this=0x55556a5ce310) at contrib/googletest/googletest/src/gtest.cc:2919
+#13 0x000055555e6b2894 in testing::TestSuite::Run (this=0x55556a5cd560) at contrib/googletest/googletest/src/gtest.cc:3097
+#14 0x000055555e6d33be in testing::internal::UnitTestImpl::RunAllTests (this=this@entry=0x55556a5cd1c0) at contrib/googletest/googletest/src/gtest.cc:6090
+#15 0x000055555e6d2762 in testing::internal::HandleSehExceptionsInMethodIfSupported<testing::internal::UnitTestImpl, bool> (method=<optimized out>, location=0x555556720df4 "auxiliary test code (environments or event listeners)", object=<optimized out>) at contrib/googletest/googletest/src/gtest.cc:2698
+#16 testing::internal::HandleExceptionsInMethodIfSupported<testing::internal::UnitTestImpl, bool> (object=object@entry=0x55556a5cd1c0, method=<optimized out>, location=0x555556720df4 "auxiliary test code (environments or event listeners)") at contrib/googletest/googletest/src/gtest.cc:2734
+#17 0x000055555e6d2475 in testing::UnitTest::Run (this=<optimized out>) at contrib/googletest/googletest/src/gtest.cc:5631
+#18 0x0000555559d57ca9 in RUN_ALL_TESTS () at contrib/googletest/googletest/include/gtest/gtest.h:2344
+#19 main (argc=1, argv=<optimized out>) at ./src/Common/tests/gtest_main.cpp:38

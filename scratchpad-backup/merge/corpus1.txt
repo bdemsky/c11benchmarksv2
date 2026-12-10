@@ -1,0 +1,178 @@
+OK    correct/data-structures/barrier/variants/barrier0.c (2)
+OK    correct/data-structures/buf_ring/variants/buf_ring0.c (1218)
+OK    correct/data-structures/chase-lev/variants/chase-lev0.c (65)
+OK    correct/data-structures/dq/variants/main0.c (1924)
+OK    correct/data-structures/dq/variants/main1.c (1924)
+OK    correct/data-structures/dq-opt/variants/main0.c (1924)
+OK    correct/data-structures/fcombiner-async/variants/main0.c (24)
+OK    correct/data-structures/hw-queue/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2 (0)
+OK    correct/data-structures/linuxrwlocks/variants/linuxrwlocks0.c -DCONFIG_RWLOCK_READERS=0 -DCONFIG_RWLOCK_WRITERS=0 -DCONFIG_RWLOCK_RDWR=2 (14)
+SKIP  correct/data-structures/mcs_spinlock/variants/main0.c -DN=2 -I./tests/correct/data-structures/mcs_spinlock: genmc failed: res/mcs_spinlock/variants/../fake.h:55:53: note: expanded from macro 'cmpxchg_release'
+   55 | #define cmpxchg_release(...) __cmpxchg(__VA_ARGS__, mo_release)
+      |                                                     ^~~~~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/mcs_spinlock/variants/../ordering.h:33:21: note: expanded from macro 'mo_release'
+   33 | # define mo_release memory_order_release
+      |                     ^~~~~~~~~~~~~~~~~~~~
+1 warning and 1 error generated.
+OK    correct/data-structures/mpmc-queue/variants/main0.c (1)
+OK*   correct/data-structures/ms-queue/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2 (114; = GenMC without spin-assume, 50 with)
+FAIL  correct/data-structures/ms-queue-dynamic/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2: compile failed: rrect/data-structures/ms-queue-dynamic/variants/../my_queue.c:111:27: error: unexpected ';' before ')'
+  111 |                                                                         release, relaxed);
+      |                                                                                          ^
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ms-queue-dynamic/variants/../my_queue.c:122:21: error: use of undeclared identifier 'hp_head'
+  122 |         __VERIFIER_hp_free(hp_head);
+      |                            ^~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ms-queue-dynamic/variants/../my_queue.c:123:21: error: use of undeclared identifier 'hp_next'
+  123 |         __VERIFIER_hp_free(hp_next);
+      |                            ^~~~~~~
+17 errors generated.
+OK    correct/data-structures/mutex/variants/main0.c (12)
+SKIP  correct/data-structures/qspinlock/variants/main0.c -I./tests/correct/data-structures/qspinlock/ -I./tests/correct/data-structures/mcs_spinlock -DN=2: genmc failed:  included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/main0.c:5:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/../qspinlock.c:33:
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/../asm/qspinlock.h:22:10: fatal error: 'asm-generic/qspinlock_types.h' file not found
+   22 | #include <asm-generic/qspinlock_types.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+11 errors generated.
+OK    correct/data-structures/qu/variants/qu0.c (39)
+OK    correct/data-structures/qu-opt/variants/qu0.c (84)
+SKIP  correct/data-structures/seqlock/variants/main0.c -I./tests/correct/data-structures/seqlock-atomic: genmc failed: 10: error: 'linux/compiler.h' file not found with <angled> include; use "quotes" instead
+   39 | #include <linux/compiler.h>
+      |          ^~~~~~~~~~~~~~~~~~
+      |          "linux/compiler.h"
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/seqlock/variants/../seqlock.h:40:10: error: 'asm/processor.h' file not found with <angled> include; use "quotes" instead
+   40 | #include <asm/processor.h>
+      |          ^~~~~~~~~~~~~~~~~
+      |          "asm/processor.h"
+7 errors generated.
+SKIP  correct/data-structures/seqlock-atomic/variants/main0.c -I./tests/correct/data-structures/seqlock-atomic: genmc failed: lifiers]
+  148 |         unsigned ret = __read_seqcount_begin(s);
+      |                                              ^
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/seqlock-atomic/variants/../seqlock.h:108:68: note: passing argument to parameter 's' here
+  108 | static inline unsigned __read_seqcount_begin(/*const*/ seqcount_t *s) /* Removed const due to C11 constraints */
+      |                                                                    ^
+1 warning and 5 errors generated.
+OK    correct/data-structures/spinlock/variants/main0.c (4)
+OK    correct/data-structures/stc/variants/main0.c (37)
+OK    correct/data-structures/stc-opt/variants/main0.c (183)
+OK    correct/data-structures/ticketlock/variants/main0.c (2)
+OK    correct/data-structures/treiber-stack/variants/main0.c (18)
+FAIL  correct/data-structures/treiber-stack-dynamic/variants/main0.c: compile failed:                   ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:70:31: error: use of undeclared identifier 'hp'
+   70 |                 top = __VERIFIER_hp_protect(hp, &s->top);
+      |                                             ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:72:23: error: use of undeclared identifier 'hp'
+   72 |                         __VERIFIER_hp_free(hp);
+      |                                            ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:83:21: error: use of undeclared identifier 'hp'
+   83 |         __VERIFIER_hp_free(hp);
+      |                            ^~
+5 errors generated.
+OK    correct/data-structures/ttaslock/variants/ttaslock0.c (4)
+FAIL  correct/data-structures/ttaslock-opt/variants/ttaslock0.c: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/ttaslock0.c:8:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/../main.c:1:
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/../ttaslock.c:23:40: error: unexpected ';' before ')'
+   23 |                 __VERIFIER_optional(await_for_lock(l););
+      |                                                      ^
+1 error generated.
+OK    correct/data-structures/twalock/variants/main0.c (4)
+OK    correct/infr/TLS1/variants/tls10.c (3)
+OK    correct/infr/TLS1/variants/tls11.c (3)
+OK    correct/infr/TLS2/variants/tls20.c (1)
+OK    correct/infr/TLS2/variants/tls21.c (1)
+OK    correct/infr/TLS3/variants/tls30.c (2)
+OK    correct/infr/TLS3/variants/tls31.c (2)
+OK    correct/infr/atomic-min-max/variants/atomic-min-max0.c (1)
+OK    correct/infr/atomic-ops/variants/atomic-ops0.c (1)
+FAIL  correct/infr/c11-threads/variants/c11-threads0.c: compile failed: /home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:5:1: error: unknown type name 'mtx_t'
+    5 | mtx_t mutex;
+      | ^
+/home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:35:16: error: use of undeclared identifier 'thrd_success'
+   35 |         assert(res == thrd_success);
+      |                       ^~~~~~~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:37:16: error: use of undeclared identifier 'thrd_success'
+   37 |         assert(res == thrd_success);
+      |                       ^~~~~~~~~~~~
+3 errors generated.
+OK    correct/infr/cache-reuse/variants/cache-reuse.c (3)
+OK    correct/infr/caching/variants/main.c (6)
+OK    correct/infr/free-null/variants/free-null0.c (1)
+OK    correct/infr/gl-ptr-gl/variants/gl-ptr-gl0.c (42)
+OK    correct/infr/inliner/variants/inliner.c (1)
+OK    correct/infr/join-retval/variants/join-retval.c (2)
+OK    correct/infr/lock-inplace/variants/lock-inplace0.c (2)
+OK    correct/infr/malloc-aligned/variants/malloc-aligned.c (1)
+OK    correct/infr/malloc-mutex/variants/malloc-mutex0.c (1)
+OK    correct/infr/malloc-unfreed/variants/malloc-unfreed.c (1)
+OK    correct/infr/memcpy-constexpr/variants/memcpy-constexpr.c (1)
+OK    correct/infr/memcpy-dst-to-src/variants/memcpy-dst-to-src.c (1)
+OK    correct/infr/memcpy-incompatible-types/variants/memcpy-incompatible-types.c (1)
+OK    correct/infr/memcpy-multiple-members1/variants/memcpy-multiple-members1.c (1)
+OK    correct/infr/memcpy-multiple-members2/variants/memcpy-multiple-members2.c (1)
+OK    correct/infr/memcpy-type-i1/variants/memcpy-type-i1.c (1)
+OK    correct/infr/memcpy-zero-len/variants/memcpy-zero-len.c (1)
+OK    correct/infr/memcpy1/variants/memcpy1.c (1)
+OK    correct/infr/memcpy2/variants/memcpy2.c (1)
+OK    correct/infr/memcpy3/variants/memcpy3.c (1)
+OK    correct/infr/memcpy4/variants/memcpy4.c (1)
+OK    correct/infr/memset1/variants/memset1.c (1)
+OK    correct/infr/memset2/variants/memset2.c (1)
+OK    correct/infr/memset3/variants/memset3.c -Wno-error=int-conversion (1)
+OK    correct/infr/memset4/variants/memset.c (1)
+OK    correct/infr/nested-create/variants/nested-create.c (3)
+OK    correct/infr/no-unroll/variants/no-unroll0.c (2)
+OK    correct/infr/rmw-wraparound/variants/rmw-wraparound0.c (2)
+OK    correct/infr/sll-test/variants/sll-test0.c (4)
+OK    correct/infr/struct-temps/variants/struct-temps-live0.c -Wno-error=int-conversion (1)
+OK    correct/infr/uninit-earliest-write/variants/uninit-earliest-write.c (3)
+OK    correct/infr/uninit-multi-writer/variants/uninit-multi-writer0.c (3)
+OK    correct/infr/uninit-multi-writer/variants/uninit-multi-writer1.c (3)
+OK    correct/infr/unsigned-cas/variants/unsigned-overflow0.c (1)
+OK    correct/ipr/ax+ry+wx+wy/variants/ax+ry+wx+wy.c (2)
+OK    correct/ipr/lock-inplace2/variants/lock-inplace20.c (3)
+OK    correct/ipr/lock-inplace3/variants/locks.c (0)
+OK    correct/ipr/lock-nested/variants/lock-nested.c (12)
+OK    correct/ipr/lockrev-in-place/variants/lockrev-in-place0.c (4)
+OK    correct/ipr/ncas+fai/variants/ncas-fai0.c (6)
+OK    correct/ipr/r+nw/variants/r+nw.c (1)
+OK    correct/ipr/ry+awx+2rmwx+rmwxwy/variants/ry+awx+2rmwx+rmwxwy0.c (4)
+OK    correct/ipr/ry+ax+wx+wy/variants/ry+ax+wx+wy.c (2)
+OK    correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=6 (720)
+FAIL  correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=7: c11tester timeout
+FAIL  correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=8: c11tester timeout
+OK    correct/lapor/N-rw-lock/variants/lockN-rw0.c -DN=6 (720)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=2 (2)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=3 (6)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=4 (24)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=2 (2)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=3 (6)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=4 (24)
+OK    correct/lapor/binc-locks/variants/binc-locks0.c -DN=2 (4)
+OK    correct/lapor/binc-locks/variants/binc-locks0.c -DN=3 (36)
+OK    correct/lapor/binc-locks/variants/binc-locks0.c -DN=4 (576)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=2 (2)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=3 (6)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=4 (24)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=5 (120)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=6 (720)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=2 (6)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=3 (90)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=4 (2520)
+OK    correct/lapor/cii-locks/variants/cii-locks0.c (6)
+FAIL  correct/lapor/coarse-bst/variants/main0.c -DCONFIG_BST_SEEKERS=6 -DCONFIG_BST_ADDERS=0: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/main0.c:6:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../coarse-bst.c:125:6: error: conflicting types for 'remove'
+  125 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+FAIL  correct/lapor/coarse-bst/variants/main0.c -DCONFIG_BST_SEEKERS=3 -DCONFIG_BST_ADDERS=3: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/main0.c:6:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../coarse-bst.c:125:6: error: conflicting types for 'remove'
+  125 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.

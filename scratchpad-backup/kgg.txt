@@ -1,0 +1,28 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+Initializing board with boardXSize 9 boardYSize 9
+Segmentation fault at 00007F2FB6DD1D38
+For debugging, place breakpoint at: model.cc:44
+stack trace:
+  /home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so : ()+0x12c1e
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./build-c11e/katago : ()+0x1e93ca
+  ./build-c11e/katago : ()+0x1c1469
+  ./build-c11e/katago : ()+0x1c250f
+  ./build-c11e/katago : ()+0x1c34a8
+  ./build-c11e/katago : ()+0x1ed445
+  /usr/lib/x86_64-linux-gnu/libstdc++.so.6 : ()+0xf5ef9
+  /home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so : thread_startup()+0xc7
+  /home/bdemsky/mc/benchmarks/bin/../../c11tester/libmodel.so : helper_thread(void*)+0xb4
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c

@@ -1,0 +1,2673 @@
+OK    correct/data-structures/barrier/variants/barrier0.c (2)
+OK    correct/data-structures/buf_ring/variants/buf_ring0.c (1218)
+OK    correct/data-structures/chase-lev/variants/chase-lev0.c (65)
+OK    correct/data-structures/dq/variants/main0.c (1924)
+OK    correct/data-structures/dq/variants/main1.c (1924)
+OK    correct/data-structures/dq-opt/variants/main0.c (1924)
+DIFF  correct/data-structures/fcombiner-async/variants/main0.c: bug: genmc=False c11=True
+OK    correct/data-structures/hw-queue/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2 (0)
+DIFF  correct/data-structures/linuxrwlocks/variants/linuxrwlocks0.c -DCONFIG_RWLOCK_READERS=0 -DCONFIG_RWLOCK_WRITERS=0 -DCONFIG_RWLOCK_RDWR=2: complete: genmc rf-classes=14 c11=150
+SKIP  correct/data-structures/mcs_spinlock/variants/main0.c -DN=2 -I./tests/correct/data-structures/mcs_spinlock: genmc failed: res/mcs_spinlock/variants/../fake.h:55:53: note: expanded from macro 'cmpxchg_release'
+   55 | #define cmpxchg_release(...) __cmpxchg(__VA_ARGS__, mo_release)
+      |                                                     ^~~~~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/mcs_spinlock/variants/../ordering.h:33:21: note: expanded from macro 'mo_release'
+   33 | # define mo_release memory_order_release
+      |                     ^~~~~~~~~~~~~~~~~~~~
+1 warning and 1 error generated.
+DIFF  correct/data-structures/mpmc-queue/variants/main0.c: complete: genmc rf-classes=3 c11=5
+DIFF  correct/data-structures/ms-queue/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2: complete: genmc rf-classes=50 c11=114
+FAIL  correct/data-structures/ms-queue-dynamic/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2: compile failed: rrect/data-structures/ms-queue-dynamic/variants/../my_queue.c:111:27: error: unexpected ';' before ')'
+  111 |                                                                         release, relaxed);
+      |                                                                                          ^
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ms-queue-dynamic/variants/../my_queue.c:122:21: error: use of undeclared identifier 'hp_head'
+  122 |         __VERIFIER_hp_free(hp_head);
+      |                            ^~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ms-queue-dynamic/variants/../my_queue.c:123:21: error: use of undeclared identifier 'hp_next'
+  123 |         __VERIFIER_hp_free(hp_next);
+      |                            ^~~~~~~
+17 errors generated.
+OK    correct/data-structures/mutex/variants/main0.c (12)
+SKIP  correct/data-structures/qspinlock/variants/main0.c -I./tests/correct/data-structures/qspinlock/ -I./tests/correct/data-structures/mcs_spinlock -DN=2: genmc failed:  included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/main0.c:5:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/../qspinlock.c:33:
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/qspinlock/variants/../asm/qspinlock.h:22:10: fatal error: 'asm-generic/qspinlock_types.h' file not found
+   22 | #include <asm-generic/qspinlock_types.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+11 errors generated.
+DIFF  correct/data-structures/qu/variants/qu0.c: bug: genmc=False c11=True
+DIFF  correct/data-structures/qu-opt/variants/qu0.c: bug: genmc=False c11=True
+SKIP  correct/data-structures/seqlock/variants/main0.c -I./tests/correct/data-structures/seqlock-atomic: genmc failed: 10: error: 'linux/compiler.h' file not found with <angled> include; use "quotes" instead
+   39 | #include <linux/compiler.h>
+      |          ^~~~~~~~~~~~~~~~~~
+      |          "linux/compiler.h"
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/seqlock/variants/../seqlock.h:40:10: error: 'asm/processor.h' file not found with <angled> include; use "quotes" instead
+   40 | #include <asm/processor.h>
+      |          ^~~~~~~~~~~~~~~~~
+      |          "asm/processor.h"
+7 errors generated.
+SKIP  correct/data-structures/seqlock-atomic/variants/main0.c -I./tests/correct/data-structures/seqlock-atomic: genmc failed: lifiers]
+  148 |         unsigned ret = __read_seqcount_begin(s);
+      |                                              ^
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/seqlock-atomic/variants/../seqlock.h:108:68: note: passing argument to parameter 's' here
+  108 | static inline unsigned __read_seqcount_begin(/*const*/ seqcount_t *s) /* Removed const due to C11 constraints */
+      |                                                                    ^
+1 warning and 5 errors generated.
+OK    correct/data-structures/spinlock/variants/main0.c (4)
+DIFF  correct/data-structures/stc/variants/main0.c: bug: genmc=False c11=True
+DIFF  correct/data-structures/stc-opt/variants/main0.c: bug: genmc=False c11=True
+OK    correct/data-structures/ticketlock/variants/main0.c (2)
+DIFF  correct/data-structures/treiber-stack/variants/main0.c: bug: genmc=False c11=True
+FAIL  correct/data-structures/treiber-stack-dynamic/variants/main0.c: compile failed:                   ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:70:31: error: use of undeclared identifier 'hp'
+   70 |                 top = __VERIFIER_hp_protect(hp, &s->top);
+      |                                             ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:72:23: error: use of undeclared identifier 'hp'
+   72 |                         __VERIFIER_hp_free(hp);
+      |                                            ^~
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/treiber-stack-dynamic/variants/../my_stack.c:83:21: error: use of undeclared identifier 'hp'
+   83 |         __VERIFIER_hp_free(hp);
+      |                            ^~
+5 errors generated.
+DIFF  correct/data-structures/ttaslock/variants/ttaslock0.c: complete: genmc rf-classes=4 c11=6
+FAIL  correct/data-structures/ttaslock-opt/variants/ttaslock0.c: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/ttaslock0.c:8:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/../main.c:1:
+/home/bdemsky/mc/ref/genmc/tests/correct/data-structures/ttaslock-opt/variants/../ttaslock.c:23:40: error: unexpected ';' before ')'
+   23 |                 __VERIFIER_optional(await_for_lock(l););
+      |                                                      ^
+1 error generated.
+OK    correct/data-structures/twalock/variants/main0.c (4)
+DIFF  correct/infr/TLS1/variants/tls10.c: bug: genmc=False c11=True
+DIFF  correct/infr/TLS1/variants/tls11.c: bug: genmc=False c11=True
+DIFF  correct/infr/TLS2/variants/tls20.c: complete: genmc rf-classes=1 c11=2
+OK    correct/infr/TLS2/variants/tls21.c (1)
+OK    correct/infr/TLS3/variants/tls30.c (2)
+DIFF  correct/infr/TLS3/variants/tls31.c: bug: genmc=False c11=True
+DIFF  correct/infr/atomic-min-max/variants/atomic-min-max0.c: bug: genmc=False c11=True
+OK    correct/infr/atomic-ops/variants/atomic-ops0.c (1)
+FAIL  correct/infr/c11-threads/variants/c11-threads0.c: compile failed: /home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:5:1: error: unknown type name 'mtx_t'
+    5 | mtx_t mutex;
+      | ^
+/home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:35:16: error: use of undeclared identifier 'thrd_success'
+   35 |         assert(res == thrd_success);
+      |                       ^~~~~~~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/infr/c11-threads/variants/c11-threads0.c:37:16: error: use of undeclared identifier 'thrd_success'
+   37 |         assert(res == thrd_success);
+      |                       ^~~~~~~~~~~~
+3 errors generated.
+OK    correct/infr/cache-reuse/variants/cache-reuse.c (3)
+OK    correct/infr/caching/variants/main.c (6)
+OK    correct/infr/free-null/variants/free-null0.c (1)
+OK    correct/infr/gl-ptr-gl/variants/gl-ptr-gl0.c (42)
+OK    correct/infr/inliner/variants/inliner.c (1)
+OK    correct/infr/join-retval/variants/join-retval.c (2)
+DIFF  correct/infr/lock-inplace/variants/lock-inplace0.c: complete: genmc rf-classes=2 c11=1
+OK    correct/infr/malloc-aligned/variants/malloc-aligned.c (1)
+OK    correct/infr/malloc-mutex/variants/malloc-mutex0.c (1)
+OK    correct/infr/malloc-unfreed/variants/malloc-unfreed.c (1)
+OK    correct/infr/memcpy-constexpr/variants/memcpy-constexpr.c (1)
+OK    correct/infr/memcpy-dst-to-src/variants/memcpy-dst-to-src.c (1)
+OK    correct/infr/memcpy-incompatible-types/variants/memcpy-incompatible-types.c (1)
+OK    correct/infr/memcpy-multiple-members1/variants/memcpy-multiple-members1.c (1)
+OK    correct/infr/memcpy-multiple-members2/variants/memcpy-multiple-members2.c (1)
+OK    correct/infr/memcpy-type-i1/variants/memcpy-type-i1.c (1)
+OK    correct/infr/memcpy-zero-len/variants/memcpy-zero-len.c (1)
+OK    correct/infr/memcpy1/variants/memcpy1.c (1)
+OK    correct/infr/memcpy2/variants/memcpy2.c (1)
+OK    correct/infr/memcpy3/variants/memcpy3.c (1)
+OK    correct/infr/memcpy4/variants/memcpy4.c (1)
+OK    correct/infr/memset1/variants/memset1.c (1)
+OK    correct/infr/memset2/variants/memset2.c (1)
+OK    correct/infr/memset3/variants/memset3.c -Wno-error=int-conversion (1)
+OK    correct/infr/memset4/variants/memset.c (1)
+OK    correct/infr/nested-create/variants/nested-create.c (3)
+OK    correct/infr/no-unroll/variants/no-unroll0.c (2)
+OK    correct/infr/rmw-wraparound/variants/rmw-wraparound0.c (2)
+OK    correct/infr/sll-test/variants/sll-test0.c (4)
+OK    correct/infr/struct-temps/variants/struct-temps-live0.c -Wno-error=int-conversion (1)
+OK    correct/infr/uninit-earliest-write/variants/uninit-earliest-write.c (3)
+OK    correct/infr/uninit-multi-writer/variants/uninit-multi-writer0.c (3)
+OK    correct/infr/uninit-multi-writer/variants/uninit-multi-writer1.c (3)
+OK    correct/infr/unsigned-cas/variants/unsigned-overflow0.c (1)
+OK    correct/ipr/ax+ry+wx+wy/variants/ax+ry+wx+wy.c (2)
+DIFF  correct/ipr/lock-inplace2/variants/lock-inplace20.c: complete: genmc rf-classes=3 c11=2
+OK    correct/ipr/lock-inplace3/variants/locks.c (0)
+DIFF  correct/ipr/lock-nested/variants/lock-nested.c: complete: genmc rf-classes=12 c11=0
+OK    correct/ipr/lockrev-in-place/variants/lockrev-in-place0.c (4)
+OK    correct/ipr/ncas+fai/variants/ncas-fai0.c (6)
+OK    correct/ipr/r+nw/variants/r+nw.c (1)
+DIFF  correct/ipr/ry+awx+2rmwx+rmwxwy/variants/ry+awx+2rmwx+rmwxwy0.c: complete: genmc rf-classes=4 c11=2
+OK    correct/ipr/ry+ax+wx+wy/variants/ry+ax+wx+wy.c (2)
+OK    correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=6 (720)
+FAIL  correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=7: c11tester timeout
+FAIL  correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=8: c11tester timeout
+OK    correct/lapor/N-rw-lock/variants/lockN-rw0.c -DN=6 (720)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=2 (2)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=3 (6)
+OK    correct/lapor/N-writes-lock/variants/lockN-w0.c -DN=4 (24)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=2 (2)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=3 (6)
+OK    correct/lapor/N-ww-lock-rr/variants/main.c -DN=4 (24)
+OK    correct/lapor/binc-locks/variants/binc-locks0.c -DN=2 (4)
+DIFF  correct/lapor/binc-locks/variants/binc-locks0.c -DN=3: 2 duplicate executions; complete: genmc rf-classes=36 c11=38
+DIFF  correct/lapor/binc-locks/variants/binc-locks0.c -DN=4: 72 duplicate executions; complete: genmc rf-classes=576 c11=648
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=2 (2)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=3 (6)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=4 (24)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=5 (120)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=6 (720)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=2 (6)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=3 (90)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=4 (2520)
+OK    correct/lapor/cii-locks/variants/cii-locks0.c (6)
+FAIL  correct/lapor/coarse-bst/variants/main0.c -DCONFIG_BST_SEEKERS=6 -DCONFIG_BST_ADDERS=0: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/main0.c:6:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../coarse-bst.c:125:6: error: conflicting types for 'remove'
+  125 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+FAIL  correct/lapor/coarse-bst/variants/main0.c -DCONFIG_BST_SEEKERS=3 -DCONFIG_BST_ADDERS=3: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/main0.c:6:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/coarse-bst/variants/../coarse-bst.c:125:6: error: conflicting types for 'remove'
+  125 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+SKIP  correct/lapor/coarse-htable/variants/main0.c -DCONFIG_HTABLE_SEEKERS=6 -DCONFIG_HTABLE_ADDERS=0: genmc timeout
+SKIP  correct/lapor/coarse-htable/variants/main0.c -DCONFIG_HTABLE_SEEKERS=3 -DCONFIG_HTABLE_ADDERS=3: genmc timeout
+DIFF  correct/lapor/coarse-set/variants/main0.c -DCONFIG_SET_SEEKERS=6 -DCONFIG_SET_ADDERS=0: bug: genmc=False c11=True
+DIFF  correct/lapor/coarse-set/variants/main0.c -DCONFIG_SET_SEEKERS=3 -DCONFIG_SET_ADDERS=3: bug: genmc=False c11=True
+DIFF  correct/lapor/complex-lock/variants/lock2inc0.c -DN=2: 3 duplicate executions; complete: genmc rf-classes=10 c11=13
+DIFF  correct/lapor/complex-lock/variants/lock2inc0.c -DN=3: 152 duplicate executions; complete: genmc rf-classes=342 c11=494
+DIFF  correct/lapor/filesystem/variants/filesystem0.c -DN=19: complete: genmc rf-classes=64 c11=1
+FAIL  correct/lapor/fine-bst/variants/main0.c -DCONFIG_BST_SEEKERS=6 -DCONFIG_BST_ADDERS=0: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/main0.c:4:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/../fine-bst.c:148:6: error: conflicting types for 'remove'
+  148 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+FAIL  correct/lapor/fine-bst/variants/main0.c -DCONFIG_BST_SEEKERS=3 -DCONFIG_BST_ADDERS=3: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/main0.c:4:
+In file included from /home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/../main.c:2:
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-bst/variants/../fine-bst.c:148:6: error: conflicting types for 'remove'
+  148 | bool remove(struct bst_root *bst, int val)
+      |      ^
+/usr/include/stdio.h:162:12: note: previous declaration is here
+  162 | extern int remove (const char *__filename) __THROW;
+      |            ^
+1 error generated.
+DIFF  correct/lapor/fine-heap/variants/main0.c: bug: genmc=False c11=True
+FAIL  correct/lapor/fine-htable/variants/main0.c -DCONFIG_HTABLE_SEEKERS=6 -DCONFIG_HTABLE_ADDERS=0: compile failed: /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/main0-4c2291.o: in function `remove':
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-htable/variants/../fine-htable.c:86:(.text+0x3cf): undefined reference to `free_node'
+clang-21: error: linker command failed with exit code 1 (use -v to see invocation)
+FAIL  correct/lapor/fine-htable/variants/main0.c -DCONFIG_HTABLE_SEEKERS=3 -DCONFIG_HTABLE_ADDERS=3: compile failed: /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/main0-e70c46.o: in function `remove':
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/fine-htable/variants/../fine-htable.c:86:(.text+0x3cf): undefined reference to `free_node'
+clang-21: error: linker command failed with exit code 1 (use -v to see invocation)
+DIFF  correct/lapor/fine-set/variants/main0.c -DCONFIG_SET_SEEKERS=6 -DCONFIG_SET_ADDERS=0: bug: genmc=False c11=True
+DIFF  correct/lapor/fine-set/variants/main0.c -DCONFIG_SET_SEEKERS=3 -DCONFIG_SET_ADDERS=3: bug: genmc=False c11=True
+OK    correct/lapor/indexer/variants/indexer0.c (64)
+OK    correct/lapor/lazy01/variants/lazy010.c (6)
+SKIP  correct/lapor/lb-induces-wb/variants/lb-induces-wb0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_assume
+OK    correct/lapor/lock-r+w+r/variants/lock-r+w+r0.c (6)
+OK    correct/lapor/lock-w+w+r/variants/lock-w+w+r0.c (6)
+OK    correct/lapor/lock-wx+wy+rxry/variants/lock-wx+wy+rxry0.c (6)
+OK    correct/lapor/lock-wxwy+rxry/variants/lock-wxwy-rxry0.c (2)
+SKIP  correct/lapor/qrcu/variants/main0.c -I../tests/correct/lapor/qrcu: genmc failed: /genmc/tests/correct/lapor/qrcu/variants/../fake.h:164:53: note: expanded from macro 'cmpxchg_acq_rel'
+  164 | #define cmpxchg_acq_rel(...) __cmpxchg(__VA_ARGS__, mo_acq_rel)
+      |                                                     ^~~~~~~~~~
+/home/bdemsky/mc/ref/genmc/tests/correct/lapor/qrcu/variants/../ordering.h:34:21: note: expanded from macro 'mo_acq_rel'
+   34 | # define mo_acq_rel memory_order_acq_rel
+      |                     ^~~~~~~~~~~~~~~~~~~~
+2 warnings and 3 errors generated.
+OK    correct/lapor/sb+locks/variants/sb+locks0.c (4)
+OK    correct/lapor/stateful01-2/variants/stateful01-20.c (6)
+SKIP  correct/lapor/time_var_mutex/variants/time_var_mutex0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_assume
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=2 (6)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=3 (24)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=4 (120)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=5 (720)
+OK    correct/litmus/2+2W/variants/2+2W0.c (1)
+OK    correct/litmus/2+2W/variants/2+2W1.c (1)
+OK    correct/litmus/2+2W+2sc+scf/variants/2+2w+2sc+scf0.c (1)
+OK    correct/litmus/2+2W+3sc+rel1/variants/2+2w+3sc+rel10.c (1)
+OK    correct/litmus/2+2W+3sc+rel2/variants/2+2w+3sc+rel20.c (1)
+OK    correct/litmus/2+2W+4sc/variants/2+2w+4sc0.c (1)
+OK    correct/litmus/2+2W+scfs/variants/2+2w+scfs0.c (1)
+OK    correct/litmus/2CoWR/variants/2cowr0.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr0r.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr1.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr2.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr3.c (4)
+OK    correct/litmus/2CoWR/variants/2cowr4.c (4)
+OK    correct/litmus/CoRR/variants/corr0.c (6)
+OK    correct/litmus/CoRR/variants/corr1.c (6)
+OK    correct/litmus/CoRR0/variants/corr00.c (4)
+OK    correct/litmus/CoRR0/variants/corr01.c (4)
+OK    correct/litmus/CoRR0/variants/corr02.c (4)
+OK    correct/litmus/CoRR0/variants/corr0r.c (4)
+OK    correct/litmus/CoRR1/variants/corr10.c (21)
+OK    correct/litmus/CoRR1/variants/corr10r.c (21)
+OK    correct/litmus/CoRR1/variants/corr11.c (21)
+OK    correct/litmus/CoRR1/variants/corr12.c (21)
+OK    correct/litmus/CoRR1/variants/corr13.c (21)
+OK    correct/litmus/CoRR2/variants/corr20.c (47)
+OK    correct/litmus/CoRR2/variants/corr20r.c (47)
+OK    correct/litmus/CoRR2/variants/corr21.c (47)
+OK    correct/litmus/CoRR2/variants/corr22.c (47)
+OK    correct/litmus/CoRR2/variants/corr23.c (47)
+OK    correct/litmus/CoRW/variants/corw0.c (2)
+OK    correct/litmus/CoRW/variants/corw1.c (2)
+OK    correct/litmus/CoWR/variants/cowr0.c (2)
+OK    correct/litmus/CoWR/variants/cowr1.c (2)
+OK    correct/litmus/IRIW-acq-sc/variants/IRIW-acq-sc0.c (16)
+OK    correct/litmus/IRIWish/variants/IRIWish0.c (28)
+OK    correct/litmus/JLT/variants/jlt0.c (6)
+OK    correct/litmus/JLT/variants/jlt0r.c (6)
+OK    correct/litmus/JLT/variants/jlt1.c (6)
+OK    correct/litmus/JLT/variants/jlt2.c (6)
+OK    correct/litmus/LB/variants/lb0.c (3)
+OK    correct/litmus/LB/variants/lb1.c (3)
+OK    correct/litmus/LB+acq/variants/lb+acq0.c (3)
+OK    correct/litmus/LB+addr/variants/lb+addr0.c (3)
+OK    correct/litmus/LB+addr-fun/variants/lb+addr-fun0.c (3)
+OK    correct/litmus/LB+addr-ind-fun/variants/lb+addr-fun0.c (3)
+OK    correct/litmus/LB+ctrl/variants/lb+ctrl0.c (3)
+OK    correct/litmus/LB+ctrl+rel/variants/lb+ctrl+rel0.c (3)
+OK    correct/litmus/LB+dep/variants/lb+dep0.c (3)
+OK    correct/litmus/LB+dep/variants/lb+dep1.c (3)
+OK    correct/litmus/LB+fr-fr-data+data/variants/LB+fr-fr-data+data0.c (10)
+OK    correct/litmus/LB+incMPs/variants/LB+incMPs0.c (15)
+OK    correct/litmus/LB+rel/variants/lb+rel0.c (3)
+OK    correct/litmus/LB2/variants/lb0.c (3)
+OK    correct/litmus/LB3/variants/lb30.c (7)
+OK    correct/litmus/MCP-rrw/variants/MCP-rrw0.c (3)
+OK    correct/litmus/MCP-rrw/variants/MCP-rrw0r.c (3)
+OK    correct/litmus/MCP-rrw/variants/MCP-rrw1.c (3)
+OK    correct/litmus/MP/variants/mp0.c (3)
+OK    correct/litmus/MP/variants/mp1.c (3)
+OK    correct/litmus/MP+incMP/variants/MP+incMP0.c (7)
+OK    correct/litmus/MP+rel+acq/variants/mp+rel+acq0.c (2)
+OK    correct/litmus/MP+rel+acq/variants/mp+rel+acq1.c (2)
+OK    correct/litmus/MP+rel+acqf/variants/mp+rel+acqf0.c (2)
+OK    correct/litmus/MP+relf+acq/variants/mp+relf+acq0.c (2)
+OK    correct/litmus/MP+relf+acqf/variants/mp+relf+acqf0.c (2)
+OK    correct/litmus/MP+rels+acq/variants/mp+rels+acq0.c (4)
+OK    correct/litmus/MP+rels+acq/variants/mp+rels+acq1.c (4)
+OK    correct/litmus/MP+rels+acqf/variants/mp+rels+acqf0.c (4)
+OK    correct/litmus/MP2/variants/mp20.c (9)
+OK    correct/litmus/MPU+rel+acq/variants/mpu+rel+acq0.c (6)
+OK    correct/litmus/MPU+rel+acqf/variants/mpu+rel+acqf0.c (6)
+OK    correct/litmus/MPU+relf+acq/variants/mpu+relf+acq0.c (6)
+OK    correct/litmus/MPU+relf+acqf/variants/mpu+relf+acqf0.c (6)
+OK    correct/litmus/MPU+rels+acq/variants/mpu+rels+acq0.c (12)
+OK    correct/litmus/MPU+rels+acqf/variants/mpu+rels+acqf0.c (12)
+OK    correct/litmus/MPU2+rel+acq/variants/mpu2+rel+acq0.c (14)
+OK    correct/litmus/MPU2+rel+acqf/variants/mpu2+rel+acqf0.c (14)
+OK    correct/litmus/MPU2+relf+acq/variants/mpu2+relf+acq0.c (14)
+OK    correct/litmus/MPU2+relf+acqf/variants/mpu2+relf+acqf0.c (14)
+OK    correct/litmus/MPU2+rels+acq/variants/mpu2+rels+acq0.c (35)
+OK    correct/litmus/MPU2+rels+acqf/variants/mpu2+rels+acqf0.c (35)
+OK    correct/litmus/RMWFix/variants/rmwfix0.c (4)
+OK    correct/litmus/RWC+syncs/variants/rwc+syncs0.c (7)
+OK    correct/litmus/S/variants/s0.c (2)
+OK    correct/litmus/S/variants/s1.c (2)
+OK    correct/litmus/S+rel+acq/variants/s+rel+acq0.c (2)
+OK    correct/litmus/S+rel+acq/variants/s+rel+acq1.c (2)
+OK    correct/litmus/S+rel+acqf/variants/s+rel+acqf0.c (2)
+OK    correct/litmus/S+relf+acq/variants/s+relf+acq0.c (2)
+OK    correct/litmus/S+relf+acqf/variants/s+relf+acqf0.c (2)
+OK    correct/litmus/S+rels+acq/variants/s+rels+acq0.c (3)
+OK    correct/litmus/S+rels+acq/variants/s+rels+acq1.c (3)
+OK    correct/litmus/S+rels+acqf/variants/s+rels+acqf0.c (3)
+OK    correct/litmus/SB/variants/sb0.c (4)
+OK    correct/litmus/SB/variants/sb1.c (4)
+OK    correct/litmus/SB+2sc+scf/variants/sb+2sc+scf0.c (3)
+OK    correct/litmus/SB+3sc+acq/variants/sb+3sc+acq0.c (4)
+OK    correct/litmus/SB+3sc+rel/variants/sb+3sc+rel0.c (4)
+OK    correct/litmus/SB+4sc/variants/sb+4sc0.c (3)
+OK    correct/litmus/SB+assert/variants/SB+assert0.c (3)
+OK    correct/litmus/SB+assert/variants/SB+assert1.c (3)
+OK    correct/litmus/SB+rfis/variants/SB+rfis0.c (4)
+OK    correct/litmus/SB+scfs/variants/sb+scfs0.c (3)
+OK    correct/litmus/TC1/variants/tc10.c (3)
+OK    correct/litmus/TC2/variants/tc20.c (4)
+OK    correct/litmus/W+JW/variants/W+JW0.c (1)
+OK    correct/litmus/W+JW/variants/W+JW1.c (1)
+OK    correct/litmus/W+RRR+W/variants/w+rrr+w0.c (13)
+OK    correct/litmus/W+RWC/variants/w+rwc0.c (7)
+OK    correct/litmus/WRC+dep/variants/wrc+dep0.c (8)
+OK    correct/litmus/WWR+2WR/variants/wwr+2wr0.c (0)
+DIFF  correct/litmus/WWmerge1/variants/WWmerge10.c: complete: genmc rf-classes=17 c11=18
+OK    correct/litmus/WWmerge2/variants/WWmerge20.c (8)
+OK    correct/litmus/Z6+acq/variants/z6+acq0.c (4)
+OK    correct/litmus/Z6+acq/variants/z6+acq1.c (4)
+DIFF  correct/litmus/Z6.U/variants/Z6.U0.c: complete: genmc rf-classes=13 c11=14
+OK    correct/litmus/assume-ctrl/variants/assume-ctrl0.c (4)
+OK    correct/litmus/atomicpo/variants/atomicpo0.c (4)
+OK    correct/litmus/casdep/variants/casdep0.c (2)
+OK    correct/litmus/ccr/variants/ccr0.c (2)
+OK    correct/litmus/cii/variants/cii0.c (6)
+OK    correct/litmus/cumul-release/variants/cumul-releas0.c (8)
+OK    correct/litmus/dangling-rfi/variants/dangling-rfi0.c (0)
+OK    correct/litmus/default/variants/default0.c (7)
+OK    correct/litmus/default/variants/default0r.c (7)
+OK    correct/litmus/default/variants/default1.c (7)
+OK    correct/litmus/default/variants/default2.c (7)
+OK    correct/litmus/detour/variants/detour0.c (6)
+OK    correct/litmus/fr+w+w+w+reads/variants/fr+w+w+w+reads0.c (73)
+OK    correct/litmus/inc+inc+RR+W+RR/variants/inc+inc+rr+w+rr0.c (600)
+OK    correct/litmus/inc2w/variants/inc2w0.c (6)
+OK    correct/litmus/isa2/variants/isa20.c (7)
+OK    correct/litmus/malloc-dep/variants/malloc-dep0.c (2)
+OK    correct/litmus/no-detour-rfi/variants/no-detour-rfi0.c (3)
+OK    correct/litmus/ori/variants/ori0.c (5)
+OK    correct/litmus/peterZ/variants/peterZ0.c (7)
+OK    correct/litmus/po-loc/variants/po-loc0.c (3)
+OK    correct/litmus/psc-ar/variants/psc-ar0.c (1)
+SKIP  correct/litmus/psc-base-notin-ar/variants/psc-base-notin-ar0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_assume
+OK    correct/litmus/psc-sbhbsb/variants/psc-sbhbsb0.c (1)
+OK    correct/litmus/rel-B-cumul-acq/variants/relbcumulacq0.c (16)
+OK    correct/litmus/rel-pporf/variants/rel-pporf0.c -DUSE_STORE (3)
+OK    correct/litmus/relacq-B-cumul/variants/relacq-B-cumul0.c (8)
+OK    correct/litmus/relseq/variants/relseq0.c (20)
+OK    correct/litmus/rfi-preserved/variants/rfi-preserved0.c (3)
+OK    correct/litmus/rfi-preserved-2/variants/rfi-preserved-20.c (4)
+OK    correct/litmus/rii/variants/rii0.c (3)
+OK    correct/litmus/rinc+wr/variants/rinc+wr0.c (3)
+OK    correct/litmus/riwi/variants/riwi0.c (3)
+OK    correct/litmus/rmw-read-nodata/variants/rmw-read-nodata0.c (4)
+OK    correct/litmus/rmw-strn-lb/variants/rmw-strn-lb0.c (3)
+OK    correct/litmus/skeleton-create/variants/skeleton-create0.c (3)
+OK    correct/litmus/small0/variants/small00.c (6)
+OK    correct/litmus/small0/variants/small00r.c (6)
+OK    correct/litmus/small0/variants/small01.c (6)
+OK    correct/litmus/small0/variants/small02.c (6)
+OK    correct/litmus/small1/variants/small10.c (8)
+OK    correct/litmus/small1/variants/small10r.c (8)
+OK    correct/litmus/small1/variants/small11.c (8)
+OK    correct/litmus/small1/variants/small12.c (8)
+OK    correct/litmus/viktor-relseq/variants/viktor-relseq0.c (180)
+OK    correct/litmus/wcii/variants/wcii0.c (24)
+OK    correct/litmus/wrw/variants/wrw0.c -DN=2 (8)
+OK    correct/litmus/wrw/variants/wrw0.c -DN=3 (50)
+OK    correct/litmus/wrw/variants/wrw0.c -DN=4 (432)
+OK    correct/liveness/doubleloop/variants/doubleloop0.c (4)
+OK    correct/liveness/dsa-live/variants/dsa-live0.c (1)
+SKIP  correct/liveness/lamport-deadlock-safe/variants/lamport-deadlock-safe0.c: genmc timeout
+OK    correct/liveness/spinloop/variants/spinloop0.c (1)
+OK    correct/saver/IRIW-iter/variants/IRIW-iter0.c (1)
+OK    correct/saver/assume-2vars/variants/assume-2vars0.c (1)
+OK    correct/saver/assume-2vars-cond/variants/assume-2vars-cond0.c (1)
+OK    correct/saver/assume-cas/variants/assume-cas0.c (1)
+OK    correct/saver/assume-cas2/variants/assume-cas20.c (1)
+OK    correct/saver/assume-conj/variants/assume-conj0.c (1)
+OK    correct/saver/assume-disj/variants/assume-disj0.c (43)
+OK    correct/saver/assume-exp/variants/assume-exp0.c -DNUM=1 (256)
+OK    correct/saver/assume-mult-paths/variants/assume-mult-paths0.c (1)
+OK    correct/saver/assume-nonclear-path/variants/assume-nonclear-path0.c (1)
+OK    correct/saver/assume-not-postdom/variants/assume-not-postdom0.c (1)
+OK    correct/saver/assume-postdom/variants/assume-postdom0.c (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_DEC_WHILE1 (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_DEC_WHILE2 (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_LONG_WHILE (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_INC_WHILE (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_FOR (1)
+OK    correct/saver/local-dec/variants/local-dec0.c -DUSE_IF (1)
+OK    correct/saver/loop-peel/variants/loop-peel0.c (2)
+OK    correct/saver/loop-peel2/variants/loop-peel20.c (4)
+FAIL  correct/saver/loop-undef/variants/loop-undef0.c: compile failed: In file included from /home/bdemsky/mc/ref/genmc/tests/correct/saver/loop-undef/variants/loop-undef0.c:7:
+/home/bdemsky/mc/ref/genmc/tests/correct/saver/loop-undef/variants/../loop-undef.c:22:9: error: use of undeclared identifier 'true'
+   22 |         while (true) {
+      |                ^~~~
+1 error generated.
+OK    correct/saver/no-inline/variants/no-inline0.c (1)
+OK    correct/saver/spin+phi-header/variants/spin+phi-header0.c (42)
+FAIL  correct/saver/spin-2cas/variants/spin-2cas10.c: c11tester timeout
+OK    correct/saver/spin-2cas-const/variants/spin-2cas-const0.c (0)
+OK    correct/saver/spin-2cas-join/variants/spin-2cas0.c (1)
+FAIL  correct/saver/spin-2cas-join2/variants/spin-2cas-join20.c: c11tester timeout
+OK    correct/saver/spin-2cas-samebranch/variants/spin-2cas-samebranch0.c (43)
+FAIL  correct/saver/spin-2cas-se/variants/spin-2cas-se0.c: c11tester timeout
+OK    correct/saver/spin-cas-onebranch/variants/spin-cas-onebranch0.c (1)
+OK    correct/saver/spin-cas-res/variants/spin-cas-res0.c (3)
+SKIP  correct/saver/spin-cas-res-invalid/variants/spin-cas-res-invalid0.c: genmc timeout
+OK    correct/saver/spin-cas-res-invalid2/variants/spin-cas-res-invalid20.c (4)
+OK    correct/saver/spin-cas1/variants/spin-cas10.c (1)
+OK    correct/saver/spin-cas2/variants/spin-cas20.c (42)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=3 (6)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=4 (24)
+OK    correct/saver/spin-cas3/variants/spin-cas30.c -DN=5 (120)
+DIFF  correct/saver/spin-cas4/variants/spin-cas40.c: complete: genmc rf-classes=2 c11=4
+DIFF  correct/saver/spin-cas5/variants/spin-cas50.c: complete: genmc rf-classes=3 c11=2
+OK    correct/saver/spin-cas6/variants/spin-cas60.c (2)
+OK    correct/saver/spin-cas7/variants/spin-cas70.c (4)
+DIFF  correct/saver/spin-cas8/variants/spin-cas80.c: complete: genmc rf-classes=3 c11=2
+OK    correct/saver/spin-counter/variants/spin-counter0.c (6)
+OK    correct/saver/spin-dowhile1/variants/spin-dowhile10.c (2)
+SKIP  correct/saver/spin-fai-fail/variants/spin-fai-fail0.c: genmc timeout
+FAIL  correct/saver/spin-fai1/variants/spin-fai10.c: c11tester timeout
+FAIL  correct/saver/spin-fai2/variants/spin-fai20.c: c11tester timeout
+DIFF  correct/saver/spin-load/variants/spin-load0.c: complete: genmc rf-classes=1 c11=3
+DIFF  correct/saver/spin-lock/variants/spin-lock0.c: complete: genmc rf-classes=6 c11=0
+OK    correct/saver/spin-nonnatural/variants/spin-nonnatural0.c (0)
+OK    correct/saver/spin-plain+phi/variants/spin-plain+phi0.c (1)
+OK    correct/saver/spin-plain+se/variants/spin-plain+se0.c (0)
+OK    correct/saver/spin-samecas/variants/spin-samecas0.c (1)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=1 (3)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=2 (12)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=3 (27)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=4 (48)
+OK    correct/synthetic/CoA/variants/coa0.c -DN=5 (75)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=1 (3)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=2 (12)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=3 (27)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=4 (48)
+OK    correct/synthetic/CoA/variants/coa1.c -DN=5 (75)
+OK    correct/synthetic/N-writers/variants/N_writers_a_reader0.c -DN=4 (6)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr0.c -DN=100 (407)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr1.c -DN=100 (407)
+OK    correct/synthetic/SharedPtr/variants/SharedPtr2.c -DN=100 (407)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=2 (2)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=3 (6)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=4 (24)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=5 (120)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=6 (720)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=7 (5040)
+FAIL  correct/synthetic/barrier-det/variants/barrier-det0.c -DDIM=4: c11tester timeout
+FAIL  correct/synthetic/barrier-lock/variants/barrier-lock0.c: c11tester timeout
+FAIL  correct/synthetic/barrier-transc/variants/trans.c: c11tester timeout
+FAIL  correct/synthetic/barrier1/variants/barrier10.c -DN=3: c11tester timeout
+FAIL  correct/synthetic/barrier1/variants/barrier10.c -DN=4: c11tester timeout
+FAIL  correct/synthetic/barrier1/variants/barrier10.c -DN=5: c11tester timeout
+FAIL  correct/synthetic/barrier2/variants/barrier20.c -DN=3: c11tester timeout
+FAIL  correct/synthetic/barrier2/variants/barrier20.c -DN=4: c11tester timeout
+SKIP  correct/synthetic/barrier2/variants/barrier20.c -DN=5: genmc timeout
+FAIL  correct/synthetic/barrier3/variants/barrier30.c -DN=2: c11tester timeout
+FAIL  correct/synthetic/barrier3/variants/barrier30.c -DN=3: c11tester timeout
+FAIL  correct/synthetic/barrier3/variants/barrier30.c -DN=4: c11tester timeout
+FAIL  correct/synthetic/barrier3/variants/barrier30.c -DN=3: c11tester timeout
+FAIL  correct/synthetic/barrier4/variants/barrier40.c: c11tester timeout
+FAIL  correct/synthetic/barrier5/variants/barrier50.c: c11tester timeout
+OK    correct/synthetic/big0/variants/big00.c (82472)
+OK    correct/synthetic/big0/variants/big00r.c (82472)
+OK    correct/synthetic/big0/variants/big01.c (82472)
+OK    correct/synthetic/big0/variants/big02.c (82472)
+OK    correct/synthetic/big0/variants/big03.c (82472)
+SKIP  correct/synthetic/big1/variants/big10.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big10r.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big11.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big12.c: genmc timeout
+SKIP  correct/synthetic/big1/variants/big13.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big20.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big20r.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big21.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big22.c: genmc timeout
+SKIP  correct/synthetic/big2/variants/big23.c: genmc timeout
+OK    correct/synthetic/binc/variants/binc0.c -DN=2 (4)
+OK    correct/synthetic/binc/variants/binc0.c -DN=3 (36)
+OK    correct/synthetic/binc/variants/binc0.c -DN=4 (576)
+OK    correct/synthetic/cas/variants/cas0.c -DN=2 (2)
+OK    correct/synthetic/cas/variants/cas0.c -DN=3 (3)
+OK    correct/synthetic/cas/variants/cas0.c -DN=4 (4)
+OK    correct/synthetic/cas/variants/cas0.c -DN=5 (5)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=2 (2)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=3 (5)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=4 (14)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=5 (43)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=6 (144)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=7 (523)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=8 (2048)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=9 (8597)
+OK    correct/synthetic/casw/variants/casw0.c -DN=2 (4)
+OK    correct/synthetic/casw/variants/casw0.c -DN=3 (24)
+OK    correct/synthetic/casw/variants/casw0.c -DN=4 (200)
+OK    correct/synthetic/casw/variants/casw0.c -DN=5 (2160)
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=2 (8)
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=3 (216)
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=4 (13824)
+SKIP  correct/synthetic/commits/variants/commits0.c -DN=2: genmc timeout
+OK    correct/synthetic/dekker2-fixed/variants/dekker2-fixed0.c -DN=2 (6)
+OK    correct/synthetic/dekker2-fixed/variants/dekker2-fixed0.c -DN=3 (6)
+OK    correct/synthetic/dekker2-fixed/variants/dekker2-fixed0.c -DN=4 (6)
+OK    correct/synthetic/dekker_f/variants/dekker_f0.c (3)
+OK    correct/synthetic/eratosthenes/variants/eratosthenes0.c -DN=5 (231)
+OK    correct/synthetic/eratosthenes/variants/eratosthenes1.c -DN=5 (231)
+FAIL  correct/synthetic/fib_bench/variants/fib_bench0.c: c11tester timeout
+FAIL  correct/synthetic/fib_bench/variants/fib_bench0r.c: c11tester timeout
+FAIL  correct/synthetic/fib_bench/variants/fib_bench1.c: c11tester timeout
+FAIL  correct/synthetic/hwqueue-ra/variants/hwqueue-ra0.c: c11tester timeout
+OK    correct/synthetic/inc/variants/inc0.c -DN=2 (3)
+OK    correct/synthetic/inc/variants/inc0.c -DN=3 (16)
+OK    correct/synthetic/inc/variants/inc0.c -DN=4 (125)
+OK    correct/synthetic/indexer/variants/indexer0.c -DN=12 (8)
+OK    correct/synthetic/indexer/variants/indexer0.c -DN=15 (4096)
+OK    correct/synthetic/lamport/variants/lamport0.c -DN=2 (12)
+OK    correct/synthetic/lastzero/variants/lastzero0.c -DN=5 (64)
+OK    correct/synthetic/lastzero/variants/lastzero0.c -DN=10 (3328)
+FAIL  correct/synthetic/lastzero/variants/lastzero0.c -DN=15: c11tester timeout
+OK    correct/synthetic/lastzero/variants/lastzero1.c -DN=5 (64)
+OK    correct/synthetic/lastzero/variants/lastzero1.c -DN=10 (3328)
+FAIL  correct/synthetic/lastzero/variants/lastzero1.c -DN=15: c11tester timeout
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=2 (2)
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=3 (6)
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=4 (24)
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=5 (120)
+OK    correct/synthetic/lock2inc/variants/lock2inc0.c -DN=6 (720)
+FAIL  correct/synthetic/lock2inc/variants/lock2inc0.c -DN=7: c11tester timeout
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=2 (2)
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=3 (6)
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=4 (24)
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=5 (120)
+OK    correct/synthetic/lockinc/variants/lockinc0.c -DN=6 (720)
+FAIL  correct/synthetic/lockinc/variants/lockinc0.c -DN=7: c11tester timeout
+OK    correct/synthetic/par_length/variants/par_length0.c -DN=400 (3)
+OK    correct/synthetic/par_length/variants/par_length0.c -DN=500 (3)
+OK    correct/synthetic/par_length/variants/par_length0.c -DN=600 (3)
+OK    correct/synthetic/peterson/variants/peterson0.c (13)
+OK    correct/synthetic/peterson-sc/variants/peterson0.c (4)
+SKIP  correct/synthetic/pgsql/variants/pgsql0.c: genmc timeout
+OK    correct/synthetic/psc-wb-fixpoint/variants/psc-wb-fixpoint0.c (0)
+OK    correct/synthetic/psc-wb-fp-sezgin/variants/wb-fp0.c (0)
+OK    correct/synthetic/psc-wb-fp-sezgin/variants/wb-fp0r.c (0)
+OK    correct/synthetic/psc-wb-fp-sezgin/variants/wb-fp1.c (0)
+OK    correct/synthetic/psc-wb-fp-sezgin/variants/wb-fp2.c (0)
+OK    correct/synthetic/psc-wb-why-fxp/variants/psc-wb0.c (0)
+OK    correct/synthetic/publish/variants/publish0.c (42)
+OK    correct/synthetic/publish/variants/publish1.c (42)
+OK    correct/synthetic/readers/variants/readers0.c -DN=2 (4)
+OK    correct/synthetic/readers/variants/readers0.c -DN=8 (256)
+OK    correct/synthetic/readers/variants/readers0.c -DN=13 (8192)
+OK    correct/synthetic/rinc/variants/rinc0.c (2)
+OK    correct/synthetic/rw/variants/rw0.c -DN=2 (3)
+OK    correct/synthetic/rw/variants/rw0.c -DN=3 (16)
+OK    correct/synthetic/rw/variants/rw0.c -DN=4 (125)
+OK    correct/synthetic/rwlock-r/variants/rwlock-r.c (1)
+DIFF  correct/synthetic/rwlock-w/variants/rwlock-w.c: complete: genmc rf-classes=8 c11=1
+OK    correct/synthetic/szymanski/variants/szymanski0.c (6)
+OK    correct/synthetic/szymanski/variants/szymanski1.c (6)
+OK    correct/synthetic/wainc/variants/wainc0.c -DN=2 (6)
+OK    correct/synthetic/wainc/variants/wainc0.c -DN=3 (24)
+OK    correct/synthetic/wainc/variants/wainc0.c -DN=4 (120)
+OK    correct/synthetic/wb1/variants/wb10.c (0)
+OK    correct/synthetic/wb1/variants/wb11.c (0)
+OK    correct/synthetic/wb2/variants/wb20.c (1)
+DIFF  correct/synthetic/wb3/variants/wb30.c: complete: genmc rf-classes=1 c11=2
+OK    correct/synthetic/wb4/variants/wb40.c (1)
+OK    correct/synthetic/wb4/variants/wb41.c (1)
+OK    correct/synthetic/wb5/variants/wb50.c (1)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=2 (5)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=3 (13)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=4 (33)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=5 (81)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=6 (193)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=7 (449)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=8 (1025)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=9 (2305)
+OK    correct/synthetic/weak-cas-loop/variants/weak-cas-loop0.c (2)
+OK    correct/synthetic/weak-cas-spurious/variants/weak-cas-spurious0.c (1)
+SKIP  correct/synthetic/weak-cas-treiber/variants/weak-cas-treiber0.c: genmc timeout
+OK    correct/synthetic/wrc11_fp/variants/wrc11_fp0.c (3)
+OK    correct/synthetic/wrc11_fp/variants/wrc11_fp1.c (3)
+SKIP  correct/weard/active-parent/variants/test0.c: genmc timeout
+SKIP  correct/weard/cas-retry-cut/variants/test0.c: genmc timeout
+OK    correct/weard/dead-then-spawn/variants/test0.c (1)
+OK    correct/weard/init-cache-sync/variants/test0.c (2)
+SKIP  correct/weard/join-chain-cut/variants/test0.c: genmc timeout
+SKIP  correct/weard/relaxed-reader-cut/variants/test0.c: genmc timeout
+OK    correct/weard/spawn-chain/variants/test0.c (1)
+OK    correct/weard/unsync-workers/variants/test0.c (1)
+SKIP  wrong/barriers/destroyed-barrier/variants/destroyed-barrier0.c: genmc failed: REATE [thread 1]
+	(0, 5): THREAD_CREATE [thread 2]
+	(0, 6): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Rrlx (, 1) [(0, 2)]
+	(1, 2): URar (, 0) [(0, 3)]
+	(1, 3): UWar (, 1)
+	(1, 4): Racq (, 1) [(1, 3)]
+	(1, 5): Rrlx (, 1) [(0, 2)]
+	(1, 6): Wrlx (, 0)
+	(1, 7): Wrlx (, 1)
+	(1, 8): Wrel (, 1)
+	(1, 9): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (, 0) [INIT]
+	(2, 2): THREAD_END
+Coherence:
+: [ (0, 3): Wrlx (G#(0, 0), 0) (1, 3): UWar (G#(0, 0), 1) ]
+: [ (0, 2): Wrlx (G#(0, 4), 1) (1, 6): Wrlx (G#(0, 4), 0) ]
+SKIP  wrong/barriers/multiple-inits/variants/multiple-inits0.c: genmc failed: _ATOMIC_RELAXED) == 0 && "pthread_barrier_init() called on an already initialized barrier!"
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.03s
+<-1, 0>:
+	(0, 1): Rrlx (, 0) [INIT]
+	(0, 2): Wrlx (, 42)
+	(0, 3): Wrlx (, 0)
+	(0, 4): THREAD_CREATE [thread 1]
+	(0, 5): THREAD_CREATE [thread 2]
+	(0, 6): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wrlx (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/barriers/uninit-barrier/variants/uninit-barrier0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Safety violation!
+Event (0, 2) in graph:
+<-1, 0>:
+	(0, 1): Rrlx (b.__count, 0) [INIT] pthread.h:705
+	(0, 2): ERROR pthread.h:707
+
+Assertion violation: iVal != 0 && "pthread_barrier_wait() called on uninitialized/destroyed barrier!"
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.03s
+SKIP  wrong/fs/cons-cl/variants/cl0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: close
+SKIP  wrong/fs/cons-crrd-einval/variants/crrd-off-einval0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/cons-fsync/variants/fsync0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: fsync
+SKIP  wrong/fs/cons-op/variants/op0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/cons-op-einval/variants/op-einval.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/cons-optr-fbig/variants/optr-fbig0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/cons-optr-rdonly/variants/cons-optr-rdonly.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/cons-opwr-badf/variants/wr-badf0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/nano-backup-proc/variants/main.c: genmc failed:     ^
+/usr/include/x86_64-linux-gnu/bits/struct_stat.h:79:27: note: expanded from macro 'st_ctime'
+   79 | #  define st_ctime st_ctim.tv_sec
+      |                           ^
+In file included from /home/bdemsky/mc/ref/genmc/tests/wrong/fs/nano-backup-proc/variants/main.c:35:
+/home/bdemsky/mc/ref/genmc/tests/wrong/fs/nano-backup-proc/variants/../fake.h:209:11: error: no member named 'st_attr' in 'struct stat'
+  209 |         statbuf->st_attr = 0;
+      |         ~~~~~~~  ^
+19 errors generated.
+SKIP  wrong/fs/pord-MP/variants/mp0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/pord-app-delalloc/variants/pord-app-delalloc0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+WARNING: Memory intrinsic found! Attempting to promote it...
+
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/pord-app-mbl/variants/rec-mblock-append0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/pord-app-mfl/variants/ordered-append0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/pord-app-na/variants/rec-append-natomic0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+WARNING: Memory intrinsic found! Attempting to promote it...
+
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/pord-cr+oprd/variants/rec-cr0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/pord-cr+oprd2/variants/rec-cr0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/pord-cr-inrec/variants/rec-cr+cr0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/pord-crowr-ooo/variants/pord-crowr-ooo0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+WARNING: Memory intrinsic found! Attempting to promote it...
+
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/pord-owr-na/variants/pers-overwrite-na0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+WARNING: Memory intrinsic found! Attempting to promote it...
+
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/pord-owr-ooo/variants/rec-overwrite-ooo0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/pord-owr-sbl/variants/pord-owr-sbl0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/pord-rvr-at/variants/replace-via-rename0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+/home/bdemsky/mc/ref/genmc/tests/wrong/fs/pord-rvr-at/variants/replace-via-rename0.c:38:2: error: call to undeclared function 'rename'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+   38 |         rename("foo", "bar");
+      |         ^
+1 error generated.
+SKIP  wrong/fs/pord-rvt-at/variants/replace-via-truncate0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: creat
+SKIP  wrong/fs/pord-wr+rdwr/variants/rec-r+rw0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/pwbk-app-sbl/variants/rec-sblock-append0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/fs/pwbk-appapp-sfl/variants/ordered-append0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: open
+SKIP  wrong/infr/alloc-invalid-align/variants/alloc-invalid-align.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Safety violation!
+Event (0, 1) in graph:
+<-1, 0>:
+	(0, 1): ERROR stdlib.h:42
+
+Assertion violation: align > 0 && (align & (align - 1)) == 0 && "Invalid alignment in aligned_alloc()"
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/alloc-oom/variants/alloc-oom.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Allocation error!
+Event (0, 2) in graph:
+<-1, 0>:
+	(0, 1): MALLOC  stdlib.h:36
+	(0, 2): MALLOC  stdlib.h:36
+
+Allocator is out of memory
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.03s
+SKIP  wrong/infr/alloc-oom-huge-align/variants/alloc-oom-huge-align.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Allocation error!
+Event (0, 2) in graph:
+<-1, 0>:
+	(0, 1): MALLOC  stdlib.h:44
+	(0, 2): MALLOC  stdlib.h:44
+
+Allocator is out of memory
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/join-invalid-tid/variants/join-invalid-tid0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Invalid join() operation!
+Event (0, 2) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): ERROR pthread.h:163
+<0, 1> thread_1:
+
+ERROR: Invalid TID in pthread_join(): 42
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/join-invalid-tid/variants/join-invalid-tid1.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Invalid join() operation!
+Event (0, 2) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): ERROR pthread.h:163
+<0, 1> thread_1:
+
+ERROR: Invalid TID in pthread_join(): -1
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/join-invalid-tid/variants/join-invalid-tid2.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Invalid join() operation!
+Event (0, 2) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): ERROR pthread.h:163
+<0, 1> thread_1:
+
+ERROR: Invalid TID in pthread_join(): 0 (TID cannot be the same as the calling thread)
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/mixed-size-load/variants/mixed-size-load0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Mixed-size accesses!
+Event (0, 3) in graph:
+<-1, 0>:
+	(0, 1): Wsc (A, 1) mixed-size-load0.c:13
+	(0, 2): Wsc (A, 1) mixed-size-load0.c:14
+	(0, 3): Rsc (A, 1) [(0, 1)] mixed-size-load0.c:15
+
+Mixed-size accesses detected: tried to read with a 16-bit access!
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/na-error-replay/variants/na-error-replay0.c: genmc failed: ith event (1, 1) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_CREATE [thread 3] pthread.h:146
+	(0, 4): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (z, 2) na-error-replay0.c:16
+	(1, 2): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Wna (x, 1) na-error-replay0.c:22
+	(2, 2): Wna (z, 1) na-error-replay0.c:23
+<0, 3> thread_3:
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/norev-replay/variants/norev-replay0.c: genmc failed: 1, 7): Wrlx (, 0) norev-replay0.c:26
+	(1, 8): FREE norev-replay0.c:27
+	(1, 9): THREAD_END
+<0, 2> thread2:
+	(2, 1): Rna (q, 16) [(0, 2)] norev-replay0.c:32
+	(2, 2): Rsc (, 0) [(0, 8)] norev-replay0.c:17
+	(2, 3): Rna (q, 16) [(0, 2)] norev-replay0.c:33
+	(2, 4): Rna (, 0) [BOTTOM] norev-replay0.c:33
+Coherence:
+: [ (0, 4): Wsc (H#(0, 24), 0) (0, 8): Wsc (H#(0, 24), 0) (1, 7): Wrlx (H#(0, 24), 0) ]
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/print-names-array/variants/names-2d-array0.c: genmc failed:  violation: 0
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_JOIN [thread 1]
+	(0, 4): THREAD_JOIN [thread 2]
+	(0, 5): Rna (, 0) [INIT]
+	(0, 6): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 2)
+	(1, 2): Wna (, 3)
+	(1, 3): Rsc (, 0) [INIT]
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Wna (, 3)
+	(2, 2): Wna (, 42)
+	(2, 3): Wsc (, 42)
+	(2, 4): THREAD_END
+SKIP  wrong/infr/unalloc-cas/variants/unalloc-cas0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Attempt to access non-allocated memory!
+Event (0, 1) in graph:
+<-1, 0>:
+	(0, 1): CRsc (???, 0) [BOTTOM] unalloc-cas0.c:10
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/unalloc-fai/variants/unalloc-cas0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Attempt to access non-allocated memory!
+Event (0, 1) in graph:
+<-1, 0>:
+	(0, 1): URsc (???, 0) [BOTTOM] unalloc-cas0.c:9
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/infr/unalloc-lock/variants/unalloc-lock0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Attempt to access non-allocated memory!
+Event (0, 1) in graph:
+<-1, 0>:
+	(0, 1): CRacq (???, 0) [BOTTOM] pthread.h:375
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/liveness/lamport-deadlock/variants/lamport-deadlock0.c: genmc timeout
+OK    wrong/liveness/lock-deadlock/variants/lock-deadlock0.c (2)
+OK    wrong/liveness/simple/variants/simple0.c (1)
+FAIL  wrong/liveness/simple2/variants/simple2.c: c11tester timeout
+OK    wrong/liveness/spinloop/variants/spinloop0.c (0)
+SKIP  wrong/lkmm/datarace/variants/datarace0.c: genmc failed: rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Non-atomic race!
+Event (2, 1) conflicts with event (1, 1) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> P0:
+	(1, 1): Wrlx (x, 17) datarace0.c:10
+	(1, 2): THREAD_END
+<0, 2> P1:
+	(2, 1): Rna (x, 17) [(1, 1)] datarace0.c:16
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/lkmm/plain-S+mb+ctrl/variants/S+mb+ctrl0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_lkmm_fence
+SKIP  wrong/lkmm/plain-S-rcunoderef1/variants/plain-S-rcunoderef10.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_synchronize_rcu
+SKIP  wrong/lkmm/plain-mp+wmb+rmb/variants/plain-mp+wmb+rmb0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_lkmm_fence
+SKIP  wrong/lkmm/plain-nonconf-writes/variants/plain-nonconf-writes0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_lkmm_fence
+SKIP  wrong/lkmm/plain-nonrace1/variants/plain-nonrace10.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_lkmm_fence
+SKIP  wrong/lkmm/plain-nonrace4/variants/plain-nonrace40.c: genmc failed:  1)] plain-nonrace40.c:33
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> P0:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 9223372036854775824)
+	(1, 3): THREAD_END
+<0, 2> P1:
+	(2, 1): Rrlx (, 9223372036854775808) [INIT]
+	(2, 2): Wna (, 9223372036854775808)
+	(2, 3): Rna (, 9223372036854775808) [(2, 2)]
+	(2, 4): Rna (, 0) [INIT]
+	(2, 5): THREAD_END
+SKIP  wrong/lkmm/plain-oota/variants/plain-oota0.c: genmc failed: ** Transformation complete.
+Error: Non-atomic race!
+Event (2, 1) conflicts with event (1, 2) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> P0:
+	(1, 1): Rna (x, 0) [INIT] plain-oota0.c:19
+	(1, 2): Wna (y, 0) plain-oota0.c:20
+	(1, 3): THREAD_END
+<0, 2> P1:
+	(2, 1): Rna (y, 0) [(1, 2)] plain-oota0.c:26
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/lkmm/plain-prop-ww-race/variants/plain-prop-ww-race0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_lkmm_fence
+SKIP  wrong/lkmm/plain-repload/variants/plain-repload0.c: genmc failed: eserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Non-atomic race!
+Event (2, 1) conflicts with event (1, 1) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> P0:
+	(1, 1): Wrlx (x, 1) plain-repload0.c:18
+	(1, 2): THREAD_END
+<0, 2> P1:
+	(2, 1): Rna (x, 1) [(1, 1)] plain-repload0.c:24
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/lkmm/plain-rr-rcuderef1/variants/plain-rr-rcuderef0.c: genmc failed:  2): THREAD_END
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> P0:
+	(1, 1): Rrlx (, 9223372036854775808) [INIT]
+	(1, 2): Rna (, 0) [INIT]
+	(1, 3): THREAD_END
+<0, 2> P1:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): Wrel (, 9223372036854775824)
+	(2, 3): THREAD_END
+<0, 3> P2:
+	(3, 1): Wrlx (, 1)
+	(3, 2): THREAD_END
+SKIP  wrong/lkmm/plain-rrdr-rcuderef/variants/plain-rrdr-rcuderef0.c: genmc failed: ATE [thread 2] pthread.h:146
+	(0, 3): THREAD_CREATE [thread 3] pthread.h:146
+	(0, 4): THREAD_END
+<0, 1> P0:
+	(1, 1): Rrlx (x, 9223372036854775808) [INIT] plain-rrdr-rcuderef0.c:15
+	(1, 2): Rna (a, 0) [INIT] plain-rrdr-rcuderef0.c:16
+	(1, 3): THREAD_END
+<0, 2> P1:
+	(2, 1): Rna (y, 1) [(3, 1)] plain-rrdr-rcuderef0.c:22
+<0, 3> P2:
+	(3, 1): Wrlx (y, 1) plain-rrdr-rcuderef0.c:29
+	(3, 2): THREAD_END
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/lkmm/plain-tearload/variants/plain-tearload0.c: genmc failed: (0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_CREATE [thread 3] pthread.h:146
+	(0, 4): THREAD_END
+<0, 1> P0:
+	(1, 1): Wrlx (x, 6) plain-tearload0.c:18
+	(1, 2): THREAD_END
+<0, 2> P1:
+	(2, 1): Wrlx (x, 12) plain-tearload0.c:24
+	(2, 2): THREAD_END
+<0, 3> P2:
+	(3, 1): Rna (x, 12) [(2, 1)] plain-tearload0.c:30
+Coherence:
+x: [ (1, 1): Wrlx (G#(0, 0), 6) (2, 1): Wrlx (G#(0, 0), 12) ]
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/lkmm/plain-tearstore/variants/plain-tearstore0.c: genmc failed: hts reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Non-atomic race!
+Event (2, 1) conflicts with event (1, 1) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> P0:
+	(1, 1): Wna (x, 6) plain-tearstore0.c:17
+	(1, 2): THREAD_END
+<0, 2> P1:
+	(2, 1): Wna (x, 12) plain-tearstore0.c:23
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/lkmm/plain-tmpstore/variants/plain-tmpstore0.c: genmc failed: erved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Non-atomic race!
+Event (2, 1) conflicts with event (1, 1) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> P0:
+	(1, 1): Wna (x, 0) plain-tmpstore0.c:17
+	(1, 2): THREAD_END
+<0, 2> P1:
+	(2, 1): Rrlx (x, 0) [(1, 1)] plain-tmpstore0.c:23
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/lkmm/rcu+wb-ext/variants/rcu+wb-ext0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+ERROR: Tried to execute an unknown external function: __VERIFIER_rcu_read_lock
+SKIP  wrong/locking/diff-thread-unlock/variants/diff-thread-unlock0.c: genmc failed: ) pthread.h:146
+	(0, 8): Rna (, 1) [(0, 5)] diff-thread-unlock0.c:25
+	(0, 9): BLOCK[join]
+<0, 1> runLock:
+	(1, 1): Wrlx (x, 1) diff-thread-unlock.c:10
+	(1, 2): BLOCK[read-opt]
+<0, 2> runUnlock:
+	(2, 1): Rrlx (x, 0) [INIT] diff-thread-unlock.c:17
+	(2, 2): Wna (readX, 0) diff-thread-unlock.c:17
+	(2, 3): Wrel (lock.__private, 0) pthread.h:383
+
+Called unlock() on mutex not locked by the same thread!
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/access-freed/variants/access-freed0.c: genmc failed: thread2:
+	(2, 1): Racq (p, 4294967312) [(1, 2)] access-freed.c:14
+	(2, 2): Wna (, 18) access-freed.c:16
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.03s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread1:
+	(1, 1): MALLOC 
+	(1, 2): Wsc (, 4294967312)
+	(1, 3): Rsc (, 4294967312) [(1, 2)]
+	(1, 4): FREE
+	(1, 5): THREAD_END
+<0, 2> thread2:
+	(2, 1): Racq (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/memory/access-freed/variants/access-freed1.c: genmc failed: 4608) access-freed.c:7
+	(2, 3): Rsc (p, 8589934608) [(2, 2)] access-freed.c:8
+	(2, 4): FREE stdlib.h:29
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.03s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread2:
+	(1, 1): Racq (, 0) [INIT]
+	(1, 2): THREAD_END
+<0, 2> thread1:
+	(2, 1): MALLOC 
+	(2, 2): Wsc (, 8589934608)
+	(2, 3): Rsc (, 8589934608) [(2, 2)]
+	(2, 4): FREE
+	(2, 5): THREAD_END
+SKIP  wrong/memory/access-freed2/variants/access-freed20.c: genmc failed:  THREAD_CREATE [thread 1] pthread.h:146
+	(0, 6): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 7): THREAD_END
+<0, 1> thread1:
+	(1, 1): Rsc (p, 16) [(0, 2)] access-freed2.c:7
+	(1, 2): FREE stdlib.h:29
+	(1, 3): THREAD_END
+<0, 2> thread2:
+	(2, 1): Racq (p, 16) [(0, 2)] access-freed2.c:13
+	(2, 2): Wrlx (, 42) access-freed2.c:14
+Coherence:
+: [ (0, 4): Wna (H#(0, 16), 0) (2, 2): Wrlx (H#(0, 16), 42) ]
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/access-freed2/variants/access-freed21.c: genmc failed:  THREAD_CREATE [thread 1] pthread.h:146
+	(0, 6): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 7): THREAD_END
+<0, 1> thread2:
+	(1, 1): Racq (p, 16) [(0, 2)] access-freed2.c:13
+	(1, 2): Wrlx (, 42) access-freed2.c:14
+	(1, 3): THREAD_END
+<0, 2> thread1:
+	(2, 1): Rsc (p, 16) [(0, 2)] access-freed2.c:7
+	(2, 2): FREE stdlib.h:29
+Coherence:
+: [ (0, 4): Wna (H#(0, 16), 0) (1, 2): Wrlx (H#(0, 16), 42) ]
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/access-freed3/variants/access-freed30.c: genmc failed:  THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread1:
+	(1, 1): MALLOC 
+	(1, 2): Wsc (, 4294967312)
+	(1, 3): Rsc (, 4294967312) [(1, 2)]
+	(1, 4): Wna (, 42)
+	(1, 5): Rsc (, 4294967312) [(1, 2)]
+	(1, 6): FREE
+	(1, 7): THREAD_END
+<0, 2> thread2:
+	(2, 1): MALLOC 
+	(2, 2): Wsc (, 8589934608)
+	(2, 3): THREAD_END
+<0, 3> thread3:
+	(3, 1): Rsc (, 0) [INIT]
+	(3, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wsc (G#(0, 0), 4294967312) (2, 2): Wsc (G#(0, 0), 8589934608) ]
+SKIP  wrong/memory/access-freed3/variants/access-freed30r.c: genmc failed: THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread3:
+	(1, 1): Rsc (, 8589934608) [(2, 2)]
+	(1, 2): Wna (, 18)
+	(1, 3): THREAD_END
+<0, 2> thread2:
+	(2, 1): MALLOC 
+	(2, 2): Wsc (, 8589934608)
+	(2, 3): THREAD_END
+<0, 3> thread1:
+	(3, 1): MALLOC 
+	(3, 2): Wsc (, 12884901904)
+	(3, 3): Rsc (, 12884901904) [(3, 2)]
+	(3, 4): Wna (, 42)
+	(3, 5): Rsc (, 12884901904) [(3, 2)]
+	(3, 6): FREE
+	(3, 7): THREAD_END
+Coherence:
+: [ (2, 2): Wsc (G#(0, 0), 8589934608) (3, 2): Wsc (G#(0, 0), 12884901904) ]
+SKIP  wrong/memory/access-freed3/variants/access-freed31.c: genmc failed: EAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread3:
+	(1, 1): Rsc (, 0) [INIT]
+	(1, 2): THREAD_END
+<0, 2> thread1:
+	(2, 1): MALLOC 
+	(2, 2): Wsc (, 8589934608)
+	(2, 3): Rsc (, 12884901904) [(3, 2)]
+	(2, 4): Wna (, 42)
+	(2, 5): Rsc (, 12884901904) [(3, 2)]
+	(2, 6): FREE
+	(2, 7): THREAD_END
+<0, 3> thread2:
+	(3, 1): MALLOC 
+	(3, 2): Wsc (, 12884901904)
+	(3, 3): THREAD_END
+Coherence:
+: [ (2, 2): Wsc (G#(0, 0), 8589934608) (3, 2): Wsc (G#(0, 0), 12884901904) ]
+SKIP  wrong/memory/free-struct/variants/free-struct0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Attempt to access freed memory!
+Event (0, 5) in graph:
+<-1, 0>:
+	(0, 1): MALLOC  stdlib.h:36
+	(0, 2): Wna (, 1) free-struct0.c:13
+	(0, 3): Wna (, 2) free-struct0.c:14
+	(0, 4): FREE stdlib.h:29
+	(0, 5): Wna (, 10) free-struct0.c:18
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/malloc-not-hb/variants/malloc-not-hb0.c: genmc failed: 	(2, 4): Wsc (, 17)
+	(2, 5): THREAD_END
+<0, 3> thread3:
+	(3, 1): Rsc (, 17) [(2, 4)]
+	(3, 2): Racq (, 8589934608) [(2, 3)]
+	(3, 3): Wrlx (, 42)
+	(3, 4): THREAD_END
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread1:
+	(1, 1): Wsc (, 42)
+	(1, 2): THREAD_END
+<0, 2> thread2:
+	(2, 1): Rsc (, 42) [(1, 1)]
+	(2, 2): Wsc (, 17)
+	(2, 3): THREAD_END
+<0, 3> thread3:
+	(3, 1): Rsc (, 0) [INIT]
+	(3, 2): THREAD_END
+SKIP  wrong/memory/malloc-not-hb/variants/malloc-not-hb0r.c: genmc failed: , 1): Rsc (, 0) [INIT]
+	(2, 2): MALLOC 
+	(2, 3): Wsc (, 8589934608)
+	(2, 4): Wsc (, 17)
+	(2, 5): THREAD_END
+<0, 3> thread1:
+	(3, 1): Wsc (, 42)
+	(3, 2): THREAD_END
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread3:
+	(1, 1): Rsc (, 0) [INIT]
+	(1, 2): THREAD_END
+<0, 2> thread2:
+	(2, 1): Rsc (, 42) [(3, 1)]
+	(2, 2): Wsc (, 17)
+	(2, 3): THREAD_END
+<0, 3> thread1:
+	(3, 1): Wsc (, 42)
+	(3, 2): THREAD_END
+SKIP  wrong/memory/malloc-not-hb/variants/malloc-not-hb1.c: genmc failed: 	(2, 1): Wsc (, 42)
+	(2, 2): THREAD_END
+<0, 3> thread3:
+	(3, 1): Rsc (, 17) [(1, 4)]
+	(3, 2): Racq (, 4294967312) [(1, 3)]
+	(3, 3): Wrlx (, 42)
+	(3, 4): THREAD_END
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread2:
+	(1, 1): Rsc (, 42) [(2, 1)]
+	(1, 2): Wsc (, 17)
+	(1, 3): THREAD_END
+<0, 2> thread1:
+	(2, 1): Wsc (, 42)
+	(2, 2): THREAD_END
+<0, 3> thread3:
+	(3, 1): Rsc (, 0) [INIT]
+	(3, 2): THREAD_END
+SKIP  wrong/memory/malloc-not-hb/variants/malloc-not-hb2.c: genmc failed:  1): Wsc (, 42)
+	(2, 2): THREAD_END
+<0, 3> thread2:
+	(3, 1): Rsc (, 0) [INIT]
+	(3, 2): MALLOC 
+	(3, 3): Wsc (, 12884901904)
+	(3, 4): Wsc (, 17)
+	(3, 5): THREAD_END
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread3:
+	(1, 1): Rsc (, 0) [INIT]
+	(1, 2): THREAD_END
+<0, 2> thread1:
+	(2, 1): Wsc (, 42)
+	(2, 2): THREAD_END
+<0, 3> thread2:
+	(3, 1): Rsc (, 42) [(2, 1)]
+	(3, 2): Wsc (, 17)
+	(3, 3): THREAD_END
+SKIP  wrong/memory/malloc-not-hb2/variants/malloc-not-hb20.c: genmc failed:  malloc-not-hb2.c:8
+	(1, 3): THREAD_END
+<0, 2> thread2:
+	(2, 1): Rrlx (p, 4294967312) [(1, 2)] malloc-not-hb2.c:16
+	(2, 2): Wna (, 18) malloc-not-hb2.c:18
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread1:
+	(1, 1): MALLOC 
+	(1, 2): Wsc (, 4294967312)
+	(1, 3): THREAD_END
+<0, 2> thread2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/memory/malloc-not-hb2/variants/malloc-not-hb21.c: genmc failed: 6
+	(1, 2): Wna (, 18) malloc-not-hb2.c:18
+<0, 2> thread1:
+	(2, 1): MALLOC  stdlib.h:36
+	(2, 2): Wsc (p, 8589934608) malloc-not-hb2.c:8
+	(2, 3): THREAD_END
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread2:
+	(1, 1): Rrlx (, 0) [INIT]
+	(1, 2): THREAD_END
+<0, 2> thread1:
+	(2, 1): MALLOC 
+	(2, 2): Wsc (, 8589934608)
+	(2, 3): THREAD_END
+SKIP  wrong/memory/read-from-null/variants/read-from-null0.c: genmc failed: 46
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> thread1:
+	(1, 1): MALLOC  stdlib.h:36
+	(1, 2): Wsc (p, 4294967312) read-from-null.c:7
+	(1, 3): Rsc (p, 4294967312) [(1, 2)] read-from-null.c:8
+	(1, 4): Wrlx (, 42) read-from-null.c:8
+	(1, 5): THREAD_END
+<0, 2> thread2:
+	(2, 1): Racq (p, 0) [INIT] read-from-null.c:14
+	(2, 2): Rrlx (???, 0) [BOTTOM] read-from-null.c:15
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/read-from-null/variants/read-from-null1.c: genmc failed: Attempt to access non-allocated memory!
+Event (1, 2) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> thread2:
+	(1, 1): Racq (p, 0) [INIT] read-from-null.c:14
+	(1, 2): Rrlx (???, 0) [BOTTOM] read-from-null.c:15
+<0, 2> thread1:
+	(2, 1): MALLOC  stdlib.h:36
+	(2, 2): Wsc (p, 8589934608) read-from-null.c:7
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/read-from-null2/variants/read-from-null20.c: genmc failed: (0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> thread1:
+	(1, 1): MALLOC  stdlib.h:36
+	(1, 2): Wsc (p, 4294967312) read-from-null2.c:7
+	(1, 3): Rsc (p, 4294967312) [(1, 2)] read-from-null2.c:8
+	(1, 4): Wsc (, 42) read-from-null2.c:8
+	(1, 5): THREAD_END
+<0, 2> thread2:
+	(2, 1): Racq (p, 0) [INIT] read-from-null2.c:14
+	(2, 2): CRsc (???, 0) [BOTTOM] read-from-null2.c:16
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.03s
+SKIP  wrong/memory/read-from-null2/variants/read-from-null21.c: genmc failed: empt to access non-allocated memory!
+Event (1, 2) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> thread2:
+	(1, 1): Racq (p, 0) [INIT] read-from-null2.c:14
+	(1, 2): CRsc (???, 0) [BOTTOM] read-from-null2.c:16
+<0, 2> thread1:
+	(2, 1): MALLOC  stdlib.h:36
+	(2, 2): Wsc (p, 8589934608) read-from-null2.c:7
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/stack-freed/variants/stack-freed0.c: genmc failed: -freed.c:12
+	(2, 2): Rsc (p, 4611686022722355204) [(1, 3)] stack-freed.c:13
+	(2, 3): Wna (, 42) stack-freed.c:13
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread1:
+	(1, 1): MALLOC x
+	(1, 2): Wna (, 0)
+	(1, 3): Wsc (, 4611686022722355204)
+	(1, 4): FREE
+	(1, 5): THREAD_END
+<0, 2> thread2:
+	(2, 1): Rsc (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/memory/stack-freed2/variants/stack-freed0.c: genmc failed: -freed.c:18
+	(2, 2): Rsc (p, 4611686022722355204) [(1, 3)] stack-freed.c:19
+	(2, 3): Wna (, 42) stack-freed.c:19
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread1:
+	(1, 1): MALLOC x
+	(1, 2): Wna (, 0)
+	(1, 3): Wsc (, 4611686022722355204)
+	(1, 4): FREE
+	(1, 5): THREAD_END
+<0, 2> thread2:
+	(2, 1): Rsc (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/memory/stack-uninit/variants/stack-uninit0.c: genmc failed: read 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): MALLOC x
+	(1, 2): Wsc (p, 4611686022722355204) stack-uninit.c:8
+	(1, 3): Rsc (done, 0) [INIT] stack-uninit.c:9
+	(1, 4): BLOCK[spinloop]
+<0, 2> thread_2:
+	(2, 1): Rsc (p, 4611686022722355204) [(1, 2)] stack-uninit.c:16
+	(2, 2): Rsc (p, 4611686022722355204) [(1, 2)] stack-uninit.c:19
+	(2, 3): Rna (, 0) [BOTTOM] stack-uninit.c:19
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/stack-uninit2/variants/stack-uninit20.c: genmc failed: 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): MALLOC x
+	(1, 2): Wrlx (, 42) stack-uninit2.c:17
+	(1, 3): Wrlx (p, 4611686022722355204) stack-uninit2.c:18
+	(1, 4): FREE stack-uninit2.c:19
+	(1, 5): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rsc (p, 4611686022722355204) [(1, 3)] stack-uninit2.c:24
+	(2, 2): Rsc (p, 4611686022722355204) [(1, 3)] stack-uninit2.c:27
+	(2, 3): Rsc (, 0) [BOTTOM] stack-uninit2.c:27
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/memory/uninit-multi-writer-nohb/variants/uninit-multi-writer-nohb0.c: genmc failed: 7): Rsc (, 4294967312) [(1, 2)]
+	(0, 8): FREE
+	(0, 9): THREAD_END
+<0, 1> thread_1:
+	(1, 1): MALLOC 
+	(1, 2): Wrel (, 4294967312)
+	(1, 3): Wrlx (, 1)
+	(1, 4): Wrlx (, 1)
+	(1, 5): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (, 4294967312) [(1, 2)]
+	(2, 2): Wrlx (, 2)
+	(2, 3): Wrlx (, 1)
+	(2, 4): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Rrlx (, 1) [(1, 4)]
+	(3, 2): Rrlx (, 1) [(2, 3)]
+	(3, 3): Racq (, 0) [INIT]
+	(3, 4): THREAD_END
+Coherence:
+: [ (1, 3): Wrlx (H#(1, 16), 1) (2, 2): Wrlx (H#(1, 16), 2) ]
+SKIP  wrong/memory/uninit-multi-writer-nohb/variants/uninit-multi-writer-nohb1.c: genmc failed:  Rsc (, 12884901904) [(3, 2)]
+	(0, 8): FREE
+	(0, 9): THREAD_END
+<0, 1> thread_3:
+	(1, 1): Rrlx (, 1) [(3, 4)]
+	(1, 2): Rrlx (, 1) [(2, 3)]
+	(1, 3): Racq (, 0) [INIT]
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (, 12884901904) [(3, 2)]
+	(2, 2): Wrlx (, 2)
+	(2, 3): Wrlx (, 1)
+	(2, 4): THREAD_END
+<0, 3> thread_1:
+	(3, 1): MALLOC 
+	(3, 2): Wrel (, 12884901904)
+	(3, 3): Wrlx (, 1)
+	(3, 4): Wrlx (, 1)
+	(3, 5): THREAD_END
+Coherence:
+: [ (3, 3): Wrlx (H#(3, 16), 1) (2, 2): Wrlx (H#(3, 16), 2) ]
+SKIP  wrong/memory/uninit-partial-write/variants/uninit-partial-write0.c: genmc failed: GenMC v0.20.0 (LLVM 21.1.8)
+Copyright (C) 2024 MPI-SWS. All rights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Attempt to read from uninitialized memory!
+Event (0, 3) in graph:
+<-1, 0>:
+	(0, 1): MALLOC  stdlib.h:36
+	(0, 2): Wna (, 1) uninit-partial-write0.c:8
+	(0, 3): Rna (, 0) [BOTTOM] uninit-partial-write0.c:9
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/racy/MP+rel+rlx/variants/mp+rel+rlx0.c: genmc failed: 2): Wrel (y, 1) mp+rel+rlx.c:7
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (y, 1) [(1, 2)] mp+rel+rlx.c:15
+	(2, 2): Rna (x, 1) [(1, 1)] mp+rel+rlx.c:16
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/MP+relf+rlx/variants/mp+relf+rlx0.c: genmc failed: p+relf+rlx.c:8
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (y, 1) [(1, 3)] mp+relf+rlx.c:16
+	(2, 2): Rna (x, 1) [(1, 1)] mp+relf+rlx.c:17
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Frel
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/MP+rels+rlx/variants/mp+rels+rlx0.c: genmc failed: : Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrel (G#(0, 4), 0) (1, 3): Wrlx (G#(0, 4), 1) ]
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 0)
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [(1, 2)]
+	(2, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrel (G#(0, 4), 0) (1, 3): Wrlx (G#(0, 4), 1) ]
+SKIP  wrong/racy/MP+rlx+acq/variants/mp+rlx+acq0.c: genmc failed: 2): Wrlx (y, 1) mp+rlx+acq.c:7
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (y, 1) [(1, 2)] mp+rlx+acq.c:15
+	(2, 2): Rna (x, 1) [(1, 1)] mp+rlx+acq.c:16
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/MP+rlx+acqf/variants/mp+rlx+acqf0.c: genmc failed: 1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (y, 1) [(1, 2)] mp+rlx+acqf.c:15
+	(2, 2): Facq mp+rlx+acqf.c:16
+	(2, 3): Rna (x, 1) [(1, 1)] mp+rlx+acqf.c:17
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/MP+rlx+rlx/variants/mp+rlx+rlx0.c: genmc failed: 2): Wrlx (y, 1) mp+rlx+rlx.c:7
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (y, 1) [(1, 2)] mp+rlx+rlx.c:15
+	(2, 2): Rna (x, 1) [(1, 1)] mp+rlx+rlx.c:16
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/MP+rlx+rlx/variants/mp+rlx+rlx1.c: genmc failed: .c:15
+	(1, 2): Rna (x, 1) [(2, 1)] mp+rlx+rlx.c:16
+<0, 2> thread_1:
+	(2, 1): Wna (x, 1) mp+rlx+rlx.c:6
+	(2, 2): Wrlx (y, 1) mp+rlx+rlx.c:7
+	(2, 3): THREAD_END
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_2:
+	(1, 1): Rrlx (, 0) [INIT]
+	(1, 2): THREAD_END
+<0, 2> thread_1:
+	(2, 1): Wna (, 1)
+	(2, 2): Wrlx (, 1)
+	(2, 3): THREAD_END
+SKIP  wrong/racy/MPU+rel+rlx/variants/mpu+rel+rlx0.c: genmc failed: ce:
+: [ (1, 2): Wrel (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): URrlx (, 1) [(1, 2)]
+	(2, 2): UWrlx (, 2)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Rrlx (, 1) [(1, 2)]
+	(3, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrel (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+SKIP  wrong/racy/MPU+relf+rlx/variants/mpu+relf+rlx0.c: genmc failed: : Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Frel
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): URrlx (, 1) [(1, 3)]
+	(2, 2): UWrlx (, 2)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Rrlx (, 1) [(1, 3)]
+	(3, 2): THREAD_END
+Coherence:
+: [ (1, 3): Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+SKIP  wrong/racy/MPU+rels+rlx/variants/mpu+rels+rlx0.c: genmc failed: x (G#(0, 4), 2) ]
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 0)
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): URrlx (, 1) [(1, 3)]
+	(2, 2): UWrlx (, 2)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Rrlx (, 1) [(1, 3)]
+	(3, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrel (G#(0, 4), 0) (1, 3): Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+SKIP  wrong/racy/MPU+rlx+acq/variants/mpu+rlx+acq0.c: genmc failed: ce:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): URrlx (, 1) [(1, 2)]
+	(2, 2): UWrlx (, 2)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Racq (, 1) [(1, 2)]
+	(3, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+SKIP  wrong/racy/MPU+rlx+acqf/variants/mpu+rlx+acqf0.c: genmc failed: ce:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): URrlx (, 1) [(1, 2)]
+	(2, 2): UWrlx (, 2)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Rrlx (, 1) [(1, 2)]
+	(3, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+SKIP  wrong/racy/MPU+rlx+rlx/variants/mpu+rlx+rlx0.c: genmc failed: ce:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): URrlx (, 1) [(1, 2)]
+	(2, 2): UWrlx (, 2)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Rrlx (, 1) [(1, 2)]
+	(3, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (2, 2): UWrlx (G#(0, 4), 2) ]
+SKIP  wrong/racy/MPU2+rel+rlx/variants/mpu2+rel+rlx0.c: genmc failed: : THREAD_CREATE [thread 3]
+	(0, 4): THREAD_CREATE [thread 4]
+	(0, 5): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): CRrlx (, 2) [(3, 2)]
+	(2, 2): CWrlx (, 3)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): CRrlx (, 1) [(1, 2)]
+	(3, 2): CWrlx (, 2)
+	(3, 3): THREAD_END
+<0, 4> thread_4:
+	(4, 1): Rrlx (, 2) [(3, 2)]
+	(4, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrel (G#(0, 4), 1) (3, 2): CWrlx (G#(0, 4), 2) (2, 2): CWrlx (G#(0, 4), 3) ]
+SKIP  wrong/racy/MPU2+relf+rlx/variants/mpu2+relf+rlx0.c: genmc failed: E [thread 3]
+	(0, 4): THREAD_CREATE [thread 4]
+	(0, 5): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Frel
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): CRrlx (, 2) [(3, 2)]
+	(2, 2): CWrlx (, 3)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): CRrlx (, 1) [(1, 3)]
+	(3, 2): CWrlx (, 2)
+	(3, 3): THREAD_END
+<0, 4> thread_4:
+	(4, 1): Rrlx (, 2) [(3, 2)]
+	(4, 2): THREAD_END
+Coherence:
+: [ (1, 3): Wrlx (G#(0, 4), 1) (3, 2): CWrlx (G#(0, 4), 2) (2, 2): CWrlx (G#(0, 4), 3) ]
+SKIP  wrong/racy/MPU2+rels+rlx/variants/mpu2+rels+rlx0.c: genmc failed: TE [thread 4]
+	(0, 5): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 0)
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): CRrlx (, 2) [(3, 2)]
+	(2, 2): CWrlx (, 3)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): CRrlx (, 1) [(1, 3)]
+	(3, 2): CWrlx (, 2)
+	(3, 3): THREAD_END
+<0, 4> thread_4:
+	(4, 1): Rrlx (, 2) [(3, 2)]
+	(4, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrel (G#(0, 4), 0) (1, 3): Wrlx (G#(0, 4), 1) (3, 2): CWrlx (G#(0, 4), 2) (2, 2): CWrlx (G#(0, 4), 3) ]
+SKIP  wrong/racy/MPU2+rlx+acq/variants/mpu2+rlx+acq0.c: genmc failed: : THREAD_CREATE [thread 3]
+	(0, 4): THREAD_CREATE [thread 4]
+	(0, 5): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): CRrlx (, 2) [(3, 2)]
+	(2, 2): CWrlx (, 3)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): CRrlx (, 1) [(1, 2)]
+	(3, 2): CWrlx (, 2)
+	(3, 3): THREAD_END
+<0, 4> thread_4:
+	(4, 1): Racq (, 2) [(3, 2)]
+	(4, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (3, 2): CWrlx (G#(0, 4), 2) (2, 2): CWrlx (G#(0, 4), 3) ]
+SKIP  wrong/racy/MPU2+rlx+acqf/variants/mpu2+rlx+acqf0.c: genmc failed: : THREAD_CREATE [thread 3]
+	(0, 4): THREAD_CREATE [thread 4]
+	(0, 5): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): CRrlx (, 2) [(3, 2)]
+	(2, 2): CWrlx (, 3)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): CRrlx (, 1) [(1, 2)]
+	(3, 2): CWrlx (, 2)
+	(3, 3): THREAD_END
+<0, 4> thread_4:
+	(4, 1): Rrlx (, 2) [(3, 2)]
+	(4, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (3, 2): CWrlx (G#(0, 4), 2) (2, 2): CWrlx (G#(0, 4), 3) ]
+SKIP  wrong/racy/MPU2+rlx+rlx/variants/mpu2+rlx+rlx0.c: genmc failed: : THREAD_CREATE [thread 3]
+	(0, 4): THREAD_CREATE [thread 4]
+	(0, 5): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): CRrlx (, 2) [(3, 2)]
+	(2, 2): CWrlx (, 3)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): CRrlx (, 1) [(1, 2)]
+	(3, 2): CWrlx (, 2)
+	(3, 3): THREAD_END
+<0, 4> thread_4:
+	(4, 1): Rrlx (, 2) [(3, 2)]
+	(4, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (3, 2): CWrlx (G#(0, 4), 2) (2, 2): CWrlx (G#(0, 4), 3) ]
+SKIP  wrong/racy/S+rel+rlx/variants/s+rel+rlx0.c: genmc failed: lx.c:6
+	(1, 2): Wrel (y, 1) s+rel+rlx.c:7
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (y, 1) [(1, 2)] s+rel+rlx.c:13
+	(2, 2): Wna (x, 2) s+rel+rlx.c:14
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/S+relf+rlx/variants/s+relf+rlx0.c: genmc failed: rlx (y, 1) s+relf+rlx.c:8
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (y, 1) [(1, 3)] s+relf+rlx.c:14
+	(2, 2): Wna (x, 2) s+relf+rlx.c:15
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Frel
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/S+rels+rlx/variants/s+rels+rlx0.c: genmc failed: : Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrel (G#(0, 4), 0) (1, 3): Wrlx (G#(0, 4), 1) ]
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrel (, 0)
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [(1, 2)]
+	(2, 2): THREAD_END
+Coherence:
+: [ (1, 2): Wrel (G#(0, 4), 0) (1, 3): Wrlx (G#(0, 4), 1) ]
+SKIP  wrong/racy/S+rlx+acq/variants/s+rlx+acq0.c: genmc failed: cq.c:6
+	(1, 2): Wrlx (y, 1) s+rlx+acq.c:7
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (y, 1) [(1, 2)] s+rlx+acq.c:13
+	(2, 2): Wna (x, 2) s+rlx+acq.c:14
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/S+rlx+acqf/variants/s+rlx+acqf0.c: genmc failed: +acqf.c:7
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (y, 1) [(1, 2)] s+rlx+acqf.c:13
+	(2, 2): Facq s+rlx+acqf.c:14
+	(2, 3): Wna (x, 2) s+rlx+acqf.c:15
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/S+rlx+rlx/variants/s+rlx+rlx0.c: genmc failed: lx.c:6
+	(1, 2): Wrlx (y, 1) s+rlx+rlx.c:7
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (y, 1) [(1, 2)] s+rlx+rlx.c:13
+	(2, 2): Wna (x, 2) s+rlx+rlx.c:14
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.03s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/assume-moot/variants/assume-moot0.c: genmc failed: 
+	(0, 3): THREAD_CREATE [thread 3] pthread.h:146
+	(0, 4): THREAD_JOIN [thread 1] pthread.h:163
+	(0, 5): BLOCK[join]
+<0, 1> t0:
+	(1, 1): Wrel (x, 1) assume-moot0.c:11
+	(1, 2): THREAD_END
+<0, 2> t1:
+	(2, 1): Racq (x, 0) [INIT] assume-moot0.c:17
+	(2, 2): Wna (a, 1) assume-moot0.c:19
+	(2, 3): BLOCK[user]
+<0, 3> t2:
+	(3, 1): Rrlx (x, 0) [INIT] assume-moot0.c:27
+	(3, 2): Wna (a, 2) assume-moot0.c:28
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/racy/cas-failord-mp/variants/cas-failord-mp0.c: genmc failed: CRrlx (x, 1) [(1, 2)] cas-failord-mp0.c:21
+	(2, 2): Rna (data, 42) [(1, 1)] cas-failord-mp0.c:24
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_JOIN [thread 1]
+	(0, 4): THREAD_JOIN [thread 2]
+	(0, 5): THREAD_END
+<0, 1> writer:
+	(1, 1): Wna (, 42)
+	(1, 2): Wrel (, 1)
+	(1, 3): THREAD_END
+<0, 2> reader:
+	(2, 1): CRrlx (, 0) [INIT]
+	(2, 2): THREAD_END
+SKIP  wrong/racy/r+w/variants/main.c: genmc failed: ights reserved.
+
+*** Compilation complete.
+*** Transformation complete.
+Error: Non-atomic race!
+Event (2, 1) conflicts with event (1, 1) in graph:
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1] pthread.h:146
+	(0, 2): THREAD_CREATE [thread 2] pthread.h:146
+	(0, 3): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (na, 1) main.c:11
+	(1, 2): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rna (na, 1) [(1, 1)] main.c:17
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/racy/var_names/variants/var_names0.c: genmc failed: 
+	(1, 3): Wrlx (, 42) var_names.c:19
+	(1, 4): Wrlx (, 42) var_names.c:20
+	(1, 5): Wna (, 42) var_names.c:23
+	(1, 6): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Wrlx (, 42) var_names.c:32
+	(2, 2): Wrlx (, 42) var_names.c:33
+	(2, 3): Wrlx (, 42) var_names.c:34
+	(2, 4): Wrlx (, 42) var_names.c:35
+	(2, 5): Wna (, 17) var_names.c:38
+Coherence:
+: [ (1, 1): Wrlx (S#(0, 4), 42) (2, 1): Wrlx (S#(0, 4), 42) ]
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/safety/cks/variants/cks0.c: genmc failed:  Rna (seqlock.sequence, 0) [INIT] ck_pr.h:102
+	(1, 5): Rna (seqlock.sequence, 0) [INIT] ck_pr.h:102
+	(1, 6): Rna (global.x, 0) [INIT] cks_example.c:24
+	(1, 7): Rna (global.y, 0) [INIT] cks_example.c:25
+	(1, 8): Rna (seqlock.sequence, 0) [INIT] ck_pr.h:102
+	(1, 9): THREAD_END
+<0, 2> writer:
+	(2, 1): Rna (seqlock.sequence, 0) [INIT] ck_sequence.h:99
+	(2, 2): Wna (seqlock.sequence, 1) ck_pr.h:102
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.03s
+SKIP  wrong/safety/dekker_rlx/variants/dekker_rlx0.c: genmc failed: complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_one:
+	(1, 1): Wrlx (, 1)
+	(1, 2): Rrlx (, 0) [INIT]
+	(1, 3): Wrlx (, 1)
+	(1, 4): Rrlx (, 1) [(1, 3)]
+	(1, 5): THREAD_END
+<0, 2> thread_two:
+	(2, 1): Wrlx (, 1)
+	(2, 2): Rrlx (, 0) [INIT]
+	(2, 3): Wrlx (, 0)
+	(2, 4): Rrlx (, 0) [(2, 3)]
+	(2, 5): THREAD_END
+Coherence:
+: [ (1, 3): Wrlx (G#(0, 8), 1) (2, 3): Wrlx (G#(0, 8), 0) ]
+SKIP  wrong/safety/dekker_rlx/variants/dekker_rlx1.c: genmc failed: complete executions explored: 1
+Total wall-clock time: 0.02s
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_END
+<0, 1> thread_two:
+	(1, 1): Wrlx (, 1)
+	(1, 2): Rrlx (, 0) [INIT]
+	(1, 3): Wrlx (, 0)
+	(1, 4): Rrlx (, 0) [(1, 3)]
+	(1, 5): THREAD_END
+<0, 2> thread_one:
+	(2, 1): Wrlx (, 1)
+	(2, 2): Rrlx (, 0) [INIT]
+	(2, 3): Wrlx (, 1)
+	(2, 4): Rrlx (, 1) [(2, 3)]
+	(2, 5): THREAD_END
+Coherence:
+: [ (1, 3): Wrlx (G#(0, 8), 0) (2, 3): Wrlx (G#(0, 8), 1) ]
+SKIP  wrong/safety/fib_bench/variants/fib_bench0.c: genmc failed: 13): Rrlx (, 55) [(1, 12)]
+	(2, 14): Rrlx (, 34) [(2, 12)]
+	(2, 15): Wrlx (, 89)
+	(2, 16): THREAD_END
+<0, 3> t3:
+	(3, 1): Rrlx (, 55) [(1, 12)]
+	(3, 2): Rrlx (, 89) [(2, 15)]
+	(3, 3): THREAD_END
+Coherence:
+: [ (2, 3): Wrlx (G#(0, 4), 2) (2, 6): Wrlx (G#(0, 4), 5) (2, 9): Wrlx (G#(0, 4), 13) (2, 12): Wrlx (G#(0, 4), 34) (2, 15): Wrlx (G#(0, 4), 89) ]
+: [ (1, 3): Wrlx (G#(0, 0), 3) (1, 6): Wrlx (G#(0, 0), 8) (1, 9): Wrlx (G#(0, 0), 21) (1, 12): Wrlx (G#(0, 0), 55) (1, 15): Wrlx (G#(0, 0), 144) ]
+SKIP  wrong/safety/fib_bench/variants/fib_bench1.c: genmc failed: (2, 13): Rrlx (, 34) [(2, 12)]
+	(2, 14): Rrlx (, 55) [(1, 12)]
+	(2, 15): Wrlx (, 89)
+	(2, 16): THREAD_END
+<0, 3> t3:
+	(3, 1): Rrlx (, 1) [INIT]
+	(3, 2): Rrlx (, 55) [(1, 12)]
+	(3, 3): THREAD_END
+Coherence:
+: [ (1, 3): Wrlx (G#(0, 4), 3) (1, 6): Wrlx (G#(0, 4), 8) (1, 9): Wrlx (G#(0, 4), 21) (1, 12): Wrlx (G#(0, 4), 55) (1, 15): Wrlx (G#(0, 4), 144) ]
+: [ (2, 3): Wrlx (G#(0, 0), 2) (2, 6): Wrlx (G#(0, 0), 5) (2, 9): Wrlx (G#(0, 0), 13) (2, 12): Wrlx (G#(0, 0), 34) (2, 15): Wrlx (G#(0, 0), 89) ]
+SKIP  wrong/safety/weak-cas-assume-strong/variants/weak-cas-assume-strong0.c: genmc failed: CRrlx (x, 0) [INIT] weak-cas-assume-strong0.c:11
+	(0, 2): ERROR weak-cas-assume-strong0.c:14
+
+Assertion violation: r
+*** Verification unsuccesful.
+Number of complete executions explored: 1
+Total wall-clock time: 0.02s
+WARNING: Weak CAS at ref/genmc/tests/wrong/safety/weak-cas-assume-strong/variants/weak-cas-assume-strong0.c:11 could not be strengthened to a strong one. Strong CASes enable more effective verification.
+<-1, 0>:
+	(0, 1): CRrlx (, 0) [INIT]
+	(0, 2): CWrlx (, 1)
+	(0, 3): THREAD_END
+SKIP  wrong/saver/help-annot/variants/help-annot0.c: genmc failed: ERIFIER_CAS_helping_explicit(&x, &r, 42, memory_order_relaxed, memory_order_relaxed);
+      |         ^
+/home/bdemsky/mc/ref/genmc/tests/wrong/saver/help-annot/variants/help-annot0.c:19:2: error: call to undeclared function '__VERIFIER_CAS_helping_explicit'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+   19 |         __VERIFIER_CAS_helping_explicit(&x, &r, 42, memory_order_relaxed, memory_order_relaxed);
+      |         ^
+2 errors generated.
+SKIP  wrong/saver/help-annot2/variants/help-annot20.c: genmc failed: RIFIER_CAS_helped_explicit(&x, &r, 42, memory_order_relaxed, memory_order_relaxed);
+      |         ^
+/home/bdemsky/mc/ref/genmc/tests/wrong/saver/help-annot2/variants/help-annot20.c:19:2: error: call to undeclared function '__VERIFIER_CAS_helping_explicit'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+   19 |         __VERIFIER_CAS_helping_explicit(&x, &r, 42, memory_order_relaxed, memory_order_relaxed);
+      |         ^
+2 errors generated.
+SKIP  wrong/weard/hbsc/variants/hbsc.c: genmc failed: ]
+	(0, 4): THREAD_CREATE [thread 4]
+	(0, 5): THREAD_JOIN [thread 1]
+	(0, 6): THREAD_JOIN [thread 2]
+	(0, 7): THREAD_JOIN [thread 3]
+	(0, 8): THREAD_JOIN [thread 4]
+	(0, 9): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wsc (, 1)
+	(1, 2): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Racq (, 1) [(1, 1)]
+	(2, 2): Rsc (, 0) [INIT]
+	(2, 3): Wna (, 1)
+	(2, 4): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Wsc (, 1)
+	(3, 2): THREAD_END
+<0, 4> thread_4:
+	(4, 1): Racq (, 0) [INIT]
+	(4, 2): Rsc (, 1) [(1, 1)]
+	(4, 3): THREAD_END
+SKIP  wrong/weard/hbscrf/variants/hbscrf.c: genmc failed: _END
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_CREATE [thread 3]
+	(0, 4): THREAD_JOIN [thread 1]
+	(0, 5): THREAD_JOIN [thread 2]
+	(0, 6): THREAD_JOIN [thread 3]
+	(0, 7): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Rrlx (, 0) [INIT]
+	(1, 2): Rsc (, 1) [(2, 2)]
+	(1, 3): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Wna (, 1)
+	(2, 2): Wsc (, 1)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Racq (, 1) [(2, 2)]
+	(3, 2): Fsc
+	(3, 3): Wrlx (, 1)
+	(3, 4): THREAD_END
+SKIP  wrong/weard/mp-weak/variants/mp-weak.c: genmc failed: , 0)
+	(0, 2): Wrlx (, 0)
+	(0, 3): THREAD_CREATE [thread 1]
+	(0, 4): THREAD_CREATE [thread 2]
+	(0, 5): THREAD_JOIN [thread 1]
+	(0, 6): THREAD_JOIN [thread 2]
+	(0, 7): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wna (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): Wrlx (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [(0, 2)]
+	(2, 2): Rrlx (, 1) [(1, 2)]
+	(2, 3): THREAD_END
+Coherence:
+: [ (0, 2): Wrlx (G#(0, 8), 0) (1, 3): Wrlx (G#(0, 8), 1) ]
+: [ (0, 1): Wrlx (G#(0, 4), 0) (1, 2): Wrlx (G#(0, 4), 1) ]
+SKIP  wrong/weard/mpN/variants/mpN.c: genmc failed: 1, 2): Wrlx (, 1)
+	(1, 3): Wna (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): Rrlx (, 0) [INIT]
+	(2, 3): THREAD_END
+
+<-1, 0>:
+	(0, 1): THREAD_CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_JOIN [thread 1]
+	(0, 4): THREAD_JOIN [thread 2]
+	(0, 5): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wrlx (, 1)
+	(1, 2): Wrlx (, 1)
+	(1, 3): Wna (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Rrlx (, 0) [INIT]
+	(2, 2): Rrlx (, 1) [(1, 1)]
+	(2, 3): THREAD_END
+SKIP  wrong/weard/poco/variants/poco.c: genmc failed: _CREATE [thread 1]
+	(0, 2): THREAD_CREATE [thread 2]
+	(0, 3): THREAD_JOIN [thread 1]
+	(0, 4): THREAD_JOIN [thread 2]
+	(0, 5): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wrlx (, 2)
+	(1, 2): Wrlx (, 1)
+	(1, 3): Rrlx (, 2) [(2, 1)]
+	(1, 4): Wna (, 1)
+	(1, 5): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Wrlx (, 2)
+	(2, 2): Wrlx (, 1)
+	(2, 3): Rrlx (, 1) [(2, 2)]
+	(2, 4): THREAD_END
+Coherence:
+: [ (1, 2): Wrlx (G#(0, 4), 1) (2, 1): Wrlx (G#(0, 4), 2) ]
+: [ (2, 2): Wrlx (G#(0, 0), 1) (1, 1): Wrlx (G#(0, 0), 2) ]
+SKIP  wrong/weard/poco+noise/variants/poco+noise.c: genmc failed: x (, 6) [(3, 4)]
+	(4, 4): UWrlx (, 7)
+	(4, 5): THREAD_END
+<0, 5> thread_i:
+	(5, 1): URrlx (, 4) [(4, 2)]
+	(5, 2): UWrlx (, 5)
+	(5, 3): URrlx (, 7) [(4, 4)]
+	(5, 4): UWrlx (, 8)
+	(5, 5): THREAD_END
+Coherence:
+: [ (2, 2): UWrlx (G#(0, 4), 1) (1, 3): UWrlx (G#(0, 4), 2) (3, 2): UWrlx (G#(0, 4), 3) (4, 2): UWrlx (G#(0, 4), 4) (5, 2): UWrlx (G#(0, 4), 5) ]
+: [ (1, 1): Wrlx (G#(0, 0), 4) (2, 4): UWrlx (G#(0, 0), 5) (3, 4): UWrlx (G#(0, 0), 6) (4, 4): UWrlx (G#(0, 0), 7) (5, 4): UWrlx (G#(0, 0), 8) ]
+SKIP  wrong/weard/psc-fence/variants/psc-fence.c: genmc failed:  THREAD_JOIN [thread 3]
+	(0, 10): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Wrlx (, 1)
+	(1, 2): Fsc
+	(1, 3): Rrlx (, 0) [(0, 2)]
+	(1, 4): Wna (, 1)
+	(1, 5): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Wrlx (, 1)
+	(2, 2): Wrlx (, 1)
+	(2, 3): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Rrlx (, 0) [(0, 3)]
+	(3, 2): THREAD_END
+Coherence:
+: [ (0, 3): Wrlx (G#(0, 12), 0) (2, 2): Wrlx (G#(0, 12), 1) ]
+: [ (0, 2): Wrlx (G#(0, 4), 0) (2, 1): Wrlx (G#(0, 4), 1) ]
+: [ (0, 1): Wrlx (G#(0, 0), 0) (1, 1): Wrlx (G#(0, 0), 1) ]
+SKIP  wrong/weard/sb/variants/sb.c: genmc failed: 6): BLOCK[join]
+<0, 1> thread_one:
+	(1, 1): Wrel (x, 1) sb.c:11
+	(1, 2): Racq (y, 0) [(0, 2)] sb.c:12
+	(1, 3): Wna (a, 1) sb.c:14
+	(1, 4): THREAD_END
+<0, 2> thread_two:
+	(2, 1): Wrel (y, 1) sb.c:21
+	(2, 2): Racq (x, 0) [(0, 1)] sb.c:22
+	(2, 3): Wna (a, 2) sb.c:24
+Coherence:
+y: [ (0, 2): Wrlx (G#(0, 4), 0) (2, 1): Wrel (G#(0, 4), 1) ]
+x: [ (0, 1): Wrlx (G#(0, 0), 0) (1, 1): Wrel (G#(0, 0), 1) ]
+
+
+*** Verification unsuccesful.
+Number of complete executions explored: 0
+Total wall-clock time: 0.02s
+SKIP  wrong/weard/scrfco/variants/scrfco.c: genmc failed: D_JOIN [thread 2]
+	(0, 8): THREAD_JOIN [thread 3]
+	(0, 9): THREAD_END
+<0, 1> thread_1:
+	(1, 1): Rsc (, 2) [(2, 1)]
+	(1, 2): Rsc (, 0) [(0, 2)]
+	(1, 3): Wna (, 1)
+	(1, 4): THREAD_END
+<0, 2> thread_2:
+	(2, 1): Wrlx (, 2)
+	(2, 2): THREAD_END
+<0, 3> thread_3:
+	(3, 1): Wsc (, 1)
+	(3, 2): Wsc (, 1)
+	(3, 3): Rrlx (, 1) [(3, 2)]
+	(3, 4): THREAD_END
+Coherence:
+: [ (0, 2): Wrlx (G#(0, 4), 0) (3, 1): Wsc (G#(0, 4), 1) ]
+: [ (0, 1): Wrlx (G#(0, 0), 0) (3, 2): Wsc (G#(0, 0), 1) (2, 1): Wrlx (G#(0, 0), 2) ]
+summary: {'OK': 413, 'DIFF': 38, 'SKIP': 162, 'FAIL': 41} unsupported: 14

@@ -1,0 +1,20 @@
+#include <pthread.h>
+#include <stdatomic.h>
+atomic_int v[2];
+void *c0(void *a){ int r=0,e; pthread_t k; int hk=0; (void)e;
+  if (r==1) atomic_store_explicit(&v[0],1,memory_order_seq_cst);
+  return 0;}
+void *t0(void *a){ int r=0,e; pthread_t k; int hk=0; (void)e;
+  if (r==2) r=atomic_exchange_explicit(&v[0],1,memory_order_seq_cst);
+  pthread_create(&k,0,c0,0);
+  pthread_join(k,0);
+  return 0;}
+void *t1(void *a){ int r=0,e; pthread_t k; int hk=0; (void)e;
+  if (r==0) {e=2; r=atomic_compare_exchange_strong_explicit(&v[0],&e,1,memory_order_relaxed,memory_order_relaxed)?5:e;}
+  return 0;}
+int main(){ pthread_t t[2];
+  pthread_create(&t[0],0,t0,0);
+  pthread_create(&t[1],0,t1,0);
+  pthread_join(t[0],0);
+  pthread_join(t[1],0);
+  return 0;}

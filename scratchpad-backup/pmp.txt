@@ -1,0 +1,343 @@
+Catchpoint 1 (signal SIGUSR2)
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Switching to Thread 0x7fffd0d4e6c0 (LWP 3084705)]
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffda891bf0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffda891bf0) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffe0725340, to=to@entry=0x7fffd8bcc920) at cyclegraph.cc:302
+#2  0x00007ffff7f6e0de in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffe072e790, rf=rf@entry=0x7fffe0725340, priorset=priorset@entry=0x7fffe072e880, canprune=canprune@entry=0x7fffd0d4d240) at execution.cc:1128
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe072e790, rf_set=rf_set@entry=0x7fffe072e818) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe072e790) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe072e790) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd307d020) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#8  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#9  0x00007ffff7f64446 in cds_atomic_fetch_add32 (addr=0x55555558141c <(anonymous namespace)::progress>, val=1, atomic_index=5, position=0x555555579c86 "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:631:16 @[ /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:382:16 ]") at cmodelint.cc:156
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdf06a548) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdf06a548) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffdf06a548, tonode=0x7fffe1b26878, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe1b2dfc0, rf_set=rf_set@entry=0x7fffe1b2ef08) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe1b2dfc0) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe1b2dfc0) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd307d020) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffe9c003e0) at model.cc:566
+#7  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe1b2ed48) at model.cc:529
+#8  0x00007ffff7f63e03 in cds_atomic_load64 (obj=0x5555555874b0 <Halide::Runtime::Internal::work_queue+96>, atomic_index=0, position=0x5555555790b9 "") at cmodelint.cc:101
+#9  0x000055555555e09c in Halide::Runtime::Internal::worker_thread_blocked_on_semaphore() ()
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffde0be558) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffde0be558) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffde0be558, tonode=0x7fffe25f9290, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe25f9928, rf_set=rf_set@entry=0x7fffe25f9af0) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe25f9928) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe25f9928) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffe1484818) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#7  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#8  0x00007ffff7f65924 in cds_atomic_compare_exchange64_v1 (addr=0x555555587450 <Halide::Runtime::Internal::work_queue>, expected=1, desired=0, atomic_index_succ=3, atomic_index_fail=<optimized out>, position=0x5555555790b9 "") at cmodelint.cc:254
+#9  0x000055555555d4e6 in halide_mutex_unlock ()
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdba6d300) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdba6d300) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffe2ecd9a0, to=to@entry=0x7fffd98749e0) at cyclegraph.cc:302
+#2  0x00007ffff7f6e037 in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffe24586f8, rf=rf@entry=0x7fffe2ecd9a0, priorset=priorset@entry=0x7fffe2459b88, canprune=canprune@entry=0x7fffffffced0) at execution.cc:1134
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe24586f8, rf_set=rf_set@entry=0x7fffe2459960) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe24586f8) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe24586f8) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffe9c003e0) at model.cc:566
+#8  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe24598d8) at model.cc:529
+#9  0x00007ffff7f63d43 in cds_atomic_load32 (obj=0x55555558141c <(anonymous namespace)::progress>, atomic_index=5, position=0x555555579b9c "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:501:9 @[ /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:361:16 ]") at cmodelint.cc:100
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd87f5ee0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd87f5ee0) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffd87f5ee0, tonode=0x7fffe3896c48, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe3898d28, rf_set=rf_set@entry=0x7fffe3899838) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe3898d28) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe3898d28) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:597
+#6  0x00007ffff7f5a28a in ModelChecker::startRunExecution (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:416
+#7  0x00007ffff7f5a4be in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffe3899770) at model.cc:567
+#8  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe3899770) at model.cc:529
+#9  0x00007ffff7f749fb in nanosleep (rqtp=<optimized out>, rmtp=0x7fffffffd848) at sleeps.cc:53
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd9819418) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd9819418) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffd9819418, tonode=0x7fffe41634d0, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe41df1b8, rf_set=rf_set@entry=0x7fffe41df9e0) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe41df1b8) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe41df1b8) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffe41df800) at model.cc:566
+#7  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe41df800) at model.cc:529
+#8  0x00007ffff7f63bf0 in cds_atomic_load8 (obj=0x555555581416 <(anonymous namespace)::group_done>, atomic_index=5, position=0x555555579ae3 "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:501:9 @[ /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/atomic:96:22 ]") at cmodelint.cc:98
+#9  0x00005555555588c2 in std::__atomic_base<bool>::load (this=0x555555581416 <(anonymous namespace)::group_done>, __m=std::memory_order_seq_cst) at /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:501
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd920bff0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd920bff0) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffd920bff0, tonode=0x7fffe49395c0, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe493c0e0, rf_set=rf_set@entry=0x7fffe493d7c0) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe493c0e0) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe493c0e0) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffe3e72c98) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x0) at model.cc:566
+#7  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe493d5d8) at model.cc:529
+#8  0x00007ffff7f72814 in sched_yield () at pthread.cc:57
+#9  0x000055555555c223 in halide_mutex_lock ()
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffe3b5dbb0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffe3b5dbb0) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffe5122148, to=to@entry=0x7fffd8308978) at cyclegraph.cc:302
+#2  0x00007ffff7f6e037 in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffe5124630, rf=rf@entry=0x7fffe5122148, priorset=priorset@entry=0x7fffe5124818, canprune=canprune@entry=0x7fffcbffe310) at execution.cc:1134
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe5124630, rf_set=rf_set@entry=0x7fffe51245a8) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe5124630) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe5124630) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd327e648) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#8  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#9  0x00007ffff7f644c7 in cds_atomic_fetch_add64 (addr=0x5555555874a0 <Halide::Runtime::Internal::work_queue+80>, val=1, atomic_index=4, position=0x5555555790b9 "") at cmodelint.cc:157
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd4110780) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd4110780) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffd4110780, tonode=0x7fffe5a6b578, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe5a6c998, rf_set=rf_set@entry=0x7fffe5a6c4e8) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe5a6c998) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe5a6c998) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffe4c0cb48) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#7  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#8  0x00007ffff7f65924 in cds_atomic_compare_exchange64_v1 (addr=0x555555587450 <Halide::Runtime::Internal::work_queue>, expected=1, desired=0, atomic_index_succ=3, atomic_index_fail=<optimized out>, position=0x5555555790b9 "") at cmodelint.cc:254
+#9  0x000055555555d4e6 in halide_mutex_unlock ()
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd4726078) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd4726078) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffe62f7028, to=to@entry=0x7fffd43b2430) at cyclegraph.cc:302
+#2  0x00007ffff7f6e0de in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffe62f7c18, rf=rf@entry=0x7fffe62f7028, priorset=priorset@entry=0x7fffe62f87b0, canprune=canprune@entry=0x7fffcbffe210) at execution.cc:1128
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe62f7c18, rf_set=rf_set@entry=0x7fffe62f8388) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe62f7c18) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe62f7c18) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd327e648) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffe62f81b0) at model.cc:566
+#8  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe62f81b0) at model.cc:529
+#9  0x00007ffff7f63ec6 in cds_atomic_store8 (obj=0x555555581415 <(anonymous namespace)::group_started>, val=1 '\001', atomic_index=<optimized out>, position=0x555555579a18 "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:477:2 @[ /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:369:2 ]") at cmodelint.cc:115
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffe435b120) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffe435b120) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffe6c22198, to=to@entry=0x7fffd3686fa0) at cyclegraph.cc:302
+#2  0x00007ffff7f6e0de in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffe6c2d178, rf=rf@entry=0x7fffe6c22198, priorset=priorset@entry=0x7fffe6c2d3a0, canprune=canprune@entry=0x7fffd154df70) at execution.cc:1128
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe6c2d178, rf_set=rf_set@entry=0x7fffe6c2cfa8) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe6c2d178) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe6c2d178) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffe5d45898) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#8  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#9  0x00007ffff7f64446 in cds_atomic_fetch_add32 (addr=0x55555558141c <(anonymous namespace)::progress>, val=1, atomic_index=5, position=0x555555579c86 "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:631:16 @[ /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:382:16 ]") at cmodelint.cc:156
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffda9f6720) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffda9f6720) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffda9f6720, tonode=0x7fffe72b9ca0, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe72ba6c0, rf_set=rf_set@entry=0x7fffe72bae58) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe72ba6c0) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe72ba6c0) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd327e648) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#7  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#8  0x00007ffff7f64446 in cds_atomic_fetch_add32 (addr=0x7fffd154ecb8, val=1, atomic_index=4, position=0x5555555790b9 "") at cmodelint.cc:156
+#9  0x000055555555f551 in halide_default_semaphore_release ()
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd62ba8a0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd62ba8a0) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffe7868188, to=to@entry=0x7fffd3d8ec70) at cyclegraph.cc:302
+#2  0x00007ffff7f6e0de in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffe786fb68, rf=rf@entry=0x7fffe7868188, priorset=priorset@entry=0x7fffe786f7f0, canprune=canprune@entry=0x7fffffffce60) at execution.cc:1128
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe786fb68, rf_set=rf_set@entry=0x7fffe786f788) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe786fb68) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe786fb68) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffe786f580) at model.cc:566
+#8  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe786f580) at model.cc:529
+#9  0x00007ffff7f749fb in nanosleep (rqtp=<optimized out>, rmtp=0x7fffffffd848) at sleeps.cc:53
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdccc95b8) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdccc95b8) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffdccc95b8, tonode=0x7fffe7eb1330, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe749b698, rf_set=rf_set@entry=0x7fffe749c480) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe749b698) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe749b698) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x0) at model.cc:566
+#7  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe749c270) at model.cc:529
+#8  0x00007ffff7f72814 in sched_yield () at pthread.cc:57
+#9  0x000055555555c223 in halide_mutex_lock ()
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffe1454b50) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffe1454b50) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffe8604f48, to=to@entry=0x7fffddc80798) at cyclegraph.cc:302
+#2  0x00007ffff7f6e037 in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffe8614f18, rf=rf@entry=0x7fffe8604f48, priorset=priorset@entry=0x7fffe8615378, canprune=canprune@entry=0x7fffd154e010) at execution.cc:1134
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe8614f18, rf_set=rf_set@entry=0x7fffe8615358) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe8614f18) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe8614f18) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffe79632a8) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x0) at model.cc:566
+#8  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffe8615148) at model.cc:529
+#9  0x00007ffff7f72814 in sched_yield () at pthread.cc:57
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffe6de07d0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffe6de07d0) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffe8c595a8, to=to@entry=0x7fffe68f1c80) at cyclegraph.cc:302
+#2  0x00007ffff7f6e0de in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffe8c5b6a8, rf=rf@entry=0x7fffe8c595a8, priorset=priorset@entry=0x7fffe8c5bce8, canprune=canprune@entry=0x7fffcbffe2e0) at execution.cc:1128
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe8c5b6a8, rf_set=rf_set@entry=0x7fffe8c5b8c0) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe8c5b6a8) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe8c5b6a8) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd327e648) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#8  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#9  0x00007ffff7f65924 in cds_atomic_compare_exchange64_v1 (addr=0x555555587450 <Halide::Runtime::Internal::work_queue>, expected=1, desired=0, atomic_index_succ=3, atomic_index_fail=<optimized out>, position=0x5555555790b9 "") at cmodelint.cc:254
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffda77d928) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffda77d928) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffda77d928, tonode=0x7fffe92992b8, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe9299598, rf_set=rf_set@entry=0x7fffe9299620) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe9299598) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe9299598) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd347fc10) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#7  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#8  0x00007ffff7f65924 in cds_atomic_compare_exchange64_v1 (addr=0x555555587450 <Halide::Runtime::Internal::work_queue>, expected=0, desired=1, atomic_index_succ=2, atomic_index_fail=<optimized out>, position=0x5555555790b9 "") at cmodelint.cc:254
+#9  0x000055555555c13e in halide_mutex_lock ()
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd71e0db0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd71e0db0) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffd71e0db0, tonode=0x7fffe9859038, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffe985d408, rf_set=rf_set@entry=0x7fffe985d628) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffe985d408) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffe985d408) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffe8963280) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#7  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#8  0x00007ffff7f64446 in cds_atomic_fetch_add32 (addr=0x55555558141c <(anonymous namespace)::progress>, val=1, atomic_index=5, position=0x555555579c86 "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:631:16 @[ /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:382:16 ]") at cmodelint.cc:156
+#9  0x0000555555558f6a in std::__atomic_base<int>::fetch_add (this=0x55555558141c <(anonymous namespace)::progress>, __i=1, __m=std::memory_order_seq_cst) at /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:631
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffda7d8ae0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffda7d8ae0) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffd04cac28, to=to@entry=0x7fffd670a3c8) at cyclegraph.cc:302
+#2  0x00007ffff7f6e0de in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffd04af8f0, rf=rf@entry=0x7fffd04cac28, priorset=priorset@entry=0x7fffd04afac8, canprune=canprune@entry=0x7fffffffce30) at execution.cc:1128
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffd04af8f0, rf_set=rf_set@entry=0x7fffd04afa60) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffd04af8f0) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffd04af8f0) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:597
+#7  0x00007ffff7f5a28a in ModelChecker::startRunExecution (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:416
+#8  0x00007ffff7f5a4be in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffd04af998) at model.cc:567
+#9  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffd04af998) at model.cc:529
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd69b8570) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd69b8570) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffcaed7de0, to=to@entry=0x7fffd5580c00) at cyclegraph.cc:302
+#2  0x00007ffff7f6e037 in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffcaec6658, rf=rf@entry=0x7fffcaed7de0, priorset=priorset@entry=0x7fffcaec7720, canprune=canprune@entry=0x7fffd154e010) at execution.cc:1134
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffcaec6658, rf_set=rf_set@entry=0x7fffcaec76b8) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffcaec6658) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffcaec6658) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd0285da0) at model.cc:597
+#7  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x0) at model.cc:566
+#8  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffcaec7630) at model.cc:529
+#9  0x00007ffff7f72814 in sched_yield () at pthread.cc:57
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd6f53c88) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd6f53c88) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffd6f53c88, tonode=0x7fffca8c7628, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffca8ca3c0, rf_set=rf_set@entry=0x7fffca8cb440) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffca8ca3c0) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffca8ca3c0) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffe958dd40) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffe9c003e0) at model.cc:566
+#7  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffca8cb3b8) at model.cc:529
+#8  0x00007ffff7f63e03 in cds_atomic_load64 (obj=0x555555587450 <Halide::Runtime::Internal::work_queue>, atomic_index=0, position=0x5555555790b9 "") at cmodelint.cc:101
+#9  0x000055555555c230 in halide_mutex_lock ()
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdebee750) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdebee750) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffdebee750, tonode=0x7fffca317540, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffca2fd958, rf_set=rf_set@entry=0x7fffca2ff4c0) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffca2fd958) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffca2fd958) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffca2ff438) at model.cc:566
+#7  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffca2ff438) at model.cc:529
+#8  0x00007ffff7f63bf0 in cds_atomic_load8 (obj=0x555555581416 <(anonymous namespace)::group_done>, atomic_index=5, position=0x555555579ae3 "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:501:9 @[ /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/atomic:96:22 ]") at cmodelint.cc:98
+#9  0x00005555555588c2 in std::__atomic_base<bool>::load (this=0x555555581416 <(anonymous namespace)::group_done>, __m=std::memory_order_seq_cst) at /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:501
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd9aa7ec0) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffd9aa7ec0) at cyclegraph.cc:406
+#1  0x00007ffff7f5df90 in CycleGraph::wouldCycle (this=0x7fffd156c790, from=from@entry=0x7fffc9cd40b8, to=to@entry=0x7fffd7876b40) at cyclegraph.cc:302
+#2  0x00007ffff7f6e0de in ModelExecution::r_modification_order (this=this@entry=0x7fffd15503e8, curr=curr@entry=0x7fffc9cbe438, rf=rf@entry=0x7fffc9cd40b8, priorset=priorset@entry=0x7fffc9cbeb08, canprune=canprune@entry=0x7fffffffce30) at execution.cc:1128
+#3  0x00007ffff7f70a4d in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffc9cbe438, rf_set=rf_set@entry=0x7fffc9cbeaa0) at execution.cc:486
+#4  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffc9cbe438) at execution.cc:968
+#5  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffc9cbe438) at execution.cc:1901
+#6  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:597
+#7  0x00007ffff7f5a28a in ModelChecker::startRunExecution (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffd1571110) at model.cc:416
+#8  0x00007ffff7f5a4be in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=0x7fffc9cbe688) at model.cc:567
+#9  ModelChecker::switch_thread (this=this@entry=0x7fffe9c003e0, act=act@entry=0x7fffc9cbe688) at model.cc:529
+----
+
+Thread 2.1 "lost_wakeup100" hit Catchpoint 1 (signal SIGUSR2), 0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdcf28390) at cyclegraph.cc:406
+406	}
+#0  0x00007ffff7f5df48 in CycleNode::getRMW (this=this@entry=0x7fffdcf28390) at cyclegraph.cc:406
+#1  0x00007ffff7f5dff0 in CycleGraph::addNodeEdge (this=0x7fffd156c790, fromnode=0x7fffdcf28390, tonode=0x7fffdbf0f958, forceedge=false) at cyclegraph.cc:71
+#2  0x00007ffff7f70a7e in ModelExecution::process_read (this=this@entry=0x7fffd15503e8, curr=0x7fffdbf14e60, rf_set=rf_set@entry=0x7fffdbf15098) at execution.cc:488
+#3  0x00007ffff7f70d69 in ModelExecution::check_current_action (this=this@entry=0x7fffd15503e8, curr=<optimized out>, curr@entry=0x7fffdbf14e60) at execution.cc:968
+#4  0x00007ffff7f71057 in ModelExecution::take_step (this=0x7fffd15503e8, curr=0x7fffdbf14e60) at execution.cc:1901
+#5  0x00007ffff7f5a205 in ModelChecker::handleChosenThread (this=this@entry=0x7fffe9c003e0, old=old@entry=0x7fffc9b35838) at model.cc:597
+#6  0x00007ffff7f5a4ab in ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:566
+#7  ModelChecker::switch_thread (this=0x7fffe9c003e0, act=<optimized out>) at model.cc:529
+#8  0x00007ffff7f64446 in cds_atomic_fetch_add32 (addr=0x55555558141c <(anonymous namespace)::progress>, val=1, atomic_index=5, position=0x555555579c86 "/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:631:16 @[ /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:382:16 ]") at cmodelint.cc:156
+#9  0x0000555555558f6a in std::__atomic_base<int>::fetch_add (this=0x55555558141c <(anonymous namespace)::progress>, __i=1, __m=std::memory_order_seq_cst) at /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/atomic_base.h:631
+----
+[Inferior 2 (process 3084705) exited normally]

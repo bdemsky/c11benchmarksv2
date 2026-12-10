@@ -1,0 +1,30 @@
+correct/lapor/filesystem/variants/filesystem0.c -DN=19
+correct/lapor/fine-set/variants/main0.c -DCONFIG_SET_SEEKERS=6 -DCONFIG_SET_ADDERS=0
+correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=7
+correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=8
+correct/saver/spin-2cas-join2/variants/spin-2cas-join20.c
+correct/saver/spin-2cas-se/variants/spin-2cas-se0.c
+correct/saver/spin-2cas/variants/spin-2cas10.c
+correct/synthetic/ainc/variants/ainc0.c -DN=7
+correct/synthetic/barrier2/variants/barrier20.c -DN=4
+correct/synthetic/barrier3/variants/barrier30.c -DN=4
+correct/synthetic/barrier5/variants/barrier50.c
+correct/synthetic/big0/variants/big00.c
+correct/synthetic/big0/variants/big00r.c
+correct/synthetic/big0/variants/big01.c
+correct/synthetic/big0/variants/big02.c
+correct/synthetic/big0/variants/big03.c
+correct/synthetic/casrot/variants/casrot0.c -DN=9
+correct/synthetic/cinc/variants/cinc0.c -DN=4
+correct/synthetic/fib_bench/variants/fib_bench0.c
+correct/synthetic/hwqueue-ra/variants/hwqueue-ra0.c
+correct/synthetic/indexer/variants/indexer0.c -DN=15
+correct/synthetic/lastzero/variants/lastzero0.c -DN=15
+correct/synthetic/lastzero/variants/lastzero1.c -DN=15
+correct/synthetic/lock2inc/variants/lock2inc0.c -DN=6
+correct/synthetic/lock2inc/variants/lock2inc0.c -DN=7
+correct/synthetic/lockinc/variants/lockinc0.c -DN=6
+correct/synthetic/lockinc/variants/lockinc0.c -DN=7
+correct/synthetic/par_length/variants/par_length0.c -DN=600
+correct/synthetic/readers/variants/readers0.c -DN=13
+correct/synthetic/wcas/variants/wcas0.c -DN=9

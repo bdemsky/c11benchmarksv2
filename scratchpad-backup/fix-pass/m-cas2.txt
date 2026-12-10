@@ -1,0 +1,36 @@
+amend! Spin loops: compare orderings of a CAS and the loads that feed it
+
+Spin loops: compare orderings of a CAS and the loads that feed it
+
+headerPhisOK accepted a header phi that feeds a CAS's expected value when
+it takes the old value of a CAS, or a load of the CAS's location, whatever
+their orderings.  GenMC requires them to read with the CAS's ordering
+(areSameLoadOrdering: acq_rel reads as acquire, release as relaxed).  In
+saver/spin-cas8, r = x; while (!CAS_explicit(&x, &r, 42, acq_rel, acq_rel));
+reads x seq_cst before the loop: GenMC refuses the loop and
+explores 3 complete executions; we marked it, blocked the thread after
+one failed CAS, and explored 2.  Check orderings as GenMC does.
+
+saver/spin-cas5 (r = x; while (!CAS(&x, &r, 42)) a++;) is left
+differing (2 vs 3): GenMC refuses it only because of the counter phi for
+a, which clang deletes at -O1; GenMC's own saver/spin-cas2, the same loop
+without counter, gets the reduced count, as we do.  Such a loop is a
+doubtful spin loop: a failed CAS hands the value it read to the next
+iteration, whose CAS can then succeed, so the blocked thread is stuck
+with its reads at the latest writes (GenMC's --check-liveness reports a
+false "non-terminating spinloop" on spin-cas5 without its counter, and a
+deadlock check sees the same).  -cds-strict-cas-retry (off by default)
+does not mark loops whose CAS expected value is the old value of a CAS
+in the loop: spin-cas5 then matches, but GenMC's reduction is lost in
+mpmc-queue (6 vs 3), linuxrwlocks (150 vs 14), spin-cas2 (696 vs 42),
+weak-cas-loop (4 vs 2) and synthetic/big0 (timeouts).
+
+compare.py: spin-cas8 DIFF (c11=2, genmc=3) before, OK (3) after.
+
+Tests: test/regress/pass-spin-cas-order.c (default), and
+pass-spin-cas-retry.c (-cds-strict-cas-retry; its CFLAGS line names the
+plugin as @CDSPASS@, see pass-noplain-init.c).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013MDUP1Vq1Ku3exogn76YYv
+

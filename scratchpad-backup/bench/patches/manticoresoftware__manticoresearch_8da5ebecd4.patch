@@ -1,0 +1,22 @@
+From 8da5ebecd4f38c804e7418e81fe94895c5ff1c2f Mon Sep 17 00:00:00 2001
+From: "Alexey N. Vinogradov" <alexey@manticoresearch.com>
+Date: Wed, 1 Sep 2021 21:08:10 +0700
+Subject: [PATCH] fix memory ordering
+
+---
+ src/sphinxrt.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/sphinxrt.cpp b/src/sphinxrt.cpp
+index 7c3484cb4e..5a6e54e0ee 100644
+--- a/src/sphinxrt.cpp
++++ b/src/sphinxrt.cpp
+@@ -8752,7 +8752,7 @@ bool RtIndex_c::MergeTwoChunks ( int iAID, int iBID )
+ 
+ void RtIndex_c::StopOptimize()
+ {
+-	m_bOptimizeStop.store ( true, std::memory_order_acquire );
++	m_bOptimizeStop.store ( true, std::memory_order_release );
+ 	while ( m_iOptimizesRun.load(std::memory_order_relaxed)>0 )
+ 		m_tOptimizesRunChanged.WaitEvent();
+ }

@@ -1,0 +1,42 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+EMPTY rf set for: seq 6 tid 3 type 15 loc 0000643C1E34B09C val 0 rmwrcas 1
+  hasNA=1 shadowAtomic=0; earlier actions on this location:
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so(+0x1c4be) [0x734f96ec84be]
+/home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so(_Z15raceCheckRead32iPKv+0x55) [0x734f96ec8fa5]
+/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/spm(+0x14c3) [0x643c1e3484c3]
+/usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xf5ef9) [0x734f96af5ef9]
+/home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so(_Z14thread_startupv+0xc7) [0x734f96ec1877]
+/home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so(_Z13helper_threadPv+0xb4) [0x734f96ec1974]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3dba) [0x734f966a3dba]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13758c) [0x734f9673758c]
+
+Data race detected @ address 0000643C1E34B09C:
+    Access 1: write in thread  3 @ clock   6
+    Access 2:  read in thread  2 @ clock   9
+
+LAST candidate rejected: read seq 10 tid 2; rf seq 6 tid 3 type 9 val 100000000; rf hb read 1, read hb rf 0
+  rf cv: ( 0,  4,  0,  6)
+  read cv: ( 0,  4, 10,  6)
+Arithmetic exception at 0000734F96EDC122
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : ()+0x14f3d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : Fuzzer::selectWrite(ModelAction*, SnapVector<ModelAction*>*)+0x12
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : ModelExecution::process_read(ModelAction*, SnapVector<ModelAction*>*)+0x2ef
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : ModelExecution::check_current_action(ModelAction*)+0x179
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : ModelExecution::take_step(ModelAction*)+0x27
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : ModelChecker::handleChosenThread(Thread*)+0x65
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : ModelChecker::switch_thread(ModelAction*)+0x1ab
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : cds_atomic_compare_exchange32_v1()+0x32
+  /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/spm : ()+0x14ed
+  /usr/lib/x86_64-linux-gnu/libstdc++.so.6 : ()+0xf5ef9
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : thread_startup()+0xc7
+  /home/bdemsky/mc/benchmarks/wt-dbg/libmodel.so : helper_thread(void*)+0xb4
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+C11Tester: execution process 3730109 exited with status 136; run aborted

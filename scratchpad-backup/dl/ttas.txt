@@ -1,0 +1,80 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+TruSt graph (17 events):
+  #5 T2.1 R loc=000059CFE4CDE06C rf=#6
+  #6 T0.-1 Wna loc=000059CFE4CDE06C val=0
+  #7 T2.2 Rx loc=000059CFE4CDE06C rf=#6
+  #8 T2.3 Wx loc=000059CFE4CDE06C val=1
+  #9 T2.4 W loc=000059CFE4CDE06C val=0
+  #12 T3.1 R loc=000059CFE4CDE06C rf=#9
+  #13 T3.2 Rx loc=000059CFE4CDE06C rf=#9
+  #14 T3.3 Wx loc=000059CFE4CDE06C val=1
+  #15 T3.4 W loc=000059CFE4CDE06C val=0
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+Number of complete, bug-free executions: 1
+Number of buggy executions: 0
+Total executions: 1
+
+TruSt: no thread: T1 complete=0 pending=4 enabled=0 at ?
+TruSt: no thread: T2 complete=1 pending=-1 enabled=0 at ?
+TruSt: no thread: T3 complete=0 pending=27 enabled=0 at variants/../ttaslock.c:10
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+Number of complete, bug-free executions: 2
+Number of buggy executions: 0
+Total executions: 2
+
+TruSt graph (17 events):
+  #5 T2.1 R loc=000059CFE4CDE06C rf=#6
+  #6 T0.-1 Wna loc=000059CFE4CDE06C val=0
+  #7 T2.2 Rx loc=000059CFE4CDE06C rf=#6
+  #8 T2.3 Wx loc=000059CFE4CDE06C val=1
+  #9 T2.4 W loc=000059CFE4CDE06C val=0
+  #12 T3.1 R loc=000059CFE4CDE06C rf=#6
+  #18 T3.2 Rx loc=000059CFE4CDE06C rf=#9
+  #19 T3.3 Wx loc=000059CFE4CDE06C val=1
+  #20 T3.4 W loc=000059CFE4CDE06C val=0
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+Number of complete, bug-free executions: 3
+Number of buggy executions: 0
+Total executions: 3
+
+TruSt: no thread: T1 complete=0 pending=4 enabled=0 at ?
+TruSt: no thread: T2 complete=1 pending=-1 enabled=0 at ?
+TruSt: no thread: T3 complete=0 pending=27 enabled=0 at variants/../ttaslock.c:10
+TruSt graph (14 events):
+  #5 T2.1 R loc=000059CFE4CDE06C rf=#6
+  #6 T0.-1 Wna loc=000059CFE4CDE06C val=0
+  #7 T2.2 Rx loc=000059CFE4CDE06C rf=#6
+  #8 T2.3 Wx loc=000059CFE4CDE06C val=1
+  #9 T2.4 W loc=000059CFE4CDE06C val=0
+  #12 T3.1 R loc=000059CFE4CDE06C rf=#6
+  #18 T3.2 Rx loc=000059CFE4CDE06C rf=#8
+  #23 T3.3 Wx loc=000059CFE4CDE06C val=1
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+Number of complete, bug-free executions: 3
+Number of buggy executions: 1
+Total executions: 4
+
+Bug report: 1 bug detected
+  [BUG] Deadlock detected (every thread is blocked, and each blocked thread's reads already see the latest writes)
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 3
+Number of buggy executions: 1
+Total executions: 4
+TruSt: complete executions: 2
+TruSt: blocked executions: 1
+TruSt: pruned (inconsistent) executions: 0
+TruSt: buggy executions: 1
+TruSt: time in executions 0.001s of 0.003s

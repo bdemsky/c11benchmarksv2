@@ -1,0 +1,62 @@
+diff --git a/execution.cc b/execution.cc
+index 84782f6..115c59a 100644
+--- a/execution.cc
++++ b/execution.cc
+@@ -2025,9 +2025,17 @@ void ModelExecution::fixupLastAct(ModelAction *act) {
+ 
+ /** Compute which actions to free.  */
+ 
+-void ModelExecution::collectActions() {
++bool ModelExecution::collectActions() {
+ 	if (priv->used_sequence_numbers < params->traceminsize)
+-		return;
++		return true;
++	/* A thread between the read and the write part of an RMW: its read
++	 * (the thread's last action) and the write it read from must survive
++	 * until process_rmw completes the RMW, but the read looks like an
++	 * ordinary read here (and with -r its write may be freed).  Collect
++	 * once no RMW is half done. */
++	for (unsigned int i = 0;i < thrd_last_action.size();i++)
++		if (thrd_last_action[i] != NULL && thrd_last_action[i]->is_rmwr())
++			return false;
+ 
+ 	//Compute minimal clock vector for all live threads
+ 	ClockVector *cvmin = computeMinimalCV();
+@@ -2213,6 +2221,7 @@ void ModelExecution::collectActions() {
+ 
+ 	delete cvmin;
+ 	delete queue;
++	return true;
+ }
+ 
+ Fuzzer * ModelExecution::getFuzzer() {
+diff --git a/execution.h b/execution.h
+index 47fbf34..c185442 100644
+--- a/execution.h
++++ b/execution.h
+@@ -115,7 +115,7 @@ public:
+ 	/** main called pthread_exit(): the other threads run on */
+ 	void setMainPthreadExit() {main_pthread_exit = true;}
+ 	void restore_last_seq_num();
+-	void collectActions();
++	bool collectActions();
+ 	modelclock_t get_curr_seq_num();
+ #ifdef TLS
+ 	pthread_key_t getPthreadKey() {return pthreadkey;}
+diff --git a/model.cc b/model.cc
+index e992242..cc3da06 100644
+--- a/model.cc
++++ b/model.cc
+@@ -402,10 +402,9 @@ Thread * ModelChecker::get_thread(const ModelAction *act) const
+ void ModelChecker::startRunExecution(Thread *old) {
+ 	while (true) {
+ 		if (params.traceminsize != 0 &&
+-				execution->get_curr_seq_num() > checkfree) {
++				execution->get_curr_seq_num() > checkfree &&
++				execution->collectActions())
+ 			checkfree += params.checkthreshold;
+-			execution->collectActions();
+-		}
+ 
+ 		curr_thread_num = MAIN_THREAD_ID;
+ 		Thread *thr = getNextThread(old);

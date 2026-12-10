@@ -1,0 +1,1876 @@
+        Model Checking for Weakly Consistent Libraries
+        Michalis Kokologiannakis                                           Azalea Raad                              Viktor Vafeiadis
+                    MPI-SWS                                                 MPI-SWS                                     MPI-SWS
+              michalis@mpi-sws.org                                     azalea@mpi-sws.org                          viktor@mpi-sws.org
+
+Abstract                                                                             enumerates all executions of the program and checks each
+We present GenMC, a model checking algorithm for concur-                             execution individually. SMC has two major challenges.
+rent programs that is parametric in the choice of memory                                The first challenge is associated with the memory model
+model and can be used for verifying clients of concurrent                            under which the program is executed, as it determines the
+libraries. Subject to a few basic conditions about the mem-                          program outcomes. For example, in the mp program above,
+ory model, our algorithm is sound, complete and optimal,                             the assertion (𝑎 ≤ 𝑏) holds under SC [28] and TSO [36], but
+in that it explores each consistent execution of the program                         not under PSO [40], or RC11 with ‘relaxed’ accesses [27],
+according to the model exactly once, and does not explore in-                        because the latter two models allow for writes to distinct
+consistent executions or embark on futile exploration paths.                         locations to be reordered. Thus, under PSO and RC11, 𝑦 := 1
+We implement GenMC as a tool for verifying C programs.                               may execute before 𝑥 := 1, thereby violating the assertion.
+Despite the generality of the algorithm, its performance is                             The second challenge is that any non-trivial concurrent
+comparable to the state-of-art specialized model checkers for                        program has a large number of executions that need to be
+specific memory models, and in certain cases exponentially                           explored (typically, exponential in the size of the program). To
+faster thanks to its coarse partitioning of executions.                              tackle this, partial order reduction techniques [1, 12, 16, 20, 42]
+                                                                                     have been developed, and try to partition the executions into
+CCS Concepts • Theory of computation → Verifica-                                     equivalence classes and explore exactly one execution per
+tion by model checking; • Software and its engineering                               equivalence class.
+→ Software testing and debugging.                                                       However, while there exist efficient techniques that target
+Keywords Model checking, weak memory models                                          specific memory models [1–4, 12, 15, 16, 20–22, 26, 35, 39, 42],
+                                                                                     a generic technique that combats both these challenges is yet
+ACM Reference Format:
+                                                                                     to be developed.
+Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis. 2019.
+Model Checking for Weakly Consistent Libraries. In Proceedings
+                                                                                        The goal of this paper is to develop such a model checking
+of the 40th ACM SIGPLAN Conference on Programming Language                           algorithm that is parametric in the choice of the memory
+Design and Implementation (PLDI ’19), June 22–26, 2019, Phoenix,                     model. Our algorithm, GenMC (Generic Model Checker), can
+AZ, USA. ACM, New York, NY, USA, 31 pages. https://doi.org/10.                       be used not only for traditional memory models supporting
+1145/3314221.3314609                                                                 reads, writes, and read-modify-write (RMW) instructions,
+                                                                                     but also for models incorporating high-level libraries, such
+1     Introduction                                                                   as mutual exclusion locks, as primitive operations.
+Suppose that we have a concurrent program, e.g.,                                        Our contributions can be summarized as follows:
+                                     𝑎 := 𝑦                                              • Through a series of examples, we present an intuitive
+                        𝑥 := 1                                                              account of our algorithm for verifying concurrent pro-
+                                     𝑏 := 𝑥                                (mp)
+                        𝑦 := 1                                                              grams, using execution graphs and axiomatic seman-
+                                     assert(𝑎 ≤ 𝑏)
+                                                                                            tics for any memory model (§2), so long as it satisfies
+with 𝑥 and 𝑦 initialized with 0, and we want to check whether                               four basic assumptions: porf-acyclicity, extensibility,
+its assertions are always satisfied. An effective way of doing                              prefix-closedness and well-blocking (§3).
+so is using stateless model checking (SMC) [18, 19, 34], which                           • Our approach distinguishes executions based solely
+Permission to make digital or hard copies of all or part of this work for                   on the program-order and reads-from relations (§2.5),
+personal or classroom use is granted without fee provided that copies                       which can lead to exponentially fewer explorations
+are not made or distributed for profit or commercial advantage and that                     compared to approaches that maintain a total coherence
+copies bear this notice and the full citation on the first page. Copyrights
+for components of this work owned by others than the author(s) must
+                                                                                            order between conflicting writes (§6.3).
+be honored. Abstracting with credit is permitted. To copy otherwise, or                  • We demonstrate how our technique can verify pro-
+republish, to post on servers or to redistribute to lists, requires prior specific          grams under memory models that incorporate high-
+permission and/or a fee. Request permissions from permissions@acm.org.                      level libraries, such as mutual exclusion locks (§2.7).
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                             • We describe our algorithm in detail (§4), and prove that
+© 2019 Copyright held by the owner/author(s). Publication rights licensed                   it is (a) sound: produces no false positives; (b) complete:
+to ACM.
+ACM ISBN 978-1-4503-6712-7/19/06. . . $15.00
+                                                                                            explores all possible program behaviours; and (c) opti-
+https://doi.org/10.1145/3314221.3314609                                                     mal: explores each behaviour exactly once.
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                               Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+                                              2        W (𝑥, 0)                     To do this, we require that the underlying memory model
+       1         W (𝑥, 0)                                                        satisfy the following (see §3):
+                       rf                  W (𝑥, 1) rf R (𝑥)         W (𝑥, 2)    MM1: porf is irreflexive, where porf =△ (po ∪ rf) +
+    W (𝑥, 1)      R (𝑥)      W (𝑥, 2)
+                                              3        W (𝑥, 0)                     This requirement is satisfied by several models (e.g., SC,
+                 W (𝑦, 1)                                                        TSO, PSO, and RC11), and ensures that loop-free programs
+                                           W (𝑥, 1)     R (𝑥) rf W (𝑥, 2)        have finitely many executions. Without this requirement,
+                                                                                 we can easily run into problems as the following program
+            Figure 1. Execution graphs of w+rw+w.                                illustrates:
+                                                                                                        𝑥 := 𝑦 𝑦 := 𝑥              (lb+dep)
+     • We implement GenMC into a tool for verifying C pro-                       Under the (arguably useless) memory model that deems
+       grams (§5), and demonstrate that it has comparable or                     every execution graph consistent, the program can return
+       better performance than the state-of-the-art special-                     𝑥 = 𝑦 = 𝑣, for any value 𝑣, by having both threads read 𝑣
+       ized tools for specific memory models (§6).                               and write 𝑣 in a circular fashion as shown below:
+                                                                                                         R (𝑦)     rf R (𝑥)
+2     Overview
+                                                                                                        W (𝑥, 𝑣)     W (𝑦, 𝑣)
+In the literature of axiomatic memory models [6, 27], the
+traces of shared memory accesses generated by a program                          In the weak memory literature, such executions are consid-
+are represented as a set of execution graphs, where each graph                   ered problematic because they generate values “out of thin
+𝐺 comprises: (i) a set of events (graph nodes); and (ii) a few                   air” (OOTA) [10, 31, 41] and inhibit compositional reasoning.
+relations on events (graph edges). The two kinds of edges
+present in all memory models are the program order (po) and                      Remark 1. While restricting OOTA behaviours, MM1 also
+the reads-from relation (rf), which relates each read event 𝑟                    precludes models allowing the outcome 𝑎 = 𝑏 = 1 for the
+in 𝐺 to a write event 𝑤 in 𝐺, from which 𝑟 obtains its value.                    following “load buffering” litmus test:
+The semantics of a program 𝑃 is then given by the set of                                                𝑎 := 𝑦;      𝑏 := 𝑥;
+executions that satisfy a certain consistency predicate.                                                                                         (lb)
+                                                                                                        𝑥 := 1       𝑦 := 1
+   For example, sequential consistency (SC) [28] requires the
+                                                                                 A few models allow this outcome and yet avoid OOTA execu-
+existence of a total order on all events extending the program
+                                                                                 tions. The Power [6] and ARM [37] models record (syntactic)
+order such that each read reads from the most recent prior
+                                                                                 dependencies in executions and forbid dependency cycles,
+write to same location in that total order. Equivalently, SC can
+                                                                                 while the Promising [23] and WeakestMO [11] models are
+be defined in terms of a modification order, mo, also known
+                                                                                 not even defined in terms of execution graphs. Handling
+as the coherence order. An execution is SC-consistent if there
+                                                                                 these models is beyond the scope of this paper.
+exists mo such that for every location 𝑥, mo totally orders all
+writes to 𝑥 and po∪rf∪mo∪ (rf−1 ; mo) is acyclic, where rf−1                     2.1   Checking Consistency at Every Step
+denotes the inverse of rf, and ‘;’ denotes relational composi-
+                                                                                 Even without OOTA executions, generating all executions
+tion: (𝑟, 𝑤) ∈ rf−1 ; mo ⇔ ∃𝑤 ′ . (𝑤 ′, 𝑟 ) ∈ rf ∧ (𝑤 ′, 𝑤) ∈ mo.
+                                                                                 and then checking consistency does not scale [24].
+   Other models are weaker and deem more executions con-
+                                                                                    A much better approach, followed by most tools (e.g.,
+sistent. TSO [36] allows loads to execute before po-earlier
+                                                                                 [1, 2, 4, 24, 35]), is to construct executions incrementally by
+stores, while PSO [40] further allows stores of a thread to ex-
+                                                                                 adding events one at a time and checking for consistency at
+ecute out of order. RC11 [27] supports various access modes
+                                                                                 each step, thereby avoiding the exploration of inconsistent
+ranging from SC to ones even weaker than what PSO offers.
+                                                                                 graphs. For this approach to work, the underlying memory
+   Let us now consider a simple example program:1
+                                                                                 model must satisfy the following condition:
+                   𝑎 := 𝑥;                                                              Every non-empty consistent graph has a po-maximal
+      𝑥 := 1                                      𝑥 := 2          (w+rw+w)
+                   if 𝑎 = 0 then 𝑦 := 1                                                 event that, if removed, yields a consistent graph.
+Under SC, as depicted by the executions in Fig. 1, the read                      This condition ensures that each execution can be generated
+in thread 2 may read either 0 (from the initialization write),                   by adding its events in some total extension of the porf order,
+1 (from the write in thread 1), or 2 (from thread 3).                            and checking for consistency after each step. For instance,
+   Our goal is to enumerate such executions systematically. A                    execution 2 in Fig. 1 can be generated by adding its events
+simple approach taken, e.g., by Herd [6] and cppmem [8], is to                   in the following order: W (𝑥, 0), W(𝑥, 1), R(𝑥), and W (𝑥, 2).
+enumerate all possible executions and filter them according
+to the consistency predicate of the memory model.                                2.2   Fixing the Graph Construction Order
+1 In all our examples, we use 𝑥, 𝑦, 𝑧 as global (shared) variables and 𝑎, 𝑏, 𝑐   To generate all executions of a program following the con-
+as local variables. All variables are implicitly initialized to 0.               dition of § 2.1 one must in principle consider all possible
+Model Checking for Weakly Consistent Libraries                                                             PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+extensions of porf. This, however, very often leads to dupli-               to read 2 from this newly added write, we also record this
+cate explorations.                                                          new reads-from as a revisit option in 𝑊 . We refer to revisit
+   Therefore, ideally, one would generate all executions with-              options such as W (𝑥, 2) as backward revisits since they are
+out considering all possible extensions of porf, regardless                 added to the graph after the corresponding read (R(𝑥)).
+of the memory model. In fact, we can do this for all well-
+                                                                                                                    W (𝑥, 0)
+known memory models. In particular, models such as SC,                                                                                      𝑊 [𝑎:=𝑥]
+                                                                                    W (𝑥, 0)                               rf
+TSO, PSO, and RC11 all satisfy an even stronger guarantee,                                     rf                                            W (𝑥, 1)
+                                                                                                    { W(𝑥, 1) R(𝑥)               W(𝑥, 2)
+namely prefix-closedness:                                                      W (𝑥, 1)   R (𝑥)
+                                                                                                                                             W (𝑥, 2)
+MM2: There exists a partial order 𝑅 that includes reads-from                                                        W (𝑦, 1)
+    and (preserved) program order such that, if a graph is
+    consistent, so is every 𝑅-prefix of it.                                    This first execution is now completed (denoted by the
+   This ensures that to generate a particular execution, it is               highlighted background): it corresponds to execution 1 of
+sufficient to consider any total extension of porf.                         Fig. 1. To generate the remaining executions, we revisit the
+   As we demonstrate below, we can leverage this fact and                   graph by picking an alternative reads-from option from 𝑊 .
+fix an order in which we add execution events one at a time,                   Suppose that we next pick W(𝑥, 2) from 𝑊 . To continue,
+thus generating all executions of a program systematically.                 we restrict the graph to contain only the events added to the
+                                                                            graph prior to (and including) the read (i.e., W(𝑥, 0), W (𝑥, 1)
+2.3 GenMC: A First Example                                                  and R (𝑥)), as well as the events that led up to (in porf order)
+Let us run our model checking algorithm, GenMC, to gen-                     the revisiting write W(𝑥, 2). This yields the complete graph
+erate the executions of w+rw+w by adding its events in a                    below, corresponding to execution 2 in Fig. 1. The W (𝑥, 2)
+fixed order given by thread identifiers: first the events of (the           option is marked as      to denote that it has been considered.
+left-most) thread 1, then the events of thread 2, and so forth.
+   We start with an initial graph 𝐺 0 containing only the ini-                                  W(𝑥, 0)                      𝑊 [𝑎:=𝑥]
+tialization write W(𝑥, 0) (see below). First, we add the W(𝑥, 1)                                                                W (𝑥, 1)        (Ex2)
+write of the first thread to 𝐺 0 , simultaneously adding the                                             rf
+                                                                                  W (𝑥, 1)       R (𝑥)        W (𝑥, 2)          W (𝑥, 2)
+appropriate po edge between the events:
+                      W (𝑥, 0)              W (𝑥, 0)
+                                                                               When considering the alternative reads-from option W(𝑥, 2),
+                                  {
+                                       W (𝑥, 1)                             we restrict the graph to contain only the events added prior
+                                                                            to the read. Restricting the graph is important because events
+  Continuing in thread order, we next add the R (𝑥) read of
+                                                                            added after the read may depend on its value. For instance, it
+thread 2, which may read from either of the writes in the
+                                                                            is crucial to remove W(𝑦, 1) as it is only present when 0 is read
+graph, yielding two distinct graphs (one for each case):
+                                                                            from 𝑥. Similarly, we must retain the events added before
+           W (𝑥, 0)       
+                                W (𝑥, 0)              W (𝑥, 0)        
+                                                                       
+                          
+                          
+                          
+                                            rf
+                                                                       
+                                                                       
+                                                                           (in porf order) the alternative reads-from option W (𝑥, 2). For
+                      {                                      rf
+      W (𝑥, 1)                                                              instance, if 𝑥 := 2 in w+rw+w is wrapped in the conditional
+                           W (𝑥, 1)    R (𝑥)     W (𝑥, 1)        R (𝑥) 
+                          
+                                                                       
+                                                                        
+                                                                          if 𝑦 = 1 then, the presence of the W (𝑥, 2) event in the graph
+   However, recording both graphs is inefficient: in the gen-
+                                                                            depends on the value read for 𝑦, i.e., the events before W(𝑥, 2)
+eral case, we need to record one graph for each of the reads-
+                                                                            in porf order.
+from options of each read. Note that the two graphs are
+                                                                               To generate the last execution, we revisit the graph once
+identical up to the read, which is the point of divergence. As
+                                                                            again by picking the remaining option W (𝑥, 1) in 𝑊 . We then
+such, each time we add a read that can read from more than
+                                                                            restrict the graph as before, yielding the graph below:
+one place, we proceed with one of the options, e.g., W(𝑥, 0),
+and record the alternative(s), i.e., W (𝑥, 1), into a work list 𝑊                                   W (𝑥, 0)             𝑊 [𝑎:=𝑥]
+for later exploration. 𝑊 maps each read to a list of writes it                                                                                 (Pre3)
+can also read from; in this case, the current graph along with                                 W (𝑥, 1) rf R (𝑥)          W (𝑥, 2)
+𝑊 is given below. We refer to revisit options such as W(𝑥, 1)
+as forward revisits since they are already in the graph when                   To continue, we add the W(𝑥, 2) write arriving at the graph
+the read (R (𝑥)) is added to the graph.                                     below, corresponding to execution 3 in Fig. 1. Note that we
+              W (𝑥, 0)         W (𝑥, 0)                                     do not re-add this write as an entry in 𝑊 , as this option has
+                                         rf      𝑊 [𝑎:=𝑥]
+                       {                                                    already been explored ( -marked).
+         W (𝑥, 1)         W (𝑥, 1) R(𝑥)           W (𝑥, 1)
+                                                                                                W (𝑥, 0)                     𝑊 [𝑎:=𝑥]
+   Since the value read is 0, we next add the W (𝑦, 1) write
+                                                                                                                                                (Ex3)
+of thread 2. Finally, we add W (𝑥, 2) of thread 3 which yields                    W (𝑥, 1) rf R (𝑥)           W(𝑥, 2)           W (𝑥, 2)
+the graph below. Note that, as it is consistent for the read
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                      Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+  Finally, as the graph is complete, and all options in 𝑊 are            1a          W (𝑥, 0)                        1b       W (𝑥, 0)
+explored, the algorithm terminates.                                                         rf                                       rf
+                                                                       W (𝑥, 1)       R (𝑥)    W (𝑥, 2)          W (𝑥, 1)      R (𝑥)    W (𝑥, 2)
+Avoiding Duplication When revisiting a read event, write
+events may be removed from the graph and later re-added. As                          W (𝑦, 1)                                 W (𝑦, 1)
+such, additional care is required to avoid duplicate backward
+                                                                         2a          W (𝑥, 0)                        2b       W (𝑥, 0)
+revisits. For instance, continuing from (Ex2), by picking the
+next option in 𝑊 (W (𝑥, 1)), we removed W (𝑥, 2) arriving at                      rf                                        rf
+                                                                       W (𝑥, 1)        R (𝑥)         W (𝑥, 2)    W (𝑥, 1)        R (𝑥)    W (𝑥, 2)
+(Pre3). We later re-added W (𝑥, 2) and obtained (Ex3). In doing
+so, we did not re-add W (𝑥, 2) as a (backward) revisit option to
+                                                                         3a          W (𝑥, 0)                        3b       W (𝑥, 0)
+𝑊 as this option had already been explored before. Rather, by
+having previously marked W(𝑥, 2) as explored ( -marked),               W (𝑥, 1)        R (𝑥)
+                                                                                                rf
+                                                                                                     W (𝑥, 2)    W (𝑥, 1)        R (𝑥) rf W (𝑥, 2)
+we ascertained that W(𝑥, 2) is indeed a duplicate revisit. To
+this end, as we describe in §4, backward options are not
+removed from 𝑊 ; instead they are marked as explored (e.g.,               Figure 2. mo-executions of w+rw+w under SC.
+in (Pre3) and (Ex3)). By contrast, forward revisits do not lead
+to duplication. This is because when revisiting a read (e.g.,      2.5 GenMC: Modification Order and Writes-Before
+R (𝑥)), only events added after the read are removed from
+the graph. As such, since a forward option (e.g., W (𝑥, 1)) is     Recall that using GenMC, we generated all three executions
+added to the graph before the read, it is not removed from         of w+rw+w under SC in Fig. 1. These executions, however,
+the graph, and therefore not re-added, avoiding duplication.       do not exactly correspond to the notion of executions in the
+For efficiency, we thus remove forward options from 𝑊 once         formal definition of SC: as discussed above, SC executions
+explored (e.g., W (𝑥, 1) is removed in (Pre3) and (Ex3)).          additionally record the modification order mo, which totally
+                                                                   orders all writes to a given memory location. We refer to
+2.4 GenMC: Extensible Memory Models                                such execution (which record mo) as mo-executions.
+                                                                      As such, the three executions in Fig. 1 correspond to the
+Note that as described in §2.3, GenMC generates all execu-
+                                                                   six mo-executions depicted in Fig. 2. In this program, each
+tions, even though it does not add events in porf order. This
+                                                                   execution corresponds to two mo-executions representing
+is because in cases where a read is added before the write
+                                                                   the two ways W (𝑥, 1) and W (𝑥, 2) could be ordered by mo.
+it reads from, e.g., reading from W(𝑥, 2) in 2 , the rf edge is
+                                                                      One can of course adapt GenMC to enumerate all mo-
+recorded as an option in 𝑊 once the write is added.
+                                                                   executions, as e.g., in [24]; but doing so is wasteful because
+   This then leads to the question, could events added after
+                                                                   while the choice of mo can affect the consistency of an exe-
+a read affect the consistency of the execution in a way that
+                                                                   cution, it is not directly observable by the program. As long
+the write is never added and hence the alternative rf option
+                                                                   as checking for consistency is reasonably efficient, enumer-
+is never considered? Perhaps surprisingly, the answer is
+                                                                   ating only (plain) executions is better because it searches
+yes. For example, consider the following program under a
+                                                                   through a space that is up to exponentially smaller.2
+(contrived) memory model that dictates “if a read of 𝑦 reads
+                                                                      Now, how can we check consistency of an execution be-
+0, then there cannot be a read of 𝑥 that also reads 0”:
+                                                                   sides naively enumerating all mo possibilities? The idea is
+              𝑎 := 𝑥      𝑏 := 𝑦     𝑥 := 42          (r+r+w)      to compute the “writes-before” (wb) relation, which records
+                                                                   the set of mo-edges whose direction is forced because of the
+   In this case, adding the events in thread order results in      rf-edges. Let us consider the following executions under SC:
+a graph where both 𝑥 and 𝑦 read 0, which is then dropped
+                                                                         L wb W (𝑥, 0)            wb             R           W (𝑥, 0)
+as inconsistent, and thus we cannot generate the execution                                                           wb                   wb
+                                                                                        wb
+where the first thread reads 42. This brings us to our third              W (𝑥, 2)              W (𝑥, 1)                    wb
+requirement on memory models, extensibility:                                           rf        R (𝑥)          W (𝑥, 1)     W (𝑥, 2)    W (𝑥, 3)
+MM3: Given a consistent execution 𝐺, a po-maximal event
+    can always be added to 𝐺 to yield a consistent execu-             In execution L , the W (𝑥, 1) must write-before W (𝑥, 2): oth-
+    tion (with an appropriate rf edge when applicable).            erwise, the read may only read 1, due to coherence. Of
+                                                                   course, the initialization write writes before the writes of
+   This requirement holds for all well-known memory mod-           both threads, as it is po-before them. By contrast, in execu-
+els, and excludes “nonsensical” memory models such as that         tion R , the writes of the three threads are not wb-ordered,
+above. In particular, under that model, the consistent execu-      as there is no causal ordering amongst them.
+tion of r+r+w comprising the initialization events and R (𝑥)
+of the first thread reading 0 cannot be extended by adding         2 To see that, consider an extension of w+rw+w with 𝑛 parallel writes and
+
+R (𝑦) for any choice of rf.                                        one reader: that program has 𝑛 + 1 executions and (𝑛 + 1)! mo-executions.
+Model Checking for Weakly Consistent Libraries                                                         PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+   1          W (𝑥, 0)                      2         W (𝑥, 0)                We next pick the alternative option for 𝑏 from 𝑊 , restrict
+       rf                                                           rf        the graph as before, and obtain the (inconsistent) execution
+ 𝑎: RMW(𝑥, 1) rf 𝑏: RMW(𝑥, 2)            𝑎: RMW(𝑥, 2) rf 𝑏: RMW(𝑥, 1)         below where both RMWs read 0. Additionally, we check
+                                                                              whether the read being revisited (i.e., 𝑏) may itself generate
+       Figure 3. The executions of the fai/2 program.                         backward revisit options for existing reads in the graph. In
+                                                                              this case, 𝑎 can read from 𝑏 and thus 𝑏 is added as a revisit op-
+                                                                              tion for 𝑎. This graph is then dropped as it is inconsistent (vi-
+   Computing wb can be done in cubic time, and yields a com-
+                                                                              olates RMW atomicity), as denoted by the lined-background.
+plete procedure for checking consistency for RC11 without
+SC features. For SC, while checking consistency of an execu-
+                                                                                                   W (𝑥, 0) rf                   𝑊 [𝑎]
+tion is NP-complete [17], a wb-based check can approximate                                rf
+                                                                                                                                          (fai-⊥)
+it extremely well3 .                                                                𝑎: RMW(𝑥, 1)            𝑏: RMW(𝑥, 2)           𝑏
+
+2.6 GenMC: Handling rf-Functionality Constraints
+                                                                                Finally, we pick the remaining revisit option in 𝑊 [𝑎],
+Memory models may prescribe rf-functionality constraints                      restrict the graph as before and arrive at execution 2 .
+requiring that certain writes be read by at most one read.
+For instance, in case of the RMW (read-modify-write) in-                      2.7 GenMC: Model Checking for Libraries
+structions, e.g., CAS (compare-and-swap) or FAI (fetch-and-                   We next explain how GenMC generalizes to models incorpo-
+increment), to ensure their atomicity, two RMW events may                     rating high-level (abstract) libraries. To do so, let us consider
+not read from the same write. These constraints are, however,                 a mutex library with 𝑙𝑜𝑐𝑘 and 𝑢𝑛𝑙𝑜𝑐𝑘 instructions.
+not exclusive to RMWs. For instance, as we discuss in the up-                     Although the mutex library does not have conventional
+coming section, a lock library may require rf-functionality                   read and write operations, its primitives behave very much
+to ensure mutual exclusion. Indeed, as shown in [38], many                    like reads and writes. Intuitively, 𝑢𝑛𝑙𝑜𝑐𝑘 can be viewed as a
+well-known concurrent libraries require rf-functionality to                   write, while 𝑙𝑜𝑐𝑘 can be viewed as a read that may either read
+ensure correct synchronization.                                               from an initial value (i.e., acquiring the mutex immediately
+   Handling such constraints requires additional care. Con-                   after it is initialized), or read from an 𝑢𝑛𝑙𝑜𝑐𝑘 instruction
+sider the program below and its executions depicted in Fig. 3:                (i.e., acquiring the mutex after it has been released by its
+                         𝑎 : FAI(𝑥)      𝑏 : FAI(𝑥)                 (fai/2)   previous holder). As with RMWs, the mutex library requires
+   Execution 1 captures the case where thread 1 increments                    rf-functionality: no two 𝑙𝑜𝑐𝑘 events read from the same
+𝑥 first, while 2 captures the case where thread 2 increments                  place, capturing the exclusivity of the mutex while held.
+𝑥 first. Let us run GenMC on this example. We proceed by                          An interesting feature of the mutex library is that the
+adding the RMW instruction of thread 1 (𝑎) which reads                        calls to 𝑙𝑜𝑐𝑘 may block if the mutex is taken. Put formally,
+from the initialization write. When we next add the RMW                       when all writes (initialization and unlocks) in an execution
+instruction of thread 2 (𝑏), to ensure atomicity, there is only               have already been read-from, due to rf-functionality, when
+one consistent option for 𝑏 to read from, namely 𝑎. However,                  adding a read (lock) event 𝑒 to the graph, there may not exist
+this poses a problem: when 𝑏 is added, it cannot add 𝑏 to                     a write from which 𝑒 could read. When this is the case, the
+𝑊 as a revisit option for 𝑎 (since that would create a porf                   read event 𝑒 blocks in that its thread cannot make progress
+cycle). As such, the algorithm fails to generate execution 2 .                and thus 𝑒 has no porf successors. Note that in such libraries
+   To remedy this, we allow for temporary inconsistency in                    rf is not necessarily total on reads. However, lock events may
+the graph. More specifically, we push to𝑊 options that break                  not block arbitrarily: a lock may block only when all writes
+such consistency constraints.                                                 are read from; i.e., when the mutex is taken. This brings us
+   When this inconsistent execution is eventually picked                      to our final requirement on memory models, well-blocking:
+from 𝑊 , during the course of its exploration, we may en-                     MM4: Given a consistent execution 𝐺: 1) blocking reads
+counter events that can revisit one of the events responsible                         in 𝐺 have no porf successors; and 2) if 𝐺 contains a
+for inconsistency, thus obtaining a consistent graph. The                             blocking read, then all writes in 𝐺 are read from.
+inconsistent execution is then dropped.                                           Consider the program below with its executions in Fig. 4:
+   In our example, we push to 𝑊 an entry for 𝑏 to read from                             𝑎 : 𝑙𝑜𝑐𝑘 (𝑙);        𝑏 : 𝑙𝑜𝑐𝑘 (𝑙);
+the initial write, and continue with the consistent option:                                                                              (lock/2)
+                                                                                        𝑎 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙);    𝑏 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙);
+                           W (𝑥, 0)                      𝑊 [𝑏]                Note that neither lock call may block as the program contains
+                  rf                                                          sufficient writes: two unlocks and the implicit initialization.
+            𝑎: RMW(𝑥, 1)      rf      𝑏: RMW(𝑥, 2)       W (𝑥, 0)
+                                                                                 Running our algorithm on this example, we add the events
+                                                                              in order (𝑎, 𝑎 ′, 𝑏, 𝑏 ′) and obtain execution 1 . As with fai/2,
+3 The definition of wb can be found in our technical appendix [25].           when adding 𝑏 to the graph, we also consider inconsistent
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                                     Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+     1            [init]                           2          [init]                3    Formal Model
+        rf                                                               rf
+                                                                                    We describe a framework for axiomatic memory models
+   𝑎 : 𝑙𝑜𝑐𝑘 (𝑙)         𝑏 : 𝑙𝑜𝑐𝑘 (𝑙)           𝑎 : 𝑙𝑜𝑐𝑘 (𝑙)         𝑏 : 𝑙𝑜𝑐𝑘 (𝑙)    (MMs) and instantiate it to specify a mutex library. In the
+                   rf                                          rf
+                                                                                    technical appendix [25], we present the SC [28], TSO [36]
+ 𝑎 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙) 𝑏 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙)            𝑎 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙) 𝑏 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙)
+                                                                                    and RC11 [27] models as instances of this framework.
+         Figure 4. Executions of the lock/2 program.                                Execution Graphs The traces of a program are represented
+                                                                                    as a set of execution graphs, where each graph 𝐺 comprises:
+                                                                                    (i) a set of events; and (ii) a number of relations on events.
+reads-from options and add them to the work list, arriving                              An event is a tuple of the form ⟨𝑖, 𝑛, 𝑙⟩, where 𝑖 ∈ Tid ⊎ {0}
+at the following configuration:                                                     is a thread identifier (0 for initialization events) with Tid ⊆ N,
+                                                                                    𝑛 ∈ N is the serial number inside a thread, and 𝑙 ∈ Lab
+                                [init]                                              is an event label. The serial number of an event denotes
+                        rf                                     𝑊 [𝑏]                its index (from 1) within its thread; e.g., the first event of
+                  𝑎 : 𝑙𝑜𝑐𝑘 (𝑙) rf 𝑏 : 𝑙𝑜𝑐𝑘 (𝑙)
+                                                                [init]              a thread has serial number 1. Serial number 0 is reserved
+             𝑎 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙) 𝑏 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙)                                      for initialization events. A label may be either: (i) the error
+                                                                                    label error (denoting assertion violations); or (ii) the stuck
+   We then pick the next option for 𝑏 and restrict the graph                        label stuck (e.g., due to a failed assume statement); or (iii) a
+as before. As in the fai/2 example, we check whether 𝑏 may                          memory model-specific label, e.g., the write label W(𝑥, 1) for
+itself generate backward revisit options for the reads in the                       writing 1 to 𝑥 under the SC model. The label function lab
+graph. However, since 𝑏 : 𝑙𝑜𝑐𝑘 (𝑙) is only a read event (in con-                    returns the label of an event. We assume a set of locations
+trast to 𝑏 : RMW(𝑥, 2) in fai/2 which is also a write), 𝑎 cannot                    Loc; the loc function returns the location of a label.
+read from 𝑏. Nonetheless, by reading from the initialization                        Definition 3.1 (Executions). Given designated sets of read
+event, 𝑏 causes 𝑎 to block. That is, blocking (⊥) is added as a                     (R) and write (W) events, an execution is a tuple 𝐺=⟨𝐸, rf ⟩,
+revisit option for 𝑎. This graph is subsequently dropped as                         where 𝐸 is a sequence of events, and rf : 𝐸 ∩ R ⇀ 𝐸 ∩ W is
+inconsistent (violating rf-functionality):                                          the reads-from function.
+
+                           [init]                                                      The sets of read and write events are designated by the
+                  rf                  rf
+                                                       𝑊 [𝑎]                        memory model and are not necessarily low-level reads/writes.
+                                                                         (lock-⊥)
+         𝑎 : 𝑙𝑜𝑐𝑘 (𝑙)           𝑏 : 𝑙𝑜𝑐𝑘 (𝑙)            ⊥                           For instance, in case of the mutex library, 𝑙𝑜𝑐𝑘 and 𝑢𝑛𝑙𝑜𝑐𝑘
+                                                                                    events constitute read and write events, respectively.
+   We next pick ⊥ as a revisit option for 𝑎. Since 𝑎 is now                            Recall from §2.2 that to generate program executions using
+blocking, its thread cannot proceed and its subsequent events                       our algorithm, it suffices to fix the construction order. This
+are skipped. We thus next add 𝑏 ′ to the graph. As 𝑏 ′ is a write,                  is given by the order of events in the sequence 𝐸.
+it may revisit 𝑎 and is added as an option in 𝑊 [𝑎]. However,                          Given an execution 𝐺, we write 𝐺 .E and 𝐺 .rf for its com-
+adding 𝑏 ′ renders the graph inconsistent (𝑎 is blocking de-                        ponents, and write 𝐺 .R (resp. 𝐺 .W) for 𝐺 .E ∩ R (resp. 𝐺 .E ∩ W).
+spite the available 𝑏 ′) and is thus dropped:                                       We write 𝐺 .E𝑖 for {⟨𝑖 ′, −, −⟩ ∈ 𝐺 .E | 𝑖 = 𝑖 ′ }; and write 𝐺 .po
+                                                                                    for the program order defined as follows:
+              ⊥              [init]                                                  𝐺 .po =△ 𝐺
+                                                                                               .E0 × (𝐺 .E \ 𝐺 .E0 ) ∪
+             rf                          rf               𝑊 [𝑎]                                ⟨⟨𝑖 1, 𝑛 1, 𝑙 1 ⟩, ⟨𝑖 1, 𝑛 1, 𝑙 1 ⟩, ⟨𝑖 2, 𝑛 2, 𝑙 2 ⟩ ∈ 𝐺 .E \ 𝐺 .E0
+                                                                                                                                                                    
+            𝑎 : 𝑙𝑜𝑐𝑘 (𝑙)            𝑏 : 𝑙𝑜𝑐𝑘 (𝑙)           ⊥                                     ⟨𝑖 2, 𝑛 2, 𝑙 2 ⟩⟩ ∧ 𝑖 1 = 𝑖 2 ∧ 𝑛 1 < 𝑛 2
+                                𝑏 ′ : 𝑢𝑛𝑙𝑜𝑐𝑘 (𝑙)           𝑏′                       In general, 𝐺 .rf may not be a total function: read events
+                                                                                    that do not read from any event are used to model blocking
+                                                                                    library events, such as a blocking lock event that is awaiting
+   Finally, we consider the last revisit option (𝑏 ′) for 𝑎. After
+                                                                                    the release of a mutex. We write 𝐺 .B ≜ 𝐺 .R \ dom(𝐺 .rf) for
+restricting the graph, we add event 𝑎 ′ and obtain 2 in Fig. 4.
+                                                                                    the set of blocked events. Finally, although 𝐺 .rf is a function,
+   Note that running GenMC on lock/2 was no different
+                                                                                    we often implicitly coerce it to a relation on W × R.
+from running it on fai/2 and required no special treatment:
+we merely used the lock library consistency check rather                            Notation Given a relation r and a set 𝐴, we write r? , r+
+than that of RC11. Indeed, the main difference between the                          and r∗ for the reflexive, transitive and reflexive-transitive
+two examples is the blocking behaviour of locks, which is                           closure of r, respectively. We write dom(r) and rng(r) for
+prescribed by the lock library specification. As such, GenMC                        the domain and range of r, respectively. We write r−1 for
+can be adapted to any memory model that meets the condi-                            the inverse of r; r|𝐴 for r ∩ (𝐴 × 𝐴); and [𝐴] for the identity
+tions in MM1-MM4. We next formalize these conditions.                               relation on 𝐴: {(𝑎, 𝑎) | 𝑎 ∈ 𝐴}. Given relations r1 and r2 ,
+Model Checking for Weakly Consistent Libraries                                                   PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+we write r1 ; r2 for {(𝑎, 𝑏) | ∃𝑐. (𝑎, 𝑐) ∈ r1 ∧ (𝑐, 𝑏) ∈ r2 }, i.e.,   from mutex initialization, whilst 𝑙 2 blocks. Let 𝐸 = {𝑙 2, init};
+their relational composition. Given an event set 𝐸, we write            if we now restrict 𝐺 to 𝐸, the resulting graph is inconsistent
+𝐸𝑥 for {𝑒 ∈ 𝐸 | loc(𝑒)=𝑥 }, and 𝐺 |𝐸 for ⟨𝐸 ′, 𝐺 .rf|𝐸 ′ ⟩ with         since 𝑙 2 blocks despite the available initialization event.
+𝐸 ′ =𝐺
+    △
+       .E ∩ 𝐸. We write 𝐺 .porf for (𝐺 .po ∪ 𝐺 .rf) + , and write          We thus weaken prefix-closedness by requiring that there
+𝐺 .rf[𝑟 ↦→ 𝑤] for the graph obtained from mapping 𝐺 .rf(𝑟 )             exist a set of blocking events 𝐵 ⊆ 𝐸 such that the graph
+to 𝑤. Finally, we write ++ for sequence concatenation.                  restricted to 𝐸 \ 𝐵 is consistent: consm (𝐺 |𝐸\𝐵 ). For instance,
+                                                                        in the example above we can pick 𝐵 = {𝑙 2 }. Note that for
+Extension We define graph extension in Def. 3.2, used by                well-known memory models such as SC, TSO and RC11, the
+the incremental construction in GenMC, which describes                  strong and weak notions of prefix-closedness coincide, as
+adding an available event to an execution. Given an execu-              these models do not contain blocking events.
+tion 𝐺, an event ⟨𝑖, 𝑛, −⟩ is available when thread 𝑖 contains
+𝑛 − 1 events, none of which are blocking. As executions are             Definition 3.4 (Prefix-closedness). A memory model m is
+constructed incrementally by adding one available event at              prefix-closed iff for all 𝐺, 𝐸 ⊆ 𝐺 .E, if dom(porf; [𝐸]) ⊆ 𝐸 and
+a time, it follows that the events of each thread 𝑖 are indexed         consm (𝐺), then there exists 𝐵 ⊆ 𝐺 .B such that consm (𝐺 |𝐸\𝐵 ).
+with adjacent integers 1 · · · |𝐺 .E𝑖 |.
+                                                                          Memory model extensibility (MM3) is captured in Def. 3.5
+Definition 3.2 (Extension). An event 𝑒=⟨𝑖, 𝑛, 𝑙⟩ is available           and requires that a memory model be read-, write- and rw-
+for an execution 𝐺 if |𝐺 .E𝑖 | = 𝑛 − 1 and 𝐺 .E𝑖 ∩ 𝐺 .B = ∅. The        extensible. The first two requirements are intuitive and stip-
+extension of 𝐺 with an available event 𝑒, written Add(𝐺, 𝑒),            ulate that a consistent execution can always be extended
+denotes the execution ⟨𝐸++[𝑒], 𝐺 .rf⟩.                                  by a read or write event, respectively. The rw-extensibility
+                                                                        imposes certain conditions on events that are both read and
+Consistency and Memory Model Assumptions Given a
+                                                                        write events (e.g., RC11 RMW events). These requirements
+program 𝑃, the admissible behaviours of 𝑃 are commonly de-
+                                                                        are rather technical and are necessary for the correctness of
+scribed as a set of consistent executions. Consistency of an ex-
+                                                                        our algorithm (see the technical appendix [25]).
+ecution is memory model (MM)-specific; as such, MMs often
+define a consistency predicate that prescribes the conditions           Definition 3.5 (Extensibility). A memory model m is read-
+required for consistency. As our model checking technique               extensible iff for all 𝐺, 𝑟 ∈ R and 𝐺 ′=Add(𝐺, 𝑟 ), if consm (𝐺),
+is MM-parametric, we assume the existence of such a consis-             there exists 𝑤 ∈ 𝐺 .W ∪ {⊥} such that consm (𝐺 ′ .rf[𝑟 ↦→ 𝑤]).
+tency predicate: given an execution 𝐺, we write consm (𝐺)                   A memory model m is write-extensible iff for all 𝐺, 𝑤 ∈ 𝐺 .W,
+to denote that 𝐺 is consistent under memory model m.                    if consm (𝐺 |𝐺 .E\{𝑤 } ) and rng( [𝑤]; 𝐺 .porf)=∅, then consm (𝐺).
+   Recall from §2 that we require underlying memory models                  A memory model m is rw-extensible iff for all 𝐺, 𝑟, 𝑤, 𝑢, if
+to satisfy certain properties as outlined by MM1-MM4. In                consm (𝐺), 𝑢, 𝑢 ′ ∈ 𝐺 .R ∩ 𝐺 .W and rng( [𝑢]; 𝐺 .po)=∅, then:
+what follows, we formally define these conditions.
+                                                                            • if ⟨𝑢, 𝑟 ⟩ ∈ 𝐺 .rf and rng( [𝑟 ]; 𝐺 .po)=∅, then there exists
+   The first condition (MM1) is captured by Def. 3.3. This
+                                                                              𝑤 ∈ 𝐺 .E \ {𝑢} such that cons (𝐺 .rf[𝑟 ↦→ 𝑤]); and
+well-formedness condition additionally requires that the MM
+                                                                            • if ⟨𝑤, 𝑢⟩, ⟨𝑢, 𝑢 ′⟩ ∈ 𝐺 .rf and rng( [𝑢 ′]; 𝐺 .porf) = ∅,
+be agnostic to the order in which events are added to the
+                                                                              then cons (𝐺 |𝐺 .E\{𝑢 } .rf[𝑢 ′ ↦→ 𝑤]).
+graph, as it constitutes auxiliary instrumentation used by
+our algorithm. As such, execution consistency must be inde-             A model is extensible iff it is read-, write- and rw-extensible.
+pendent of this order: if ⟨𝐸, rf ⟩ is consistent then ⟨𝐸 ′, rf ⟩ is
+                                                                           Finally, the well-blocking condition (MM4) is captured by
+also consistent, where 𝐸 ′ ∈ perm(𝐸) is a permutation of 𝐸.
+                                                                        Def. 3.6. It stipulates that consistent executions satisfy two
+Definition 3.3 (Well-formedness). An execution 𝐺 is well-               conditions with respect to blocking reads. First, blocking
+formed if 𝐺 .porf is irreflexive. A memory model m is well-             reads must be maximal in 𝐺 .porf: if an event blocks then
+formed iff for all 𝐺, if consm (𝐺) holds, then 𝐺 is well-formed,        it cannot proceed. Second, reads may block only when all
+and ∀𝐸 ∈ perm(𝐺 .E). consm (⟨𝐸, 𝐺 .rf⟩).                                writes are matched. That is, if there is a blocking read on
+                                                                        𝑥 (𝐺 .R𝑥 ̸ ⊆ dom(𝐺 .rf)), then all writes on 𝑥 have already
+   The prefix-closedness condition (MM2) is captured by                 been read-from (𝐺 .W𝑥 ⊆ rng(𝐺 .rf)). Note that when 𝐺 .rf is
+Def. 3.4. A consistency model m is commonly considered                  a total function, this stipulation is trivially satisfied. As such,
+prefix-closed iff: given a consistent execution 𝐺 and a porf-           this is not a strong requirement: in all well-known memory
+closed set of events 𝐸 ⊆ 𝐺 .E (i.e., dom(𝐺 .porf; [𝐸]) ⊆ 𝐸),            models as well as the concurrent libraries specified in [38],
+restricting the graph to those events in 𝐸 yields a consistent          𝐺 .rf is specified to be total.
+execution, i.e., consm (𝐺 |𝐸 ). However, this definition is too
+strong due to blocking reads.                                           Definition 3.6 (Well-blocking). A memory model m is well-
+   To see this, consider the program 𝑙 1 : 𝑙𝑜𝑐𝑘 (𝑙) ∥ 𝑙 2 : 𝑙𝑜𝑐𝑘 (𝑙).   blocked iff for all 𝐺, if consm (𝐺) holds, then 𝐺 is well-blocked.
+Under the mutex specification described in §2.7, one consis-               An execution 𝐺 is well-blocked iff 1) [𝐺 .B]; 𝐺 .porf=∅; and
+tent execution of this program is a graph 𝐺 in which 𝑙 1 reads           2) ∀𝑥 ∈ Loc. 𝐺 .R𝑥 ⊆ dom(𝐺 .rf) ∨ 𝐺 .W𝑥 ⊆ rng(𝐺 .rf).
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                   Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+From Programs to Executions Given a concurrent pro-                 Algorithm 1 Main exploration algorithm
+gram, we use the same technique as [24] to pre-process it            1: procedure Verify(𝑃)
+to a program of the form 𝑃 =∥𝑖 ∈Tid 𝑃𝑖 , where each 𝑃𝑖 is a          2:     ⟨𝐺,𝑇 , 𝑈 , 𝑆⟩ ← ⟨𝐺 0, ∅, ∅, ∅⟩
+sequential loop-free deterministic program. The set of exe-          3:     VisitOne(𝑃, 𝐺,𝑇 , 𝑈 , 𝑆)
+cutions associated with 𝑃 is then defined by induction over          4:     while ⟨𝑟, 𝐺 ′⟩ ← RemoveMax(𝑆) do
+the structure of sequential programs 𝑃𝑖 . We omit this formal        5:         ⟨𝐸 1, 𝑟, 𝐸 2 ⟩ ← split(𝐺 .E, 𝑟 )
+construction here as it is standard in the literature e.g., [41].    6:        𝑇 ← 𝑇 \ 𝐸2
+Mutex Library We formulate the notion of mutex library               7:        𝑈 ← 𝑈 \ {𝑈 [𝑟 ′] | 𝑟 ′ ∈ 𝐸 2 }
+executions and their consistency predicate in Def. 3.7 below.        8:        if 𝐺 ′ .rf[𝑟 ] ≠ ⊥ then
+For each mutex at location 𝑙 ∈ Loc, the mutex events on 𝑙            9:              CalcRevisits(𝐺 ′,𝑇 , 𝑈 , 𝑆, 𝑟 )
+comprise lock and unlock events, where the set of unlock            10:        VisitOne(𝑃, 𝐺 ′,𝑇 , 𝑈 , 𝑆)
+events contains a single initialization event. Given a mutex
+execution 𝐺=⟨𝐸, rf ⟩, we define the mutex consistency predi-
+cate such that it holds on 𝐺 if: 1) 𝐺 is well-formed (Def. 3.3);    reads; 𝑈 is a map from reads to backward revisits (both ex-
+2) 𝐺 is well-blocked (Def. 3.6); 3) 𝐸 comprises mutex events;       plored or otherwise); and 𝑆 is a map from reads to both
+4) rf is injective; and 5) rf maps lock events on to unlocks.       forward and backward revisits yet to be explored As such,
+   Intuitively, rf describes the order of mutex acquisition.        when a new revisit candidate is encountered, if it is a for-
+For each lock event 𝑏 with ⟨𝑎, 𝑏⟩ ∈ rf , if 𝑎 is an unlock event,   ward option, it is added only to 𝑆, whereas if it is a backward
+then 𝑎 denotes the event releasing the mutex immediately            option then it is added to both 𝑆 and 𝑈 . That is, 𝑆 serves as a
+before it is acquired by 𝑏; when 𝑎 is the initialization event,     work set (the 𝑊 map in §2 limited to entries not -marked).
+then 𝑏 corresponds to the very first 𝑙𝑜𝑐𝑘 call on the mutex.        Analogously, when a revisit is explored, it is only removed
+As such, rf must be an injection.                                   from 𝑆 and not 𝑈 , and thus 𝑈 retains all backward revisits.
+   Note that not all locks may be matched in rf . Unmatched         For efficiency, the revisitable set 𝑇 tracks those reads whose
+locks are blocked, waiting for the mutex release. However,          incoming rf edges may be changed, i.e., revisit candidates.
+well-formedness ensures that an execution contains blocking            Each entry in 𝑆 [𝑟 ] (and 𝑈 [𝑟 ]) is a graph 𝐺 ′ representing
+locks only when all unlocks are matched (see (2) in Def. 3.6).      the effect of revisiting 𝑟 by a write 𝑤. As we discuss later in §5,
+Definition 3.7. The mutex event set on 𝑙 is MX𝑙 =△ 𝐿𝑙 ⊎ 𝑈𝑙          our implementation records only a portion of 𝐺 ′ necessary
+with 𝐿𝑙 =△ {𝑒 | lab(𝑒)=lock(𝑙)}, 𝑈𝑙 =△ {𝑒 | lab(𝑒)=unlock(𝑙)}.      for constructing it from 𝐺 when 𝑟 is revisited by 𝑤. However,
+    Execution 𝐺 is mutex-consistent, written consmx (𝐺), iff:       for better readability, in our presentation here we record in
+                                                     Ð
+1) 𝐺 is well-formed; 2) 𝐺 is well-blocked; 3) 𝐺 .E= 𝑙 ∈Loc MX𝑙 ;    𝐺 ′ the entire graph resulting from 𝑤 revisiting 𝑟 .
+4) 𝐺 .rf is injective; and 5) 𝐺 .rf= ∪𝑙 ∈Loc rf 𝑙 for some given
+                                                                    The next𝑃 Function Recall that we construct graphs by
+rf 𝑙 ⊆ 𝑈𝑙 × 𝐿𝑙 .
+                                                                    adding events in a fixed order (§2). We define a function,
+  It is straightforward to show that consmx (.) is well-formed,     next𝑃 , such that given a program 𝑃 and an execution 𝐺 of 𝑃,
+prefix-closed, extensible and well-blocked.                         next𝑃 (𝐺) returns an available event (Def. 3.2) of any thread
+                                                                    𝑖 in 𝐺 such that 𝑖 is not stuck (e.g., due to a failed assume
+4 GenMC: The Generic Model Checker                                  statement) and has not finished execution. When no such
+                                                                    thread exists (i.e., all threads are stuck or finished), next𝑃
+In this section, we present a version of our model check-
+                                                                    returns false. We implement next𝑃 to choose the left-most
+ing algorithm, GenMC, that does not record mo. It can be
+                                                                    such thread, i.e., one with the smallest thread identifier.
+instantiated for any memory model by replacing the con-
+sistency checks in the code with MM-specific consistency            4.1   The Main Verify Procedure
+predicates. We refer the reader to our technical appendix [25]
+for a version of GenMC that also tracks mo.                         Given a program 𝑃, we begin exploring the executions of
+                                                                    𝑃 by calling Verify(𝑃). This routine creates an initial con-
+Configurations Given a program 𝑃, recall from §2 that               figuration comprising the 𝐺 0 graph (containing only the
+GenMC maintains a configuration comprising an execution             initialization writes), an empty revisit set 𝑇 =∅, and empty
+𝐺 of 𝑃, and a work list 𝑊 which stores revisit options both         maps 𝑈 =𝑆=∅ (Line 2). It then generates the executions of 𝑃
+explored or otherwise. As described in §2.3, the options in 𝑊       one at a time. This is done by calling VisitOne(𝑃, 𝐺,𝑇 , 𝑈 , 𝑆)
+are categorized as forward or backward revisits; forward op-        on Line 3, which fully explores one execution extending 𝐺,
+tions are removed from 𝑊 once explored, whilst backwards            and pushes alternative reads-from options encountered to
+options are never removed and simply marked as explored.            the work set 𝑆. Once VisitOne(𝑃, 𝐺,𝑇 , 𝑈 , 𝑆) returns the full
+   Formally, we define a configuration as a tuple ⟨𝐺,𝑇 , 𝑈 , 𝑆⟩,    execution generated, remaining executions are generated by
+where 𝐺 is an execution of 𝑃; 𝑇 denotes a set of revisitable        exploring the options in the work list 𝑆 Lines 4-10.
+Model Checking for Weakly Consistent Libraries                                                PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+Algorithm 2 Explore one program execution                            Algorithm 3 Calculate which reads should be revisited
+ 1: procedure VisitOne(𝑃, 𝐺,𝑇 , 𝑈 , 𝑆)                                1: procedure CalcRevisits(𝐺,𝑇 , 𝑈 , 𝑆, 𝑎)
+ 2:      while cons (𝐺) ∧ 𝑎 ← next𝑃 (𝐺) do                            2:     𝑝𝑎 ← dom(𝐺 .porf? ; [𝑎])
+ 3:        if 𝑎 ∈ error then exit(“erroneous program”)                3:     for 𝑟 ∈ 𝑇 ∩ Rloc(𝑎) \ 𝑝𝑎 do
+ 4:        𝐺 ← Add(𝐺, 𝑎)                                              4:         ⟨𝐸 1, 𝑟, 𝐸 2 ⟩ ← split(𝐺 .E, 𝑟 )
+ 5:        if 𝑎 ∈ R then                                              5:        𝐺 ′ ← 𝐺 |𝐸1 ++[𝑟 ]++(𝐸2 ∩ 𝑝𝑎 )
+ 6:            𝑊 ← 𝐺 .E ∩ Wloc(𝑎) ∪ {⊥}                               6:        𝐺 ′ .rf[𝑟 ] ← if 𝑎 ∈ W then 𝑎 else ⊥
+ 7:             choose some 𝑤 0 ∈ 𝑊                                   7:         if 𝐺 ′ ∉ 𝑈 [𝑟 ] then
+ 8:            𝐺 .rf[𝑟 ] ← 𝑤 0                                        8:              𝑆 [𝑟 ] ← 𝑆 [𝑟 ] ∪ {𝐺 ′ }
+ 9:            𝑇 ← 𝑇 ∪ {𝑟 }                                           9:              𝑈 [𝑟 ] ← 𝑈 [𝑟 ] ∪ {𝐺 ′ }
+10:            𝑆 [𝑎] ← {𝐺 .rf[𝑎 ↦→ 𝑤] | 𝑤 ∈ 𝑊 \ {𝑤 0 }}
+11:        CalcRevisits(𝐺,𝑇 , 𝑈 , 𝑆, 𝑎)                                 If the new event 𝑎 is a write, no additional work is required.
+                                                                     However, if 𝑎 is a read, we must calculate its incoming rf
+                                                                     edge. We first calculate the set of writes 𝑊 that 𝑎 could read
+                                                                     from, i.e., its forward revisit options (Line 6), choose a write
+   To do this, an option 𝐺 ′ is picked from 𝑆 [𝑟 ] (Line 4) such     𝑤 0 for the current exploration (Line 7), set 𝑎 to read from 𝑤 0
+that 𝑟 is the maximal entry in 𝑆: 𝑟 is added to the current          in 𝐺 (Line 8), add the new read to the revisit set (Line 9), and
+graph 𝐺 after all other reads in the domain of 𝑆. When 𝑆 [𝑟 ]        push the remaining revisit options to 𝑆 (Line 10).
+holds multiple options, an arbitrary entry is chosen. Picking
+the maximal entry in 𝑆 makes it easier to update the current         4.3   The CalcRevisits Procedure
+configuration and enables a key optimization (see §5).               As described in §4.1-§4.2, the CalcRevisits routine calcu-
+   We split 𝐺 at 𝑟 (Line 5) such that 𝐸 1 contains events in         lates the set of backward revisits that 𝑎 can generate and
+𝐺 added before 𝑟 and 𝐸 2 contains those added after 𝑟 . By           pushes them to 𝑈 and 𝑆 unless they have already been con-
+construction, 𝐸 2 comprises events that either are not in 𝐺 ′        sidered, i.e., are in 𝑈 (Lines 7-9).
+or belong to the porf prefix of the event 𝑎 that revisited 𝑟             To calculate the set of revisit graphs, we iterate through all
+to generate 𝐺 ′. These latter events are responsible for the         revisitable reads on the same location as 𝑎 (Line 3), excluding
+addition of 𝑎 to the graph, and consequently the reason why          those reads whose revisit would violate porf-irreflexivity;
+𝑟 is revisited. As such, revisiting any of these latter events       i.e., those in the porf prefix of 𝑎 calculated in 𝑝𝑎 (Line 2).
+would “undo” the revisit of 𝑟 . For this reason, we remove the       Recall that when 𝑎 revisits 𝑟 , in the resulting graph we retain
+events in 𝐸 2 from the set 𝑇 of revisitable reads (Line 6).          𝑟 , the events added to the graph before 𝑟 (𝐸 1 ), as well as the
+   Analogously, Line 7 removes the 𝐸 2 entries from 𝑈 . Note         events in the porf prefix of 𝑎 that are added after 𝑟 . To this
+that no such entries exist in 𝑆: all events in 𝐸 2 have been         end, we compute the sets 𝐸 1 and 𝐸 2 (Line 4), respectively
+added to the graph after 𝑟 , while we picked 𝑟 to be the maxi-       comprising the events added before and after 𝑟 , and set 𝐺 ′
+mal entry in 𝑆; i.e., 𝑆 [𝑟 ′] contains no entries for 𝑟 ′ in 𝐸 2 .   to contain 𝐸 1 , 𝑟 , and the events in both 𝐸 2 and 𝑝𝑎 (Line 5).
+   Recall from §2 that when revisiting a (non-blocked) read,             If 𝑎 is a write event, we finally set 𝑟 to read from 𝑎 in 𝐺 ′
+we check whether the read being revisited may itself generate        (Line 6). If, however, 𝑎 is a read, it cannot revisit existing
+backward revisit options for existing reads in the graph.            reads in the graph itself but it may cause them to block (cf.
+For instance, in the fai/2 and lock/2 examples, revisiting 𝑏         lock-⊥), which is why we instead set the incoming rf edge
+generated additional revisit options for 𝑎—see (fai-⊥) and           of 𝑟 to the blocking option ⊥.
+(lock-⊥). This is done by calling CalcRevisits on Line 9.
+Finally, on Line 10 we explore the updated configuration.            4.4 GenMC: Soundness, Completeness & Optimality
+                                                                     The GenMC algorithm (Algorithm 1) is sound, complete and
+4.2   The VisitOne Procedure                                         optimal. Given a program 𝑃 and a memory model m, sound-
+The VisitOne procedure is the workhorse of the exploration           ness ensures that if GenMC generates 𝐺 for 𝑃 under m,
+algorithm. In each iteration of this loop, while the current         then consm (𝐺) holds; completeness ensures that if 𝐺 is an
+graph (𝐺) is consistent, it is extended with its next event          execution of 𝑃 under m and consm (𝐺) holds, then GenMC
+𝑎 (given by next𝑃 (𝐺), see page 8). When next𝑃 (𝐺) returns           generates 𝐺 for 𝑃; and optimality ensures that the 𝑃 execu-
+false, VisitOne terminates. If the next event 𝑎 is an assertion      tions generated by GenMC under m are pair-wise distinct.
+violation, then an error is reported (Line 3), and the algorithm        This is captured in the theorem below. The soundness
+terminates. Otherwise, we add 𝑎 to the graph (Line 4). As            proof is straightforward: GenMC checks consistency after
+before, we check whether the newly added event 𝑎 generates           each step, dropping inconsistent executions (Line 2 of Visi-
+backward revisit options for the existing reads in the graph         tOne); as such, it only outputs consistent executions. The
+by calling CalcRevisits on Line 11.                                  completeness and optimality proofs are non-trivial and are
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                        Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+given in full in the technical appendix [25]; we proceed with           reason is that GenMC revisits executions from 𝑆 by always
+an intuitive argument.                                                  choosing the maximal read in 𝑆 when removing an entry
+   To show that GenMC is complete, we show that it gen-                 from 𝑆 (Line 4 of Algorithm 1). The effect of the revisit order
+erates all executions of a given program 𝑃. As discussed in             is that the current graph projected to the events before 𝑟
+§2, MM1 and MM2 ensure that every execution of 𝑃 can be                 (i.e., 𝐸 1 in Algorithm 1) is exactly the same as the recorded
+generated incrementally, by adding one event at a time. We              graph 𝐺 ′ ∈ 𝑆 [𝑟 ] projected to the same events. As a result, it
+then demonstrate that each execution 𝐺 of 𝑃 generated incre-            suffices to record in each graph in 𝑆 only the revisited read
+mentally can also be generated by GenMC if we reshuffle the             and the events after it.
+order in which its events are added. That is, for each execu-               Similarly, we store the graphs in 𝑈 in a compressed form.
+tion 𝐺 generated by adding events in the order 𝑆=𝑒 1, 𝑒 2, ... , 𝑒𝑛 ,   Since we do not ever need to restore the graphs from 𝑈 , we
+there exists a permutation 𝑆 ′ of 𝑆, such that GenMC adds               do not need to store all the events after 𝑟 ; it suffices to record
+events in the 𝑆 ′ order and generates 𝐺. To show that such a            only their incoming rf edges becauses those determine the
+reshuffling exists, we often need to remove events from 𝐺               values read and hence the event labels.
+and re-add them later (capturing the revisit step). This can                Finally, in the WB and MO variants of GenMC, we use
+always be done thanks to the extensibility property (MM3)               optimized consistency checks when adding a new event to
+ensuring that GenMC never gets stuck.                                   the graph. We exploit the fact that the graph prior to adding
+   To show that GenMC is optimal, we observe that dupli-                the event was consistent, so it suffices to check only that the
+cation can arise only when revisiting a read. As discussed              new event does not lead to any consistency violation.
+in §2 (see “Avoiding Duplication” on page 4), forward revis-
+its never cause duplication since they are never removed                6    Evaluation
+form the graph, while backward revisits may lead to duplica-            Verification Tools In the following, we compare the per-
+tion and thus the already-considered backward revisits are              formance of GenMC to three other stateless model check-
+recorded in the map 𝑈 . The optimality of GenMC is thus                 ers: Nidhugg [2], RCMC [24], and Tracer [4]. Initially, we
+guaranteed by the properties of forward/backward revisits,              also considered other tools—namely, CBMC [5, 14], CDS-
+the map 𝑈 and the check on Line 7 of Algorithm 3.                       Checker [35], and Herd [6]—but exclude them from head-
+Theorem 4.1 (Correctness). The GenMC algorithm is sound,                to-head comparisons because they are typically significantly
+complete and optimal.                                                   slower than Nidhugg and RCMC and do not scale well (see,
+                                                                        e.g., the evaluation in [24]): Herd because it was meant
+5    Implementation                                                     for experimenting only with small “litmus test” programs,
+We have implemented GenMC as an open-source verification                CBMC because of the SAT solver, CDSChecker because of
+tool for C programs over the LLVM interpreter lli. GenMC                its suboptimal partial order reduction technique.
+is available at http://github.com/mpi-sws/genmc.                           Nidhugg [2] is a state-of-the-art stateless model checker
+    We have implemented three variants of GenMC:                        supporting SC, TSO, and PSO.4 It enumerates mo-executions
+                                                                        (a.k.a. Mazurkiewicz traces [32]) and can operate both under
+LIB: a generic variant that performs model checking on
+                                                                        an optimal mode (optimal-DPOR) and a non-optimal mode
+        libraries, based on specifications provided by the user;
+                                                                        (source-DPOR). In our benchmarks, we use the source-DPOR
+WB: an instantiation for the full RC11 memory model [27],
+                                                                        version because it is typically faster than the optimal ver-
+        using a consistency check based on wb; and
+                                                                        sion. Under SC, Nidhugg can also operate under a coarser
+MO: an alternate RC11 instantiation that records the mo or-
+                                                                        equivalence partitioning (denoted SC𝑜 – Nidhugg with ob-
+        der during exploration. That is, whenever a write is
+                                                                        servers) [7]. This equivalence can be exponentially coarser
+        added to a graph, we consider all its possible place-
+                                                                        than mo-executions, but remains exponentially finer than
+        ments in mo, and create subexplorations for each case.
+                                                                        plain executions. We used version 0.3 of Nidhugg, and ran
+Naturally, the generic variant is slower than the RC11 ones             it with the –c11 switch, which makes the SC version of
+because the latter have more optimized consistency checks;              Nidhugg noticeably faster.
+it is, however, still optimal.                                             RCMC [24] targets RC11 and WRC11, a weaker RC11 vari-
+    Further, we have implemented some optimizations over                ant that does not record mo and does not enforce coherence.
+the algorithm described in §4, which we will describe below.            RCMC-RC11 also enumerates mo-executions of a program,
+    The first key optimization has to do with the representa-           though not optimally in the presence of RMW or SC accesses.
+tion of the graphs to be revisited in 𝑆. In §4, each entry in              Tracer [4] targets RA (the release-acquire fragment of
+𝑆 [𝑟 ] (and 𝑈 [𝑟 ]) is a full graph 𝐺 ′ generated by a forward or       RC11), and enumerates plain executions. It is, however, built
+backward revisit of the read 𝑟 . For better space efficiency,           over the CDSChecker infrastructure, which makes it quite
+rather than recording the entire graph 𝐺 ′, we store only the
+portion of 𝐺 ′ of events after 𝑟 , because that suffices for re-        4 Nidhugg also provides some very limited support for POWER, which we
+
+constructing the entire 𝐺 ′ when the revisit takes place. The           do not evaluate because it cannot encode most of our benchmarks.
+Model Checking for Weakly Consistent Libraries                                                   PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+       Table 1. Lamport’s fast mutex algorithm [29]                               Table 2. Some synthetic benchmarks
+
+               Nidhugg          RCMC                    GenMC                        Nidhugg       Tracer         RCMC            GenMC
+               SC    SC𝑜   RC11     WRC11        MO       WB    LIB                 SC     SC𝑜        RA     RC11     WRC11      MO     WB
+lamport(2)     0.13 0.10     0.04    ∞           0.03    0.03   0.09   cinc(4)      2.98 3.11     1.13   0.69          0.67     0.43    0.45
+lamport(3)     7.53 4.49     5.40    ∞           6.87    1.36   0.09   cinc(5)    436.40 466.65 165.54 134.87        132.11    69.23   69.98
+lamport(4)      –    –        –      ∞             –      –     0.09   Nw1r(5)      1.25   0.17       0.01    0.11     0.05     0.08    0.03
+                                                                       Nw1r(8)    991.80   0.74       0.01   79.68     0.04    24.35    0.03
+
+
+difficult to apply it fairly to our benchmarks (e.g., it does not
+                                                                          The first observation is that RCMC does not terminate un-
+support assume statements, and requires manual instrumen-
+                                                                       der WRC11. This is because this test case has writes that are
+tation for programs with loops). For this reason, we apply it
+                                                                       never ordered under WRC11, which makes the threads’ reads
+only to our synthetic benchmarks.
+                                                                       “oscillate” between the values of these writes ad infinitum.
+Benchmarks We took as benchmarks all the programs                      This behaviour is ruled out by RC11 and stronger memory
+from the benchmark suites of Nidhugg and RCMC, together                models. Additionally, both RCMC and GenMC outperform
+with some additional larger programs (e.g., seqlock, chase-            Nidhugg-SC (even though they explore more executions),
+lev) from open-source code. In total, we have assembled 127            with RCMC-RC11 being faster than GenMC-MO (see §6.2).
+benchmark programs, some of which are parametric in the                   However, by feeding the axiomatic definition of the lock
+number of operations/threads. For suitable values for their            library to GenMC, and abstracting the inner working of the
+parameters, we have generated 202 test cases in total.                 locks, GenMC is much faster than the other tools (shown
+   First (§6.1), we focus on the generic GenMC variant, and            in column LIB). For 𝑁 = 4, for example, all other tools take
+demonstrate how it is used to model check libraries. We con-           more than 3 days to complete, whereas the generic variant
+duct a case study for a lock library, and show that abstracting        of GenMC terminates almost instantly.
+over its implementation has substantial runtime benefits.
+   Next (§ 6.2), we evaluate the overall performance of the            6.2   Overall Performance
+RC11 variant of GenMC in both synthetic and real-world                 Table 2 reports two synthetic benchmarks, which demon-
+benchmarks. Our benchmarks highlight the importance of                 strate the importance of optimality (Table 2).
+our optimality result, and show that GenMC verifies code                  In the cinc program, all threads perform a series of RMW
+currently deployed in production within seconds.                       operations. Since RCMC is not optimal in the presence of
+   Finally (§ 6.3), we perform an extensive comparison be-             RMWs, it can explore many more executions than neces-
+tween the WB and MO variants of GenMC. We show that the                sary, which leads to some runtime overhead. For 4 threads
+WB variant can explore exponentially fewer executions than             RCMC explores 45% more executions than GenMC, while
+MO, and the overhead due to its more expensive consistency             for 5 threads, it explores almost twice as many executions as
+checks is usually negligible.                                          GenMC, and this is reflected in the running time. All other
+                                                                       tools explore the same number of executions, but Nidhugg
+Experimental Setup We conducted all experiments on                     is significantly slower than the other tools.
+a Dell PowerEdge M620 blade system, running a custom                      The Nw1r program has 𝑁 + 1 concurrent writers and one
+Debian-based distribution, with two Intel Xeon E5-2667 v2              concurrent reader of a shared variable, and thus has (𝑁 + 2)!
+CPU (8 cores @ 3.3 GHz), and 256GB of RAM. We used                     mo-executions versus only (𝑁 +2) plain executions. It is there-
+LLVM 3.8.1 for RCMC and Nidhugg. Unless explicitly noted               fore not surprising that tools enumerating mo-executions
+otherwise, all reported times are in seconds.                          (Nidhugg-SC, RCMC-RC11, and GenMC-MO) do not scale
+                                                                       well. Nidhugg-SC𝑜 explores 193 executions for N=5 and
+6.1   Model Checking a Lock Library                                    2305 for N=8, and so also does not scale particularly well.
+As a simple demonstration of the benefits of parametricity             In contrast, Tracer, RCMC-WRC11, and GenMC-WB finish
+and compositional verification, we consider a C implemen-              almost instantly. Recall, however, that RCMC-WRC11 fails
+tation of Lamport’s fast mutual-exclusion algorithm [29]               to terminate on other benchmarks (§6.1).
+(see Table 1). We could have considered any correct lock                  Next, we move to two sets of benchmarks extracted from
+implementation (e.g., the ones used in §6.2), but we chose             real programs. Since Nidhugg-SC𝑜 does not reduce the num-
+Lamport’s algorithm because it has write-write races, which            ber of executions and is in fact slower than Nidhugg-SC on
+are rare in non-synthetic programs and highlight the dif-              these benchmarks, we exclude it from further comparisons.
+ferences between the various tools. Nidhugg under TSO                     Table 3 compares the tools on the implementations of
+and PSO are excluded from this table for brevity, as they are          concurrent data structures from [13, 35]. We do not show
+slower than Nidhugg-SC.                                                the number of executions explored because all tools explore
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                                Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+     Table 3. Data structure benchmarks from [13, 35]                           Table 4. Benchmarks extracted from the Linux-kernel
+
+                           Nidhugg              RCMC          GenMC                                        Nidhugg              RCMC           GenMC
+                    SC     TSO       PSO    RC11 WRC11        MO    WB                              SC     TSO    PSO      RC11     WRC11     MO     WB
+barrier(2)          0.12    0.14     0.16    0.04    0.04    0.04    0.03    mcs_spinlock(2)        0.12 0.09 0.10          0.05    0.05      0.05 0.05
+barrier(3)          1.29    1.94     2.93    0.23    0.19    0.14    0.14    mcs_spinlock(3)        2.98 6.84 12.54         0.84    0.67      0.89 0.78
+                                                                             mcs_spinlock(4)        0.68h 1.51h 3.32h       0.16h   0.15h     0.42h 0.26h
+ms-queue(2)         0.36 0.63 0.76           0.10    0.11    0.07    0.07
+ms-queue(3)        11.62 25.64 33.12         2.93    2.98    1.58    1.67    qspinlock(2)           0.17 0.11 0.11          0.04    0.04      0.04    0.04
+                                                                             qspinlock(3)          10.93 18.20 23.43        2.13    2.08      1.10    1.12
+chase-lev(2)        3.06 7.46 29.95    0.79          0.80    0.32 0.32
+chase-lev(3)      255.82 670.06 1.35h 79.79         81.44   19.82 19.40      seqlock(2)             0.10    0.09 0.10       0.04    0.04      0.04    0.04
+                                                                             seqlock(3)             1.64    3.07 11.00      0.49    0.51      0.37    0.37
+linuxrwlocks(2)     0.28 0.33 0.42           0.06    0.07    0.05    0.06
+linuxrwlocks(3)    26.93 50.40 64.23         5.09    5.03    3.13    4.66    mcs_spinlock(N): An implementation of an MCS lock [33].
+                                                                             qspinlock(N): Queued spinlocks (1.2 KLOC) are the basic spinlock imple-
+mpmc-queue(2)       0.15 0.11 0.11           0.05    0.05    0.04 0.04          mentation currently used in the Linux kernel, rendering the code in
+mpmc-queue(3)     135.46 265.13 339.30      69.55   70.13   50.77 54.45         this test case heavily deployed in production. The implementation is
+barrier(N): A barrier implemented as a global flag with 𝑁 threads that          non-trivial, as it is based on an MCS lock, but tweaked in order to further
+   spinning and continuing only when all threads have reached the barrier.      reduce cache contention and the spinlock size (it fits in only 32 bits).
+ms-queue(N): The Michael-Scott queue with 𝑁 threads, each enqueuing          seqlock(N): Sequenced locks [9] (1.0 KLOC)
+   and (possibly) dequeuing an item.
+chase-lev(N): An implementation of the Chase-Lev deque with one thread
+   pushing and popping, and 𝑁 threads stealing from the deque.               benchmarks as necessary. The test cases involve 𝑁 threads
+linuxrwlocks(N): A reader-writer lock ported from the Linux kernel. 𝑁        accessing shared variables while holding the respective locks.
+   threads read and/or write a shared variable while holding the lock.          For all benchmarks, except mcs_spinlock, all tools explore
+mpmc-queue(N): A multiple-producer, multiple-consumer queue with 𝑁
+   threads that enqueue and (possibly) dequeue.
+                                                                             the same number of executions, modulo a few redundant
+                                                                             explorations for Nidhugg, and the seqlock test case, where
+                                                                             Nidhugg-PSO again explores more executions due to the
+the same number of distinct executions5 , excluding possi-                   absence of a store-store fence. As shown, RCMC and GenMC
+ble redundant executions explored by Nidhugg (under 5%).                     outperform Nidhugg by a large factor.
+These benchmarks have the same number of distinct execu-                        The mcs_spinlock benchmark is rather interesting for sev-
+tions regardless of the memory model (i.e., they are robust),                eral reasons. First, it allows some relaxed behaviours to take
+which is expected since they only use non-SC accesses for                    place, and so Nidhugg-PSO, GenMC-MO, and RCMC-MO ex-
+performance reasons. The only exception is chase-lev, for                    plore more executions than Nidhugg-SC and Nidhugg-TSO
+which Nidhugg explores more executions under PSO due                         (approximately 15% more). Nonetheless, GenMC and RCMC
+to the absence of a store-store fence, which renders the pre-                outperform Nidhugg by a large factor. Second, GenMC-WB
+cise modeling of acquire-release operations utilized by this                 and RCMC-WRC11 explore fewer executions than GenMC-
+benchmark difficult.                                                         MO and RCMC-RC11, and shows the benefit of not record-
+   On these benchmarks, RCMC and GenMC outperform                            ing mo in terms of verification time. Last, GenMC is slower
+Nidhugg, even though they operate under a weaker memory                      than RCMC on this particular benchmark. This is because
+model. By contrast, Nidhugg gets slower as the memory                        GenMC’s revisit procedure removes more events from the
+model gets weaker, which is expected due to the way it                       graph during backward revisits than RCMC. The extra events
+models TSO and PSO, and agrees with the observations in [2,                  must then be re-added resulting in runtime overhead. Of
+24]. GenMC performs similarly in terms of time under WB                      course, this also depends on the nature of the benchmark,
+and MO, and explores the same number of executions. For                      and the backward revisits that take place.
+linuxrwlocks, however, the WB verification requires much
+more time than MO. This is due to the calculation of wb                      6.3    Modification Order vs Writes-Before
+as part of RC11’s consistency check, which is particularly                   We next compare GenMC-WB and GenMC-MO more thor-
+slow when there are long chains of RMW events. (In general,                  oughly. Admittedly, calculating wb for consistency is much
+calculating wb can take up to 𝑂 (𝑛 3 ) time in the size of the               more expensive (O (𝑛 3 )) than using the total order readily
+execution graph, and achieves its worst-case complexity,                     given by mo. As we show, however, (a) it can lead to exploring
+when there are many writes to the same location.)                            exponentially fewer executions than recording mo; and (b) the
+   Table 4 summarizes the performance of the tools in lock                   overhead imposed by the wb calculation is usually negligible.
+implementations extracted verbatim from the Linux ker-                          To see (a), consider Fig. 5 (left), depicting the number of ex-
+nel (v4.13.6, v4.19.1). Headers, kernel primitives definitions,              ecutions explored by GenMC-WB and GenMC-MO on some
+macros, and Kconfig options have been provided for all                       synthetic benchmarks. As shown, for 7 threads, GenMC-MO
+5 Nidhugg counts the number of executions that contain a failed assume ()    can visit up to 106 more executions than GenMC-WB, which
+statement, while RCMC does not; we take this discrepancy into account.       is also reflected in the running time.
+Model Checking for Weakly Consistent Libraries                                                                                         PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+                                                                  102
+              108
+                      CoA
+                                                                                                               to larger programs. It would be worth extending Herd to
+                      casw
+              107      inc
+                      Nw1r
+                                                                                                               use the GenMC approach whenever the user-supplied model
+                                                                  101
+              106                                                                                              can be shown to satisfy conditions MM1-MM4.
+
+# of executions
+                     MO
+
+
+                                                        WB time (s)
+              105    WB                                                                                           As discussed in §2, several tools based on stateless model
+              104                                                 100
+                                                                                                               checking [18, 19, 34] combined with (dynamic) partial or-
+              103
+                                                                                                               der reduction (DPOR) techniques [1, 16] have targeted spe-
+              102
+                                                            10−1                                               cific memory models [2–4, 15, 24, 35, 42]. Unfortunately, all
+              101
+                             4         5        6   7                   10−1   100         101     102   103
+                                                                                                               of them use somewhat different ideas, making it difficult
+                                 # of threads                                        MO time (s)
+                                                                                                               to get a model checking algorithm that is MM-parametric.
+                                                                                                               Amongst these tools, the only ones enumerating plain ex-
+                    Figure 5. Comparison between GenMC-WB and MO
+                                                                                                               ecutions (as opposed to mo-executions) are: Tracer [4] for
+                                                                                                               the release-acquire fragment of (R)C11; DC-DPOR [12] for
+                                                                                                               SC; and RCMC [24] for the WRC11 model.
+   To see (b), consider Fig. 5 (right). This scatter diagram                                                      GenMC follows the general design of RCMC, but uses a
+contains all 202 benchmarks that we used (including those of                                                   revisit procedure akin to that of Tracer, i.e., when in an
+§6.2). With the only noticeable exception being linuxrwlocks                                                   execution graph 𝐺 a write 𝑤 revisits a read 𝑟 , it removes
+(see §6.2), we can see that GenMC-WB is never much slower                                                      from 𝐺 all events that were added to 𝐺 after 𝑟 and are not
+than GenMC-MO. On the other hand, there are many test                                                          porf-before 𝑤 as opposed to removing only the events porf-
+cases where GenMC-WB is much faster than GenMC-MO.                                                             after 𝑟 . As a result, the completeness proof of GenMC (unlike
+   The speedup is due to the presence of unordered concur-                                                     that of RCMC) does not require “prefix-determinacy” [24,
+rent writes in the program. Kokologiannakis et al. [24] argue                                                  Lemma 3.9], which does not hold for the entire RC11 model:
+that concurrent writes seldom appear in correct real-world                                                     the weaker “prefix-closedness” suffices. So, while RCMC
+programs, and our benchmarks confirm that claim.                                                               is optimal only in the absence of RMW and SC accesses,
+   However, there are two observations worth mentioning.                                                       GenMC achieves optimality for the full RC11 model.
+First, there are real-world benchmarks (e.g., lamport and                                                         Other tools, such as CBMC [14], encode all executions of
+mcs_spinlock) where there is a difference (although not ex-                                                    a program together with the memory model in a SAT/SMT
+ponential) in the number of explored executions between                                                        formula and query a dedicated solver for its satisfiability [5].
+GenMC-WB and GenMC-MO, and this difference is reflected                                                        This approach should in principle be able to handle models
+in the running time. Second, while correct programs should                                                     such as RC11; however, it is currently limited to SC, TSO, and
+not have concurrent unordered writes, this may happen in                                                       PSO. The main drawback of this approach is its SAT/SMT
+incorrect programs, and observing the difference between the                                                   component, which can be slow and highly unpredictable.
+wb and mo executions can be beneficial to spot such errors.                                                    As a result, CBMC tends to be significantly slower than
+                                                                                                               Nidhugg on relevant benchmarks [26, 30].
+7                    Conclusions and Related Work                                                                 Another approach is maximal causality reduction (MCR)
+We have presented GenMC as an effective model checking ap-                                                     [20, 21], which introduces an even coarser equivalence parti-
+proach that is parametric in the choice of memory model and                                                    tioning than porf, based on values and not the places reads
+supports high-level concurrent libraries. Our approach relies                                                  read-from. This approach fundamentally assumes “multi-
+on four basic assumptions about the underlying memory                                                          copy atomicity” (i.e., that writes propagate simultaneously
+model: porf-acyclicity, extensibility, prefix-closedness, and                                                  to all other processors), and thus cannot work for RC11 [27].
+well-blocking. In the future, we plan to investigate whether                                                   It does, however, work well for SC, TSO, and PSO.
+we can relax these assumptions to enable verification under                                                       Finally, unfolding-based techniques [22, 39] have obtained
+hardware memory models such as Power [6] and ARM [37]                                                          similar optimality results with some DPOR algorithms for
+(that do not satisfy porf-acyclicity) and library specifications                                               SC. It remains to be seen whether they can be generalized or
+such as queues [38] (that are not prefix-closed).                                                              achieve optimality under a coarser equivalence partitioning.
+    Amongst the verification tools handling weak memory
+models (MMs), the only properly MM-parametric tool is
+Herd [6], a memory model simulator that allows users to
+experiment with different consistency predicates on small                                                      Acknowledgments
+“litmus test” programs. Unlike GenMC, Herd does not re-                                                        We would like to thank Michael Emmi, Konstantinos Sagonas
+quire models to satisfy conditions MM1-MM4, and so ac-                                                         and the PLDI reviewers for their feedback. The second author
+cepts a wider range of models than GenMC. Nevertheless,                                                        was supported in part by a European Research Council (ERC)
+it follows the simple approach of enumerating all possible                                                     Consolidator Grant for the project “RustBelt”, under the
+executions and filtering them according to the user-supplied                                                   European Union Horizon 2020 Framework Programme (grant
+consistency predicate, and thus is not scalable when applied                                                   agreement number 683289).
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                                Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+References                                                                          https://doi.org/10.1145/263699.263717
+ [1] Parosh Abdulla, Stavros Aronis, Bengt Jonsson, and Konstantinos           [19] Patrice Godefroid. 2005. Software Model Checking: The VeriSoft
+     Sagonas. 2014. Optimal dynamic partial order reduction. In POPL 2014.          Approach. Formal Methods in System Design 26, 2 (March 2005), 77–101.
+     ACM, New York, NY, USA, 373–384. https://doi.org/10.1145/2535838.              https://doi.org/10.1007/s10703-005-1489-x
+     2535845                                                                   [20] Jeff Huang. 2015. Stateless model checking concurrent programs with
+ [2] Parosh Aziz Abdulla, Stavros Aronis, Mohamed Faouzi Atig, Bengt                maximal causality reduction. In PLDI 2015. ACM, New York, NY, USA,
+     Jonsson, Carl Leonardsson, and Konstantinos Sagonas. 2015. Stateless           165–174. https://doi.org/10.1145/2737924.2737975
+     Model Checking for TSO and PSO. In TACAS 2015 (LNCS), Vol. 9035.          [21] Shiyou Huang and Jeff Huang. 2016. Maximal Causality Reduction for
+     Springer, Berlin, Heidelberg, 353–367. https://doi.org/10.1007/978-3-          TSO and PSO. In OOPSLA 2016. ACM, New York, NY, USA, 447–461.
+     662-46681-0_28                                                                 https://doi.org/10.1145/2983990.2984025
+ [3] Parosh Aziz Abdulla, Mohamed Faouzi Atig, Bengt Jonsson, and Carl         [22] Kari Kähkönen, Olli Saarikivi, and Keijo Heljanko. 2015. Unfolding
+     Leonardsson. 2016. Stateless Model Checking for POWER. In CAV                  Based Automated Testing of Multithreaded Programs. Autom. Softw.
+     2016 (LNCS), Vol. 9780. Springer, Berlin, Heidelberg, 134–156. https:          Eng. 22, 4 (Dec. 2015), 475–515. https://doi.org/10.1007/s10515-014-
+     //doi.org/10.1007/978-3-319-41540-6_8                                          0150-6
+ [4] Parosh Aziz Abdulla, Mohamed Faouzi Atig, Bengt Jonsson, and              [23] Jeehoon Kang, Chung-Kil Hur, Ori Lahav, Viktor Vafeiadis, and Derek
+     Tuan Phong Ngo. 2018. Optimal Stateless Model Checking Under                   Dreyer. 2017. A promising semantics for relaxed-memory concurrency.
+     the Release-acquire Semantics. Proc. ACM Program. Lang. 2, OOPSLA,             In POPL 2017. ACM, New York, NY, USA, 175–189. https://doi.org/10.
+     Article 135 (Oct. 2018), 29 pages. https://doi.org/10.1145/3276505             1145/3009837.3009850
+ [5] Jade Alglave, Daniel Kroening, and Michael Tautschnig. 2013. Partial      [24] Michalis Kokologiannakis, Ori Lahav, Konstantinos Sagonas, and Vik-
+     Orders for Efficient Bounded Model Checking of Concurrent Software.            tor Vafeiadis. 2017. Effective Stateless Model Checking for C/C++
+     In CAV 2013 (LNCS), Vol. 8044. Springer, Berlin, Heidelberg, 141–157.          Concurrency. Proc. ACM Program. Lang. 2, POPL, Article 17 (Dec.
+     https://doi.org/10.1007/978-3-642-39799-8_9                                    2017), 32 pages. https://doi.org/10.1145/3158105
+ [6] Jade Alglave, Luc Maranget, and Michael Tautschnig. 2014. Herd-           [25] Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis. 2019.
+     ing Cats: Modelling, Simulation, Testing, and Data Mining for Weak             Technical Appendix. https://plv.mpi-sws.org/genmc
+     Memory. ACM Trans. Program. Lang. Syst. 36, 2, Article 7 (July 2014),     [26] Michalis Kokologiannakis and Konstantinos Sagonas. 2017. Stateless
+     74 pages. https://doi.org/10.1145/2627752                                      Model Checking of the Linux Kernel’s Hierarchical Read-copy-update
+ [7] Stavros Aronis, Bengt Jonsson, Magnus Lång, and Konstantinos Sag-              (Tree RCU). In SPIN 2017. ACM, New York, NY, USA, 172–181. https:
+     onas. 2018. Optimal Dynamic Partial Order Reduction with Ob-                   //doi.org/10.1145/3092282.3092287
+     servers. In TACAS (2) (LNCS), Vol. 10806. Springer, 229–248. https:       [27] Ori Lahav, Viktor Vafeiadis, Jeehoon Kang, Chung-Kil Hur, and Derek
+     //doi.org/10.1007/978-3-319-89963-3_14                                         Dreyer. 2017. Repairing Sequential Consistency in C/C++11. In PLDI
+ [8] Mark Batty, Scott Owens, Susmit Sarkar, Peter Sewell, and Tjark Weber.         2017. ACM, New York, NY, USA, 618–632. https://doi.org/10.1145/
+     2011. Mathematizing C++ Concurrency. In POPL 2011. ACM, New                    3062341.3062352
+     York, NY, USA, 55–66. https://doi.org/10.1145/1926385.1926394             [28] Leslie Lamport. 1979. How to Make a Multiprocessor Computer That
+ [9] Hans-Juergen Boehm. 2012. Can seqlocks get along with programming              Correctly Executes Multiprocess Programs. IEEE Trans. Computers 28,
+     language memory models?. In MSPC 2012. ACM, 12–20. https://doi.                9 (Sept. 1979), 690–691. https://doi.org/10.1109/TC.1979.1675439
+     org/10.1145/2247684.2247688                                               [29] Leslie Lamport. 1987. A Fast Mutual Exclusion Algorithm. ACM Trans.
+[10] Hans-Juergen Boehm and Brian Demsky. 2014. Outlawing Ghosts:                   Comput. Syst. 5, 1 (Jan. 1987), 1–11. https://doi.org/10.1145/7351.7352
+     Avoiding Out-of-thin-air Results. In MSPC 2014. ACM, New York, NY,        [30] L. Liang, P. E. McKenney, D. Kroening, and T. Melham. 2018. Verifica-
+     USA, Article 7, 6 pages. https://doi.org/10.1145/2618128.2618134               tion of tree-based hierarchical read-copy update in the Linux kernel.
+[11] Soham Chakraborty and Viktor Vafeiadis. 2019. Grounding thin-air               In DATE 2018. 61–66. https://doi.org/10.23919/DATE.2018.8341980
+     reads with event structures. Proc. ACM Program. Lang. 3, POPL, Article    [31] Jeremy Manson, William Pugh, and Sarita V. Adve. 2005. The Java
+     70 (Jan. 2019), 28 pages. https://doi.org/10.1145/3290383                      memory model. In POPL 2005. ACM, 378–391. https://doi.org/10.1145/
+[12] Marek Chalupa, Krishnendu Chatterjee, Andreas Pavlogiannis, Nis-               1040305.1040336
+     hant Sinha, and Kapil Vaidya. 2017. Data-centric Dynamic Partial          [32] Antoni Mazurkiewicz. 1987. Trace Theory. In Petri nets: Applica-
+     Order Reduction. Proc. ACM Program. Lang. 2, POPL, Article 31 (Dec.            tions and relationships to other models of concurrency (LNCS), Vol. 255.
+     2017), 30 pages. https://doi.org/10.1145/3158119                               Springer, Berlin, Heidelberg, 279–324. https://doi.org/10.1007/3-540-
+[13] David Chase and Yossi Lev. 2005. Dynamic circular work-stealing                17906-2_30
+     deque. In SPAA 2005. ACM, 21–28. https://doi.org/10.1145/1073970.         [33] John M. Mellor-Crummey and Michael L. Scott. 1991. Algorithms for
+     1073974                                                                        Scalable Synchronization on Shared-memory Multiprocessors. ACM
+[14] Edmund M. Clarke, Daniel Kroening, and Flavio Lerda. 2004. A Tool              Trans. Comput. Syst. 9, 1 (Feb. 1991), 21–65. https://doi.org/10.1145/
+     for Checking ANSI-C Programs. In TACAS 2004 (LNCS), Vol. 2988.                 103727.103729
+     Springer, Berlin, Heidelberg, 168–176. https://doi.org/10.1007/978-3-     [34] Madanlal Musuvathi, Shaz Qadeer, Thomas Ball, Gérard Basler, Pi-
+     540-24730-2_15                                                                 ramanayagam Arumuga Nainar, and Iulian Neamtiu. 2008. Finding
+[15] Brian Demsky and Patrick Lam. 2015. SATCheck: SAT-directed State-              and Reproducing Heisenbugs in Concurrent Programs. In OSDI 2008.
+     less Model Checking for SC and TSO. In OOPSLA 2015. ACM, New                   USENIX Association, 267–280.
+     York, NY, USA, 20–36. https://doi.org/10.1145/2814270.2814297             [35] Brian Norris and Brian Demsky. 2013. CDSChecker: Checking con-
+[16] Cormac Flanagan and Patrice Godefroid. 2005. Dynamic partial-order             current data structures written with C/C++ atomics. In OOPSLA 2013.
+     reduction for model checking software. In POPL 2005. ACM, New York,            ACM, 131–150. https://doi.org/10.1145/2509136.2509514
+     NY, USA, 110–121. https://doi.org/10.1145/1040305.1040315                 [36] Scott Owens, Susmit Sarkar, and Peter Sewell. 2009. A Better x86
+[17] Phillip B. Gibbons and Ephraim Korach. 1997. Testing Shared Memo-              Memory Model: x86-TSO. In TPHOLs 2009. Springer, 391–407. https:
+     ries. SIAM J. Comput. 26, 4 (Aug. 1997), 1208–1244. https://doi.org/10.        //doi.org/10.1007/978-3-642-03359-9_27
+     1137/S0097539794279614                                                    [37] Christopher Pulte, Shaked Flur, Will Deacon, Jon French, Susmit Sarkar,
+[18] Patrice Godefroid. 1997. Model Checking for Programming Languages              and Peter Sewell. 2018. Simplifying ARM concurrency: Multicopy-
+     using VeriSoft. In POPL 1997. ACM, New York, NY, USA, 174–186.                 atomic axiomatic and operational models for ARMv8. Proc. ACM
+Model Checking for Weakly Consistent Libraries                                PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+     Program. Lang. 2, POPL (2018), 19:1–19:29. https://doi.org/10.1145/
+     3158107
+[38] Azalea Raad, Marko Doko, Lovro Rožić, Ori Lahav, and Viktor Vafeiadis.
+     2019. On library correctness under weak memory consistency: Spec-
+     ifying and verifying concurrent libraries under declarative consis-
+     tency models. Proc. ACM Program. Lang. 3, POPL (2019), 68:1–68:31.
+     https://doi.org/10.1145/3290381
+[39] César Rodríguez, Marcelo Sousa, Subodh Sharma, and Daniel Kroening.
+     2015. Unfolding-based Partial Order Reduction. In CONCUR 2015
+     (LIPIcs), Vol. 42. Schloss Dagstuhl - Leibniz-Zentrum fuer Informatik,
+     456–469. https://doi.org/10.4230/LIPIcs.CONCUR.2015.456
+[40] SPARC International Inc. 1994. The SPARC architecture manual (version
+     9). Prentice-Hall.
+[41] Viktor Vafeiadis and Chinmay Narayan. 2013. Relaxed Separation
+     Logic: A program logic for C11 concurrency. In OOPSLA 2013. ACM,
+     New York, NY, USA, 867–884. https://doi.org/10.1145/2509136.2509532
+[42] Naling Zhang, Markus Kusano, and Chao Wang. 2015. Dynamic partial
+     order reduction for relaxed memory models. In PLDI 2015. ACM, New
+     York, NY, USA, 250–259. https://doi.org/10.1145/2737924.2737956
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                                 Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+A      Memory Model Instantiations in Our Framework
+A.1     The SC Memory Model
+An execution 𝐺 is SC-consistent iff there exists an order mo =△
+                                                                            Ð
+                                                                               𝑥 ∈Loc mo𝑥 such that:
+      • each mo𝑥 ⊆ 𝐺 .W𝑥 × 𝐺 .W𝑥 is a strict total order on 𝐺 .W𝑥 ;
+      • 𝐺 .rf is a total function and for all ⟨𝑤, 𝑟 ⟩ ∈ 𝐺 .rf, valw (𝑤) = valr (𝑟 ), where valw (𝑤) denotes the value written by 𝑤
+        and valr (𝑟 ) denotes the value read by 𝑟 ;
+      • (𝐺 .po ∪ 𝐺 .rf ∪ mo ∪ (𝐺 .rf−1 ; mo)) + is irreflexive.
+
+A.2     The TSO Memory Model
+Definition A.1 (TSO). An execution 𝐺 is TSO-consistent iff there exists an order tso ⊆ 𝐺 .E × 𝐺 .E such that:
+      • tso is total on 𝐺 .W
+      • 𝐺 .po \ (𝐺 .W × 𝐺 .R) ⊆ tso
+      • 𝐺 .rf ⊆ tso ∪ 𝐺 .po
+      • ∀⟨𝑤, 𝑟 ⟩ ∈ 𝐺 .rf. ∀𝑤 ′ ∈𝐺 .W ∩ 𝐺 .R. ⟨𝑤 ′, 𝑟 ⟩ ∈ tso ∪ 𝐺 .po ∧ loc(𝑤 ′)=loc(𝑟 ) ⇒ ⟨𝑤, 𝑤 ′⟩ ∉ tso
+      • 𝐺 .rf is a total function and for all ⟨𝑤, 𝑟 ⟩ ∈ 𝐺 .rf, valw (𝑤) = valr (𝑟 ), where valw (𝑤) denotes the value written by 𝑤
+        and valr (𝑟 ) denotes the value read by 𝑟 .
+
+A.3     The RC11 Memory Model
+First, let us define the happens-before (hb) order for RC11. Intuitively, hb records when an event is globally perceived as
+occurring before another one. To this end, several derived relations are needed:
+                 𝐺 .rseq =△ 𝑥 ∈Loc [W𝑥 ]; 𝐺 .po? ; [W𝑥⊒rlx ]; (𝐺 .rf; [R ∩ W]) ∗
+                           Ð
+                                                                                                          (release sequence)
+                     𝐺 .sw =△ [E ⊒rel ]; ( [F]; 𝐺 .po) ? ; 𝐺 .rseq; 𝐺 .rf; [R ⊒rlx ]; (𝐺 .po; [F]) ? ; [E ⊒acq ]                 (synchronizes with)
+                            △                    +
+                     𝐺 .hb = (𝐺 .po ∪ 𝐺 .sw)                                                                                        (happens-before)
+Happens-before is defined in terms of two more basic definitions:
+    1. The release sequence (rseq) relation: the release sequence of a write contains the write itself, all later writes to the same
+       location in the same thread, as well as all RMWs that recursively read from such writes.
+    2. The synchronizes with (sw) relation: we say that a release event 𝑎 synchronizes with an acquire event 𝑏, whenever 𝑏 (or, in
+       case 𝑏 is a fence, some po-prior read) reads from the release sequence of 𝑎 (or, in case 𝑎 is a fence, of some po-later write).
+Then, we say that an event 𝑎 happens-before an event 𝑏 if there is a path from 𝑎 to 𝑏 consisting of po and sw edges.
+   With this definition for hb, an RC11-consistent execution must satisfy the requirements described in the following subsec-
+tions.
+
+A.3.1     Completeness
+The first constraint is very simple: every read should read a value from a write with the same value. Accordingly, an execution
+𝐺 is said to be complete if 𝐺 .rf is a total function and for all ⟨𝑤, 𝑟 ⟩ ∈ 𝐺 .rf, valw (𝑤) = valr (𝑟 ), where valw (𝑤) denotes the
+value written by 𝑤 and valr (𝑟 ) denotes the value read by 𝑟 .
+
+A.3.2     Coherence
+RC11 requires that there exist a total order called modification order (mo) that is a disjoint union of relations {mo𝑥 }𝑥 ∈Loc , such
+that each mo𝑥 is a strict partial order on 𝐸 ∩ W𝑥 .
+  Then, coherence (a.k.a. SC-per-location) requires two things:
+    1. For every particular location, all threads agree on the order of accesses to that location, and
+    2. this order should be consistent with the happens-before order (hb).
+  To order accesses to a given location, the model requires that for every location 𝑥, 𝐺 .mo totally orders the writes to 𝑥, and
+defines an extension of mo, which is a partial order on all accesses to 𝑥:
+                                   𝐺 .eco =△ (𝐺 .mo ∪ 𝐺 .rf ∪ 𝐺 .rf−1 ; 𝐺 .mo) +                                        (extended coherence order)
+Here, writes are ordered using mo, while reads are placed after the writes they read from, but before writes that are mo-later
+than the writes they read from.
+  Then, the coherence condition simply requires that 𝐺 .eco; 𝐺 .hb is irreflexive.
+Model Checking for Weakly Consistent Libraries                                                      PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+A.3.3    Atomicity
+There must be no two RMW events reading from the same write. Alternatively, there must be no event in modification order
+between the write from which an RMW 𝑢 reads-from and the 𝑢 itself.
+  Formally, we can demand that 𝐺 .rf; [R ∩ W]; 𝐺 .mo−1 ; 𝐺 .mo−1 is irreflexive.
+
+A.3.4 Global SC Constraint
+SC accesses and fences are subject to a global constraint, which, roughly speaking, requires threads to agree on their order. In
+fact, due to the interaction with other access modes, this is notably the most involved part of RC11, which addresses flaws of
+the original C/C++ memory model.
+   RC11 requires the acyclicity of a relation called partial SC order, denoted psc, which is, in turn, defined using additional
+helper notations:
+                 𝐺 .po|≠loc =△ {⟨𝑎, 𝑏⟩ ∈ 𝐺 .po | loc(𝑎) ≠ loc(𝑏)}           𝐺 .hb|loc =△ {⟨𝑎, 𝑏⟩ ∈ 𝐺 .hb | loc(𝑎) = loc(𝑏)}
+                     𝐺 .scb =△ 𝐺 .po ∪ 𝐺 .po|≠loc ; 𝐺 .hb; 𝐺 .po|≠loc ∪ 𝐺 .hb|loc ∪ 𝐺 .mo ∪ 𝐺 .rf−1 ; 𝐺 .mo                       (SC-before)
+                             △      sc       sc         ?              sc         ?    sc
+                     𝐺 .psc = ( [E ] ∪ [F ]; 𝐺 .hb ); 𝐺 .scb; ( [E ] ∪ 𝐺 .hb ; [F ]) ∪
+                                 [Fsc ]; (𝐺 .hb ∪ 𝐺 .hb; 𝐺 .eco; 𝐺 .hb); [Fsc ]                                            (partial SC order)
+
+A.3.5    No porf cycles
+In order to rule out “out-of-thin-air” behaviours, RC11 requires that porf be acyclic.
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                               Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+B    The Writes-Before Relation
+Given the RC11 memory model in §A.3, the writes-Before (wb) relation is an alternative coherence definition that ensures the
+existence of modification orders, without actually providing them. For a memory location 𝑥, wb𝑥 can be defined as follows:
+                                                                                                   
+                            wb𝑥 =△ [𝐺 .W𝑥 ]; (𝐺 .rf∗ ; 𝐺 .hb; (𝐺 .rf−1 ) ? ; 𝐺 .rf∗ ) \ (𝐺 .rf−1 ) ∗ ; [𝐺 .W𝑥 ]
+Model Checking for Weakly Consistent Libraries                                      PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+C     Tracking the Modification Order
+ 1: procedure Verify(𝑃)
+ 2:    ⟨𝐺,𝑇 , 𝑈 , 𝑆⟩ ← ⟨𝐺 0, ∅, ∅, ∅⟩
+ 3:    VisitOne(𝑃, 𝐺,𝑇 , 𝑈 , 𝑆)
+ 4:    while 𝑒𝑙 ← RemoveMax(𝑆) do
+ 5:       if 𝑒𝑙 = ⟨𝑟, 𝑤, 𝐺 𝑤 ⟩ then
+ 6:            ⟨𝐸 1, 𝑟, 𝐸 2 ⟩ ← split(𝐺 .E, 𝑟 )
+ 7:              𝐺 ← ⟨𝐸 1 ++[𝑟 ]++𝐺 𝑤 .E, 𝐺 .rf|𝐸1 ∪ 𝐺 𝑤 .rf, 𝐺 .mo|𝐸1 ∪ 𝐺 𝑤 .mo⟩
+ 8:              𝐺 .rf[𝑟 ] ← 𝑤
+ 9:              𝑇 ← 𝑇 ∩ (𝐸 1 ++[𝑟 ])
+10:              𝑈 ← 𝑈 \ {𝑈 [𝑒 ′] | 𝑒 ′ ∈ 𝐸 2 }
+11:              if 𝑤 ≠ ⊥ then CalcRevisits(𝐺,𝑇 , 𝑈 , 𝑆, 𝑟 )
+12:          if 𝑒𝑙 = ⟨𝑤, 𝑀⟩ then
+13:              ⟨𝐸 1, 𝑤, 𝐸 2 ⟩ ← split(𝐺 .E, 𝑤)
+14:              𝐺 ← ⟨𝐸 1 ++[𝑟 ], 𝐺 .rf|𝐸1 , 𝐺 .mo|𝐸1 ⟩
+15:              𝐺 .mo[loc(𝑤)] ← 𝑀 × {𝑤 } ∪ {𝑤 } × (𝐸 1 ∩ Wloc(𝑤) \ 𝑀)
+16:              𝑇 ← 𝑇 ∩ (𝐸 1 ++[𝑤])
+17:              𝑈 ← 𝑈 \ {𝑈 [𝑒 ′] | 𝑒 ′ ∈ 𝐸 2 }
+18:              CalcRevisits(𝐺,𝑇 , 𝑈 , 𝑆, 𝑤)
+19:          VisitOne(𝑃, 𝐺,𝑇 , 𝑈 , 𝑆)
+ 1: procedure VisitOne(𝐺,𝑇 , 𝑈 , 𝑆)
+ 2:      while cons (𝐺) ∧ 𝑎 ← next𝑃 (𝐺) do
+ 3:        if 𝑎 ∈ error then exit(“erroneous program”)
+ 4:        𝐺 ← Add(𝐺, 𝑎)
+ 5:        if 𝑎 ∈ R then
+ 6:            𝑊 ← 𝐺 .E ∩ Wloc(𝑎)
+ 7:            𝐵 ← {⟨⊥, ∅⟩ | cons (𝐺 .rf[𝑎 ↦→ ⊥])}
+ 8:             choose some 𝑤 0 ∈ 𝑊
+ 9:            𝐺 .rf[𝑟 ] ← 𝑤 0
+10:            𝑇 ← 𝑇 ∪ {𝑟 }
+11:            𝑆 [𝑎] ← 𝑆 [𝑎] ∪ {⟨𝑤, ∅⟩ | 𝑤 ∈ 𝑊 \ {𝑤 0 }} ∪ 𝐵
+12:            𝑈 [𝑎] ← 𝑈 [𝑎] ∪ 𝐵
+13:        if 𝑎 ∈ W then
+14:            𝐺 .mo ← 𝐺 .mo ∪ (𝐺 .E ∩ Wloc(𝑎) × {𝑎})
+15:            𝑆 [𝑎] ← 𝑆 [𝑎] ∪ {𝑀 | 𝑀 ⊆ 𝐺 .E ∩ Wloc(𝑎) ∧ rng( [𝑀]; 𝐺 .mo) ⊆ 𝑀 }
+16:          CalcRevisits(𝐺,𝑇 , 𝑈 , 𝑆, 𝑎)
+ 1: procedure CalcRevisits(𝐺,𝑇 , 𝑈 , 𝑆, 𝑎)
+ 2:    𝑝𝑎 ← dom(𝐺 .porf? ; [𝑎])
+ 3:    for 𝑟 ∈ 𝑇 ∩ Rloc(𝑎) \ 𝑝𝑎 do
+ 4:        ⟨𝐸 1, 𝑟, 𝐸 2 ⟩ ← split(𝐺 .E, 𝑟 );
+ 5:          𝐺𝑎 ← 𝐺 |𝐸2 ∩ 𝑝𝑎
+ 6:          if 𝑎 ∉ W then 𝑎 ← ⊥
+ 7:          if ⟨𝑎, 𝐺𝑎 ⟩ ∉ 𝑈 [𝑟 ] ∧ ⟨𝑎, ∅⟩ ∉ 𝑈 [𝑟 ] then
+ 8:              𝑆 [𝑟 ] ← 𝑆 [𝑟 ] ∪ {⟨𝑎, 𝐺𝑎 ⟩}
+ 9:              𝑈 [𝑟 ] ← 𝑈 [𝑟 ] ∪ {⟨𝑎, 𝐺𝑎 ⟩}
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                         Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+D     Completeness and Optimality Proofs
+In what follows, we write 𝐺 .pred for the strict total order induced by the 𝐺 .E sequence. That is, ⟨𝑎, 𝑏⟩ ∈ 𝐺 .pred ⇐⇒ 𝑎 <𝐺 .E 𝑏,
+where 𝑎 <𝐺 .E 𝑏 denotes that 𝑎 appears before 𝑏 in 𝐺 .E.
+
+D.1    Completeness Proof
+Proposition D.1 (Read-extensibility). Given execution 𝐺 such that cons (𝐺) holds, and event 𝑟 = ⟨𝑖, |𝐺 .E𝑖 | + 1, 𝑙⟩ with typ(𝑟 ) = R,
+there exists 𝑤 ∈ 𝐺 .Wloc(𝑟 ) such that cons (Add(𝐺, 𝑟 ).rf[𝑟 ↦→ 𝑤]).
+Proposition D.2 (Write-extensibility). Given execution 𝐺 and event 𝑤, with typ(𝑤) = W and rng( [𝑤]; porf) = ∅, if cons (𝐺 \ {𝑤 })
+holds, then so does cons (𝐺).
+Proposition D.3 (Update-extensibility). Given execution 𝐺 such that cons (𝐺) holds, and event 𝑢 with typ(𝑢) = RMW and
+rng( [𝑢]; 𝐺 .po) = ∅, then the following also hold:
+  (a) Given event 𝑟 such that:
+      • typ(𝑟 ) = R
+      • ⟨𝑢, 𝑟 ⟩ ∈ 𝐺 .rf
+      • rng( [𝑟 ]; 𝐺 .po) = ∅
+       then ∃𝑤 ∈ 𝐺 .E \ {𝑢} such that cons (𝐺 .rf[𝑟 ↦→ 𝑤]).
+  (b) Given events 𝑢 ′, 𝑤 such that:
+      • typ(𝑢 ′) = RMW and typ(𝑤) ∈ {W, RMW}
+      • ⟨𝑢, 𝑢 ′⟩, ⟨𝑤, 𝑢⟩ ∈ 𝐺 .rf
+      • rng( [𝑢 ′]; 𝐺 .porf) = ∅
+       then cons(𝐺 \ {𝑢}.rf[𝑢 ′ ↦→ 𝑤]).
+                                                                                                                                         𝑒
+Definition D.4 (Prefix construction). Given an execution 𝐺 𝑓 ⊇ 𝐺 0 , an event 𝑒 is added to 𝐺 0 in porf-order, written 𝐺 0 −
+                                                                                                                           → 𝐺1,
+if 𝑒 ∈ 𝐺 𝑓 \ 𝐺 0 , dom(𝐺 𝑓 .porf; [𝑒]) ⊆ 𝐺 0 , and 𝐺 1 \ {𝑒} = 𝐺 0 .
+    A graph 𝐺 is constructed in porf-order if ∅ −        →∗ 𝐺, where −
+                                                                     →∗ denotes the reflexive-transitive closure of −
+                                                                                                                    → (i.e., 𝐺 is
+constructed via a succession of porf-steps).
+Definition D.5 (Algorithmic construction). Given an execution 𝐺 0 , an event 𝑒 is added to 𝐺 0 in algorithmic order, written
+     𝑒
+𝐺0 =⇒ 𝐺 1 , if there exists 𝑇 , 𝑆, 𝑈 ,𝑇 ′, 𝑆 ′, 𝑈 ′ such that Algorithm 2 calls VisitRead (resp. VisitWrite) from a configuration
+⟨𝐺 0,𝑇 , 𝑆, 𝑈 ⟩, and a configuration ⟨𝐺 1,𝑇 ′, 𝑆 ′, 𝑈 ′⟩ is produced either immediately after the call, or when RevisitReads pops one
+of the entries pushed to 𝑆 by VisitRead (resp. VisitWrite). Note that, in either case, it will be 𝐺 1 \ {𝑒} = 𝐺 0 .
+                                                                                                   𝑒               𝑒
+   Given a graph 𝐺 0 , an event 𝑒 is added in algorithmic order with no revisits, written 𝐺 0 =   ⇒𝑛𝑟 𝐺 1 , if 𝐺 0 =
+                                                                                                                   ⇒ 𝐺 1 without revisiting
+any events along the way.
+   A graph 𝐺 is constructed in algorithmic order if ∅ =        ⇒∗ 𝐺, where =⇒∗ denotes the reflexive-transitive closure of = ⇒ (i.e., there
+is a run of Algorithm 2 that produces a configuration ⟨𝐺, −, −, −⟩).
+   Lastly, given an algorithmic construction 𝐺 0 =      ⇒∗ 𝐺𝑛 , a graph 𝐺𝑖 is part of this construction, written 𝐺𝑖 ∈ [𝐺 0 =⇒∗ 𝐺𝑛 ], if it is
+𝐺0 =   ∗
+    ⇒ 𝐺𝑖 =      ∗
+            ⇒ 𝐺𝑛 .
+                                                                          ⇒∗ 𝐺 𝑓 .
+Theorem D.6 (Completeness). For any 𝐺 𝑓 ∈ J𝑃K such that cons(𝐺 𝑓 ) it is ∅ =
+Assume: 1. 𝑃 is a deterministic program with finite traces
+        2. 𝐺 𝑓 ∈ J𝑃K
+        3. cons (𝐺 𝑓 )
+Prove: ∅ = ⇒∗ 𝐺 𝑓
+        →∗ 𝐺 𝑓
+⟨1⟩1. ∅ −
+  Proof: Can be shown trivially by induction on the length of 𝐺 𝑓 .
+⟨1⟩2. Q.E.D.
+  Proof: From Lemma D.7, by taking 𝐺 = 𝐺 𝑓 = 𝐺 ext .
+                                                                                                                                              □
+                                  →∗ 𝐺 =
+Lemma D.7 (Prefix extension). If ∅ −  ⇒∗ 𝐺 ext with cons(𝐺) and 𝐺 ext ∈ J𝑃K for some program 𝑃, then ∅ =
+                                                                                                      ⇒∗ 𝐺 ext .
+Proof sketch: Proof by induction: we assume that we have a fixed prefix construction 𝐺 from which the algorithm can reach
+𝐺 ext , and prove that the algorithm can reach the same extension running from the initial configuration.
+Model Checking for Weakly Consistent Libraries                                              PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+                                                                    𝑒
+For the proof of the inductive step, given a 𝐺 such that ∅ −   → 𝐺 ′, and a graph 𝐺 ′ext such that 𝐺 ′ =
+                                                          →∗ 𝐺 −                                      ⇒∗ 𝐺 ′ext , we show that
+               ∗  ′ ext                                                      ∗  ′ ext
+            ⇒ 𝐺 , and then use the inductive hypothesis to prove that ∅ =
+it is also 𝐺 =                                                             ⇒ 𝐺 .
+Assume: 1. 𝑃 is a deterministic program with finite traces
+             →∗ 𝐺 with cons (𝐺)
+        2. ∅ −
+             ⇒∗ 𝐺 ext with 𝐺 ext ∈ J𝑃K
+        3. 𝐺 =
+Prove: ∅ = ⇒∗ 𝐺 ext
+⟨1⟩1. Case: 𝐺 = ∅
+  Proof: Trivially holds from assumption 3 and case assumption ⟨1⟩.
+                          𝑒
+⟨1⟩2. Case: 1. ∅ −→∗ 𝐺 −  → 𝐺′
+                                              ⇒∗ 𝐺 ext , it is ∅ =
+             2. 𝐼𝐻 : For any 𝐺 ext such that 𝐺 =                ⇒∗ 𝐺 ext
+  Proof: From D.8 by taking 𝐺 0 = 𝐺, 𝐺 𝑓 = 𝐺 , 𝐺 = 𝐺 and 𝐺 ′ = 𝐺 ′ we get that 𝐺 =
+                                                 ext                             ⇒∗ 𝐺 𝑓 . Then, we get the desired result
+  from the 𝐼𝐻 .
+⟨1⟩3. Q.E.D.
+  Proof: Steps ⟨1⟩1, ⟨1⟩2, assumptions 1-3, and mathematical induction.
+                                                                                                                       □
+                                                    𝑒
+                                        ⇒∗ 𝐺 −
+Proposition D.8 (Commutativity). If 𝐺 0 =    → 𝐺′ =
+                                                  ⇒∗ 𝐺 𝑓 for some 𝐺 0, 𝐺 𝑓 , with cons (𝐺 0 ), cons (𝐺 𝑓 ), and 𝐺 𝑓 ∈ J𝑃K, it is
+𝐺0 = ∗
+  ⇒ 𝐺𝑓 .
+                                                                                                      ⇒∗ 𝐺 𝑓 . For that, we do
+Proof sketch: We show that running the algorithm from 𝐺 will also lead to 𝐺 𝑓 , thus proving that 𝐺 0 =
+proof by induction on the length of the algorithmic construction 𝐺 ′ =
+                                                                    ⇒∗ 𝐺 𝑓 .
+For the proof of the inductive step, we show that the algorithmic steps taken when starting from 𝐺 either commute with 𝑒,
+and then use the inductive hypothesis for a production of a smaller length, or that they will result into a graph that is also
+produced by the algorithm when starting from 𝐺 ′.
+Assume: 1. 𝑃 is a deterministic program with finite traces
+               ⇒∗ 𝐺
+        2. 𝐺 0 =
+               𝑒
+        3. 𝐺 −→ 𝐺′
+        4. 𝐺 ′ =
+              ⇒∗ 𝐺 𝑓
+           ⇒∗ 𝐺 𝑓
+Prove: 𝐺 0 =
+⟨1⟩1. Case: 𝐺 ′ = 𝐺 𝑓
+                                                            𝑒
+                                                       ⇒ 𝐺 ′. From case hypothesis ⟨1⟩ and assumption ⟨0⟩:4 we get that
+  Proof: Algorithm 2 can simply take the step; it is 𝐺 =
+  𝐺0 = ∗
+    ⇒ 𝐺𝑓 .
+                     𝑎
+⟨1⟩2. Case: 1. 𝐺 ′ =   ⇒∗ 𝐺 𝑓
+                   ⇒ 𝐺2 =
+                                                        𝑒
+            2. 𝐼𝐻 : For any 𝐺 3 such that 𝐺 0 = ⇒∗ 𝐺 3 − → 𝐺 3′ =
+                                                               ⇒∗ 𝐺 𝑓 , it is 𝐺 0 =
+                                                                                 ⇒∗ 𝐺 𝑓
+  ⟨2⟩1. Case: next𝑃 (𝐺) = 𝑒
+                     𝑒                                                                       𝑒    𝑎
+    Proof: It is 𝐺 =⇒ 𝐺 ′ from graph extensibility. Thus, from ⟨1⟩:1 we get that 𝐺 0 =  ⇒∗ 𝐺 =
+                                                                                             ⇒ 𝐺′ =
+                                                                                                  ⇒ 𝐺2 = ⇒∗ 𝐺 𝑓 .
+  ⟨2⟩2. Case: next𝑃 (𝐺) = 𝑎 with 𝑎 ≠ 𝑒
+    ⟨3⟩1. Case: ⟨𝑒, 𝑎⟩ ∉ 𝐺 2 .rf and 𝑎 performs no revisiting
+                                               𝑎       𝑒
+       ⟨4⟩1. There exists 𝐺 ′′ such that 𝐺 =   ⇒ 𝐺 ′′ −
+                                                      → 𝐺2
+         Proof: Graph extensibility guarantees that 𝑎 can be added in a consistent manner in 𝐺 ′ and, in addition, in the case
+         where typ(𝑎) ∈ {R, RMW}, Def. 3.4 with assumption ⟨3⟩ guarantees that ∃𝑤 ∈ 𝐺 ′′, 𝐺 2 such that ⟨𝑤, 𝑎⟩ ∈ 𝐺 ′′ .rf and
+                                                                                                               𝑒
+         ⟨𝑤, 𝑎⟩ ∈ 𝐺 2 .rf (i.e., 𝐺 ′′ = 𝐺 2 \ {𝑒}). From case assumptions ⟨1⟩:1 and ⟨3⟩ we get that it is 𝐺 ′′ −
+                                                                                                               → 𝐺 2 , i.e., the two
+                                            𝑎       𝑒             𝑒       𝑎
+         transitions commute: both 𝐺 =      ⇒ 𝐺 ′′ −
+                                                   → 𝐺 2 and 𝐺 −  → 𝐺′ = ⇒ 𝐺 2 hold.
+       ⟨4⟩2. Q.E.D.
+         Proof: From ⟨4⟩1 and 𝐼𝐻 (assumption ⟨1⟩:2).
+    ⟨3⟩2. Case: ⟨𝑒, 𝑎⟩ ∈ 𝐺 2 .rf
+                                                               𝑎                    𝑒
+       ⟨4⟩1. There is a run of Algorithm 2 such that 𝐺 =      ⇒𝑛𝑟 𝐺 ′′ =
+                                                                       ⇒𝑛𝑟 ∗ 𝐺 1 = ⇒ 𝐺2
+         Proof: From Prop. D.9, case assumptions ⟨2⟩, ⟨1⟩:1-2, and ⟨3⟩.
+       ⟨4⟩2. Q.E.D.
+         From ⟨4⟩1, assumption ⟨0⟩:2 and case assumption ⟨1⟩:1.
+    ⟨3⟩3. Case: 𝑎 revisits some event 𝑟 0 ≠ 𝑒 and ⟨𝑒, 𝑎⟩ ∉ 𝐺 2 .rf
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                           Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+                                                𝑎
+       ⟨4⟩1. There exists 𝐺 2′ such that 𝐺 =    ⇒𝑛𝑟 𝐺 2′
+          Proof: From graph extensibility (Prop. D.2). (Intuitively, this is the graph in which Algorithm 3 will revisit all
+          consistent reads.)
+       ⟨4⟩2. 𝑒 ∈ rng( [𝑟 0 ]; 𝐺 2′ .pred)
+          From assumptions ⟨0⟩:3 and ⟨1⟩:1.
+       ⟨4⟩3. Assume: 𝑒 ∈ dom(𝐺 2′ .porf? ; [𝑎])
+               Prove: False
+          Proof: From case assumption ⟨3⟩ it is typ(𝑎) = W. Then, case assumption ⟨4⟩ implies that it must be 𝑎 ∈
+          rng( [𝑒]; 𝐺 2′ .porf? ; 𝐺 2′ .po). However, this in turn means that rng( [𝑒]; 𝐺 2′ .porf) ≠ ∅, which contradicts assumption
+          ⟨1⟩:1.
+       ⟨4⟩4. 𝑒 ∉ 𝐺 2
+          Proof: When a revisit takes place for all 𝑒 ′ such that 𝑒 ′ ∈ rng( [𝑟 0 ]; 𝐺 2′ .pred) and 𝑒 ′ ∉ dom(𝐺 2′ .porf? ; [𝑎]) it is 𝑒 ′ ∉ 𝐺 2
+          (Algorithm 3 and §4.3). Since for 𝑒 it also is 𝑒 ∈ rng( [𝑟 0 ]; 𝐺 2′ .pred) and 𝑒 ∉ dom(𝐺 2′ .porf? ; [𝑎]) (steps ⟨4⟩2 and ⟨4⟩3),
+          it is 𝑒 ∉ 𝐺 2 .
+       ⟨4⟩5. Q.E.D.
+                                                             𝑎
+          Proof: From step ⟨4⟩4 we get that it is 𝐺 ′ =      ⇒ 𝐺 2 . Then, from case assumption ⟨1⟩:1 and 𝐼𝐻 (assumption ⟨1⟩:2), we
+          get the desired proof.
+     ⟨3⟩4. Case: 𝑎 revisits 𝑒
+                                                  𝑎       𝑒
+       ⟨4⟩1. There exists 𝐺 ′′ such that 𝐺 ′ =   ⇒ 𝐺 ′′ −→ 𝐺2
+          Proof: Note that, since 𝑎 revisits 𝑒, it must be typ(𝑎) ∈ {W, RMW}. However, from prefix construction (assumption
+                                                                                           𝑎
+          ⟨0⟩:3) we get that typ(𝑎) = W. Thus, from Prop. D.2, we get that 𝐺 ′ =         ⇒ 𝐺 ′′. Then, from case assumptions ⟨1⟩:1 and
+                                                                               𝑎      𝑒           𝑒      𝑎
+          ⟨3⟩, we get that the two transitions commute, i.e., both 𝐺 ′ =      ⇒ 𝐺 ′′ −
+                                                                                     → and 𝐺 ′ −  →𝐺 =  ⇒ 𝐺 2 hold.
+       ⟨4⟩2. Q.E.D.
+          Proof: From step ⟨4⟩1 and 𝐼𝐻 (assumption ⟨1⟩:2).
+     ⟨3⟩5. Q.E.D.
+       Proof: Cases ⟨3⟩1–⟨3⟩4 are exhaustive.
+  ⟨2⟩3. Q.E.D.
+     Proof: Cases ⟨2⟩1 and ⟨2⟩2 are exhaustive.
+⟨1⟩3. Q.E.D.
+  Proof: Steps ⟨1⟩1, ⟨1⟩2, and mathematical induction.
+                                                                                                                                               □
+                                                              𝑒      𝑎
+                                             →∗ 𝐺 −
+Proposition D.9 (Revisitable extension). If ∅ −   → 𝐺′ =   ⇒∗ 𝐺 𝑓 , with 𝑎 <𝐺 𝑒 and ⟨𝑒, 𝑎⟩ ∈ 𝐺 2 .rf, then there is a run of
+                                                       ⇒ 𝐺2 =
+                                      𝑎                 𝑒
+                               ⇒ 𝐺 ′′ =
+Algorithm 2 from 𝐺 such that 𝐺 =     ⇒𝑛𝑟 ∗ 𝐺 1 =
+                                               ⇒ 𝐺2.
+Proof sketch: We basically want to prove that when event 𝑒 is added by the algorithm starting from 𝐺, event 𝑎 will be
+considered as an option to revisit. Thus, we perform a case analysis on the type of 𝑒 and show that there is a run where
+Algorithm 3 will not discard 𝑎 from the set of revisitable options.
+Assume: 1. 𝑃 is a deterministic program with finite traces
+                     𝑒      𝑎
+             →∗ 𝐺 −
+        2. ∅ −      → 𝐺′ =       ⇒∗ 𝐺 𝑓
+                            ⇒ 𝐺2 =
+        3. 𝑎 <𝐺 𝑒
+        4. ⟨𝑒, 𝑎⟩ ∈ 𝐺 2 .rf
+                                                            𝑎                 𝑒
+                                                            ⇒𝑛𝑟 𝐺 ′′ =
+Prove: There exists a run of Algorithm 2 from 𝐺 such that 𝐺 =       ⇒𝑛𝑟 ∗ 𝐺 1 =
+                                                                              ⇒ 𝐺2
+⟨1⟩1. It is next𝑃 (𝐺) = 𝑎
+  Proof: From assumptions ⟨0⟩:2 and ⟨0⟩:3.
+                                    𝑎
+⟨1⟩2. There is at least one run 𝐺 =⇒𝑛𝑟 𝐺 ′′ =
+                                            ⇒𝑛𝑟 ∗ 𝐺 1 with next𝑃 (𝐺 1′ ) = 𝑒
+  Proof: Graph extensibility guarantees that Algorithm 2 will be able to add all events 𝑎 ′ with 𝑎 ′ <𝐺 𝑒, resulting to a graph
+  𝐺 0 , with no revisits performed. Since Algorithm 2 performs no revisiting, and all events 𝑒 ′ such that 𝑒 ′ ∈ dom(𝐺 2 .porf; [𝑒])
+  are already in 𝐺 (prefix construction; assumption ⟨0⟩:2), it will be next𝑃 (𝐺 0 ) = 𝑒.
+⟨1⟩3. Case: typ(𝑒) = W
+  ⟨2⟩1. Choose graphs 𝐺 1′ and 𝐺 𝑝 such that
+                𝑎
+         1. 𝐺 =      ⇒𝑛𝑟 ∗ 𝐺 1′
+              ⇒𝑛𝑟 𝐺 1 =
+Model Checking for Weakly Consistent Libraries                                              PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+                𝑒
+        2. 𝐺 1′ =
+                ⇒𝑛𝑟 𝐺 𝑝
+     Proof: Step ⟨1⟩2 and graph extensibility (Prop. D.2) guarantee that we can select appropriate 𝐺 1′ and 𝐺 𝑝 .
+                                                              𝑎
+  ⟨2⟩2. It is 𝑎 ∈ 𝑇 when 𝐺 1′ is reached in the production 𝐺 =                ⇒𝑛𝑟 ∗ 𝐺 1′
+                                                                      ⇒𝑛𝑟 𝐺 1 =
+     Proof: From step ⟨2⟩1 we know that no revisiting is performed, and only if an event gets revisited it is removed from 𝑇 .
+  ⟨2⟩3. It is cons (𝐺 2 )
+     Proof: By assumption ⟨0⟩:2.
+  ⟨2⟩4. Assume: ⟨𝑎, 𝑒⟩ ∈ 𝐺 𝑝 .porf
+         Prove: False
+     ⟨3⟩1. It is 𝑒 ∈ rng( [𝑎]; 𝐺 𝑝 .porf? ; 𝐺 𝑝 .po)
+        Proof: This implies that revisiting is performed, which contradicts case assumption ⟨2⟩:1.
+     ⟨3⟩2. It is 𝑒 ∈ rng( [𝑎]; 𝐺 𝑝 .porf? ; 𝐺 𝑝 .rf)
+        This implies that 𝑒 ∈ rng( [𝑎]; 𝐺 𝑝 .rf), which contradicts case assumption ⟨1⟩.
+     ⟨3⟩3. Q.E.D.
+        Proof: From assumption ⟨2⟩ we get that cases ⟨3⟩1 and ⟨3⟩2 are exhaustive.
+  ⟨2⟩5. Q.E.D.
+                       𝑒
+     It will be 𝐺 1′ =
+                     ⇒ 𝐺 2 , because 𝑎 will be considered as an event to revisit by Algorithm 3, and will not be discarded (steps
+     ⟨2⟩2, ⟨2⟩3, ⟨2⟩4).
+⟨1⟩4. Case: typ(𝑒) = RMW
+  ⟨2⟩1. Let 𝑤 ∈ 𝐺 .E such that ⟨𝑤, 𝑒⟩ ∈ 𝐺 ′ .rf
+     Proof: Such a 𝑤 exists in 𝐺 due to the prefix construction (assumption ⟨0⟩:2).
+  ⟨2⟩2. There exists 𝑚 ∈ N and 𝐺 0, 𝐺 3, 𝐺 4 such that
+               ⇒𝑛𝑟 𝑚 𝐺 3
+         1. 𝐺 0 =
+         2. tid(next𝑃 (𝐺 3 )) = tid(𝑒)
+         3. One of the following holds
+            a. 𝐺 0 = 𝐺 ′ and ∄𝑟 ∈ 𝐺 3 .rf such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 3 .rf
+            b. 𝐺 0 = 𝐺 ′ \ {𝑒} and 𝑒 ∉ 𝐺 3 .E and ∃𝑢 ′ ∈ 𝐺 3 .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 3 .rf
+     Proof: From assumption ⟨0⟩:2, case assumption ⟨1⟩, step ⟨2⟩1, and by choosing an appropriate 𝑛 (which is always possible
+     due to program finiteness), Prop. D.10 yields the required result.
+  ⟨2⟩3. Choose 𝐺 1′ such that 𝐺 1′ = 𝐺 3 \ {𝑒}, 𝐺 =    ⇒𝑛𝑟 𝑚 𝐺 1′ , and one of the following holds:
+                     ′                         ′
+         1. ∄𝑟 ∈ 𝐺 1 .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 1 .rf
+         2. ∃𝑢 ′ ∈ 𝐺 1′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 1′ .rf
+     ⟨3⟩1. Choose 𝐺 1′ such that 𝐺 1′ = 𝐺 3 \ {𝑒}
+        Proof: From Def. 3.4 and ⟨2⟩2.3.
+     ⟨3⟩2. Case: 𝐺 0 = 𝐺 ′ and ∄𝑟 ∈ 𝐺 3 .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 3 .rf
+                              ⇒𝑛𝑟 𝑚 𝐺 1′ and ∄𝑟 ∈ 𝐺 1′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 1′ .rf
+        ⟨4⟩1. It is 𝐺 0 \ {𝑒} =
+           Proof: From step ⟨2⟩2.1 and case assumption ⟨3⟩ we know that we can use Lemma D.11.
+        ⟨4⟩2. Q.E.D.
+           Proof: From step ⟨4⟩1, along with assumption ⟨0⟩:2 and case assumption ⟨3⟩.
+     ⟨3⟩3. Case: 𝐺 0 = 𝐺 ′ \ {𝑒} and 𝑒 ∉ 𝐺 3 .E and ∃𝑢 ′ ∈ 𝐺 3 .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 3 .rf
+        Proof: By choosing 𝐺 1′ = 𝐺 3 , since 𝑒 ∉ 𝐺 3 and no revisiting is performed (assumptions ⟨3⟩ and ⟨2⟩2.1), and also 𝐺 = 𝐺 0
+        (assumptions ⟨0⟩:2 and ⟨3⟩), it trivially is 𝐺 =   ⇒𝑛𝑟 𝑚 𝐺 1′ .
+     ⟨3⟩4. Q.E.D.
+        Proof: From ⟨2⟩2.3 we get that cases ⟨3⟩2 and ⟨3⟩3 are exhaustive.
+                                                       𝑒
+  ⟨2⟩4. There is at least one 𝐺 𝑝 such that 𝐺 1′ =     ⇒𝑛𝑟 𝐺 𝑝
+     Proof: From Prop. D.1 and steps ⟨2⟩3 and ⟨2⟩2.2.
+                                                                       𝑎
+  ⟨2⟩5. It is 𝑎 ∈ 𝑇 when 𝐺 1′ is reached in the production 𝐺 =                ⇒𝑛𝑟 ∗ 𝐺 1′
+                                                                      ⇒𝑛𝑟 𝐺 1 =
+     Proof: From ⟨2⟩3 and ⟨1⟩1. Note that, if there are more than one alternatives for the first step of the production
+         𝑎
+     𝐺= ⇒𝑛𝑟 𝐺 1 = ⇒𝑛𝑟 𝑚−1 𝐺 1′ , it will be 𝑎 ∈ 𝑇 in one of them.
+  ⟨2⟩6. It is cons (𝐺 2 )
+     Proof: From assumption ⟨0⟩:2.
+  ⟨2⟩7. We can choose 𝐺 𝑝 such that either ⟨𝑎, 𝑒⟩ ∉ 𝐺 𝑝 .porf or 𝑤 ∈ 𝑊𝑒𝑥𝑐𝑙 when 𝑒 is added
+     ⟨3⟩1. Case: ∄𝑟 ∈ 𝐺 1′ .rf such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 1′ .rf
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                            Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+       ⟨4⟩1. There exists 𝐺 𝑝 such that ⟨𝑤, 𝑒⟩ ∈ 𝐺 𝑝 .rf
+          Proof: From steps ⟨2⟩2 and ⟨2⟩4, as well as case assumption ⟨3⟩, we can choose 𝐺 𝑝 = 𝐺 3 .
+       ⟨4⟩2. Q.E.D.
+          Proof: From case assumption ⟨3⟩, and steps ⟨2⟩4 and ⟨4⟩1, it cannot be ⟨𝑎, 𝑒⟩ ∈ 𝐺 𝑝 .porf.
+     ⟨3⟩2. Case: 𝑒 ∉ 𝐺 1′ .E and ∃𝑢 ′ ∈ 𝐺 1′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 1′ .rf
+       Proof: From case assumption ⟨3⟩ we get that it will be 𝑤 ∈ 𝑊𝑒𝑥𝑐𝑙 for any 𝐺 𝑝 .
+     ⟨3⟩3. Q.E.D.
+       Proof: From ⟨2⟩3 we get that cases ⟨3⟩1 and ⟨3⟩2 are exhaustive.
+  ⟨2⟩8. Q.E.D.
+⟨1⟩5. Q.E.D.
+  Proof: From ⟨0⟩:4 we conclude that cases ⟨1⟩3 and ⟨1⟩4 are exhaustive.
+                                                                                                                                                 □
+                                                                𝑒
+Proposition D.10 (Non-sbrf extension). If ∅ −           →∗ 𝐺 −  → 𝐺 1 , with typ(𝑒) = RMW and ⟨𝑤, 𝑒⟩ ∈ 𝐺 1 .rf for some 𝑤 ∈ 𝐺 1 .E, then
+∀𝑛 ∈ N such that 𝐺 1 = ⇒𝑛𝑟 𝑛 𝐺 1′ it is ∃𝑚, 𝐺 0, 𝐺 2, 𝐺 3 such that
+       ⇒𝑛𝑟 𝑚 𝐺 2
+1. 𝐺 0 =
+2. One of the following holds
+   a. 𝑚 = 𝑛
+                                               𝑎
+   b. 𝑚 < 𝑛 and exists 𝑎 ∈ E such that 𝐺 2 =  ⇒𝑛𝑟 𝐺 3 ∧ tid(𝑎) = tid(𝑒)
+3. One of the following holds
+   a. 𝐺 0 = 𝐺 1 and ∄𝑟 ∈ 𝐺 2 .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2 .rf
+   b. 𝐺 0 = 𝐺 1 \ {𝑒} and 𝑒 ∉ 𝐺 2 .E and ∃𝑢 ′ ∈ 𝐺 2 .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2 .rf
+Proof sketch: We prove the argument inductively and use the graph extensibility properties to guarantee that the claims
+hold at each step.
+Assume: 1. 𝑃 is a deterministic and finite program
+                       𝑒
+        2. ∅ − →∗ 𝐺 − → 𝐺1
+        3. typ(𝑒) = RMW
+        4. ⟨𝑤, 𝑒⟩ ∈ 𝐺 1 .rf for some 𝑤 ∈ 𝐺 1 .E
+        5. There exists 𝑛 ∈ N such that 𝐺 1 =     ⇒𝑛𝑟 𝑛 𝐺 1′
+                          ′′  ′′  ′′   ′′
+Prove: There exist 𝑚 , 𝐺 0 , 𝐺 2 , 𝐺 3 such that
+        1. 𝐺 0′′ =
+                ⇒𝑛𝑟 𝑚 𝐺 2′′
+        2. One of the following holds
+           a. 𝑚 ′′ = 𝑛
+                                                              𝑎′′
+           b. 𝑚 ′′ < 𝑛 and exists 𝑎 ′′ ∈ E such that 𝐺 2 ==⇒𝑛𝑟 𝐺 3 ∧ tid(𝑎 ′′) = tid(𝑒)
+        3. One of the following holds
+           a. 𝐺 0′′ = 𝐺 1 and ∄𝑟 ∈ 𝐺 2′′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2′′ .rf
+           b. 𝐺 0′′ = 𝐺 1 \ {𝑒} and 𝑒 ∉ 𝐺 2′′ .E and ∃𝑢 ′ ∈ 𝐺 2′′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2′′ .rf
+⟨1⟩1. Case: 𝑛 = 0
+  Proof: Obviously it is 𝐺 1 = 𝐺 1′ . By choosing 𝑚 ′′ = 0 and 𝐺 0′′ = 𝐺 1 , it is 𝑚 ′′ = 𝑛, and ∄𝑟 ∈ 𝐺 1 .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 1 .rf
+  (assumption ⟨0⟩:2).
+⟨1⟩2. Case: 1. 𝑛 = 𝑘 + 1
+            2. There exist 𝑚 ′, 𝐺 0′ , 𝐺 2′ , 𝐺 3′ such that
+                               ′
+               a. 𝐺 0′ =
+                       ⇒𝑛𝑟 𝑚 𝐺 2′
+               b. One of the following holds
+                    i. 𝑚 ′ = 𝑘
+                                                                    𝑎′
+                  ii. 𝑚 ′ < 𝑘 and exists 𝑎 ′ ∈ E such that 𝐺 2′ =⇒𝑛𝑟 𝐺 3′ ∧ tid(𝑎 ′) = tid(𝑒)
+               c. One of the following holds
+                    i. 𝐺 0′ = 𝐺 1 and ∄𝑟 ∈ 𝐺 2′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2′ .rf
+                  ii. 𝐺 0′ = 𝐺 1 \ {𝑒} and 𝑒 ∉ 𝐺 2′ .E and ∃𝑢 ′ ∈ 𝐺 2′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2′ .rf
+                  ′
+  ⟨2⟩1. Case: 𝑚 = 𝑘
+                                          𝑒′
+      ⟨3⟩1. Choose 𝐺 3′ such that 𝐺 2′ =⇒𝑛𝑟 𝐺 3′
+        Proof: From assumptions ⟨0⟩:5, ⟨1⟩:1, and graph extensibility we get that Algorithm 2 can indeed take a step.
+Model Checking for Weakly Consistent Libraries                                                       PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+     ⟨3⟩2. Case: tid(𝑒 ′) = tid(𝑒)
+       Proof: By choosing 𝑚 ′′ = 𝑘, 𝐺 0′′ = 𝐺 0′ , 𝐺 2′′ = 𝐺 2′ , 𝐺 3′′ = 𝐺 3′ we get that
+                                                           𝑎′′
+       1. 𝑚 ′′ < 𝑘 + 1 = 𝑛 and for 𝑎 ′′ = 𝑒 ′ it is 𝐺 2′′ ==⇒𝑛𝑟 𝐺 3′′ ∧ tid(𝑎 ′′) = tid(𝑒) (assumptions ⟨1⟩:1, ⟨2⟩, and ⟨3⟩)
+       2. One of the following holds (from assumption ⟨1⟩:2c)
+          a. 𝐺 0′′ = 𝐺 1 and ∄𝑟 ∈ 𝐺 2′′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2′′ .rf
+          b. 𝐺 0′′ = 𝐺 1 \ {𝑒} and 𝑒 ∉ 𝐺 2′′ .E and ∃𝑢 ′ ∈ 𝐺 2′′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2′′ .rf
+     ⟨3⟩3. Case: tid(𝑒 ′) ≠ tid(𝑒)
+       ⟨4⟩1. Case: 𝐺 0′ = 𝐺 1 and ∄𝑟 ∈ 𝐺 2′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2′ .rf
+          ⟨5⟩1. Case: typ(𝑒 ′) = W
+             Proof: By choosing 𝑚 ′′ = 𝑘 + 1, 𝐺 0′′ = 𝐺 0′ , 𝐺 2′′ = 𝐺 3′ we get
+                              ′′
+             1. 𝐺 0′′ =
+                      ⇒𝑛𝑟 𝑚 𝐺 2′′ (assumptions ⟨1⟩:2a, ⟨3⟩, and step ⟨3⟩1)
+             2. 𝑚 ′′ = 𝑛 (assumption ⟨1⟩:1)
+             3. 𝐺 0′′ = 𝐺 1 and ∄𝑟 ∈ 𝐺 2′′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2′′ .rf (step ⟨3⟩1, 𝑒 ′ ∉ rng(𝐺 2′′ .rf) because of ⟨5⟩, and case assumptions
+                  ⟨3⟩ and ⟨4⟩)
+          ⟨5⟩2. Case: typ(𝑒 ′) = R
+             Proof: By choosing 𝑚 ′′ = 𝑘 + 1, 𝐺 0′′ = 𝐺 0′ , 𝐺 2′′ = 𝐺 3′ we get
+                              ′′
+             1. 𝐺 0′′ =
+                      ⇒𝑛𝑟 𝑚 𝐺 2′′ (assumptions ⟨1⟩:2a, ⟨3⟩, and step ⟨3⟩1)
+             2. 𝑚 ′′ = 𝑛 (assumption ⟨1⟩:1)
+             3. 𝐺 0′′ = 𝐺 1 and ∄𝑟 ∈ 𝐺 2′′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2′′ .rf (from step ⟨3⟩1, case assumption ⟨5⟩ and Prop. D.3–Item (a),
+                  as well as case assumptions ⟨3⟩ and ⟨4⟩)
+          ⟨5⟩3. Case: typ(𝑒 ′) = RMW
+             ⟨6⟩1. Exists 𝑤 ′ ∈ 𝐺 3′ .E such that ⟨𝑤 ′, 𝑒 ′⟩ ∈ 𝐺 3′ .rf
+                  Proof: From ⟨3⟩1, case assumption ⟨5⟩, and graph extensibility.
+             ⟨6⟩2. Case: 𝑤 ′ ≠ 𝑒
+                  Proof: By choosing 𝑚 ′′ = 𝑘 + 1, 𝐺 0′′ = 𝐺 0′ , 𝐺 2′′ = 𝐺 3′ we get
+                                 ′′
+                  1. 𝐺 0′′ =
+                          ⇒𝑛𝑟 𝑚 𝐺 2′′ (assumptions ⟨1⟩:2a, ⟨3⟩, and step ⟨3⟩1)
+                  2. 𝑚 ′′ = 𝑛 (assumption ⟨1⟩:1)
+                  3. 𝐺 0′′ = 𝐺 1 and ∄𝑟 ∈ 𝐺 2′′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2′′ .rf (from steps ⟨3⟩1 and ⟨6⟩2, as well as case assumptions ⟨3⟩
+                     and ⟨4⟩)
+             ⟨6⟩3. Case: 𝑤 ′ = 𝑒
+                  ⟨7⟩1. Let 𝐺 2′′ =△ 𝐺 3′ \ {𝑒}.rf[𝑒 ′ ↦→ 𝑤] such that 𝐺 0′ =  ⇒𝑛𝑟 𝑘+1 𝐺 2′′ and ∃𝑢 ′ ∈ 𝐺 2′′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2′′ .rf
+                     Proof: From ⟨1⟩:2a we know that 𝐺 0 =      ′           ′
+                                                                  ⇒𝑛𝑟 𝐺 2 . Then, from graph extensibility (Prop. D.3–Item (b)) with case
+                                                                       𝑘
+
+                     assumptions ⟨6⟩, ⟨5⟩, ⟨3⟩, and assumptions ⟨0⟩:3 and ⟨0⟩:4 we get the desired result, with 𝑢 ′ = 𝑒 ′.
+                  ⟨7⟩2. Q.E.D.
+                     Proof: By choosing 𝑚 ′′ = 𝑘 + 1, 𝐺 0′′ = 𝐺 0′ \ {𝑒} and 𝐺 2′′ from ⟨7⟩1 we get
+                                    ′′
+                     1. 𝐺 0′′ =
+                              ⇒𝑛𝑟 𝑚 𝐺 2′′ (from Lemma D.11 with step ⟨7⟩1, and case assumptions ⟨4⟩ and ⟨1⟩:2a)
+                           ′′
+                     2. 𝑚 = 𝑛 (assumption ⟨1⟩:1)
+                     3. 𝐺 0′′ = 𝐺 1 \ {𝑒} and 𝑒 ∉ 𝐺 2′ .E and ∃𝑢 ′ ∈ 𝐺 2′′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2′′ .rf (from case assumption ⟨4⟩ and step
+                         ⟨7⟩1)
+             ⟨6⟩4. Q.E.D.
+                  Proof: Cases ⟨6⟩2 and ⟨6⟩3 are exhaustive.
+          ⟨5⟩4. Q.E.D.
+             Proof: Cases ⟨5⟩1-⟨5⟩3 are exhaustive.
+       ⟨4⟩2. Case: 𝐺 0′ = 𝐺 1 \ {𝑒} and 𝑒 ∉ 𝐺 2′ .E and ∃𝑢 ′ ∈ 𝐺 2′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2′ .rf
+          Proof: By choosing 𝑚 ′′ = 𝑘 + 1, 𝐺 0′′ = 𝐺 0, 𝐺 2′′ = 𝐺 3′ we get
+                           ′′
+          1. 𝐺 0′′ =⇒𝑛𝑟 𝑚 𝐺 2′′ (case assumptions ⟨1⟩:2a, ⟨3⟩, and step ⟨3⟩1)
+                 ′′
+          2. 𝑚 = 𝑛 (assumption ⟨1⟩:1)
+          3. 𝐺 0′′ = 𝐺 1 \ {𝑒} and 𝑒 ∉ 𝐺 2′′ .E and ∃𝑢 ′ ∈ 𝐺 2′′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2′′ .rf (from graph extensibility, step ⟨3⟩1, and
+             case assumptions ⟨3⟩ and ⟨4⟩)
+       ⟨4⟩3. Q.E.D.
+          Proof: From ⟨1⟩:2c we get that cases ⟨4⟩1 and ⟨4⟩2 are exhaustive.
+     ⟨3⟩4. Q.E.D.
+       Proof: Cases ⟨3⟩2 and ⟨3⟩3 are exhaustive.
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                               Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+                                                                𝑎′
+   ⟨2⟩2. Case: 𝑚 ′ < 𝑘 and exists 𝑎 ′ ∈ E such that 𝐺 2′ =⇒𝑛𝑟 𝐺 3′ ∧ tid(𝑎 ′) = tid(𝑒)
+     Proof: By choosing 𝑚 ′′ = 𝑚 ′, 𝐺 0′′ = 𝐺 0′ , 𝐺 2′′ = 𝐺 2′ , 𝐺 3′′ = 𝐺 3′ , and 𝑎 ′′ = 𝑎 ′, we get that
+                                                                     𝑎′′
+     1. 𝑚 ′′ < 𝑘 + 1 = 𝑛 and exists 𝑎 ′′ ∈ E such that 𝐺 2′′ ==⇒𝑛𝑟 𝐺 3′′ ∧ tid(𝑎 ′′) = tid(𝑒) (assumptions ⟨1⟩:1 and ⟨2⟩)
+     2. One of the following holds (from assumption ⟨1⟩:2c)
+        a. 𝐺 0′′ = 𝐺 1 and ∄𝑟 ∈ 𝐺 2′′ .E such that ⟨𝑒, 𝑟 ⟩ ∈ 𝐺 2′′ .rf
+        b. 𝐺 0′′ = 𝐺 1 \ {𝑒} and 𝑒 ∉ 𝐺 2′′ .E and ∃𝑢 ′ ∈ 𝐺 2′′ .E such that ⟨𝑤, 𝑢 ′⟩ ∈ 𝐺 2′′ .rf
+  ⟨2⟩3. Q.E.D.
+     Proof: Cases ⟨2⟩1 and ⟨2⟩2 are exhaustive (assumption ⟨1⟩:2b).
+⟨1⟩3. Q.E.D.
+  Proof: Steps ⟨1⟩1, ⟨1⟩2 and mathematical induction.
+                                                                                                                                                    □
+Lemma D.11 (Equivalent production). If there are 𝑛 ∈ N, 𝐺 0, 𝐺𝑛 , 𝑒 ∈ E such that cons(𝐺 0 ), 𝐺 0 = ⇒𝑛𝑟 𝑛 𝐺𝑛 and for all 𝐺𝑖 ∈
+[𝐺 0 =
+     ⇒𝑛𝑟 𝑛 𝐺𝑛 ] it is next𝑃 (𝐺𝑖 ) ≠ 𝑒 and either rng( [𝑒]; 𝐺𝑖 .porf) = ∅ or 𝑒 ∉ 𝐺𝑖 .E, then there is an equivalent production
+𝐺 0 \ {𝑒} =
+         ⇒𝑛𝑟 𝑛 𝐺𝑛 \ {𝑒}.
+Proof sketch: Simple proof by induction.
+Assume: 1. 𝑃 is a deterministic program with finite traces
+        2. 𝑛 ∈ N, 𝑒 ∈ E, and 𝐺 0 such that cons (𝐺 0 )
+               ⇒𝑛𝑟 𝑛 𝐺𝑛 such that, for all 𝐺𝑖 ∈ [𝐺 0 =
+        3. 𝐺 0 =                                    ⇒𝑛𝑟 𝑛 𝐺𝑛 ], it is
+           a. next𝑃 (𝐺𝑖 ) ≠ 𝑒
+           b. rng( [𝑒]; 𝐺𝑖 .porf) = ∅ or 𝑒 ∉ 𝐺𝑖 .E
+Prove: 𝐺 0 \ {𝑒} =⇒𝑛𝑟 𝑛 𝐺𝑛 \ {𝑒} and for all 𝐺𝑖′ ∈ [𝐺 0 \ {𝑒} =
+                                                             ⇒𝑛𝑟 𝑛 𝐺𝑛 \ {𝑒}] it is 𝑒 ∉ 𝐺𝑖′
+⟨1⟩1. Case: 𝑛 = 0
+  Proof: It obviously is 𝐺 0 = 𝐺𝑛 (assumption 3). From prefix-closedness (Def. 3.4) and assumption 2, it also is cons (𝐺 0 \ {𝑒}).
+⟨1⟩2. Case: 1. 𝑛 = 𝑘 + 1
+            2. 𝐼𝐻 : Given a 𝐺𝑘′ such that 𝐺 0 =⇒𝑛𝑟 𝑘 𝐺𝑘′ , where for all 𝐺𝑖′ ∈ [𝐺 0 =
+                                                                                   ⇒𝑛𝑟 𝑘 𝐺𝑘′ ] it is
+                            ′
+               a. next𝑃 (𝐺𝑖 ) ≠ 𝑒
+               b. rng( [𝑒]; 𝐺𝑖′ .porf) = ∅ or 𝑒 ∉ 𝐺𝑖′ .E
+                                         ⇒𝑛𝑟 𝑘 𝐺𝑘′ \ {𝑒}
+               then it also is 𝐺 0 \ {𝑒} =
+                                                     𝑒′                                         𝑒′
+   ⟨2⟩1. Let 𝐺𝑘 , 𝐺𝑘+1 such that 𝐺 0 =
+                                     ⇒𝑛𝑟 𝑘 𝐺𝑘 =⇒𝑛𝑟 𝐺𝑘+1 and ∀𝐺𝑖 ∈ [𝐺 0 =⇒𝑛𝑟 𝑘 𝐺𝑘 =⇒𝑛𝑟 𝐺𝑘+1 ] it is
+         1. next𝑃 (𝐺𝑖 ) ≠ 𝑒
+         2. rng( [𝑒]; 𝐺𝑖 .porf) = ∅ or 𝑒 ∉ 𝐺𝑖 .E
+     Proof: From assumptions ⟨0⟩:3 and ⟨1⟩:1.
+   ⟨2⟩2. Case: 𝑒 ∉ 𝐺𝑘+1
+     Proof: It is 𝐺𝑘+1 \ {𝑒} = 𝐺𝑘+1 (case assumption ⟨2⟩), and since from the 𝐼𝐻 we get that 𝐺 0 \ {𝑒} =
+                                                                                                      ⇒𝑛𝑟 𝑘 𝐺𝑘 \ {𝑒} (assumption
+                                                                                                               𝑒′
+     ⟨1⟩:2) with cons(𝐺𝑘 \ {𝑒}) (courtesy of Algorithm 2), it also is 𝐺 0 \ {𝑒} =
+                                                                               ⇒𝑛𝑟 𝑘 𝐺𝑘 \ {𝑒} =⇒𝑛𝑟 𝐺𝑘+1 \ {𝑒} (from step ⟨2⟩1).
+  ⟨2⟩3. Case: rng( [𝑒]; 𝐺𝑘+1 .porf) = ∅
+     ⟨3⟩1. It is 𝑒 ′ ≠ 𝑒
+       Proof: From ⟨2⟩1.
+     ⟨3⟩2. Q.E.D.
+       Proof: From prefix-closedness (Def. 3.4) we get that it is cons (𝐺𝑘+1 \ {𝑒}), and from the 𝐼𝐻 (assumption ⟨1⟩:2), we
+       get that 𝐺 0 \ {𝑒} =⇒𝑛𝑟 𝑘 𝐺𝑘 \ {𝑒} with cons(𝐺𝑘 \ {𝑘 }) (algorithmic construction). Thus, from step ⟨3⟩1, it can also be
+       𝐺 0 \ {𝑒} =⇒𝑛𝑟  𝑘+1 𝐺𝑘+1 \ {𝑒}.
+  ⟨2⟩4. Q.E.D.
+     Proof: From assumption ⟨0⟩:3b and step ⟨2⟩1 we get that cases ⟨2⟩2 and ⟨2⟩3 are exhaustive.
+⟨1⟩3. Q.E.D.
+  Proof: Steps ⟨1⟩1, ⟨1⟩2 and mathematical induction.
+                                                                                                                              □
+Model Checking for Weakly Consistent Libraries                                                                  PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+Algorithm 4 Explore one program execution
+ 1: procedure VisitOne(𝐺,𝑇 , 𝑈 , 𝑆, 𝐴)
+ 2:      while cons (𝐺) ∧ 𝑎 ← next𝑃 (𝐺) do
+ 3:        if 𝑎 ∈ error then exit(“erroneous program”)
+ 4:        𝐺 ← Add(𝐺, 𝑎)
+ 5:        if 𝑎 ∈ R then
+ 6:            𝑊 ← 𝐺 .E ∩ Wloc(𝑎)
+ 7:            𝐵 ← {⟨⊥, ∅⟩ | cons (𝐺 .rf[𝑎 ↦→ ⊥])}
+ 8:             choose some 𝑤 0 ∈ 𝑊
+ 9:            𝐺 .rf[𝑟 ] ← 𝑤 0
+10:            𝑇 ← 𝑇 ∪ {𝑟 }
+11:            𝑆 [𝑎] ← 𝑆 [𝑎] ∪ {⟨𝑤, ∅⟩ | 𝑤 ∈ 𝑊 \ {𝑤 0 }} ∪ 𝐵
+12:            𝑈 [𝑎] ← 𝑈 [𝑎] ∪ 𝐵
+13:        CalcRevisits(𝐺,𝑇 , 𝑈 , 𝑆, 𝑎)
+14:      𝐴 ← 𝐴 ∪ {𝐺 }
+
+
+D.2    Optimality Proof
+Definition D.12 (Compatibility). Two executions 𝐺 1 and 𝐺 2 are compatible over a program 𝑃, written 𝐺 1 #𝑃 𝐺 2 , if:
+                                  def
+                   𝐺 1 #𝑃 𝐺 2 ⇐⇒ ∃𝐺 1′ , 𝐺 2′ , 𝐸 1, 𝐸 2, 𝑟 1, 𝑟 2, 𝑠 1, 𝑠 2 . 𝐺 1 =
+                                                                                  ⇒𝑛𝑟 ∗ 𝐺 1′ ∧ next𝑃 (𝐺 1′ ) = ⊥ ∧ 𝐸 1 = 𝐺 1′ .E
+                                                                               ∧ 𝐺2 =⇒𝑛𝑟 ∗ 𝐺 2′ ∧ next𝑃 (𝐺 2′ ) = ⊥ ∧ 𝐸 2 = 𝐺 2′ .E
+                                                                               ∧ 𝐺 1 .E ∪ 𝐸 1 = 𝐺 2 .E ∪ 𝐸 2
+                                                                               ∧ 𝐺 1 .rf ∪ 𝑟 1 = 𝐺 2 .rf ∪ 𝑟 2
+                                                                               ∧ 𝐺 1 .po ∪ 𝑠 1 = 𝐺 2 .po ∪ 𝑠 2
+                                                                               ∧ 𝑠 1 ⊆ (𝐺 1 .E ∪ 𝐸 1 ) × 𝐸 1 ∧ 𝑠 2 ⊆ (𝐺 2 .E ∪ 𝐸 2 ) × 𝐸 2
+                                                                                                                                   def
+Two executions are orthogonal over a program 𝑃, written 𝐺 ⊥𝑃 𝐺 ′, if they are incompatible: 𝐺 ⊥ 𝐺 ′ ⇐⇒ ¬(𝐺 #𝑃 𝐺 ′).
+Lemma D.13. Compatibility relation is an equivalence (reflexive, symmetric and transitive) relation.
+For all 𝐺 1, 𝐺 2, 𝐺 3 , if 𝐺 1 ≤𝑃 𝐺 2 and 𝐺 1 ⊥𝑃 𝐺 3 , then 𝐺 2 ⊥𝑃 𝐺 3 , where:
+                                        def
+                      𝐺 ≤𝑃 𝐺 ′ ⇐⇒ ∃𝐺 ′′, 𝐸, 𝑟, 𝑠. 𝐺 =
+                                                    ⇒𝑛𝑟 ∗ 𝐺 ′′ ∧ next𝑃 (𝐺 ′′) = ⊥ ∧ 𝐸 = 𝐺 ′′ .E
+                                                  ∧ 𝐺 .E ∪ 𝐸 = 𝐺 ′ .E ∧ 𝐺 .rf ∪ 𝑟 = 𝐺 ′ .rf ∧ 𝐺 .po ∪ 𝑠 = 𝐺 ′ .po
+                                                  ∧ 𝑠 ⊆ 𝐺 ′ .E × 𝐸
+   In what follows, when the choice of program 𝑃 is clear from the context, we drop the 𝑃 subscript and simply write 𝐺 1 ⊥ 𝐺 2
+for 𝐺 1 ⊥𝑃 𝐺 2 ; and write 𝐺 1 ≤ 𝐺 2 for 𝐺 1 ≤𝑃 𝐺 2 .
+Definition D.14 (Instrumented configuration). An instrumented configuration is a tuple ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩, where 𝐺, 𝑇 , 𝑈 and 𝑆
+are defined as before, and 𝐴 is a set of consistent executions.
+  Let us instrument our configurations such that an instrumented configuration additionally carries a set 𝐴 of all the executions
+generated so far. Similarly, we instrument the implementation in Algorithm 1, Algorithm 2 and Algorithm 3 such that they
+operate on these instrumented configurations. We thus extend Algorithm 2 as in Algorithm 4 by adding the highlighted line,
+recording the generated execution in 𝐴.
+Definition D.15 (Instrumented construction). Given a program 𝑃, an instrumented configuration ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩ is ordered
+before ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩ in the instrumented order, written ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩ ⇛𝑃 ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩, if a step of the instrumented
+algorithm for 𝑃 transforms ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩ to ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩.
+  When the choice of 𝑃 is clear from the context, we drop the 𝑃 subscript and simply write ⇛ for ⇛𝑃 .
+Lemma D.16. For all ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩ and ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩,
+                        inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) ∧ ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩ ⇛ ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩ ⇒ inv(⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩)
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                                    Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+where
+                    inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) =△
+                         ∀𝑟 . 𝑆 [𝑟 ] ∪ 𝑈 [𝑟 ] ≠ ∅ ⇒ 𝑟 ∈ 𝐺 .E
+                         ∧ ∀(𝑤, 𝑟 ) ∈ 𝐺 .rf. 𝑟 ∈ 𝑇 ∧ (𝑟, 𝑤) ∈ 𝐺 .pred ⇒
+                                ∃𝑃 𝑤 . 𝑃 𝑤 = sbrf (𝐺, 𝑟, 𝑤) ∧ (𝑤, 𝑃 𝑤 ) ∈ 𝑈 [𝑟 ] ∧ new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ) ≤ 𝐺
+                         ∧ ∀𝑟 1, 𝑟 2, 𝑤 1 . (𝑤 1, 𝑟 1 ) ∈ 𝐺 .rf ∧ (𝑟 1, 𝑟 2 ) ∈ 𝐺 .pred ∧ (𝑟 2 ∈ 𝑇 ∨ 𝑆 [𝑟 2 ] ≠ ∅) ⇒
+                                (𝐺 .porf? ; [𝑤 1 ]) × {𝑟 2 } ⊆ 𝐺 .pred
+                         ∧ ∀𝐺 1, 𝐺 2 ∈ 𝐴 ∪ {𝐺 }. 𝐺 1 ≠ 𝐺 2 ⇒ 𝐺 1 ⊥ 𝐺 2
+                         ∧ ∀𝐺𝑎 ∈ 𝐴. ∀𝑟 . ∀(𝑤, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]. new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ) ⊥ 𝐺𝑎
+                         ∧ ∀𝐺𝑎 ∈ 𝐴. ∀𝑟 ∈ 𝑇 ∩ 𝐺 .E. ∀𝑤 . (𝑤, 𝑟 ) ∈ 𝐺𝑎 .rf ⇒
+                                (𝑤, 𝑟 ) ∈ 𝐺 .pred ∨ cut(𝐺, 𝑟 ) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤 . (𝑤, 𝑃 𝑤 ) ∈ 𝑈 [𝑟 ] ∧ new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ) ≤ 𝐺𝑎
+                         ∧ ∀𝑟, (𝑤, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]. 𝐺 .rf−1 (𝑟 ) ≠ 𝑤 ∨ sbrf(𝐺, 𝑟, 𝑤) ⊥ 𝑃 𝑤
+with
+                     new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ) =△ Combine(𝐺 ′, 𝑃 𝑤 ).rf[𝑟 ↦→ 𝑤] with 𝐺 ′ = Remove(𝐺, rng( [𝑟 ]; 𝐺 .pred))
+                        sbrf (𝐺, 𝑤, 𝑟 ) =△ 𝐺 |dom(𝐺 .porf? ;[𝑤 ])\dom(𝐺 .pred? ;[𝑟 ])
+                            cut(𝐺, 𝑟 ) =△ Remove(𝐺, rng( [𝑟 ]; 𝐺 .pred? ))
+Proof. Pick arbitrary ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩, ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩ such that inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) holds and ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩ ⇛ ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩.
+That is, one step of the instrumented algorithm transforms ⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩ to ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩. There are then three cases to
+consider: 1) next𝑃 (𝐺) ∈ R; or 2) next𝑃 (𝐺) ∈ W; or 3) next𝑃 (𝐺) = ⊥.
+
+Case 1.
+Let 𝑟 = next𝑃 (𝐺) ∈ R. We then know ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩=VisitRead(𝐺𝑟 ,𝑇 , 𝑈 , 𝑆, 𝐴, 𝑟 ) with 𝐺𝑟 = Add(𝐺, 𝑟 ). Let 𝑊 = 𝑊cons ∪𝑊excl
+with 𝑊cons and 𝑊excl as defined in the algorithm. From the instrumented algorithm we then know there exists 𝑤 0 ∈ 𝑊 such
+that 𝐺 ′ = 𝐺𝑟 .rf[𝑟 ↦→ 𝑤 0 ], 𝑇 ′ = 𝑇 ∪ {𝑟 }, 𝐴 ′ = 𝐴, 𝑈 ′ = 𝑈 , and 𝑆 ′ [𝑟 ′] = 𝑆 [𝑟 ′] for all 𝑟 ′ ≠ 𝑟 and 𝑆 ′ [𝑟 ] = {⟨𝑤, ∅⟩ | 𝑤 ∈ 𝑊 \ {𝑤 0 }}.
+We are then required to show:
+                   ∀𝑟 ′ . 𝑆 ′ [𝑟 ′] ∪ 𝑈 ′ [𝑟 ′] ≠ ∅ ⇒ 𝑟 ′ ∈ 𝐺 ′ .E                                                                                     (1)
+                           ′       ′           ′       ′        ′           ′
+                   ∀(𝑤, 𝑟 ) ∈ 𝐺 .rf. 𝑟 ∈ 𝑇 ∧ (𝑟 , 𝑤) ∈ 𝐺 .pred ⇒
+                          ∃𝑃 𝑤 . 𝑃 𝑤 = sbrf (𝐺 ′, 𝑟 ′, 𝑤) ∧ (𝑤, 𝑃 𝑤 ) ∈ 𝑈 ′ [𝑟 ′] ∧ new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ) ≤ 𝐺 ′                                       (2)
+                   ∀𝑟 1, 𝑟 2, 𝑤 1 . (𝑤 1, 𝑟 1 ) ∈ 𝐺 ′ .rf ∧ (𝑟 1, 𝑟 2 ) ∈ 𝐺 ′ .pred ∧ (𝑟 2 ∈ 𝑇 ′ ∨ 𝑆 ′ [𝑟 2 ] ≠ ∅) ⇒
+                          (𝐺 ′ .porf? ; [𝑤 1 ]) × {𝑟 2 } ⊆ 𝐺 ′ .pred                                                                                   (3)
+                                           ′
+                   ∀𝐺 1, 𝐺 2 ∈ 𝐴 ∪ {𝐺 }. 𝐺 1 ≠ 𝐺 2 ⇒ 𝐺 1 ⊥ 𝐺 2                                                                                         (4)
+                   ∀𝐺𝑎 ∈ 𝐴. ∀𝑟 ′ . ∀(𝑤, 𝑃 𝑤 ) ∈ 𝑆 ′ [𝑟 ′]. new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ) ⊥ 𝐺𝑎                                                                 (5)
+                                  ′        ′       ′                    ′
+                   ∀𝐺𝑎 ∈ 𝐴. ∀𝑟 ∈ 𝑇 ∩ 𝐺 .E. ∀𝑤 . (𝑤, 𝑟 ) ∈ 𝐺𝑎 .rf ⇒
+                          (𝑤, 𝑟 ′) ∈ 𝐺 ′ .pred ∨ cut(𝐺 ′, 𝑟 ′) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤 . (𝑤, 𝑃 𝑤 ) ∈ 𝑈 ′ [𝑟 ′] ∧ new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ) ≤ 𝐺𝑎                       (6)
+                      ′                ′       ′       ′   −1       ′           ′   ′
+                   ∀𝑟 , (𝑤, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]. 𝐺 .rf (𝑟 ) ≠ 𝑤 ∨ sbrf (𝐺 , 𝑟 , 𝑤) ⊥ 𝑃 𝑤                                                                    (7)
+Part (1) follows immediately from the definitions of 𝐺 ′, 𝑆 ′, 𝑈 ′ and inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩).
+    Part (2) follows from the definitions of 𝐺 ′, 𝑈 ′, the inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩), that (𝑤 0, 𝑟 ) ∈ 𝐺 ′ .pred, that 𝐺 ≤ 𝐺 ′, and that for all
+𝑤, 𝑃 𝑤 and 𝑟 ′ ≠ 𝑟 , new(𝐺, 𝑟 ′, 𝑤, 𝑃 𝑤 ) = new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ).
+    Part (3) follows from the definitions of 𝐺 ′, 𝑆 ′, inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) and the fact that 𝑟 is the maximal element in 𝐺 ′ .pred.
+    For (4), as inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) holds, it suffices to show ∀𝐺 1 ∈ 𝐴. 𝐺 ′ ⊥ 𝐺 1 . Pick an arbitrary 𝐺 1 ∈ 𝐴; from the definition
+of 𝐺 ′ we then have 𝐺 ≤ 𝐺 ′. As such, since from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have 𝐺 ⊥ 𝐺 1 , from Lemma D.13 we have 𝐺 ′ ⊥ 𝐺 1 as
+required.
+    For (5), pick arbitrary 𝐺𝑎 ∈ 𝐴, 𝑟 ′ and (𝑤, 𝑃 𝑤 ) ∈ 𝑆 ′ [𝑟 ′]. There are then two cases to consider: i) 𝑟 ′ ≠ 𝑟 ; ii) 𝑟 ′ = 𝑟 . In case
+(i), we know that (𝑤, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ′] and thus since 𝑟 is the maximal (in pred order) in 𝐺 ′, we know that new(𝐺, 𝑟 ′, 𝑤, 𝑃 𝑤 ) =
+new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ) and thus from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ) ⊥ 𝐺𝑎 , as required. In case (ii), we have 𝑃 𝑤 = ∅.
+From the definition of 𝐺 ′ we have 𝐺 ≤ new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ). As such, since from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have 𝐺 ⊥ 𝐺𝑎 , from
+Lemma D.13 we have new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ) ⊥ 𝐺𝑎 , as required.
+    For (6), pick arbitrary 𝐺𝑎 ∈ 𝐴, 𝑟 ′ ∈ 𝑇 ′ ∩ 𝐺 ′ .E and 𝑤 such that (𝑤, 𝑟 ′) ∈ 𝐺𝑎 .rf. There are then two cases to consider:
+i) 𝑟 ′ ≠ 𝑟 ; ii) 𝑟 ′ = 𝑟 . In case (i), we know 𝑟 ′ ∈ 𝑇 ∩ 𝐺 .E. As such, from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have (𝑤, 𝑟 ′) ∈ 𝐺 .pred ∨
+cut(𝐺, 𝑟 ′) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤 . (𝑤, 𝑃 𝑤 ) ∈ 𝑈 [𝑟 ′] ∧ new(𝐺, 𝑟 ′, 𝑤, 𝑃 𝑤 ) ≤ 𝐺𝑎 . That is, since 𝑈 ′ = 𝑈 , from the definition of 𝐺 ′ we
+Model Checking for Weakly Consistent Libraries                                                                PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+have (𝑤, 𝑟 ′) ∈ 𝐺 ′ .pred ∨ cut(𝐺, 𝑟 ′) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤 . (𝑤, 𝑃 𝑤 ) ∈ 𝑈 ′ [𝑟 ′] ∧ new(𝐺, 𝑟 ′, 𝑤, 𝑃 𝑤 ) ≤ 𝐺𝑎 . Moreover, since 𝑟 is the
+maximal (in pred order) in 𝐺 ′, we know that cut(𝐺, 𝑟 ′) = cut(𝐺 ′, 𝑟 ′) and new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ) = new(𝐺, 𝑟 ′, 𝑤, 𝑃 𝑤 ). We thus have
+(𝑤, 𝑟 ′) ∈ 𝐺 ′ .pred ∨ cut(𝐺 ′, 𝑟 ′) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤 . (𝑤, 𝑃 𝑤 ) ∈ 𝑈 ′ [𝑟 ′] ∧ new(𝐺 ′, 𝑟 ′, 𝑤, 𝑃 𝑤 ) ≤ 𝐺𝑎 , as required. In case (ii), from the
+definition of 𝐺 ′ we have 𝐺 = cut(𝐺 ′, 𝑟 ′). As such, since from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have 𝐺 ⊥ 𝐺𝑎 , we have cut(𝐺 ′, 𝑟 ′) ⊥ 𝐺𝑎 ,
+as required.
+   For (7), pick arbitrary 𝑤, 𝑃 𝑤 , 𝑟 ′ such that (𝑤, 𝑃 𝑤 ) ∈ 𝑆 ′ [𝑟 ′]. There are two cases to consider: i) 𝑟 ′ ≠ 𝑟 ; ii) 𝑟 ′ = 𝑟 . In case (i),
+we know (𝑤, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]. From the definition of 𝐺 ′ we thus have: 𝐺 .rf−1 (𝑟 ′) = 𝐺 ′ .rf−1 (𝑟 ′) and sbrf (𝐺, 𝑟 ′, 𝑤) = sbrf(𝐺 ′, 𝑟 ′, 𝑤)
+and thus the desired result follows immediately from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩). In case (ii), from the definition of 𝐺 ′ we know that
+𝑤 ≠ 𝑤 0 , as required.
+
+Case 2.
+Let 𝑤 = next𝑃 (𝐺) ∈ W. We then know ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩=VisitWrite(𝐺 𝑤 ,𝑇 , 𝑈 , 𝑆, 𝐴, 𝑟 ) with 𝐺 𝑤 = Add(𝐺, 𝑤). Let set 𝑅 be as
+defined in the algorithm. From the instrumented algorithm we then know 𝐺 ′ = 𝐺 𝑤 , 𝑇 ′ = 𝑇 , 𝐴 ′ = 𝐴, and for all 𝑟 , when 𝑟 ∉ 𝑅
+we have 𝑆 ′ [𝑟 ] = 𝑆 [𝑟 ] and 𝑈 ′ [𝑟 ] = 𝑈 [𝑟 ]; and when 𝑟 ∈ 𝑅 we have 𝑆 ′ [𝑟 ] = 𝑆 [𝑟 ] ∪ ⟨𝑤, 𝑃 𝑤 ⟩ and 𝑈 ′ [𝑟 ] = 𝑈 [𝑟 ] ∪ ⟨𝑤, 𝑃 𝑤 ⟩ with
+𝑃 𝑤 = sbrf (𝐺, 𝑤, 𝑟 ). We are then required to show:
+
+                    ∀𝑟 ′ . 𝑆 ′ [𝑟 ′] ∪ 𝑈 ′ [𝑟 ′] ≠ ∅ ⇒ 𝑟 ′ ∈ 𝐺 ′ .E                                                                                   (8)
+                         ′            ′           ′         ′          ′
+                    ∀(𝑤 , 𝑟 ) ∈ 𝐺 .rf. 𝑟 ∈ 𝑇 ∧ (𝑟, 𝑤 ) ∈ 𝐺 .pred ⇒
+                             ∃𝑃 𝑤 . 𝑃 𝑤 = sbrf(𝐺 ′, 𝑟, 𝑤 ′) ∧ (𝑤 ′, 𝑃 𝑤 ) ∈ 𝑈 ′ [𝑟 ] ∧ new(𝐺 ′, 𝑟, 𝑤 ′, 𝑃 𝑤 ) ≤ 𝐺 ′                                   (9)
+                                                  ′                            ′               ′   ′
+                    ∀𝑟 1, 𝑟 2, 𝑤 1 . (𝑤 1, 𝑟 1 ) ∈ 𝐺 .rf ∧ (𝑟 1, 𝑟 2 ) ∈ 𝐺 .pred ∧ (𝑟 2 ∈ 𝑇 ∨ 𝑆 [𝑟 2 ] ≠ ∅) ⇒
+                             (𝐺 ′ .porf? ; [𝑤 1 ]) × {𝑟 2 } ⊆ 𝐺 ′ .pred                                                                              (10)
+                                              ′
+                    ∀𝐺 1, 𝐺 2 ∈ 𝐴 ∪ {𝐺 }. 𝐺 1 ≠ 𝐺 2 ⇒ 𝐺 1 ⊥ 𝐺 2                                                                                      (11)
+                                              ′        ′                   ′       ′
+                    ∀𝐺𝑎 ∈ 𝐴. ∀𝑟 . ∀(𝑤 , 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]. new(𝐺 , 𝑟, 𝑤 , 𝑃 𝑤 ) ⊥ 𝐺𝑎                                                                    (12)
+                    ∀𝐺𝑎 ∈ 𝐴. ∀𝑟 ∈ 𝑇 ′ ∩ 𝐺 ′ .E. ∀𝑤 ′ . (𝑤 ′, 𝑟 ) ∈ 𝐺𝑎 .rf ⇒
+                             (𝑤 ′, 𝑟 ) ∈ 𝐺 ′ .pred ∨ cut(𝐺 ′, 𝑟 ) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤 . (𝑤 ′, 𝑃 𝑤 ) ∈ 𝑈 ′ [𝑟 ] ∧ new(𝐺 ′, 𝑟, 𝑤 ′, 𝑃 𝑤 ) ≤ 𝐺𝑎                 (13)
+                              ′           ′       ′    −1          ′                   ′   ′
+                    ∀𝑟, (𝑤 , 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]. 𝐺 .rf (𝑟 ) ≠ 𝑤 ∨ sbrf (𝐺 , 𝑟, 𝑤 ) ⊥ 𝑃 𝑤                                                                 (14)
+
+Part (8) follows immediately from the definitions of 𝐺 ′, 𝑆 ′, 𝑈 ′ and inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩).
+    Part (9) follows from the definitions of 𝐺 ′, 𝑈 ′, the inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩), the fact that ¬∃𝑟 . (𝑤, 𝑟 ) ∈ 𝐺 ′ .rf, that 𝐺 ≤ 𝐺 ′, and the
+fact that and that for all 𝑟, 𝑃 𝑤 and 𝑤 ′ ≠ 𝑤, new(𝐺, 𝑟, 𝑤 ′, 𝑃 𝑤 ) = new(𝐺 ′, 𝑟, 𝑤 ′, 𝑃 𝑤 ).
+    Part (10) follows from the definitions of 𝐺 ′, 𝑆 ′, inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩), the fact that for all 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ if(𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑆 ′ [𝑟 ′] \ 𝑆 [𝑟 ′]
+then 𝑟 ′ ∈ 𝑇 , and the fact that for all 𝑟 1 we have (𝑤, 𝑟 1 ) ∉ 𝐺 ′ .rf.
+    For (11), as inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) holds, it suffices to show ∀𝐺𝑎 ∈ 𝐴. 𝐺 ′ ⊥ 𝐺𝑎 . Pick an arbitrary 𝐺𝑎 ∈ 𝐴; from the definition
+of 𝐺 ′ we then have 𝐺 ≤ 𝐺 ′. As such, since from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have 𝐺 ⊥ 𝐺𝑎 , from Lemma D.13 we have 𝐺 ′ ⊥ 𝐺𝑎 as
+required.
+    For (12), pick arbitrary 𝐺𝑎 ∈ 𝐴, 𝑟 and (𝑤 ′, 𝑃 𝑤 ) ∈ 𝑆 ′ [𝑟 ]. There are two cases to consider: i) (𝑤 ′, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]; or ii) (𝑤 ′, 𝑃 𝑤 ) ∈
+𝑆 [𝑟 ] \𝑆 [𝑟 ] and thus 𝑟 ∈ 𝑇 ∩𝐺 .E, 𝑤 ′ = 𝑤, 𝑃 𝑤 = sbrf (𝐺 ′, 𝑟, 𝑤) and (𝑤, 𝑃 𝑤 ) ∉ 𝑈 [𝑟 ]. In case (i), since 𝑤 is maximal (in pred order)
+  ′
+
+in 𝐺 ′, we know new(𝐺, 𝑟, 𝑤 ′, 𝑃 𝑤 ) = new(𝐺 ′, 𝑟, 𝑤 ′, 𝑃 𝑤 ) and thus from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have new(𝐺 ′, 𝑟, 𝑤 ′, 𝑃 𝑤 ) ⊥ 𝐺𝑎 , as
+required.
+    In case (ii), let 𝐺 ′′ = new(𝐺 ′, 𝑟, 𝑤, 𝑃 𝑤 ). We know that either 𝑟 ∉ 𝐺𝑎 .E or 𝑟 ∈ 𝐺𝑎 .E. In the former case, since 𝐺𝑎 is a
+completed graph and thus next𝑃 (𝐺𝑎 ) = ⊥, by definition we simply have 𝐺𝑎 ⊥ 𝐺 ′′, as required. In the latter case, pick
+𝑤 ′′ such that (𝑤 ′′, 𝑟 ) ∈ 𝐺𝑎 .rf. Since 𝑟 ∈ 𝑇 ∩ 𝐺 .E, from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have (𝑤 ′′, 𝑟 ) ∈ 𝐺 .pred ∨ cut(𝐺, 𝑟 ) ⊥ 𝐺𝑎 ∨
+∃𝑃 𝑤′′ . (𝑤 ′′, 𝑃 𝑤′′) ∈ 𝑈 [𝑟 ] ∧ new(𝐺, 𝑟, 𝑤 ′′, 𝑃 𝑤′′) ≤ 𝐺𝑎 . In case of the first disjunct, since 𝑤 ∉ 𝐺 .E and 𝑤 ′′ ∈ 𝐺 .E, we have 𝑤 ′′ ≠ 𝑤,
+i.e., 𝐺𝑎 .rf−1 (𝑟 ) ≠ 𝐺 ′′ .rf−1 (𝑟 ) and thus 𝐺 ′′ ⊥ 𝐺𝑎 , as required. In case of the second disjunct, from the definition of 𝐺 ′′ we have
+cut(𝐺, 𝑟 ) ≤ 𝐺 ′′. As such, from Lemma D.13 we have 𝐺 ′′ ⊥ 𝐺𝑎 , as required. In case of the last disjunct, since (𝑤, 𝑃 𝑤 ) ∉ 𝑈 [𝑟 ] and
+(𝑤 ′′, 𝑃 𝑤′′) ∈ 𝑈 [𝑟 ], we know that either 𝑤 ′′ ≠ 𝑤 or 𝑤 ′′ = 𝑤 ∧𝑃 𝑤′′ ≠ 𝑃 𝑤 . In the former case we then have 𝐺𝑎 .rf−1 (𝑟 ) ≠ 𝐺 ′′ .rf−1 (𝑟 )
+and thus 𝐺 ′′ ⊥ 𝐺𝑎 , as required. In the latter case, it is straightforward to demonstrate that as 𝑤 is the porf maximal event
+in both 𝑃 𝑤 and 𝑃 𝑤′′, since 𝑃 𝑤′′ ≠ 𝑃 𝑤 , we also have 𝑃 𝑤′′ ⊥ 𝑃 𝑤 . As such, we have new(𝐺, 𝑟, 𝑤, 𝑃 𝑤′′) ⊥ new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ). Moreover,
+since 𝑤 ′′ = 𝑤 and new(𝐺, 𝑟, 𝑤 ′′, 𝑃 𝑤′′) ≤ 𝐺𝑎 , we have new(𝐺, 𝑟, 𝑤, 𝑃 𝑤′′) ≤ 𝐺𝑎 . Consequently, from Lemma D.13 we have
+new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ) ⊥ 𝐺𝑎 . On the other hand, from the definition of 𝐺 ′ we have new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ) = new(𝐺 ′, 𝑟, 𝑤, 𝑃 𝑤 ). As such,
+we have new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ) ⊥ 𝐺𝑎 , as required.
+PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA                                                          Michalis Kokologiannakis, Azalea Raad, and Viktor Vafeiadis
+
+
+   For (13), pick arbitrary 𝐺𝑎 ∈ 𝐴, 𝑟 ∈ 𝑇 ′ ∩ 𝐺 ′ .E and 𝑤 ′ with (𝑤 ′, 𝑟 ) ∈ 𝐺𝑎 .rf. From inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have (𝑤 ′, 𝑟 ) ∈
+𝐺 .pred ∨ cut(𝐺, 𝑟 ) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤 . (𝑤 ′, 𝑃 𝑤 ) ∈ 𝑈 [𝑟 ] ∧ new(𝐺, 𝑟, 𝑤 ′, 𝑃 𝑤 ) ≤ 𝐺𝑎 . From the definition of 𝐺 ′ and since 𝑤 is maximal (in
+𝐺 ′ .pred order), we know that cut(𝐺, 𝑟 ) = cut(𝐺 ′, 𝑟 ) and new(𝐺, 𝑟, 𝑤 ′, 𝑃 𝑤 ) = new(𝐺 ′, 𝑟, 𝑤 ′, 𝑃 𝑤 ). As such, since 𝑈 [𝑟 ] ⊆ 𝑈 ′ [𝑟 ],
+from the definition of 𝐺 ′ we have (𝑤 ′, 𝑟 ) ∈ 𝐺 ′ .pred ∨ cut(𝐺 ′, 𝑟 ) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤 . (𝑤 ′, 𝑃 𝑤 ) ∈ 𝑈 ′ [𝑟 ] ∧ new(𝐺, 𝑟, 𝑤 ′, 𝑃 𝑤 ) ≤ 𝐺𝑎 , as
+required.
+   For (14), pick arbitrary 𝑤 ′, 𝑃 𝑤 , 𝑟 such that (𝑤 ′, 𝑃 𝑤 ) ∈ 𝑆 ′ [𝑟 ]. There are two cases to consider: i) (𝑤 ′, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]; ii)
+(𝑤 ′, 𝑃 𝑤 ) ∈ 𝑆 ′ [𝑟 ]\𝑆 [𝑟 ] and thus 𝑤 ′ = 𝑤. In case (i), since 𝑤 is maximal (in 𝐺 ′ .pred order), we have sbrf (𝐺, 𝑟, 𝑤 ′) ≤ sbrf(𝐺 ′, 𝑟, 𝑤 ′).
+As such, the desired result follows from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) and Lemma D.13. In case (ii), since 𝑤 ∉ 𝐺, we know that
+𝐺 .rf−1 (𝑟 ) ≠ 𝑤. As such, from the definition of 𝐺 ′ we have 𝐺 ′ .rf−1 (𝑟 ) = 𝐺 .rf−1 (𝑟 ) ≠ 𝑤, as required.
+
+Case 3.
+Let ⊥ = next𝑃 (𝐺). We then know ⟨𝐺 ′,𝑇 ′, 𝑈 ′, 𝑆 ′, 𝐴 ′⟩=RevisitReads(𝐺,𝑇 , 𝑈 , 𝑆, 𝐴). That is, there exists 𝑤, 𝑃 𝑤 , 𝑟 such that
+𝑟 ∈ 𝐺 .E; ⟨𝑤, 𝑃 𝑤 ⟩ ∈ 𝑆 [𝑟 ]; for all 𝑟 ′ if (𝑟, 𝑟 ′) ∈ 𝐺 .pred then 𝑆 [𝑟 ′] = ∅; 𝐺 ′ = new(𝐺, 𝑟, 𝑤, 𝑃 𝑤 ); 𝑇 ′ = 𝑇 \ 𝑃 𝑤 .E; 𝐴 ′ = 𝐴 ∪ {𝐺 };
+𝑆 ′ [𝑟 ] = 𝑆 [𝑟 ] \ {⟨𝑤, 𝑃 𝑤 ⟩}; for all 𝑟 ′ ≠ 𝑟 we have 𝑆 ′ [𝑟 ′] = 𝑆 [𝑟 ′]; for all 𝑟 ′ such that (𝑟, 𝑟 ′) ∈ 𝐺 .pred we have 𝑈 ′ [𝑟 ′] = ∅; and for
+all 𝑟 ′ such that (𝑟 ′, 𝑟 ) ∈ 𝐺 .pred? we have 𝑈 ′ [𝑟 ′] = 𝑈 [𝑟 ′]. We are then required to show:
+                     ∀𝑟 ′ . 𝑆 ′ [𝑟 ′] ∪ 𝑈 ′ [𝑟 ′] ≠ ∅ ⇒ 𝑟 ′ ∈ 𝐺 ′ .E                                                                                        (15)
+                          ′     ′      ′       ′       ′               ′   ′   ′
+                     ∀(𝑤 , 𝑟 )∈𝐺 .rf. 𝑟 ∈𝑇 ∧ (𝑟 , 𝑤 ) ∈ 𝐺 .pred ⇒
+                              ∃𝑃 𝑤′ . 𝑃 𝑤′ = sbrf (𝐺 ′, 𝑟 ′, 𝑤 ′) ∧ (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 ′ [𝑟 ′] ∧ new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺 ′                              (16)
+                                                           ′                       ′              ′      ′
+                     ∀𝑟 1, 𝑟 2, 𝑤 1 . (𝑤 1, 𝑟 1 ) ∈ 𝐺 .rf ∧ (𝑟 1, 𝑟 2 ) ∈ 𝐺 .pred ∧ (𝑟 2 ∈ 𝑇 ∨ 𝑆 [𝑟 2 ] ≠ ∅) ⇒
+                              (𝐺 ′ .porf? ; [𝑤 1 ]) × {𝑟 2 } ⊆ 𝐺 ′ .pred                                                                                    (17)
+                                                               ′
+                     ∀𝐺 1, 𝐺 2 ∈ 𝐴 ∪ {𝐺 } ∪ {𝐺 }. 𝐺 1 ≠ 𝐺 2 ⇒ 𝐺 1 ⊥ 𝐺 2                                                                                     (18)
+                     ∀𝐺𝑎 ∈ 𝐴 ∪ {𝐺 }. ∀𝑟 . ∀(𝑤 , 𝑃 𝑤′ ) ∈ 𝑆 ′ [𝑟 ′]. new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ⊥ 𝐺𝑎
+                                                   ′               ′
+                                                                                                                                                            (19)
+                     ∀𝐺𝑎 ∈ 𝐴 ∪ {𝐺 }. ∀𝑟 ′ ∈ 𝑇 ′ ∩ 𝐺 ′ .E. ∀𝑤 ′ . (𝑤 ′, 𝑟 ′) ∈ 𝐺𝑎 .rf ⇒
+                      (𝑤 ′, 𝑟 ′) ∈ 𝐺 ′ .pred ∨ cut(𝐺 ′, 𝑟 ′) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤′ . (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 ′ [𝑟 ′] ∧ new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺𝑎                       (20)
+                     ∀𝑟 ′, (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑆 ′ [𝑟 ′]. 𝐺 ′ .rf−1 (𝑟 ′) ≠ 𝑤 ′ ∨ sbrf(𝐺 ′, 𝑟 ′, 𝑤 ′) ⊥ 𝑃 𝑤′                                                     (21)
+Part (15) follows immediately from the definitions of 𝐺 ′, 𝑆 ′, 𝑈 ′, inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) and the maximality of 𝑟 in 𝑆.
+   For part (16), pick an arbitrary (𝑤 ′, 𝑟 ′) ∈ 𝐺 ′ .rf such that 𝑟 ′ ∈ 𝑇 ′ and (𝑟 ′, 𝑤 ′) ∈ 𝐺 ′ .pred. Since 𝑟 ′ ∈ 𝑇 ′ we know 𝑟 ′ ∉ 𝑃 𝑤 and
+thus (𝑟 ′, 𝑟 ) ∈ 𝐺 ′ .pred? , and thus from the definition of 𝐺 ′: (𝑟 ′, 𝑟 ) ∈ 𝐺 .pred? . There are now two cases to consider: 1) 𝑟 ′ = 𝑟 ;
+2) 𝑟 ′ ≠ 𝑟 . In case (1), from the definition of 𝐺 ′ we have sbrf (𝐺 ′, 𝑟, 𝑤) = 𝑃 𝑤 and that 𝐺 ′ = new(𝐺 ′, 𝑟, 𝑤, 𝑃 𝑤 ). Moreover, since
+(𝑤, 𝑃 𝑤 ) ∈ 𝑈 [𝑟 ], from the definition of 𝑈 ′ we have (𝑤, 𝑃 𝑤 ) ∈ 𝑈 ′ [𝑟 ] We thus know there exists 𝑤 ′ = 𝑤 and 𝑃 𝑤′ = 𝑃 𝑤 such that
+sbrf (𝐺 ′, 𝑟, 𝑤 ′) = 𝑃 𝑤′ , (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 ′ [𝑟 ] and 𝐺 ′ = new(𝐺 ′, 𝑟, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺 ′, as required.
+   In case (2), since (𝑟 ′, 𝑟 ) ∈ 𝐺 .pred? and 𝑟 ′ ≠ 𝑟 , we have (𝑟 ′, 𝑟 ) ∈ 𝐺 .pred. As (𝑤 ′, 𝑟 ′) ∈ 𝐺 ′ .rf, from the definition of 𝐺 ′ we know
+(𝑤 ′, 𝑟 ′) ∈ 𝐺 .rf. Moreover, since 𝑆 [𝑟 ] ≠ ∅ ((𝑤, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]), from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we know (𝐺 .porf? ; [𝑤 ′]) × {𝑟 } ⊆ 𝐺 .pred
+and thus (𝐺 ′ .porf? ; [𝑤 ′]) × {𝑟 } ⊆ 𝐺 ′ .pred. That is, (𝑤 ′, 𝑟 ) ∈ 𝐺 .pred and thus (𝑤 ′, 𝑟 ) ∈ 𝐺 ′ .pred, and sbrf (𝐺, 𝑟 ′, 𝑤 ′) =
+sbrf (𝐺 ′, 𝑟 ′, 𝑤 ′). As (𝑤 ′, 𝑟 ) ∈ 𝐺 .pred and (𝑟 ′, 𝑤 ′) ∈ 𝐺 ′ .pred, from the definition of 𝐺 ′ we know (𝑟 ′, 𝑤 ′) ∈ 𝐺 .pred. On the other
+hand, since 𝑟 ′ ∈ 𝑇 ′, from the definition of 𝑇 we know 𝑟 ∈ 𝑇 . As such, since (𝑤 ′, 𝑟 ′) ∈ 𝐺 .rf, 𝑟 ∈ 𝑇 and (𝑟 ′, 𝑤 ′) ∈ 𝐺 .pred, from
+inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we know there exists 𝑃 𝑤′ such that 𝑃 𝑤′ = sbrf(𝐺, 𝑟 ′, 𝑤 ′), (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 [𝑟 ′] ∧ new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺. On the
+other hand, from the definition of 𝐺 ′ and 𝑈 ′ and since (𝑟 ′, 𝑟 ) ∈ 𝐺 .pred, we know new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) = new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) and
+𝑈 ′ [𝑟 ′] = 𝑈 [𝑟 ′]. As sbrf (𝐺, 𝑟 ′, 𝑤 ′) = sbrf (𝐺 ′, 𝑟 ′, 𝑤 ′), we know there exists𝑃 𝑤′ such that 𝑃 𝑤′ = sbrf (𝐺 ′, 𝑟 ′, 𝑤 ′), (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 ′ [𝑟 ′].
+Moreover, since 𝑃 𝑤′ = sbrf(𝐺 ′, 𝑟 ′, 𝑤 ′), and (𝑤 ′, 𝑟 ′) ∈ 𝐺 ′ .rf, from the definitions of new(., ., ., .) and sbrf (., ., .) we have
+new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺 ′. That is, there exists𝑃 𝑤′ such that 𝑃 𝑤′ = sbrf (𝐺 ′, 𝑟 ′, 𝑤 ′), (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 ′ [𝑟 ′] ∧ new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺 ′,
+as required.
+   For part (17), pick arbitrary 𝑤 1, 𝑟 1, 𝑟 2 such that (𝑤 1, 𝑟 1 ) ∈ 𝐺 ′ .rf, (𝑟 1, 𝑟 2 ) ∈ 𝐺 ′ .pred and 𝑟 2 ∈ 𝑇 ′ ∨ 𝑆 ′ [𝑟 2 ] ≠ ∅. We first
+demonstrate that (𝑟 2, 𝑟 ) ∈ 𝐺 .pred? . Given the disjunction 𝑟 2 ∈ 𝑇 ′ ∨ 𝑆 ′ [𝑟 2 ] ≠ ∅, if the first disjunct holds, since 𝑟 2 ∈ 𝐺 ′ .E and
+from the definition of 𝑇 ′ we know 𝑇 ′ ∩ 𝑃 𝑤 .E = ∅, from the definition of 𝐺 ′ we have (𝑟 2, 𝑟 ) ∈ 𝐺 .pred? . If however the second
+disjunct holds, from the definition of 𝑆 ′ and since 𝑟 is picked to be maximal in 𝑆, we have (𝑟 2, 𝑟 ) ∈ 𝐺 .pred? .
+   Since (𝑟 1, 𝑟 2 ) ∈ 𝐺 ′ .pred, (𝑟 2, 𝑟 ) ∈ 𝐺 .pred? and thus (𝑟 2, 𝑟 ) ∈ 𝐺 ′ .pred? , from the definition of 𝐺 ′ we know (𝑟 1, 𝑟 2 ) ∈ 𝐺 ′ .pred
+and thus (𝑟 1, 𝑟 2 ) ∈ 𝐺 .pred. Moreover, since (𝑤 1, 𝑟 1 ) ∈ 𝐺 ′ .rf, from the definition of 𝐺 ′ we know (𝑤 1, 𝑟 1 ) ∈ 𝐺 .rf. Consequently,
+since 𝑟 2 ∈ 𝑇 ′ ∨ 𝑆 ′ [𝑟 2 ] ≠ ∅, 𝑇 ′ ⊆ 𝑇 and 𝑆 ′ [𝑟 2 ] ⊆ 𝑆 [𝑟 2 ], from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have (𝐺 .porf? ; [𝑤 1 ]) × {𝑟 2 } ⊆ 𝐺 .pred.
+As such, since (𝑟 2, 𝑟 ) ∈ 𝐺 .pred? , from the definition of 𝐺 ′ we have (𝐺 .porf? ; [𝑤 1 ]) × {𝑟 2 } ⊆ 𝐺 ′ .pred. Moreover, from
+Model Checking for Weakly Consistent Libraries                                                          PLDI ’19, June 22–26, 2019, Phoenix, AZ, USA
+
+
+the definition of 𝐺 ′ and since (𝐺 .porf? ; [𝑤 1 ]) × {𝑟 2 } ⊆ 𝐺 ′ .pred, and (𝑟 2, 𝑟 ) ∈ 𝐺 .pred? (thus (𝑟 2, 𝑟 ) ∈ 𝐺 ′ .pred? ), we know
+(𝐺 .porf? ; [𝑤 1 ]) = (𝐺 ′ .porf? ; [𝑤 1 ]). That is, we have (𝐺 ′ .porf? ; [𝑤 1 ]) × {𝑟 2 } ⊆ 𝐺 ′ .pred, as required.
+   For (18), as inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) holds, it suffices to show: i) 𝐺 ′ ⊥ 𝐺 and ii) 𝐺 ′ ⊥ 𝐺𝑎 for all 𝐺𝑎 ∈ 𝐴. Part (i) follows from the
+definition of 𝐺 ′ and the last conjunct of inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩). Part (ii) follows from the definition of 𝐺 ′ and the fifth conjunct of
+inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩).
+   For (19), pick an arbitrary 𝐺𝑎 ∈ 𝐴 ∪ {𝐺 }, 𝑟 ′ and (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑆 ′ [𝑟 ′]. From the definition of 𝑆 ′ we then have (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑆 [𝑟 ′].
+Moreover, as 𝑟 is the maximal entry in 𝑆, we know that (𝑟 ′, 𝑟 ) ∈ 𝐺 ′ .pred? , and thus from the definition of 𝐺 ′ we have
+new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) = new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ). There are now two cases to consider: 1) 𝐺𝑎 ∈ 𝐴; or 2) 𝐺𝑎 = 𝐺.
+   In case (1), from the definition of 𝐺 ′ we have new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) = new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ). from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have
+new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ⊥ 𝐺𝑎 , and since new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) = new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ), we have new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ⊥ 𝐺𝑎 , as required.
+   In case (2), from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have 𝐺 .rf−1 (𝑟 ′) ≠ 𝑤 ′ ∨ sbrf(𝐺, 𝑟 ′, 𝑤 ′) ⊥ 𝑃 𝑤′ , and thus new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ⊥ 𝐺. As
+such, since new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) = new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ), we have new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ⊥ 𝐺, as required.
+   For (20), pick an arbitrary 𝐺𝑎 ∈ 𝐴 ∪ {𝐺 }, 𝑟 ′ ∈ 𝑇 ′ ∩ 𝐺 ′ .E and 𝑤 ′ such that (𝑤 ′, 𝑟 ′) ∈ 𝐺𝑎 .rf. From the definition of 𝑇 ′ and 𝐺 ′
+we then have 𝑟 ′ ∈ 𝑇 ∩ 𝐺 .E and 𝑟 ′ ∉ 𝑃 𝑤 , and since 𝑟 is the maximal entry in 𝑆, we know that (𝑟 ′, 𝑟 ) ∈ 𝐺 ′ .pred? . There are now
+two cases to consider: 1) 𝐺𝑎 ∈ 𝐴; or 2) 𝐺𝑎 = 𝐺.
+   In case (1), from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have (𝑤 ′, 𝑟 ′) ∈ 𝐺 .pred∨cut(𝐺, 𝑟 ′) ⊥ 𝐺𝑎 ∨∃𝑃 𝑤′ . (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 [𝑟 ′]∧new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤
+𝐺𝑎 . From the definition of 𝐺 ′ we have cut(𝐺 ′, 𝑟 ′) = cut(𝐺, 𝑟 ′) and new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) = new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ). Moreover, from
+the definition of 𝑈 ′ and since (𝑟 ′, 𝑟 ) ∈ 𝐺 ′ .pred? , we have 𝑈 ′ [𝑟 ′] = 𝑈 [𝑟 ′]. As such, from the definitions of 𝐺 ′ we have
+(𝑤 ′, 𝑟 ′) ∈ 𝐺 ′ .pred ∨ cut(𝐺 ′, 𝑟 ′) ⊥ 𝐺𝑎 ∨ ∃𝑃 𝑤′ . (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 ′ [𝑟 ′] ∧ new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺𝑎 , as required.
+   In case (2), there are two cases to consider: either (𝑤 ′, 𝑟 ′) ∈ 𝐺 .pred; or (𝑤 ′, 𝑟 ′) ∉ 𝐺 .pred. In the former case from the
+definition of 𝐺 ′ we have (𝑤 ′, 𝑟 ′) ∈ 𝐺 ′ .pred, as required. In the latter case, from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we know there exists 𝑃 𝑤′ such
+that 𝑃 𝑤′ = sbrf (𝐺, 𝑟 ′, 𝑤 ′), (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 [𝑟 ′] and new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺. From the definition of 𝑈 ′ and since (𝑟 ′, 𝑟 ) ∈ 𝐺 ′ .pred? ,
+we have 𝑈 ′ [𝑟 ′] = 𝑈 [𝑟 ′]. Moreover, from the definition of 𝐺 ′ we have new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) = new(𝐺, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺. As such,
+we know there exists 𝑃 𝑤′ such that (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑈 ′ [𝑟 ′] and new(𝐺 ′, 𝑟 ′, 𝑤 ′, 𝑃 𝑤′ ) ≤ 𝐺, as required.
+   For (21), pick arbitrary 𝑤 ′, 𝑃 𝑤′ , 𝑟 ′ such that (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑆 ′ [𝑟 ′]. There are now two cases to consider: 1) 𝑟 ′ = 𝑟 ; or 2) 𝑟 ′ ≠ 𝑟 and
+thus since 𝑟 is chosen to be pred-maximal in 𝐺, we have (𝑟 ′, 𝑟 ) ∈ 𝐺 .pred. In case (1), since (𝑤, 𝑃 𝑤 ), (𝑤 ′, 𝑃 𝑤′ ) ∈ 𝑆 [𝑟 ], and 𝑆 [𝑟 ]
+is a set, we know that 𝑤 ≠ 𝑤 ′ ∨ 𝑃 𝑤 ≠ 𝑃 𝑤′ . On the other hand, from the definition of 𝐺 ′ we have sbrf (𝐺 ′, 𝑟, 𝑤) = 𝑃 𝑤 . It is then
+straightforward to demonstrate that 𝑃 𝑤′ ≠ sbrf(𝐺 ′, 𝑟, 𝑤) ⇒ 𝑃 𝑤′ ⊥ sbrf (𝐺 ′, 𝑟, 𝑤). As such, we have 𝑤 ≠ 𝑤 ′ ∨sbrf (𝐺 ′, 𝑟, 𝑤) ⊥ 𝑃 𝑤′ ,
+as required.
+   In case (2), from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we have 𝐺 .rf−1 (𝑟 ′) ≠ 𝑤 ′ ∨ sbrf(𝐺, 𝑟 ′, 𝑤 ′) ⊥ 𝑃 𝑤′ . If the first disjunct holds (𝐺 .rf−1 (𝑟 ′) ≠
+𝑤 ), since (𝑟 ′, 𝑟 ) ∈ 𝐺 .pred, from the definition of 𝐺 ′ we have 𝐺 .rf−1 (𝑟 ′) = 𝐺 ′ .rf−1 (𝑟 ′) ≠ 𝑤 ′, as required.
+  ′
+
+   On the other hand, if the first disjunct does not hold and instead the second disjunct holds, we then have 𝐺 .rf−1 (𝑟 ′) =
+𝑤 ∧ sbrf (𝐺, 𝑟 ′, 𝑤 ′) ⊥ 𝑃 𝑤′ . Since (𝑤 ′, 𝑟 ′) ∈ 𝐺 .rf, (𝑟 ′, 𝑟 ) ∈ 𝐺 .pred and 𝑆 [𝑟 ] ≠ ∅ ((𝑤, 𝑃 𝑤 ) ∈ 𝑆 [𝑟 ]), from inv(⟨𝐺,𝑇 , 𝑈 , 𝑆, 𝐴⟩) we
+  ′
+
+have 𝐺 .porf? ; [𝑤 ′] × {𝑟 } ⊆ 𝐺 .pred. As such, from the definition of 𝐺 ′ we know 𝑤 ′ ∈ 𝐺 ′ and sbrf (𝐺, 𝑟 ′, 𝑤 ′) = sbrf (𝐺 ′, 𝑟 ′, 𝑤 ′).
+Consequently, since sbrf (𝐺, 𝑟 ′, 𝑤 ′) ⊥ 𝑃 𝑤′ , we have sbrf(𝐺 ′, 𝑟 ′, 𝑤 ′) ⊥ 𝑃 𝑤′ , as required.                                                   □
+Theorem D.17 (Optimality). For all 𝐺,𝑇 , 𝑈 , 𝐴, if ⟨𝐺 0, ∅, ∅, ∅, ∅⟩ ⇛∗ ⟨𝐺,𝑇 , 𝑈 , ∅, 𝐴⟩ then:
+                                                  ∀𝐺 1, 𝐺 2 ∈ 𝐴 ∪ {𝐺 }. 𝐺 1 ≠ 𝐺 2 ⇒ 𝐺 1 ⊥ 𝐺 2
+Proof. From the definition of inv(.), the inv(𝐺 0, ∅, ∅, ∅, ∅) holds vacuously. The desired result then follows from Lemma D.16
+by straightforward induction on the number of steps in ⇛∗ .                                                                   □
+

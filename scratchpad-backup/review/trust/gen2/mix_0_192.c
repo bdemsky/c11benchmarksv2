@@ -1,0 +1,18 @@
+#include <pthread.h>
+#include <stdatomic.h>
+atomic_int v[2];
+void *t0(void *a){ int r=0,e; (void)e;
+  {e=1; r=atomic_compare_exchange_strong_explicit(&v[1],&e,3,memory_order_acq_rel,memory_order_acquire)?5:e;}
+  return 0;}
+void *t1(void *a){ int r=0,e; (void)e;
+  if (r==0) atomic_store_explicit(&v[0],2,memory_order_relaxed);
+  atomic_store_explicit(&v[0],2,memory_order_release);
+  return 0;}
+void *t2(void *a){ int r=0,e; (void)e;
+  r=atomic_fetch_add_explicit(&v[1],1,memory_order_acquire);
+  return 0;}
+int main(){ pthread_t t[3];
+  pthread_create(&t[0],0,t0,0);
+  pthread_create(&t[1],0,t1,0);
+  pthread_create(&t[2],0,t2,0);
+  return 0;}

@@ -1,0 +1,133 @@
+From 145987997d2c86724a931fb8c92ce754b73c0282 Mon Sep 17 00:00:00 2001
+From: Ole John Aske <ole.john.aske@oracle.com>
+Date: Tue, 19 Apr 2022 09:40:05 +0200
+Subject: [PATCH] Bug#33650674 Missing memory barriers - Apple M1
+
+On platforms with a 'weak memory order', there are no guarantees that
+memory locations appears written in the same order as in the compiled
+code.
+
+When writing signals to the mt-cpp scheduler m_buffer[], we maintained
+a 'm_len' for the buffers, which contains the end of the signal data
+for that buffer. When a chunk of such signals were written, the producer
+called publish_position() which increase 'm_len' to make the new
+signals available to the consumer. A wmb() (write_memory_barrier) was
+set by publish before the m_len was updated to ensure that the m_buffer[]
+contents was fully written before the new 'm_len' became visible.
+
+On the consumer side there can be reordering of the reads as well:
+E.g: some of the m_buffer[] contents beyond a previous 'm_len' could
+already have been read 'out of order' before the m_len was updated
+by the produced -> The consumer will read stale signal contents.
+
+run_job_buffer() partly solved this already by setting a
+rmb() (read_memory_barrier) after it has updated the thread local
+JBB and JBA states, and  before it started executing_signals().
+
+However, we might re-read the jba_state in the execute loop
+as well. In case new JBA signals where found here, we had no
+such rmb().
+
+This patch add the JBA-rmb() described above.
+
+Furthermore, it also fix a potential problem in read_all_jbb_state()
+where an existing barrier 'protected' the *assignment*
+of the thread-local JBB state from a local variable, NOT the place
+where the read actually happened. Here the code was refactored such
+that the read to be protected happened after the barrier.
+(Was not able to produce a crash due to this though)
+
+Patch also reverts the 'too intrusive' patch for
+
+  bug#3589359 'Fix PB2 release build issues on Apple ARM'
+
+That patch set a rmb() for each signal being executed.
+Which clearly was onto something, but created a lot more
+synch points then really needed.
+
+Change-Id: I0feace41118a00fe79941993e82087f6355b98a9
+---
+ storage/ndb/src/kernel/vm/mt.cpp | 34 ++++++++++++++++++++------------
+ 1 file changed, 21 insertions(+), 13 deletions(-)
+
+diff --git a/storage/ndb/src/kernel/vm/mt.cpp b/storage/ndb/src/kernel/vm/mt.cpp
+index 9c7f89b169c1..d794f9e466da 100644
+--- a/storage/ndb/src/kernel/vm/mt.cpp
++++ b/storage/ndb/src/kernel/vm/mt.cpp
+@@ -6334,7 +6334,6 @@ read_all_jbb_state(thr_data *selfptr, bool check_before_sleep)
+     const Uint32 read_pos = r->m_read_pos;
+     const Uint32 write_index = jbb->m_write_index;
+     const Uint32 write_buffer_len = jbb->m_current_write_buffer_len;
+-    const Uint32 read_end = jbb->m_buffers[read_index]->m_len;
+     Uint32 num_words;
+     if (write_index == read_index)
+     {
+@@ -6360,8 +6359,17 @@ read_all_jbb_state(thr_data *selfptr, bool check_before_sleep)
+     }
+     tot_num_words += num_words;
+     r->m_write_index = write_index;
+-    read_barrier_depends();
+-    r->m_read_end = read_end;
++    read_barrier_depends(); // Disallow compiler to reorder these reads
++    r->m_read_end = r->m_read_buffer->m_len;
++    /**
++     * Note ^^ that we will need a later rmb() before we can safely read the
++     * m_buffer[] contents upto 'm_read_end': We need to synch on the wmb()
++     * in publish_position(), such that the m_buffer[] contents itself
++     * has been fully written before we can start executing from it.
++     *
++     * To reduce the mem-synch stalls, we do this once for all JBB's, just
++     * before we execute_signals().
++     */
+   }
+   selfptr->m_cpu_percentage_changed = true;
+   /**
+@@ -6452,10 +6460,13 @@ bool
+ read_jba_state(thr_data *selfptr)
+ {
+   thr_jb_read_state *r = &(selfptr->m_jba_read_state);
+-  const Uint32 read_index = r->m_read_index;
+   r->m_write_index = selfptr->m_jba.m_write_index;
+-  read_barrier_depends();
+-  r->m_read_end = selfptr->m_jba.m_buffers[read_index]->m_len;
++  read_barrier_depends(); // Disallow compiler to reorder these reads.
++  /**
++   * Will need a later rmb()-synch before we can execute_signals() upto
++   * '...buffer->m_len', see comment in read_all_jbb_state().
++   */
++  r->m_read_end = r->m_read_buffer->m_len;
+   return r->is_empty();
+ }
+ 
+@@ -6599,11 +6610,6 @@ execute_signals(thr_data *selfptr,
+         r->m_read_end = read_end;
+       }
+     }
+-#if defined(__aarch64__)
+-    // this is to address the missing memory barrier issue on Apple M1 platform
+-    // regarding the bug#33650674 the less intrusive place should be found
+-    rmb();
+-#endif
+     /*
+      * These pre-fetching were found using OProfile to reduce cache misses.
+      * (Though on Intel Core 2, they do not give much speedup, as apparently
+@@ -6716,8 +6722,9 @@ run_job_buffers(thr_data *selfptr,
+     return 0;
+   }
+   /*
+-   * A load memory barrier to ensure that we see any prio A signal sent later
+-   * than loaded prio B signals.
++   * A load memory barrier to ensure that we see the m_buffers[] content,
++   * referred by the jbb_states, before we start executing signals.
++   * See comments in read_all_jbb_state() and read_jba_state as well.
+    */
+   rmb();
+ 
+@@ -6736,6 +6743,7 @@ run_job_buffers(thr_data *selfptr,
+     /* Read the prio A state often, to avoid starvation of prio A. */
+     while (!read_jba_state(selfptr))
+     {
++      rmb();  // See memory barrier reasoning above
+       selfptr->m_sent_local_prioa_signal = false;
+       static Uint32 max_prioA = thr_job_queue::SIZE * thr_job_buffer::SIZE;
+       Uint32 num_signals = execute_signals(selfptr,

@@ -1,0 +1,32 @@
+FAIL  correct/synthetic/hwqueue-ra/variants/hwqueue-ra0.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big00.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big00r.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big01.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big02.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big03.c: c11tester timeout
+FAIL  correct/synthetic/fib_bench/variants/fib_bench0.c: c11tester timeout
+FAIL  correct/synthetic/fib_bench/variants/fib_bench0r.c: c11tester timeout
+FAIL  correct/synthetic/fib_bench/variants/fib_bench1.c: c11tester timeout
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=2 (5)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=3 (13)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=4 (33)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=5 (81)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=6 (193)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=7 (449)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=8 (1025)
+OK    correct/synthetic/wcas/variants/wcas0.c -DN=9 (2305)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=2 (2)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=3 (5)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=4 (14)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=5 (43)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=6 (144)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=7 (523)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=8 (2048)
+OK    correct/synthetic/casrot/variants/casrot0.c -DN=9 (8597)
+OK    correct/synthetic/lastzero/variants/lastzero0.c -DN=5 (64)
+OK    correct/synthetic/lastzero/variants/lastzero0.c -DN=10 (3328)
+FAIL  correct/synthetic/lastzero/variants/lastzero0.c -DN=15: c11tester timeout
+OK    correct/synthetic/lastzero/variants/lastzero1.c -DN=5 (64)
+OK    correct/synthetic/lastzero/variants/lastzero1.c -DN=10 (3328)
+FAIL  correct/synthetic/lastzero/variants/lastzero1.c -DN=15: c11tester timeout
+summary: {'FAIL': 11, 'OK': 20} unsupported: 0

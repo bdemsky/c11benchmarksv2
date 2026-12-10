@@ -1,0 +1,4 @@
+/home/bdemsky/mc/ref/genmc/tests/correct/synthetic/barrier3
+/home/bdemsky/mc/ref/genmc/tests/correct/synthetic/barrier-lock
+/home/bdemsky/mc/ref/genmc/tests/correct/synthetic/lamport
+/home/bdemsky/mc/ref/genmc/tests/correct/synthetic/weak-cas-loop

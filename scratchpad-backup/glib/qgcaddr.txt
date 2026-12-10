@@ -1,0 +1,8 @@
+      9 QGroundControl(+0x77bcd3e)
+      7 QGroundControl(+0x5d5149e)
+      6 QGroundControl(+0x77bc506)
+      6 QGroundControl(+0x77bc0b6)
+      6 QGroundControl(+0x77bb430)
+      5 QGroundControl(+0x5dab95e)
+      4 QGroundControl(+0x5d5342f)
+      4 QGroundControl(+0x5d30afa)

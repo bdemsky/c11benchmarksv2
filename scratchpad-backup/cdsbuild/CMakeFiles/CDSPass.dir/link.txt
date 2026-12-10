@@ -1,0 +1,1 @@
+/usr/bin/clang++-21 -fPIC -shared -Xlinker --dependency-file=CMakeFiles/CDSPass.dir/link.d  -o libCDSPass.so CMakeFiles/CDSPass.dir/CDSPass.cpp.o

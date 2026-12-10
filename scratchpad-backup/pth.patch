@@ -1,0 +1,41 @@
+diff --git a/pthread.cc b/pthread.cc
+index 095a3f5..7cbf044 100644
+--- a/pthread.cc
++++ b/pthread.cc
+@@ -113,6 +113,9 @@ int pthread_mutex_lock(pthread_mutex_t *p_mutex) {
+ int pthread_mutex_trylock(pthread_mutex_t *p_mutex) {
+ 	createModelIfNotExist();
+ 	ModelExecution *execution = model->get_execution();
++	/* a statically initialized mutex whose first operation is trylock */
++	if (!execution->getMutexMap()->contains(p_mutex))
++		pthread_mutex_init(p_mutex, NULL);
+ 	cdsc::snapmutex *m = execution->getMutexMap()->get(p_mutex);
+ 	return m->try_lock() ? 0 : EBUSY;
+ }
+@@ -319,6 +322,8 @@ int pthread_key_delete(pthread_key_t) {
+ 
+ int pthread_cond_init(pthread_cond_t *p_cond, const pthread_condattr_t *attr) {
+ 	cdsc::snapcondition_variable *v = new cdsc::snapcondition_variable();
++	if (trust)
++		v->set_word_location(p_cond);
+ 
+ 	ModelExecution *execution = model->get_execution();
+ 	execution->getCondMap()->put(p_cond, v);
+@@ -383,10 +388,16 @@ static int cond_timedwait_mono(pthread_cond_t *p_cond, pthread_mutex_t *p_mutex,
+ 	cdsc::snapcondition_variable *v = execution->getCondMap()->get(p_cond);
+ 	cdsc::snapmutex *m = execution->getMutexMap()->get(p_mutex);
+ 
++	if (trust)
++		return v->trust_timed_wait(*m) ? ETIMEDOUT : 0;
++
+ 	ModelAction * timed_wait = new ModelAction(ATOMIC_TIMEDWAIT, std::memory_order_seq_cst, v, (uint64_t) m);
+ 	timed_wait->set_time(time);
+ 	if (model->switch_thread(timed_wait) == ETIMEDOUT) {
+-		//model_print("thread %u wait timedout\n", thread_current_id());
++		/* POSIX: the mutex is held again on return, also after a timeout.
++		 * A timeout decided before the wait began left it held. */
++		if (m->get_state()->locked != thread_current())
++			m->lock();
+ 		return ETIMEDOUT;
+ 	}
+ 	m->lock();

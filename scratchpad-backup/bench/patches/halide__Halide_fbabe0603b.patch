@@ -1,0 +1,56 @@
+From fbabe0603bd1a8a21c260220491520856882f248 Mon Sep 17 00:00:00 2001
+From: Z Stern <zalman@rodete-desktop-imager.corp.google.com>
+Date: Wed, 25 Apr 2018 14:50:06 -0700
+Subject: [PATCH] Strengthen memory ordering in word_lock per errors reports
+ from ThreadSanitzer (TSan). It is probably possible to use the weaker version
+ and make sure the acquire fence is hit on all paths, but a few quick tries
+ did not work and it hardly seems worth it anyway.
+
+---
+ src/runtime/synchronization_common.h | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/src/runtime/synchronization_common.h b/src/runtime/synchronization_common.h
+index c541c3b15995..fdcf439c5831 100644
+--- a/src/runtime/synchronization_common.h
++++ b/src/runtime/synchronization_common.h
+@@ -53,6 +53,10 @@ __attribute__((always_inline)) bool atomic_cas_weak_release_relaxed(uintptr_t *a
+      return cas_strong_sequentially_consistent_helper(addr, expected, desired);
+ }
+ 
++__attribute__((always_inline)) bool atomic_cas_weak_relacq_relaxed(uintptr_t *addr, uintptr_t *expected, uintptr_t *desired) {
++    return cas_strong_sequentially_consistent_helper(addr, expected, desired);
++}
++
+ __attribute__((always_inline)) bool atomic_cas_weak_relaxed_relaxed(uintptr_t *addr, uintptr_t *expected, uintptr_t *desired) {
+      return cas_strong_sequentially_consistent_helper(addr, expected, desired);
+ }
+@@ -96,6 +100,10 @@ __attribute__((always_inline)) bool atomic_cas_strong_release_relaxed(uintptr_t
+     return __atomic_compare_exchange(addr, expected, desired, false, __ATOMIC_RELEASE, __ATOMIC_RELAXED);
+ }
+       
++__attribute__((always_inline)) bool atomic_cas_weak_relacq_relaxed(uintptr_t *addr, uintptr_t *expected, uintptr_t *desired) {
++    return __atomic_compare_exchange(addr, expected, desired, true, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED);
++}
++
+ __attribute__((always_inline)) bool atomic_cas_weak_release_relaxed(uintptr_t *addr, uintptr_t *expected, uintptr_t *desired) {
+     return __atomic_compare_exchange(addr, expected, desired, true, __ATOMIC_RELEASE, __ATOMIC_RELAXED);
+ }
+@@ -313,7 +321,7 @@ WEAK void word_lock::unlock_full() {
+         // that currently holds the lock do the wakeup
+         if (expected & lock_bit) {
+             uintptr_t desired = expected & ~(uintptr_t)queue_lock_bit;
+-            if (atomic_cas_weak_release_relaxed(&state, &expected, &desired)) {
++            if (atomic_cas_weak_relacq_relaxed(&state, &expected, &desired)) {
+                 return;
+             }
+             atomic_thread_fence_acquire();
+@@ -325,7 +333,7 @@ WEAK void word_lock::unlock_full() {
+             bool continue_outer = false;
+             while (!continue_outer) {
+                 uintptr_t desired = expected & lock_bit;
+-                if (atomic_cas_weak_release_relaxed(&state, &expected, &desired)) {
++                if (atomic_cas_weak_relacq_relaxed(&state, &expected, &desired)) {
+                     break;
+                 }
+                 if ((expected & ~(uintptr_t)(queue_lock_bit | lock_bit)) == 0) {

@@ -1,0 +1,57 @@
+From bd371cf5f39e1eee04fed895d03c2001ccf41019 Mon Sep 17 00:00:00 2001
+From: Groene AI <270696204+groeneai@users.noreply.github.com>
+Date: Fri, 11 Sep 2026 14:45:50 +0000
+Subject: [PATCH] Publish the trace threshold with release, consume it with
+ acquire
+
+Resetting the budget before publishing the threshold fixed program order
+only. Both variables were still accessed with memory_order_relaxed, which
+orders neither against the other, so on a weakly ordered machine a second
+core could observe the new threshold together with the pre-reset budget: on
+a 0 -> nonzero re-activation after an earlier activation spent the budget,
+such a thread reads large_allocations_traced >= max_large_allocations_traced
+and drops the trace. The dropped one is the first, which is the one worth
+having, and the class this diagnostic exists for is observed on arm_debug
+and arm_release.
+
+The reset store is sequenced before the release store, so a thread that
+acquires the new threshold necessarily sees the reset. That pairing is the
+whole fix: fetch_add on the budget stays relaxed, since the acquire is what
+orders the reset ahead of it, and the getter stays relaxed because its only
+caller reports the value rather than synchronizing on it.
+---
+ src/Common/MemoryTracker.cpp | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/Common/MemoryTracker.cpp b/src/Common/MemoryTracker.cpp
+index 2e70931a404eb..6846c4981af5d 100644
+--- a/src/Common/MemoryTracker.cpp
++++ b/src/Common/MemoryTracker.cpp
+@@ -295,7 +295,8 @@ void MemoryTracker::setMinAllocationSizeToLogStackTrace(UInt64 value)
+     /// publish. A reload that leaves the value unchanged is not a transition and refills nothing.
+     if (value && !min_allocation_size_to_log_stack_trace.load(std::memory_order_relaxed))
+         large_allocations_traced.store(0, std::memory_order_relaxed);
+-    min_allocation_size_to_log_stack_trace.store(value, std::memory_order_relaxed);
++    /// Release pairs with the acquire at the detect sites, so a thread that sees the threshold also sees the reset budget.
++    min_allocation_size_to_log_stack_trace.store(value, std::memory_order_release);
+ }
+ 
+ UInt64 MemoryTracker::getMinAllocationSizeToLogStackTrace()
+@@ -351,7 +352,7 @@ AllocationTrace MemoryTracker::allocImpl(Int64 size, bool enforce_memory_limit,
+ 
+             /// This branch returns below without reaching commitAllocation, so it is the only place
+             /// that can report an allocation charged here.
+-            const UInt64 trace_threshold = min_allocation_size_to_log_stack_trace.load(std::memory_order_relaxed);
++            const UInt64 trace_threshold = min_allocation_size_to_log_stack_trace.load(std::memory_order_acquire);
+             if (unlikely(trace_threshold && static_cast<UInt64>(size) >= trace_threshold))
+                 traceLargeAllocation(size);
+         }
+@@ -598,7 +599,7 @@ void MemoryTracker::commitAllocation(Int64 size, Int64 will_be, bool memory_limi
+     /// never reported here.
+     if (level == VariableContext::Global)
+     {
+-        const UInt64 trace_threshold = min_allocation_size_to_log_stack_trace.load(std::memory_order_relaxed);
++        const UInt64 trace_threshold = min_allocation_size_to_log_stack_trace.load(std::memory_order_acquire);
+         if (unlikely(trace_threshold && static_cast<UInt64>(size) >= trace_threshold))
+             traceLargeAllocation(size);
+     }

@@ -1,0 +1,400 @@
+1:// SPDX-FileCopyrightText: Copyright 2024-2026 shadPS4 Emulator Project
+2:// SPDX-License-Identifier: GPL-2.0-or-later
+3:
+4:#pragma once
+5:
+6:#include <atomic>
+7:#include <condition_variable>
+8:#include <forward_list>
+9:#include <list>
+10:#include <memory>
+11:#include <mutex>
+12:#include <shared_mutex>
+13:
+14:#include "common/enum.h"
+15:#include "common/sx_lock.h"
+16:#include "core/libraries/kernel/sync/mutex.h"
+17:#include "core/libraries/kernel/sync/semaphore.h"
+18:#include "core/libraries/kernel/threads/exception.h"
+19:#include "core/libraries/kernel/time.h"
+20:#include "core/thread.h"
+21:#include "core/tls.h"
+22:
+23:#define GLOBAL_PID 0xBAD1
+24:
+25:namespace Libraries {
+26:struct HleModuleDefinition;
+27:}
+28:
+29:namespace Libraries::Kernel {
+30:
+31:constexpr int PthreadInheritSched = 4;
+32:constexpr s32 PthreadBarrierSerialThread = -1;
+33:
+34:constexpr int ORBIS_KERNEL_PRIO_FIFO_DEFAULT = 700;
+35:constexpr int ORBIS_KERNEL_PRIO_FIFO_LOWEST = 256;
+36:constexpr int ORBIS_KERNEL_PRIO_FIFO_HIGHEST = 767;
+37:constexpr int ORBIS_KERNEL_PRIO_OTHER_DEFAULT = 900;
+38:constexpr int ORBIS_KERNEL_PRIO_OTHER_LOWEST = 768;
+39:constexpr int ORBIS_KERNEL_PRIO_OTHER_HIGHEST = 959;
+40:constexpr int ORBIS_KERNEL_PRIO_RR_DEFAULT = 700;
+41:constexpr int ORBIS_KERNEL_PRIO_RR_LOWEST = 256;
+42:constexpr int ORBIS_KERNEL_PRIO_RR_HIGHEST = 767;
+43:
+44:struct Umutex {
+45:    std::atomic<u32> m_owner{0};
+46:    u32 m_flags{0};
+47:    u32 m_ceilings[2]{0, 0};
+48:    u32 m_spare[4]{0, 0, 0, 0};
+49:};
+50:static_assert(sizeof(Umutex) == 0x20);
+51:
+52:struct PthreadQueueEntry {
+53:    void* next{nullptr};
+54:    void** prev{nullptr};
+55:};
+56:static_assert(sizeof(PthreadQueueEntry) == 0x10);
+57:
+58:struct PthreadListEntry {
+59:    void* next{nullptr};
+60:    void** prev{nullptr};
+61:};
+62:static_assert(sizeof(PthreadListEntry) == 0x10);
+63:
+64:struct MutexQueue {
+65:    void* head{nullptr};
+66:    void** tail{nullptr};
+67:};
+68:static_assert(sizeof(MutexQueue) == 0x10);
+69:
+70:struct Pthread;
+71:
+72:struct PthreadBarrier {
+73:    struct State {
+74:        std::mutex mutex;
+75:        std::condition_variable cv;
+76:        u32 count;
+77:        u32 arrived{};
+78:        u64 generation{};
+79:    };
+80:    std::shared_ptr<State> state;
+81:};
+82:using PthreadBarrierT = PthreadBarrier*;
+83:
+84:struct PthreadBarrierAttr {
+85:    s32 pshared;
+86:};
+87:using PthreadBarrierAttrT = PthreadBarrierAttr*;
+88:
+89:enum class PthreadMutexFlags : u32 {
+90:    TypeMask = 0xff,
+91:    Private = 0x100,
+92:    Deferred = 0x200,
+93:};
+94:DECLARE_ENUM_FLAG_OPERATORS(PthreadMutexFlags)
+95:
+96:enum class PthreadMutexType : u32 {
+97:    ErrorCheck = 1,
+98:    Recursive = 2,
+99:    Normal = 3,
+100:    AdaptiveNp = 4,
+101:    Max
+102:};
+103:
+104:enum class PthreadMutexProt : u32 {
+105:    None = 0,
+106:    Inherit = 1,
+107:    Protect = 2,
+108:};
+109:
+110:struct PthreadMutex {
+111:    Umutex m_umutex{};                                   // 0x00 - 0x20
+112:    PthreadMutexFlags m_flags{};                         // 0x20 - 0x24
+113:    s32 m_pad_24{0};                                     // 0x24 - 0x28
+114:    std::atomic<Pthread*> m_owner{nullptr};              // 0x28 - 0x30
+115:    int m_count{0};                                      // 0x30 - 0x34
+116:    int m_spinloops{0};                                  // 0x34 - 0x38
+117:    int m_yieldloops{0};                                 // 0x38 - 0x3c
+118:    PthreadMutexProt m_protocol{PthreadMutexProt::None}; // 0x3c - 0x40
+119:    PthreadQueueEntry m_qe{};                            // 0x40 - 0x50
+120:
+121:    // Host emulation fields (past 0x50 guest boundary):
+122:    TimedMutex m_lock{};
+123:    std::string name{};
+124:
+125:    [[nodiscard]] PthreadMutexType Type() const noexcept {
+126:        return static_cast<PthreadMutexType>(m_flags & PthreadMutexFlags::TypeMask);
+127:    }
+128:
+129:    int SelfTryLock();
+130:    int SelfLock(const OrbisKernelTimespec* abstime, u64 usec);
+131:
+132:    int TryLock();
+133:    int Lock(const OrbisKernelTimespec* abstime, u64 usec = 0);
+134:
+135:    int CvLock(int recurse) {
+136:        const int error = Lock(nullptr);
+137:        if (error == 0) {
+138:            m_count = recurse;
+139:        }
+140:        return error;
+141:    }
+142:
+143:    int Unlock();
+144:
+145:    int CvUnlock(int* recurse) {
+146:        *recurse = m_count;
+147:        m_count = 0;
+148:        return Unlock();
+149:    }
+150:
+151:    int IsOwned(Pthread* curthread) const;
+152:};
+153:using PthreadMutexT = PthreadMutex*;
+154:
+155:static_assert(offsetof(PthreadMutex, m_umutex) == 0x00);
+156:static_assert(offsetof(PthreadMutex, m_flags) == 0x20);
+157:static_assert(offsetof(PthreadMutex, m_owner) == 0x28);
+158:static_assert(offsetof(PthreadMutex, m_count) == 0x30);
+159:static_assert(offsetof(PthreadMutex, m_spinloops) == 0x34);
+160:static_assert(offsetof(PthreadMutex, m_yieldloops) == 0x38);
+161:static_assert(offsetof(PthreadMutex, m_protocol) == 0x3c);
+162:static_assert(offsetof(PthreadMutex, m_qe) == 0x40);
+163:static_assert(offsetof(PthreadMutex, m_lock) == 0x50);
+164:
+165:struct PthreadMutexAttr {
+166:    PthreadMutexType m_type;
+167:    PthreadMutexProt m_protocol;
+168:    int m_ceiling;
+169:};
+170:using PthreadMutexAttrT = PthreadMutexAttr*;
+171:
+172:enum class PthreadCondFlags : u32 {
+173:    Private = 1,
+174:    Inited = 2,
+175:    Busy = 4,
+176:};
+177:
+178:enum class ClockId : u32 {
+179:    Realtime = 0,
+180:    Virtual = 1,
+181:    Prof = 2,
+182:    Monotonic = 4,
+183:    Uptime = 5,
+184:    UptimePrecise = 7,
+185:    UptimeFast = 8,
+186:    RealtimePrecise = 9,
+187:    RealtimeFast = 10,
+188:    MonotonicPrecise = 11,
+189:    MonotonicFast = 12,
+190:    Second = 13,
+191:    ThreadCputimeID = 14,
+192:};
+193:
+194:struct PthreadCond {
+195:    bool has_user_waiters;
+196:    bool has_kern_waiters;
+197:    u32 flags;
+198:    ClockId clock_id;
+199:    std::string name;
+200:
+201:    int Wait(PthreadMutexT* mutex, const OrbisKernelTimespec* abstime, u64 usec = 0);
+202:
+203:    int Signal(Pthread* thread);
+204:    int Broadcast();
+205:};
+206:using PthreadCondT = PthreadCond*;
+207:
+208:struct PthreadCondAttr {
+209:    int c_pshared;
+210:    ClockId c_clockid;
+211:};
+212:using PthreadCondAttrT = PthreadCondAttr*;
+213:
+214:using PthreadCleanupFunc = void PS4_SYSV_ABI (*)(void*);
+215:
+216:struct PthreadCleanup {
+217:    PthreadCleanup* prev{nullptr};
+218:    PthreadCleanupFunc routine{nullptr};
+219:    void* routine_arg{nullptr};
+220:    int onheap{0};
+221:};
+222:static_assert(sizeof(PthreadCleanup) == 0x20);
+223:
+224:enum class PthreadAttrFlags : u32 {
+225:    ScopeProcess = 0,
+226:    Detached = 1,
+227:    ScopeSystem = 2,
+228:    InheritSched = 4,
+229:    NoFloat = 8,
+230:    StackUser = 0x100,
+231:};
+232:DECLARE_ENUM_FLAG_OPERATORS(PthreadAttrFlags)
+233:
+234:enum class SchedPolicy : u32 {
+235:    Fifo = 1,
+236:    Other = 2,
+237:    RoundRobin = 3,
+238:};
+239:
+240:struct Cpuset {
+241:    u64 bits;
+242:    u64 _reserved;
+243:};
+244:
+245:struct PthreadAttr {
+246:    SchedPolicy sched_policy;
+247:    int sched_inherit;
+248:    int prio;
+249:    int suspend;
+250:    PthreadAttrFlags flags;
+251:    u32 pad;
+252:    void* stackaddr_attr;
+253:    size_t stacksize_attr;
+254:    size_t guardsize_attr;
+255:    Cpuset* cpuset;
+256:    size_t cpusetsize;
+257:};
+258:using PthreadAttrT = PthreadAttr*;
+259:static_assert(sizeof(PthreadAttr) == 0x40);
+260:
+261:static constexpr u32 ThrStackDefault = 64_KB;
+262:static constexpr u32 ThrStackInitial = 2_MB;
+263:static constexpr u32 ThrPageSize = 16_KB;
+264:static constexpr u32 ThrGuardDefault = ThrPageSize;
+265:
+266:struct PthreadRwlockAttr {
+267:    int pshared;
+268:    int type;
+269:};
+270:using PthreadRwlockAttrT = PthreadRwlockAttr*;
+271:
+272:struct PthreadRwlock {
+273:    Common::SxLock lock;
+274:    Pthread* owner;
+275:    std::string name;
+276:
+277:    int Wrlock(const OrbisKernelTimespec* abstime);
+278:    int Rdlock(const OrbisKernelTimespec* abstime);
+279:};
+280:using PthreadRwlockT = PthreadRwlock*;
+281:
+282:enum class PthreadState : u32 { Running, Dead };
+283:
+284:struct PthreadSpecificElem {
+285:    const void* data;
+286:    int seqno;
+287:};
+288:
+289:using PthreadKeyDestructor = void PS4_SYSV_ABI (*)(const void*);
+290:
+291:struct PthreadKey {
+292:    std::atomic<int> allocated;
+293:    std::atomic<int> seqno;
+294:    PthreadKeyDestructor destructor;
+295:};
+296:using PthreadKeyT = s32;
+297:
+298:enum class PthreadOnceState : u32 {
+299:    NeverDone = 0,
+300:    Done = 1,
+301:    InProgress = 2,
+302:    Wait = 3,
+303:};
+304:
+305:struct PthreadOnce {
+306:    std::atomic<PthreadOnceState> state;
+307:    PthreadMutexT mutex;
+308:};
+309:
+310:enum class ThreadFlags : u32 {
+311:    Private = 1,
+312:    NeedSuspend = 2,
+313:    Suspended = 4,
+314:    Detached = 8,
+315:};
+316:DECLARE_ENUM_FLAG_OPERATORS(ThreadFlags)
+317:
+318:enum class ThreadListFlags : u32 {
+319:    GcSafe = 1,
+320:    InTdList = 2,
+321:    InGcList = 4,
+322:};
+323:
+324:using PthreadEntryFunc = void* PS4_SYSV_ABI (*)(void*);
+325:
+326:constexpr s32 TidTerminated = 1;
+327:
+328:struct SleepQueue;
+329:
+330:struct SchedParam {
+331:    int sched_priority;
+332:};
+333:
+334:#define THR_RELTIME (const OrbisKernelTimespec*)-1
+335:
+336:struct HostThreadContext {
+337:    std::mutex lock{};
+338:    std::string name{};
+339:    std::unique_ptr<Core::NativeThread> native_thr{};
+340:    WakeSemaphore wake_sema{0};
+341:    std::mutex join_wait_mutex{};
+342:    std::condition_variable join_wait_cv{};
+343:    Pthread* join_target{nullptr};
+344:    std::atomic_bool cancel_point{false};
+345:
+346:    SleepQueue* sleepqueue{nullptr};
+347:    void* wchan{nullptr};
+348:
+349:    std::array<std::atomic<u32>, 128> pending_signal_counts{};
+350:    std::array<std::atomic<u32>, 4> guest_sigmask{};
+351:    WakeSemaphore signal_sema{0};
+352:    std::atomic_bool in_sigwait{false};
+353:    std::atomic_bool sigsuspend_interrupted{false};
+354:    Sigset sigwait_set{};
+355:    OrbisKernelExceptionHandlerStack sigaltstack{};
+356:    Mcontext suspended_context{};
+357:    std::atomic_bool is_suspended_in_signal{false};
+358:};
+359:
+360:extern thread_local HostThreadContext* g_curhostthread;
+361:extern thread_local Pthread* g_curthread;
+362:
+363:HostThreadContext* GetHostThreadContext(Pthread* thread);
+364:
+365:struct Pthread {
+366:    static constexpr u32 ThrMagic = 0xd09ba115U;
+367:    static constexpr u32 MaxDeferWaiters = 50;
+368:
+369:    // 0x00
+370:    std::atomic<s64> tid{0};
+371:
+372:    // 0x08
+373:    Umutex lock{};
+374:
+375:    // 0x28
+376:    u32 cycle{0};
+377:
+378:    // 0x2c
+379:    std::atomic_int locklevel{0};
+380:
+381:    // 0x30
+382:    std::atomic_int critical_count{0};
+383:
+384:    // 0x34
+385:    int sigblock{0};
+386:
+387:    // 0x38
+388:    PthreadQueueEntry tle{};
+389:
+390:    // 0x48
+391:    PthreadQueueEntry gcle{};
+392:
+393:    // 0x58
+394:    PthreadListEntry hle{};
+395:
+396:    // 0x68
+397:    PthreadQueueEntry wle{};
+398:
+399:    // 0x78
+400:    std::atomic_int refcount{0};

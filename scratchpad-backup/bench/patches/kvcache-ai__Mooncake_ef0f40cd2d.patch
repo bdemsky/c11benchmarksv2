@@ -1,0 +1,31 @@
+From ef0f40cd2dfc4acf42b60b03ad417e0922f5baac Mon Sep 17 00:00:00 2001
+From: lujh <101535776+LujhCoconut@users.noreply.github.com>
+Date: Tue, 12 May 2026 14:04:50 +0800
+Subject: [PATCH] [Store] Fix SpinLock memory order for weakly-ordered
+ architectures (#2076)
+
+The SpinLock::lock() inner spin loop used memory_order_relaxed for
+flag.test(), which can fail to promptly observe unlock() on ARM/RISC-V.
+
+- Use memory_order_acquire on test_and_set in both fast and slow paths
+- Keep relaxed loads only inside the inner PAUSE() spin loop for performance
+- This ensures proper happens-before synchronization on weakly-ordered CPUs
+---
+ mooncake-store/include/mutex.h | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/mooncake-store/include/mutex.h b/mooncake-store/include/mutex.h
+index 336440aa2ab..caeefca398d 100644
+--- a/mooncake-store/include/mutex.h
++++ b/mooncake-store/include/mutex.h
+@@ -125,6 +125,10 @@ class CAPABILITY("mutex") SpinLock {
+    public:
+     // Acquire/lock the spinlock.
+     void lock() ACQUIRE() {
++        // Fast path: try to acquire directly
++        if (!flag.test_and_set(std::memory_order_acquire)) return;
++
++        // Slow path: spin wait with relaxed loads, acquire on success
+         do {
+             while (flag.test(std::memory_order_relaxed)) {
+                 PAUSE();

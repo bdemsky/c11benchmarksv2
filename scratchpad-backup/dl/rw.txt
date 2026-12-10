@@ -1,0 +1,76 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 9 type 12 loc 00005FE7F90D2080 rf 8 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 1
+DLDBG T2 seq 10 type 12 loc 00005FE7F90D2080 rf 9 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T3 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T3 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T3 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T3 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 9 type 12 loc 00005FE7F90D2080 rf 8 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T3 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T3 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T3 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:63
+DLDBG T3 seq 9 type 12 loc 00005FE7F90D2080 rf 7 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 9 type 12 loc 00005FE7F90D2080 rf 8 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:63
+DLDBG T2 seq 9 type 12 loc 00005FE7F90D2080 rf 8 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 1
+DLDBG T2 seq 10 type 12 loc 00005FE7F90D2080 rf 9 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T3 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T3 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 1
+DLDBG T2 seq 10 type 12 loc 00005FE7F90D2080 rf 9 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T3 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T3 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T2 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T2 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+DLDBG thread T1 pending 4 
+DLDBG thread T3 pending 28 ref/genmc/tests/correct/data-structures/linuxrwlocks/variants/../linuxrwlocks.c:78
+DLDBG T3 seq 11 type 12 loc 00005FE7F90D2080 rf 10 maxrf 0 maxself 0
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 14
+Number of buggy executions: 0
+Total executions: 34
+TruSt: complete executions: 14
+TruSt: blocked executions: 20
+TruSt: pruned (inconsistent) executions: 58
+TruSt: buggy executions: 0

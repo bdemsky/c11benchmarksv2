@@ -1,0 +1,13 @@
+diff --git a/CDSPass.cpp b/CDSPass.cpp
+index 1a7f457..d2514f0 100644
+--- a/CDSPass.cpp
++++ b/CDSPass.cpp
+@@ -1739,7 +1742,7 @@ static LoadInst *spinExitLoad(Loop *L, DominatorTree &DT, CmpInst::Predicate &Pr
+ static bool atomicLeftNative(Instruction &I, const DataLayout &DL)
+ {
+ 	Type *Ty;
+-	if (I.isAtomic() && nonZeroAddrSpace(I))
++	if ((I.isAtomic() || I.isVolatile()) && nonZeroAddrSpace(I))
+ 		return true;
+ 	if (LoadInst *LI = dyn_cast<LoadInst>(&I)) {
+ 		if (!LI->isAtomic())

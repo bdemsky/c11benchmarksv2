@@ -1,0 +1,105 @@
+From 364bc62dcd9b3c75f534d930da8c13f5ec3bcd65 Mon Sep 17 00:00:00 2001
+From: Guilherme Ottoni <ottoni@meta.com>
+Date: Mon, 24 Jun 2024 09:04:39 -0700
+Subject: [PATCH] Fix memory ordering for some compare_exchanges
+
+Summary: They're read-modify-write operations, so they should use memory_order_acq_rel.
+
+Reviewed By: jtwarren
+
+Differential Revision: D58796032
+
+fbshipit-source-id: 424ec04d3b5f981b1540de5ca48ac38009918929
+---
+ hphp/util/address-range.h   | 6 ++----
+ hphp/util/managed-arena.cpp | 2 +-
+ hphp/util/slab-manager.h    | 6 +++---
+ hphp/util/smalllocks.h      | 3 +--
+ 4 files changed, 7 insertions(+), 10 deletions(-)
+
+diff --git a/hphp/util/address-range.h b/hphp/util/address-range.h
+index 0cd0d9132d39ea..7e01f9e88cea02 100644
+--- a/hphp/util/address-range.h
++++ b/hphp/util/address-range.h
+@@ -218,8 +218,7 @@ struct RangeState {
+       // Need to add more mapping.
+       if (newUse > mapFrontier) return nullptr;
+       if (low_use.compare_exchange_weak(oldUse, newUse,
+-                                        std::memory_order_release,
+-                                        std::memory_order_acquire)) {
++                                        std::memory_order_acq_rel)) {
+         return reinterpret_cast<void*>(aligned);
+       }
+     } while (true);
+@@ -235,8 +234,7 @@ struct RangeState {
+       // Need to add more mapping.
+       if (newUse < mapFrontier) return nullptr;
+       if (high_use.compare_exchange_weak(oldUse, newUse,
+-                                         std::memory_order_release,
+-                                         std::memory_order_acquire)) {
++                                         std::memory_order_acq_rel)) {
+         return reinterpret_cast<void*>(newUse);
+       }
+     } while (true);
+diff --git a/hphp/util/managed-arena.cpp b/hphp/util/managed-arena.cpp
+index 2edf51b1ac476b..574f14b166b9e4 100644
+--- a/hphp/util/managed-arena.cpp
++++ b/hphp/util/managed-arena.cpp
+@@ -42,7 +42,7 @@ NEVER_INLINE RangeState& getRange(AddrRangeClass index) {
+   auto result = reinterpret_cast<RangeState*>(g_ranges + index);
+   if (!result->low()) {
+     static std::atomic_flag lock = ATOMIC_FLAG_INIT;
+-    while (lock.test_and_set(std::memory_order_acquire)) {
++    while (lock.test_and_set(std::memory_order_acq_rel)) {
+       // Spin while another thread initializes the ranges. We don't really reach
+       // here, because the function is called very early during process
+       // initialization when there is only one thread. Do it just for extra
+diff --git a/hphp/util/slab-manager.h b/hphp/util/slab-manager.h
+index b92cea2eff4f6a..16c1fd745be8e3 100644
+--- a/hphp/util/slab-manager.h
++++ b/hphp/util/slab-manager.h
+@@ -101,7 +101,7 @@ struct TaggedSlabList {
+     while (true) {
+       ptr->store(currHead, std::memory_order_release);
+       if (m_head.compare_exchange_weak(currHead, tagged,
+-                                       std::memory_order_release)) {
++                                       std::memory_order_acq_rel)) {
+         return;
+       } // otherwise currHead is updated with latest value of m_head.
+     }
+@@ -141,7 +141,7 @@ struct TaggedSlabList {
+       auto const ptr = reinterpret_cast<AtomicTaggedSlabPtr*>(currHead.ptr());
+       auto next = ptr->load(std::memory_order_acquire);
+       if (m_head.compare_exchange_weak(currHead, next,
+-                                       std::memory_order_release)) {
++                                       std::memory_order_acq_rel)) {
+         m_bytes.fetch_sub(kSlabSize, std::memory_order_acq_rel);
+         return currHead;
+       } // otherwise currHead is updated with latest value of m_head.
+@@ -185,7 +185,7 @@ struct SlabManager : TaggedSlabList {
+     while (true) {
+       last->store(currHead, std::memory_order_release);
+       if (m_head.compare_exchange_weak(currHead, newHead,
+-                                       std::memory_order_release)) {
++                                       std::memory_order_acq_rel)) {
+         return;
+       }
+     } // otherwise currHead is updated with latest value of m_head.
+diff --git a/hphp/util/smalllocks.h b/hphp/util/smalllocks.h
+index a1db158e0bc9fe..345018728fe0b7 100644
+--- a/hphp/util/smalllocks.h
++++ b/hphp/util/smalllocks.h
+@@ -73,7 +73,7 @@ inline void futex_wake(std::atomic<uint32_t>* value, int nwake) {
+ struct SmallLock {
+   void lock() {
+     uint32_t c = 0;
+-    if (lock_data.compare_exchange_strong(c, 1, std::memory_order_acquire)) {
++    if (lock_data.compare_exchange_strong(c, 1, std::memory_order_acq_rel)) {
+       return;
+     }
+ 
+@@ -101,4 +101,3 @@ struct SmallLock {
+ //////////////////////////////////////////////////////////////////////
+ 
+ }
+-

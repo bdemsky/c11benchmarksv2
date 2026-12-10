@@ -1,0 +1,470 @@
+From 19b3f570fcd91be13eb8e29256a458f4d45942c5 Mon Sep 17 00:00:00 2001
+From: Yasufumi Kinoshita <yasufumi.kinoshita@oracle.com>
+Date: Thu, 19 Jun 2014 07:33:57 +0200
+Subject: [PATCH] Bug#11755438: Bug#47213: INNODB MUTEX/RW_LOCK SHOULD BE
+ CONSCIOUS ABOUT MEMORY ORDERING OTHER THAN INTEL
+
+Because of difference about memory ordering, some critical flags of mutex/rw_lock might be missed to read on non-Intel CPUs.
+Even for Intel-CPUs, the explicit memory barrier instruction might cause positive effects for performance.
+
+Approved by Kevin Lewis in rb#5561
+---
+ storage/innobase/CMakeLists.txt       | 56 ++++++++++++++++++++++++++-
+ storage/innobase/include/os0sync.h    | 52 +++++++++++++++++++++++++
+ storage/innobase/include/sync0rw.ic   |  7 +++-
+ storage/innobase/include/sync0sync.h  |  2 +
+ storage/innobase/include/sync0sync.ic |  9 +++++
+ storage/innobase/srv/srv0start.cc     | 13 +++++++
+ storage/innobase/sync/sync0arr.cc     |  4 ++
+ storage/innobase/sync/sync0rw.cc      | 20 +++++++---
+ storage/innobase/sync/sync0sync.cc    |  8 ++--
+ 9 files changed, 160 insertions(+), 11 deletions(-)
+
+diff --git a/storage/innobase/CMakeLists.txt b/storage/innobase/CMakeLists.txt
+index c7daf2fa3c23..eeb53f96c9fd 100644
+--- a/storage/innobase/CMakeLists.txt
++++ b/storage/innobase/CMakeLists.txt
+@@ -66,7 +66,6 @@ IF(NOT CMAKE_CROSSCOMPILING)
+     long	x;
+     long	y;
+     long	res;
+-    char	c;
+ 
+     x = 10;
+     y = 123;
+@@ -87,6 +86,16 @@ IF(NOT CMAKE_CROSSCOMPILING)
+     if (res != 123 + 10 || x != 123 + 10) {
+       return(1);
+     }
++    return(0);
++  }"
++  HAVE_IB_GCC_ATOMIC_BUILTINS
++  )
++  CHECK_C_SOURCE_RUNS(
++  "
++  int main()
++  {
++    long	res;
++    char	c;
+ 
+     c = 10;
+     res = __sync_lock_test_and_set(&c, 123);
+@@ -95,7 +104,7 @@ IF(NOT CMAKE_CROSSCOMPILING)
+     }
+     return(0);
+   }"
+-  HAVE_IB_GCC_ATOMIC_BUILTINS
++  HAVE_IB_GCC_ATOMIC_BUILTINS_BYTE
+   )
+   CHECK_C_SOURCE_RUNS(
+   "#include<stdint.h>
+@@ -117,16 +126,47 @@ IF(NOT CMAKE_CROSSCOMPILING)
+   }"
+   HAVE_IB_GCC_ATOMIC_BUILTINS_64
+   )
++  CHECK_C_SOURCE_RUNS(
++  "#include<stdint.h>
++  int main()
++  {
++    __sync_synchronize();
++    return(0);
++  }"
++  HAVE_IB_GCC_SYNC_SYNCHRONISE
++  )
++  CHECK_C_SOURCE_RUNS(
++  "#include<stdint.h>
++  int main()
++  {
++    __atomic_thread_fence(__ATOMIC_ACQUIRE);
++    __atomic_thread_fence(__ATOMIC_RELEASE);
++    return(0);
++  }"
++  HAVE_IB_GCC_ATOMIC_THREAD_FENCE
++  )
+ ENDIF()
+ 
+ IF(HAVE_IB_GCC_ATOMIC_BUILTINS)
+  ADD_DEFINITIONS(-DHAVE_IB_GCC_ATOMIC_BUILTINS=1)
+ ENDIF()
+ 
++IF(HAVE_IB_GCC_ATOMIC_BUILTINS_BYTE)
++ ADD_DEFINITIONS(-DHAVE_IB_GCC_ATOMIC_BUILTINS_BYTE=1)
++ENDIF()
++
+ IF(HAVE_IB_GCC_ATOMIC_BUILTINS_64)
+  ADD_DEFINITIONS(-DHAVE_IB_GCC_ATOMIC_BUILTINS_64=1)
+ ENDIF()
+ 
++IF(HAVE_IB_GCC_SYNC_SYNCHRONISE)
++ ADD_DEFINITIONS(-DHAVE_IB_GCC_SYNC_SYNCHRONISE=1)
++ENDIF()
++
++IF(HAVE_IB_GCC_ATOMIC_THREAD_FENCE)
++ ADD_DEFINITIONS(-DHAVE_IB_GCC_ATOMIC_THREAD_FENCE=1)
++ENDIF()
++
+  # either define HAVE_IB_ATOMIC_PTHREAD_T_GCC or not
+ IF(NOT CMAKE_CROSSCOMPILING)
+   CHECK_C_SOURCE_RUNS(
+@@ -208,10 +248,21 @@ IF(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+       return(0);
+     }
+   " HAVE_IB_ATOMIC_PTHREAD_T_SOLARIS)
++  CHECK_C_SOURCE_COMPILES(
++  "#include <mbarrier.h>
++  int main() {
++    __machine_r_barrier();
++    __machine_w_barrier();
++    return(0);
++  }"
++  HAVE_IB_MACHINE_BARRIER_SOLARIS)
+   ENDIF()
+   IF(HAVE_IB_ATOMIC_PTHREAD_T_SOLARIS)
+     ADD_DEFINITIONS(-DHAVE_IB_ATOMIC_PTHREAD_T_SOLARIS=1)
+   ENDIF()
++  IF(HAVE_IB_MACHINE_BARRIER_SOLARIS)
++    ADD_DEFINITIONS(-DHAVE_IB_MACHINE_BARRIER_SOLARIS=1)
++  ENDIF()
+ ENDIF()
+ 
+ 
+@@ -229,6 +280,7 @@ ENDIF()
+ 
+ IF(MSVC)
+   ADD_DEFINITIONS(-DHAVE_WINDOWS_ATOMICS)
++  ADD_DEFINITIONS(-DHAVE_WINDOWS_MM_FENCE)
+ ENDIF()
+ 
+ 
+diff --git a/storage/innobase/include/os0sync.h b/storage/innobase/include/os0sync.h
+index fb48bf783394..92c9f8802b5e 100644
+--- a/storage/innobase/include/os0sync.h
++++ b/storage/innobase/include/os0sync.h
+@@ -357,6 +357,10 @@ Atomic compare-and-swap and increment for InnoDB. */
+ 
+ # define HAVE_ATOMIC_BUILTINS
+ 
++# ifdef HAVE_IB_GCC_ATOMIC_BUILTINS_BYTE
++#  define HAVE_ATOMIC_BUILTINS_BYTE
++# endif
++
+ # ifdef HAVE_IB_GCC_ATOMIC_BUILTINS_64
+ #  define HAVE_ATOMIC_BUILTINS_64
+ # endif
+@@ -437,6 +441,7 @@ Returns the old value of *ptr, atomically sets *ptr to new_val */
+ #elif defined(HAVE_IB_SOLARIS_ATOMICS)
+ 
+ # define HAVE_ATOMIC_BUILTINS
++# define HAVE_ATOMIC_BUILTINS_BYTE
+ # define HAVE_ATOMIC_BUILTINS_64
+ 
+ /* If not compiling with GCC or GCC doesn't support the atomic
+@@ -518,6 +523,7 @@ Returns the old value of *ptr, atomically sets *ptr to new_val */
+ #elif defined(HAVE_WINDOWS_ATOMICS)
+ 
+ # define HAVE_ATOMIC_BUILTINS
++# define HAVE_ATOMIC_BUILTINS_BYTE
+ 
+ # ifndef _WIN32
+ #  define HAVE_ATOMIC_BUILTINS_64
+@@ -685,6 +691,52 @@ for synchronization */
+ 		os_decrement_counter_by_amount(mutex, counter, 1);\
+ 	} while (0);
+ 
++/** barrier definitions for memory ordering */
++#ifdef HAVE_IB_GCC_ATOMIC_THREAD_FENCE
++# define HAVE_MEMORY_BARRIER
++# define os_rmb	__atomic_thread_fence(__ATOMIC_ACQUIRE)
++# define os_wmb	__atomic_thread_fence(__ATOMIC_RELEASE)
++# define IB_MEMORY_BARRIER_STARTUP_MSG \
++	"GCC builtin __atomic_thread_fence() is used for memory barrier"
++
++#elif defined(HAVE_IB_GCC_SYNC_SYNCHRONISE)
++# define HAVE_MEMORY_BARRIER
++# define os_rmb	__sync_synchronize()
++# define os_wmb	__sync_synchronize()
++# define IB_MEMORY_BARRIER_STARTUP_MSG \
++	"GCC builtin __sync_synchronize() is used for memory barrier"
++
++#elif defined(HAVE_IB_MACHINE_BARRIER_SOLARIS)
++# define HAVE_MEMORY_BARRIER
++# include <mbarrier.h>
++# define os_rmb	__machine_r_barrier()
++# define os_wmb	__machine_w_barrier()
++# define IB_MEMORY_BARRIER_STARTUP_MSG \
++	"Solaris memory ordering functions are used for memory barrier"
++
++#elif defined(HAVE_WINDOWS_MM_FENCE)
++# define HAVE_MEMORY_BARRIER
++# include <mmintrin.h>
++# define os_rmb	_mm_lfence()
++# define os_wmb	_mm_sfence()
++# define IB_MEMORY_BARRIER_STARTUP_MSG \
++	"_mm_lfence() and _mm_sfence() are used for memory barrier"
++
++#else
++# define os_rmb
++# define os_wmb
++# define IB_MEMORY_BARRIER_STARTUP_MSG \
++	"Memory barrier is not used"
++#endif
++
++/* internal counter for innodb_sync_spin_loops is adjusted
++because memory barrier is more expensive than an empty loop. */
++#ifdef HAVE_MEMORY_BARRIER
++# define SPIN_WAIT_INCREMENT 2
++#else
++# define SPIN_WAIT_INCREMENT 1
++#endif /* HAVE_MEMORY_BARRIER */
++
+ #ifndef UNIV_NONINL
+ #include "os0sync.ic"
+ #endif
+diff --git a/storage/innobase/include/sync0rw.ic b/storage/innobase/include/sync0rw.ic
+index 467a8b4eb446..bb05ae7daf12 100644
+--- a/storage/innobase/include/sync0rw.ic
++++ b/storage/innobase/include/sync0rw.ic
+@@ -93,6 +93,7 @@ rw_lock_set_waiter_flag(
+ 	(void) os_compare_and_swap_ulint(&lock->waiters, 0, 1);
+ #else /* INNODB_RW_LOCKS_USE_ATOMICS */
+ 	lock->waiters = 1;
++	os_wmb;
+ #endif /* INNODB_RW_LOCKS_USE_ATOMICS */
+ }
+ 
+@@ -110,6 +111,7 @@ rw_lock_reset_waiter_flag(
+ 	(void) os_compare_and_swap_ulint(&lock->waiters, 1, 0);
+ #else /* INNODB_RW_LOCKS_USE_ATOMICS */
+ 	lock->waiters = 0;
++	os_wmb;
+ #endif /* INNODB_RW_LOCKS_USE_ATOMICS */
+ }
+ 
+@@ -199,7 +201,10 @@ rw_lock_lock_word_decr(
+ 	ulint		amount)		/*!< in: amount to decrement */
+ {
+ #ifdef INNODB_RW_LOCKS_USE_ATOMICS
+-	lint local_lock_word = lock->lock_word;
++	lint local_lock_word;
++
++	os_rmb;
++	local_lock_word = lock->lock_word;
+ 	while (local_lock_word > 0) {
+ 		if (os_compare_and_swap_lint(&lock->lock_word,
+ 					     local_lock_word,
+diff --git a/storage/innobase/include/sync0sync.h b/storage/innobase/include/sync0sync.h
+index 7b00e16476b3..82fb353a41bb 100644
+--- a/storage/innobase/include/sync0sync.h
++++ b/storage/innobase/include/sync0sync.h
+@@ -49,6 +49,8 @@ extern "C" my_bool	timed_mutexes;
+ #ifdef HAVE_WINDOWS_ATOMICS
+ typedef LONG lock_word_t;	/*!< On Windows, InterlockedExchange operates
+ 				on LONG variable */
++#elif defined(HAVE_ATOMIC_BUILTINS) && !defined(HAVE_ATOMIC_BUILTINS_BYTE)
++typedef ulint lock_word_t;
+ #else
+ typedef byte lock_word_t;
+ #endif
+diff --git a/storage/innobase/include/sync0sync.ic b/storage/innobase/include/sync0sync.ic
+index cb375cb4a4f2..616e53d4aacf 100644
+--- a/storage/innobase/include/sync0sync.ic
++++ b/storage/innobase/include/sync0sync.ic
+@@ -80,7 +80,11 @@ ib_mutex_test_and_set(
+ 	ib_mutex_t*	mutex)	/*!< in: mutex */
+ {
+ #if defined(HAVE_ATOMIC_BUILTINS)
++# if defined(HAVE_ATOMIC_BUILTINS_BYTE)
+ 	return(os_atomic_test_and_set_byte(&mutex->lock_word, 1));
++# else
++	return(os_atomic_test_and_set_ulint(&mutex->lock_word, 1));
++# endif
+ #else
+ 	ibool	ret;
+ 
+@@ -92,6 +96,7 @@ ib_mutex_test_and_set(
+ 		ut_a(mutex->lock_word == 0);
+ 
+ 		mutex->lock_word = 1;
++		os_wmb;
+ 	}
+ 
+ 	return((byte) ret);
+@@ -111,7 +116,11 @@ mutex_reset_lock_word(
+ 	/* In theory __sync_lock_release should be used to release the lock.
+ 	Unfortunately, it does not work properly alone. The workaround is
+ 	that more conservative __sync_lock_test_and_set is used instead. */
++# if defined(HAVE_ATOMIC_BUILTINS_BYTE)
+ 	os_atomic_test_and_set_byte(&mutex->lock_word, 0);
++# else
++	os_atomic_test_and_set_ulint(&mutex->lock_word, 0);
++# endif
+ #else
+ 	mutex->lock_word = 0;
+ 
+diff --git a/storage/innobase/srv/srv0start.cc b/storage/innobase/srv/srv0start.cc
+index 93922bdfce1c..d4f923f9a225 100644
+--- a/storage/innobase/srv/srv0start.cc
++++ b/storage/innobase/srv/srv0start.cc
+@@ -1646,6 +1646,19 @@ innobase_start_or_create_for_mysql(void)
+ 	ib_logf(IB_LOG_LEVEL_INFO,
+ 		"" IB_ATOMICS_STARTUP_MSG "");
+ 
++	ib_logf(IB_LOG_LEVEL_INFO,
++		"" IB_MEMORY_BARRIER_STARTUP_MSG "");
++
++#ifndef HAVE_MEMORY_BARRIER
++#if defined __i386__ || defined __x86_64__ || defined _M_IX86 || defined _M_X64
++#else
++	ib_logf(IB_LOG_LEVEL_WARN,
++		"MySQL was built without a memory barrier capability on this"
++		" architecture, which might allow a mutex/rw_lock violation"
++		" under high thread concurrency. This may cause a hang.");
++#endif /* IA32 or AMD64 */
++#endif /* HAVE_MEMORY_BARRIER */
++
+ 	ib_logf(IB_LOG_LEVEL_INFO,
+ 		"Compressed tables use zlib " ZLIB_VERSION
+ #ifdef UNIV_ZIP_DEBUG
+diff --git a/storage/innobase/sync/sync0arr.cc b/storage/innobase/sync/sync0arr.cc
+index 2cfb693f8ba9..d56d328d8c32 100644
+--- a/storage/innobase/sync/sync0arr.cc
++++ b/storage/innobase/sync/sync0arr.cc
+@@ -740,6 +740,7 @@ sync_arr_cell_can_wake_up(
+ 
+ 		mutex = static_cast<ib_mutex_t*>(cell->wait_object);
+ 
++		os_rmb;
+ 		if (mutex_get_lock_word(mutex) == 0) {
+ 
+ 			return(TRUE);
+@@ -749,6 +750,7 @@ sync_arr_cell_can_wake_up(
+ 
+ 		lock = static_cast<rw_lock_t*>(cell->wait_object);
+ 
++		os_rmb;
+ 		if (lock->lock_word > 0) {
+ 		/* Either unlocked or only read locked. */
+ 
+@@ -760,6 +762,7 @@ sync_arr_cell_can_wake_up(
+ 		lock = static_cast<rw_lock_t*>(cell->wait_object);
+ 
+                 /* lock_word == 0 means all readers have left */
++		os_rmb;
+ 		if (lock->lock_word == 0) {
+ 
+ 			return(TRUE);
+@@ -768,6 +771,7 @@ sync_arr_cell_can_wake_up(
+ 		lock = static_cast<rw_lock_t*>(cell->wait_object);
+ 
+                 /* lock_word > 0 means no writer or reserved writer */
++		os_rmb;
+ 		if (lock->lock_word > 0) {
+ 
+ 			return(TRUE);
+diff --git a/storage/innobase/sync/sync0rw.cc b/storage/innobase/sync/sync0rw.cc
+index ebf73917702c..71dcbf81e24a 100644
+--- a/storage/innobase/sync/sync0rw.cc
++++ b/storage/innobase/sync/sync0rw.cc
+@@ -381,15 +381,17 @@ rw_lock_s_lock_spin(
+ lock_loop:
+ 
+ 	/* Spin waiting for the writer field to become free */
++	os_rmb;
+ 	while (i < SYNC_SPIN_ROUNDS && lock->lock_word <= 0) {
+ 		if (srv_spin_wait_delay) {
+ 			ut_delay(ut_rnd_interval(0, srv_spin_wait_delay));
+ 		}
+ 
+-		i++;
++		i += SPIN_WAIT_INCREMENT;
++		os_rmb;
+ 	}
+ 
+-	if (i == SYNC_SPIN_ROUNDS) {
++	if (i >= SYNC_SPIN_ROUNDS) {
+ 		os_thread_yield();
+ 	}
+ 
+@@ -476,6 +478,7 @@ rw_lock_x_lock_wait(
+ 
+ 	counter_index = (size_t) os_thread_get_curr_id();
+ 
++	os_rmb;
+ 	ut_ad(lock->lock_word <= 0);
+ 
+ 	while (lock->lock_word < 0) {
+@@ -483,7 +486,8 @@ rw_lock_x_lock_wait(
+ 			ut_delay(ut_rnd_interval(0, srv_spin_wait_delay));
+ 		}
+ 		if(i < SYNC_SPIN_ROUNDS) {
+-			i++;
++			i += SPIN_WAIT_INCREMENT;
++			os_rmb;
+ 			continue;
+ 		}
+ 
+@@ -560,6 +564,10 @@ rw_lock_x_lock_low(
+ 	} else {
+ 		os_thread_id_t	thread_id = os_thread_get_curr_id();
+ 
++		if (!pass) {
++			os_rmb;
++		}
++
+ 		/* Decrement failed: relock or failed lock */
+ 		if (!pass && lock->recursive
+ 		    && os_thread_eq(lock->writer_thread, thread_id)) {
+@@ -638,6 +646,7 @@ rw_lock_x_lock_func(
+ 		}
+ 
+ 		/* Spin waiting for the lock_word to become free */
++		os_rmb;
+ 		while (i < SYNC_SPIN_ROUNDS
+ 		       && lock->lock_word <= 0) {
+ 			if (srv_spin_wait_delay) {
+@@ -645,9 +654,10 @@ rw_lock_x_lock_func(
+ 							 srv_spin_wait_delay));
+ 			}
+ 
+-			i++;
++			i += SPIN_WAIT_INCREMENT;
++			os_rmb;
+ 		}
+-		if (i == SYNC_SPIN_ROUNDS) {
++		if (i >= SYNC_SPIN_ROUNDS) {
+ 			os_thread_yield();
+ 		} else {
+ 			goto lock_loop;
+diff --git a/storage/innobase/sync/sync0sync.cc b/storage/innobase/sync/sync0sync.cc
+index a0673411c813..01d29e154b32 100644
+--- a/storage/innobase/sync/sync0sync.cc
++++ b/storage/innobase/sync/sync0sync.cc
+@@ -458,6 +458,7 @@ mutex_set_waiters(
+ 
+ 	*ptr = n;		/* Here we assume that the write of a single
+ 				word in memory is atomic */
++	os_wmb;
+ }
+ 
+ /******************************************************************//**
+@@ -499,16 +500,17 @@ mutex_spin_wait(
+ 	a memory word. */
+ 
+ spin_loop:
+-
++	os_rmb;
+ 	while (mutex_get_lock_word(mutex) != 0 && i < SYNC_SPIN_ROUNDS) {
+ 		if (srv_spin_wait_delay) {
+ 			ut_delay(ut_rnd_interval(0, srv_spin_wait_delay));
+ 		}
+ 
+-		i++;
++		i += SPIN_WAIT_INCREMENT;
++		os_rmb;
+ 	}
+ 
+-	if (i == SYNC_SPIN_ROUNDS) {
++	if (i >= SYNC_SPIN_ROUNDS) {
+ 		os_thread_yield();
+ 	}
+ 

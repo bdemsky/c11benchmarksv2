@@ -1,0 +1,27 @@
+From e5d204aa57e99bfe8d68181f67d4f58f0c9e9d71 Mon Sep 17 00:00:00 2001
+From: gitamohr <gitamohr@users.noreply.github.com>
+Date: Tue, 30 Aug 2016 14:31:51 -0700
+Subject: [PATCH] usd: Apply memory order to Usd_PrimData reference counting.
+
+(Internal change: 1650977)
+---
+ pxr/usd/lib/usd/primData.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pxr/usd/lib/usd/primData.h b/pxr/usd/lib/usd/primData.h
+index cc4a55d7cf3..00fa930ae63 100644
+--- a/pxr/usd/lib/usd/primData.h
++++ b/pxr/usd/lib/usd/primData.h
+@@ -301,10 +301,10 @@ class Usd_PrimData
+     mutable std::atomic_int _refCount;
+ 
+     friend void intrusive_ptr_add_ref(const Usd_PrimData *prim) {
+-        ++prim->_refCount;
++        prim->_refCount.fetch_add(1, std::memory_order_relaxed);
+     }
+     friend void intrusive_ptr_release(const Usd_PrimData *prim) {
+-        if (--prim->_refCount == 0)
++        if (prim->_refCount.fetch_sub(1, std::memory_order_release) == 1)
+             delete prim;
+     }
+ 

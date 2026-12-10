@@ -1,0 +1,82 @@
+
+fontft_internal.o:
+fontft.o:
+font_internal.o:
+font.o:
+                 U assert_fail_impl()
+                 U Common::Log::g_class_levels
+                 U Core::SleepGuestHost(unsigned int)
+                 U EmulatorSettingsImpl::GetFontsDir[abi:cxx11]()
+                 U EmulatorSettingsImpl::GetInstance()
+                 U Libraries::FontFt::Internal::FtRendererCreate(void*)
+                 U Libraries::FontFt::Internal::FtRendererDestroy(void*)
+                 U Libraries::FontFt::Internal::GetDriverTable()
+                 U Libraries::FontFt::Internal::GetRendererSelectionTable()
+                 U Libraries::Font::Internal::AcquireCachedStyleLock(Libraries::Font::FontHandleOpaqueNative*, unsigned int&)
+                 U Libraries::Font::Internal::AcquireFontCtxEntry(unsigned char*, unsigned int, unsigned int, void**, unsigned int*)
+                 U Libraries::Font::Internal::AcquireFontLock(Libraries::Font::FontHandleOpaqueNative*, unsigned int&)
+                 U Libraries::Font::Internal::AcquireLibraryLock(Libraries::Font::Internal::FontLibOpaque*, unsigned int&)
+                 U Libraries::Font::Internal::BuildBoundingOutline(Libraries::Font::Internal::GeneratedGlyph&)
+                 U Libraries::Font::Internal::BuildBuiltinSystemFontSelection(unsigned int)
+                 U Libraries::Font::Internal::BuildTrueOutline(Libraries::Font::Internal::GeneratedGlyph&)
+                 U Libraries::Font::Internal::CachedStyleCacheFlags(Libraries::Font::OrbisFontStyleFrame const&)
+                 U Libraries::Font::Internal::CachedStyleGetScalar(Libraries::Font::OrbisFontStyleFrame const&)
+                 U Libraries::Font::Internal::CachedStyleSetCacheFlags(Libraries::Font::OrbisFontStyleFrame&, unsigned char)
+                 U Libraries::Font::Internal::CachedStyleSetDirectionWord(Libraries::Font::OrbisFontStyleFrame&, unsigned short)
+                 U Libraries::Font::Internal::CachedStyleSetScalar(Libraries::Font::OrbisFontStyleFrame&, float)
+                 U Libraries::Font::Internal::ClampToU16(float)
+                 U Libraries::Font::Internal::ClearRenderOutputs(Libraries::Font::OrbisFontGlyphMetrics*, Libraries::Font::OrbisFontRenderOutput*)
+                 U Libraries::Font::Internal::ComputeHorizontalLayoutBlocks(Libraries::Font::OrbisFontHandleOpaque*, void const*, unsigned char (*) [16])
+                 U Libraries::Font::Internal::ComputeVerticalLayoutBlocks(Libraries::Font::OrbisFontHandleOpaque*, void const*, unsigned char (*) [16])
+                 U Libraries::Font::Internal::CreateFreeTypeFaceFromBytes(unsigned char const*, unsigned long, unsigned int)
+                 U Libraries::Font::Internal::FindSysFontRangeRecord(unsigned int, unsigned int)
+                 U Libraries::Font::Internal::FontState::~FontState()
+                 U Libraries::Font::Internal::ForgetGeneratedGlyph(Libraries::Font::OrbisFontGlyphOpaque*)
+                 U Libraries::Font::Internal::GetCharGlyphMetrics(Libraries::Font::OrbisFontHandleOpaque*, unsigned int, Libraries::Font::OrbisFontGlyphMetrics*, bool)
+                 U Libraries::Font::Internal::GetLibState(void*)
+                 U Libraries::Font::Internal::GetNativeFont(Libraries::Font::OrbisFontHandleOpaque*)
+                 U Libraries::Font::Internal::GetState(Libraries::Font::OrbisFontHandleOpaque*)
+                 U Libraries::Font::Internal::GetSysFontBaseDir[abi:cxx11]()
+                 U Libraries::Font::Internal::GetSysFontDesc(unsigned int)
+                 U Libraries::Font::Internal::GetSystemFontStyleSuffix(unsigned int)
+                 U Libraries::Font::Internal::kPointsPerInch
+                 U Libraries::Font::Internal::kScaleEpsilon
+                 U Libraries::Font::Internal::kStyleFrameFlagScale
+                 U Libraries::Font::Internal::kStyleFrameFlagSlant
+                 U Libraries::Font::Internal::kStyleFrameFlagWeight
+                 U Libraries::Font::Internal::kStyleFrameMagic
+                 U Libraries::Font::Internal::LogFontOpenError(int)
+                 U Libraries::Font::Internal::LogRenderResultSample(Libraries::Font::OrbisFontHandleOpaque*, unsigned int, Libraries::Font::OrbisFontGlyphMetrics const&, Libraries::Font::OrbisFontRenderOutput const&)
+                 U Libraries::Font::Internal::NotifyBuiltinFontFallbackOnce()
+                 U Libraries::Font::Internal::PointsToPixels(float, unsigned int)
+                 U Libraries::Font::Internal::PopulateGlyphMetricVariants(Libraries::Font::Internal::GeneratedGlyph&)
+                 U Libraries::Font::Internal::PopulateStateMetrics(Libraries::Font::Internal::FontState&, Libraries::Font::Internal::FaceMetrics const&)
+                 U Libraries::Font::Internal::ReleaseCachedStyleLock(Libraries::Font::FontHandleOpaqueNative*, unsigned int)
+                 U Libraries::Font::Internal::ReleaseFontLock(Libraries::Font::FontHandleOpaqueNative*, unsigned int)
+                 U Libraries::Font::Internal::ReleaseLibraryLock(Libraries::Font::Internal::FontLibOpaque*, unsigned int)
+                 U Libraries::Font::Internal::RemoveLibState(void*)
+                 U Libraries::Font::Internal::RemoveState(Libraries::Font::OrbisFontHandleOpaque*)
+                 U Libraries::Font::Internal::RenderCharGlyphImageCore(Libraries::Font::OrbisFontHandleOpaque*, unsigned int, Libraries::Font::OrbisFontRenderSurface*, float, float, Libraries::Font::OrbisFontGlyphMetrics*, Libraries::Font::OrbisFontRenderOutput*)
+                 U Libraries::Font::Internal::ReportSystemFaceRequest[abi:cxx11](Libraries::Font::Internal::FontState&, Libraries::Font::OrbisFontHandleOpaque*, bool&)
+                 U Libraries::Font::Internal::ResolveGuestPath[abi:cxx11](char const*)
+                 U Libraries::Font::Internal::ResolveStyleFrameScale(Libraries::Font::OrbisFontStyleFrame const*, Libraries::Font::Internal::FontState const&)
+                 U Libraries::Font::Internal::ResolveSysFontCodepoint(void const*, unsigned long, unsigned int, unsigned int*)
+                 U Libraries::Font::Internal::ResolveSystemFontPath[abi:cxx11](unsigned int)
+                 U Libraries::Font::Internal::StyleStateGetScalePixel(void const*, float*, float*)
+                 U Libraries::Font::Internal::StyleStateGetScalePoint(void const*, float*, float*)
+                 U Libraries::Font::Internal::StyleStateGetSlantRatio(void const*, float*)
+                 U Libraries::Font::Internal::StyleStateGetWeightScale(void const*, float*, float*, unsigned int*)
+                 U Libraries::Font::Internal::StyleStateSetDpi(unsigned int*, unsigned int, unsigned int)
+                 U Libraries::Font::Internal::StyleStateSetScalePixel(void*, float, float)
+                 U Libraries::Font::Internal::StyleStateSetScalePoint(void*, float, float)
+                 U Libraries::Font::Internal::StyleStateSetSlantRatio(void*, float)
+                 U Libraries::Font::Internal::StyleStateSetWeightScale(void*, float, float)
+                 U Libraries::Font::Internal::TrackGeneratedGlyph(Libraries::Font::OrbisFontGlyphOpaque*)
+                 U Libraries::Font::Internal::TryGetGeneratedGlyph(Libraries::Font::OrbisFontGlyphOpaque*)
+                 U Libraries::Font::Internal::TryGetState(Libraries::Font::OrbisFontHandleOpaque*)
+                 U Libraries::Font::Internal::ValidateStyleFramePtr(Libraries::Font::OrbisFontStyleFrame const*)
+                 U operator delete(void*, unsigned long)
+                 U operator new(unsigned long)
+                 U _Unwind_Resume
+                 U vtable for __cxxabiv1::__class_type_info
+                 U vtable for __cxxabiv1::__si_class_type_info

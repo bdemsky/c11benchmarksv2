@@ -1,0 +1,40 @@
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=2 (2)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=3 (6)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=4 (24)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=5 (120)
+OK    correct/lapor/casrot-locks/variants/casrot-locks0.c -DN=6 (720)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=2 (6)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=3 (90)
+OK    correct/lapor/casw-locks/variants/casw-locks0.c -DN=4 (2520)
+OK    correct/lapor/coarse-set/variants/main0.c -DCONFIG_SET_SEEKERS=6 -DCONFIG_SET_ADDERS=0 (720)
+OK    correct/lapor/coarse-set/variants/main0.c -DCONFIG_SET_SEEKERS=3 -DCONFIG_SET_ADDERS=3 (720)
+OK    correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=6 (720)
+FAIL  correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=7: c11tester timeout
+FAIL  correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=8: c11tester timeout
+OK    correct/lapor/N-rw-lock/variants/lockN-rw0.c -DN=6 (720)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=2 (6)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=3 (24)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=4 (120)
+OK    correct/lapor/wcas-locks/variants/wcas-locks0.c -DN=5 (720)
+OK    correct/saver/assume-exp/variants/assume-exp0.c -DNUM=1 (256)
+FAIL  correct/saver/spin+phi-header/variants/spin+phi-header0.c: c11tester timeout
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=2 (2)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=3 (6)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=4 (24)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=5 (120)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=6 (720)
+OK    correct/synthetic/ainc/variants/ainc0.c -DN=7 (5040)
+FAIL  correct/synthetic/big0/variants/big00.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big00r.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big01.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big02.c: c11tester timeout
+FAIL  correct/synthetic/big0/variants/big03.c: c11tester timeout
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=2 (8)
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=3 (216)
+OK    correct/synthetic/cinc/variants/cinc0.c -DN=4 (13824)
+OK    correct/synthetic/indexer/variants/indexer0.c -DN=12 (8)
+OK    correct/synthetic/indexer/variants/indexer0.c -DN=15 (4096)
+OK    correct/synthetic/par_length/variants/par_length0.c -DN=400 (3)
+OK    correct/synthetic/par_length/variants/par_length0.c -DN=500 (3)
+FAIL  correct/synthetic/par_length/variants/par_length0.c -DN=600: c11tester timeout
+summary: {'OK': 30, 'FAIL': 9} unsupported: 0

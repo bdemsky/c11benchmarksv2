@@ -1,0 +1,60 @@
+From e923ec6d3641d6f03de2b2bc53b0f533ea999b74 Mon Sep 17 00:00:00 2001
+From: Valentin Balaschenko <13349202+vlntb@users.noreply.github.com>
+Date: Fri, 4 Apr 2025 19:21:17 +0100
+Subject: [PATCH] Fix to correct memory ordering for compare_exchange_weak and
+ wait in the intrusive reference counting logic (#5381)
+
+This change addresses a memory ordering assertion failure observed on one of the Windows test machines during the IntrusiveShared_test suite.
+---
+ include/xrpl/basics/IntrusiveRefCounts.h | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/include/xrpl/basics/IntrusiveRefCounts.h b/include/xrpl/basics/IntrusiveRefCounts.h
+index f3c707422bc..750b9458037 100644
+--- a/include/xrpl/basics/IntrusiveRefCounts.h
++++ b/include/xrpl/basics/IntrusiveRefCounts.h
+@@ -294,7 +294,7 @@ IntrusiveRefCounts::releaseStrongRef() const
+         }
+ 
+         if (refCounts.compare_exchange_weak(
+-                prevIntVal, nextIntVal, std::memory_order_release))
++                prevIntVal, nextIntVal, std::memory_order_acq_rel))
+         {
+             // Can't be in partial destroy because only decrementing the strong
+             // count to zero can start a partial destroy, and that can't happen
+@@ -351,7 +351,7 @@ IntrusiveRefCounts::addWeakReleaseStrongRef() const
+             }
+         }
+         if (refCounts.compare_exchange_weak(
+-                prevIntVal, nextIntVal, std::memory_order_release))
++                prevIntVal, nextIntVal, std::memory_order_acq_rel))
+         {
+             XRPL_ASSERT(
+                 (!(prevIntVal & partialDestroyStartedMask)),
+@@ -374,7 +374,7 @@ IntrusiveRefCounts::releaseWeakRef() const
+             // This case should only be hit if the partialDestroyStartedBit is
+             // set non-atomically (and even then very rarely). The code is kept
+             // in case we need to set the flag non-atomically for perf reasons.
+-            refCounts.wait(prevIntVal, std::memory_order_acq_rel);
++            refCounts.wait(prevIntVal, std::memory_order_acquire);
+             prevIntVal = refCounts.load(std::memory_order_acquire);
+             prev = RefCountPair{prevIntVal};
+         }
+@@ -382,7 +382,7 @@ IntrusiveRefCounts::releaseWeakRef() const
+         {
+             // partial destroy MUST finish before running a full destroy (when
+             // using weak pointers)
+-            refCounts.wait(prevIntVal - weakDelta, std::memory_order_acq_rel);
++            refCounts.wait(prevIntVal - weakDelta, std::memory_order_acquire);
+         }
+         return ReleaseWeakRefAction::destroy;
+     }
+@@ -396,7 +396,7 @@ IntrusiveRefCounts::checkoutStrongRefFromWeak() const noexcept
+     auto desiredValue = RefCountPair{2, 1}.combinedValue();
+ 
+     while (!refCounts.compare_exchange_weak(
+-        curValue, desiredValue, std::memory_order_release))
++        curValue, desiredValue, std::memory_order_acq_rel))
+     {
+         RefCountPair const prev{curValue};
+         if (!prev.strong)

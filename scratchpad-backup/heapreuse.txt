@@ -1,0 +1,30 @@
+/* ------------------------------------------------------------------ */
+/* Heap reuse                                                           */
+/* ------------------------------------------------------------------ */
+
+/* A freed block may be handed to another thread by the allocator, whose
+ * locking the race detector cannot see; forget the block's access history
+ * so its next life does not race with its last one.  (The model's atomic
+ * write histories for the block are not cleared.) */
+extern "C" void __libc_free(void *);
+extern "C" void *__libc_realloc(void *, size_t);
+extern "C" size_t malloc_usable_size(void *);
+void resetShadowRange(const void *address, size_t n);
+
+extern "C" void free(void *p)
+{
+	if (p && model)
+		resetShadowRange(p, malloc_usable_size(p));
+	__libc_free(p);
+}
+
+extern "C" void *realloc(void *p, size_t n)
+{
+	if (!p || !model)
+		return __libc_realloc(p, n);
+	size_t old = malloc_usable_size(p);
+	void *q = __libc_realloc(p, n);
+	if (q && q != p)
+		resetShadowRange(p, old);
+	return q;
+}

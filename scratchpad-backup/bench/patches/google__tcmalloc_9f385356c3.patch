@@ -1,0 +1,38 @@
+From 9f385356c34d4fc11f76a000b609e2b446c20667 Mon Sep 17 00:00:00 2001
+From: Matt Kulukundis <kfm@google.com>
+Date: Tue, 3 Nov 2020 22:56:41 -0800
+Subject: [PATCH] Strengthen the memory order and improve the comments on why.
+
+PiperOrigin-RevId: 340589877
+Change-Id: Ia0ae1a61141f03065419728f1d3395970f20340f
+---
+ tcmalloc/transfer_cache_internals.h | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/tcmalloc/transfer_cache_internals.h b/tcmalloc/transfer_cache_internals.h
+index a547b843c..4d845ef27 100644
+--- a/tcmalloc/transfer_cache_internals.h
++++ b/tcmalloc/transfer_cache_internals.h
+@@ -752,8 +752,11 @@ class LockFreeTransferCache {
+       const int32_t start = absl::bit_cast<int32_t>(r.start);
+       const int32_t end = absl::bit_cast<int32_t>(r.end);
+       int32_t temp_pos;
++      // Acquire release here so that a thread that acquires what we see will
++      // also see any values that we implicitly saw when we succeeded on the
++      // exchange.
+       if (ABSL_PREDICT_FALSE(!v_.compare_exchange_strong(
+-              temp_pos = start, end, std::memory_order_release,
++              temp_pos = start, end, std::memory_order_acq_rel,
+               std::memory_order_relaxed))) {
+         AwaitEqual(r.start, quanta);
+         temp_pos = v_.exchange(end, std::memory_order_release);
+@@ -768,7 +771,8 @@ class LockFreeTransferCache {
+ 
+     // Waits for the value to be equal to `e`.  `quanta` is used for computing a
+     // Futex mask and *MUST* be the same as all calls to quanta passed to
+-    // AdvanceCommitLine.
++    // AdvanceCommitLine.  Provides an acquire memory order on any release that
++    // set the `this->value()` to `e`.
+     ABSL_ATTRIBUTE_NOINLINE
+     void AwaitEqual(uint32_t e, int32_t quanta) {
+       const int32_t expected = absl::bit_cast<int32_t>(e);

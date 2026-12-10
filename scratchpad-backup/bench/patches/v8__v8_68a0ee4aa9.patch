@@ -1,0 +1,250 @@
+From 68a0ee4aa9a2cba8a43cbd1ed1700828adad618f Mon Sep 17 00:00:00 2001
+From: Omer Katz <omerkatz@chromium.org>
+Date: Fri, 18 Sep 2026 16:49:22 +0200
+Subject: [PATCH] [handles, cppgc] Use release store when allocating TracedNode
+
+When allocating a new `TracedNode` in `TracedHandles::Create`,
+`TracedNode::Publish()` initializes the node's metadata and stores the
+pointee into `node->object_` using `std::memory_order_release`. However,
+the returned node location (`&node->object_`) was subsequently published
+into `TracedReferenceBase::slot_` using `std::memory_order_relaxed` (or
+a non-atomic assignment in `TracedReference` constructors).
+
+On weak memory model architectures (ARM/ARM64), a release store (`stlr`
+to `node->object_`) does not order subsequent relaxed stores (`str` to
+`slot_`). As a result, the store to `slot_` can become visible to a
+concurrent marking thread (`ConcurrentUnifiedHeapMarkingVisitor`) before
+the store to `node->object_`, causing `TracedHandles::Mark` to read the
+prior free-list zap value (`kTracedHandleFullGCResetZapValue`,
+`kTracedHandleMinorGCWeakResetZapValue`, or
+`kTracedHandleEagerResetZapValue`) and crash at an address ending in
+`0xbac0000`.
+
+Fix this by using `std::memory_order_release` when storing a newly
+allocated `TracedNode` into `slot_` (in `TracedReference` constructors,
+`TracedReference::Reset`, and `TracedHandles::Copy`). Concurrent reads
+in `GetSlotThreadSafe()` can remain `std::memory_order_relaxed` due to
+the address dependency when dereferencing the slot in
+`TracedHandles::Mark`, and writes that do not allocate a new node
+(clearing to `nullptr` or moving an existing node) also remain
+`std::memory_order_relaxed`.
+
+TAG=AGY
+
+Bug: 40059554
+Change-Id: I705b688c329e261ee1de8db64b8bade0380e1883
+Reviewed-on: https://chromium-review.googlesource.com/c/v8/v8/+/8426243
+Reviewed-by: Michael Lippautz <mlippautz@chromium.org>
+Commit-Queue: Omer Katz <omerkatz@chromium.org>
+Cr-Commit-Position: refs/heads/main@{#109949}
+---
+ include/v8-traced-handle.h                    | 47 +++++++-----
+ src/handles/traced-handles.cc                 |  8 +-
+ .../cppgc-js/traced-reference-unittest.cc     | 74 +++++++++++++++++++
+ 3 files changed, 106 insertions(+), 23 deletions(-)
+
+diff --git a/include/v8-traced-handle.h b/include/v8-traced-handle.h
+index 3eb8e7835d74..72649e112e8d 100644
+--- a/include/v8-traced-handle.h
++++ b/include/v8-traced-handle.h
+@@ -82,9 +82,10 @@ class TracedReferenceBase : public api_internal::IndirectHandleBase {
+   /**
+    * Update this reference in a thread-safe way.
+    */
+-  void SetSlotThreadSafe(internal::Address* new_val) {
+-    reinterpret_cast<std::atomic<internal::Address*>*>(&slot())->store(
+-        new_val, std::memory_order_relaxed);
++  void SetSlotThreadSafe(internal::Address* new_val,
++                         std::memory_order order = std::memory_order_relaxed) {
++    reinterpret_cast<std::atomic<internal::Address*>*>(&slot())->store(new_val,
++                                                                       order);
+   }
+ 
+   /**
+@@ -185,10 +186,12 @@ class TracedReference : public BasicTracedReference<T> {
+     if (V8_UNLIKELY(that.IsEmpty())) {
+       return;
+     }
+-    this->slot() = this->NewFromNonEmptyValue(
+-        isolate, *that, &this->slot(),
+-        internal::TracedReferenceStoreMode::kInitializingStore,
+-        internal::TracedReferenceHandling::kDefault);
++    this->SetSlotThreadSafe(
++        this->NewFromNonEmptyValue(
++            isolate, *that, &this->slot(),
++            internal::TracedReferenceStoreMode::kInitializingStore,
++            internal::TracedReferenceHandling::kDefault),
++        std::memory_order_release);
+   }
+ 
+   /**
+@@ -206,10 +209,12 @@ class TracedReference : public BasicTracedReference<T> {
+     if (V8_UNLIKELY(that.IsEmpty())) {
+       return;
+     }
+-    this->slot() = this->NewFromNonEmptyValue(
+-        isolate, *that, &this->slot(),
+-        internal::TracedReferenceStoreMode::kInitializingStore,
+-        internal::TracedReferenceHandling::kDroppable);
++    this->SetSlotThreadSafe(
++        this->NewFromNonEmptyValue(
++            isolate, *that, &this->slot(),
++            internal::TracedReferenceStoreMode::kInitializingStore,
++            internal::TracedReferenceHandling::kDroppable),
++        std::memory_order_release);
+   }
+ 
+   /**
+@@ -356,10 +361,12 @@ void TracedReference<T>::Reset(Isolate* isolate, const Local<S>& other) {
+   if (V8_UNLIKELY(other.IsEmpty())) {
+     return;
+   }
+-  this->SetSlotThreadSafe(this->NewFromNonEmptyValue(
+-      isolate, *other, &this->slot(),
+-      internal::TracedReferenceStoreMode::kAssigningStore,
+-      internal::TracedReferenceHandling::kDefault));
++  this->SetSlotThreadSafe(
++      this->NewFromNonEmptyValue(
++          isolate, *other, &this->slot(),
++          internal::TracedReferenceStoreMode::kAssigningStore,
++          internal::TracedReferenceHandling::kDefault),
++      std::memory_order_release);
+ }
+ 
+ template <class T>
+@@ -371,10 +378,12 @@ void TracedReference<T>::Reset(Isolate* isolate, const Local<S>& other,
+   if (V8_UNLIKELY(other.IsEmpty())) {
+     return;
+   }
+-  this->SetSlotThreadSafe(this->NewFromNonEmptyValue(
+-      isolate, *other, &this->slot(),
+-      internal::TracedReferenceStoreMode::kAssigningStore,
+-      internal::TracedReferenceHandling::kDroppable));
++  this->SetSlotThreadSafe(
++      this->NewFromNonEmptyValue(
++          isolate, *other, &this->slot(),
++          internal::TracedReferenceStoreMode::kAssigningStore,
++          internal::TracedReferenceHandling::kDroppable),
++      std::memory_order_release);
+ }
+ 
+ template <class T>
+diff --git a/src/handles/traced-handles.cc b/src/handles/traced-handles.cc
+index 765cf5216e0c..23cdab924b23 100644
+--- a/src/handles/traced-handles.cc
++++ b/src/handles/traced-handles.cc
+@@ -97,9 +97,9 @@ void TracedNodeBlock::FreeNode(TracedNode* node, Address zap_value) {
+   used_--;
+ }
+ 
+-void SetSlotThreadSafe(Address** slot, Address* val) {
+-  reinterpret_cast<std::atomic<Address*>*>(slot)->store(
+-      val, std::memory_order_relaxed);
++void SetSlotThreadSafe(Address** slot, Address* val,
++                       std::memory_order order = std::memory_order_relaxed) {
++  reinterpret_cast<std::atomic<Address*>*>(slot)->store(val, order);
+ }
+ 
+ void TracedHandles::RefillUsableNodeBlocks() {
+@@ -207,7 +207,7 @@ void TracedHandles::Copy(const TracedNode& from_node, Address** to) {
+       Create(from_node.raw_object(), reinterpret_cast<Address*>(to),
+              TracedReferenceStoreMode::kAssigningStore,
+              TracedReferenceHandling::kDefault);
+-  SetSlotThreadSafe(to, o.location());
++  SetSlotThreadSafe(to, o.location(), std::memory_order_release);
+ #ifdef VERIFY_HEAP
+   if (v8_flags.verify_heap) {
+     Object::ObjectVerify(Tagged<Object>(**to), isolate_);
+diff --git a/test/unittests/heap/cppgc-js/traced-reference-unittest.cc b/test/unittests/heap/cppgc-js/traced-reference-unittest.cc
+index 469eeafc2778..3ec0a4c5f7dd 100644
+--- a/test/unittests/heap/cppgc-js/traced-reference-unittest.cc
++++ b/test/unittests/heap/cppgc-js/traced-reference-unittest.cc
+@@ -8,8 +8,11 @@
+ #include "include/v8-cppgc.h"
+ #include "include/v8-traced-handle.h"
+ #include "src/api/api-inl.h"
++#include "src/base/platform/platform.h"
+ #include "src/handles/global-handles.h"
++#include "src/heap/cppgc-internal/marker.h"
+ #include "src/heap/cppgc-internal/visitor.h"
++#include "src/heap/cppgc-js/cpp-heap.h"
+ #include "src/heap/marking-state-inl.h"
+ #include "test/unittests/heap/cppgc-js/unified-heap-utils.h"
+ #include "test/unittests/heap/heap-utils.h"
+@@ -438,5 +441,76 @@ TEST_F(TracedReferencePreFinalizerTest,
+   EXPECT_NE(ref1, ref2);
+ }
+ 
++namespace {
++
++class ConcurrentMarkerThread final : public v8::base::Thread {
++ public:
++  ConcurrentMarkerThread(
++      cppgc::Visitor& visitor,
++      const std::vector<v8::TracedReference<v8::Object>>& refs,
++      std::atomic<bool>& stop)
++      : v8::base::Thread(Options("ConcurrentMarkerThread")),
++        visitor_(visitor),
++        refs_(refs),
++        stop_(stop) {}
++
++  void Run() override {
++    while (!stop_.load(std::memory_order_relaxed)) {
++      for (const auto& ref : refs_) {
++        visitor_.Trace(ref);
++      }
++    }
++  }
++
++ private:
++  cppgc::Visitor& visitor_;
++  const std::vector<v8::TracedReference<v8::Object>>& refs_;
++  std::atomic<bool>& stop_;
++};
++
++}  // namespace
++
++using TracedReferenceUnifiedHeapTest = UnifiedHeapTest;
++
++TEST_F(TracedReferenceUnifiedHeapTest, Regress40059554) {
++  // Regression test: https://crbug.com/40059554
++  if (!v8_flags.incremental_marking) return;
++
++  static constexpr size_t kNumHandles = 8192;
++  v8::HandleScope scope(v8_isolate());
++  v8::Local<v8::Object> obj = v8::Object::New(v8_isolate());
++  std::vector<v8::TracedReference<v8::Object>> refs(kNumHandles);
++
++  // Populate TracedNodeBlock free lists with zapped nodes.
++  for (auto& ref : refs) {
++    ref.Reset(v8_isolate(), obj);
++  }
++  for (auto& ref : refs) {
++    ref.Reset();
++  }
++
++  SimulateIncrementalMarking(false);
++
++  std::atomic<bool> stop{false};
++  ConcurrentMarkerThread marker_thread(cpp_heap().AsBase().marker()->Visitor(),
++                                       refs, stop);
++  CHECK(marker_thread.Start());
++
++  // Create new references while the concurrent marker is already active. This
++  // stress-tests the publication of the new traced handle's node.
++  for (auto& ref : refs) {
++    ref.Reset(v8_isolate(), obj);
++  }
++
++  // Anything below this point is just cleanup. The crash would have already
++  // ocurred before the concurrent thread is stopped.
++  stop.store(true, std::memory_order_relaxed);
++  marker_thread.Join();
++
++  for (auto& ref : refs) {
++    ref.Reset();
++  }
++}
++
+ }  // namespace internal
+ }  // namespace v8

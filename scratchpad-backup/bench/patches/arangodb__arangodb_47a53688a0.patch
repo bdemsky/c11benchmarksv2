@@ -1,0 +1,44 @@
+From 47a53688a02a5baf3dc97a99523d99792a7f2be6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Manuel=20P=C3=B6ter?= <manuel@arangodb.com>
+Date: Thu, 13 Jun 2024 11:12:00 +0200
+Subject: [PATCH] Use correct memory order to properly synchronize with
+ stopping thread (#21042)
+
+---
+ lib/Basics/Thread.cpp | 6 ++++--
+ lib/Basics/Thread.h   | 5 ++++-
+ 2 files changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/lib/Basics/Thread.cpp b/lib/Basics/Thread.cpp
+index ba6a030aae40..050bfa4b0c3e 100644
+--- a/lib/Basics/Thread.cpp
++++ b/lib/Basics/Thread.cpp
+@@ -260,8 +260,10 @@ void Thread::shutdown() {
+ 
+ /// @brief checks if the current thread was asked to stop
+ bool Thread::isStopping() const noexcept {
+-  auto state = _state.load(std::memory_order_relaxed);
+-
++  // need acquire to ensure we establish a happens before relation with the
++  // update that updates _state, so threads that wait for isStopping to return
++  // true are properly synchronized
++  auto state = _state.load(std::memory_order_acquire);
+   return state == ThreadState::STOPPING || state == ThreadState::STOPPED;
+ }
+ 
+diff --git a/lib/Basics/Thread.h b/lib/Basics/Thread.h
+index 9a4c626fb40c..913bd483c932 100644
+--- a/lib/Basics/Thread.h
++++ b/lib/Basics/Thread.h
+@@ -131,7 +131,10 @@ class Thread {
+ 
+   /// @brief true, if the thread is still running
+   bool isRunning() const noexcept {
+-    return _state.load(std::memory_order_relaxed) != ThreadState::STOPPED;
++    // need acquire to ensure we establish a happens before relation with the
++    // update that sets the state to STOPPED, so threads that wait for isRunning
++    // to return false are properly synchronized
++    return _state.load(std::memory_order_acquire) != ThreadState::STOPPED;
+   }
+ 
+   /// @brief checks if the current thread was asked to stop

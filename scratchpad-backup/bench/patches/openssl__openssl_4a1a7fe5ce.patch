@@ -1,0 +1,37 @@
+From 4a1a7fe5ce088964010779e1f5a90560903ecc76 Mon Sep 17 00:00:00 2001
+From: Bernd Edlinger <bernd.edlinger@hotmail.de>
+Date: Mon, 3 Mar 2025 23:46:12 +0100
+Subject: [PATCH] Fix a memory order issue with weakly ordered systems
+
+this adds a dummy atomic release operation to update_qp, which
+should make sure that the new value of reader_idx is visible in
+get_hold_current_qp, directly after incrementing the users count.
+
+Fixes: #26875
+
+Reviewed-by: Tomas Mraz <tomas@openssl.org>
+Reviewed-by: Paul Dale <ppzgs1@gmail.com>
+Reviewed-by: Neil Horman <nhorman@openssl.org>
+(Merged from https://github.com/openssl/openssl/pull/26964)
+---
+ crypto/threads_pthread.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/crypto/threads_pthread.c b/crypto/threads_pthread.c
+index c0598c5a616d5..f69b3d6f45670 100644
+--- a/crypto/threads_pthread.c
++++ b/crypto/threads_pthread.c
+@@ -407,6 +407,13 @@ static struct rcu_qp *update_qp(CRYPTO_RCU_LOCK *lock, uint32_t *curr_id)
+     ATOMIC_STORE_N(uint32_t, &lock->reader_idx, lock->current_alloc_idx,
+                    __ATOMIC_RELAXED);
+ 
++    /*
++     * this should make sure that the new value of reader_idx is visible in
++     * get_hold_current_qp, directly after incrementing the users count
++     */
++    ATOMIC_ADD_FETCH(&lock->qp_group[current_idx].users, (uint64_t)0,
++                     __ATOMIC_RELEASE);
++
+     /* wake up any waiters */
+     pthread_cond_signal(&lock->alloc_signal);
+     pthread_mutex_unlock(&lock->alloc_lock);

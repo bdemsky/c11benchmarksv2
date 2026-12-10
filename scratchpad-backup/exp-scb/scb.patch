@@ -1,0 +1,105 @@
+diff --git a/main.cc b/main.cc
+index d875628..64d0b2d 100644
+--- a/main.cc
++++ b/main.cc
+@@ -31,6 +31,7 @@ void param_defaults(struct model_params *params)
+ 	params->trustbound = 100000;
+ 	params->trustsclimit = 1000000;
+ 	params->trusttimeouts = 2;
++	params->trustscmodel = 0;
+ }
+ 
+ static void print_usage(struct model_params *params)
+@@ -81,7 +82,11 @@ static void print_usage(struct model_params *params)
+ 		"                            no atomic write in between; the next one blocks\n"
+ 		"                            until a write changes what the loop read (raise\n"
+ 		"                            it for retry loops that give up after more).\n"
+-		"                            Default: %d\n",
++		"                            Default: %d\n"
++		"-M, --genmc-sc=MODEL        With -g: SC rule, rc11 (RC11 as published:\n"
++		"                            scb has sb|<>loc;hb;sb|<>loc) or genmc (GenMC\n"
++		"                            v0.20: scb has sb;hb, which forbids more).\n"
++		"                            Default: rc11\n",
+ 		params->verbose,
+ 		params->maxexecutions,
+ 		params->traceminsize,
+@@ -113,7 +118,7 @@ bool install_plugin(char * name) {
+ }
+ 
+ void parse_options(struct model_params *params) {
+-	const char *shortopts = "hrngGb:S:T:t:o:x:v::m:f:";
++	const char *shortopts = "hrngGb:S:T:M:t:o:x:v::m:f:";
+ 	const struct option longopts[] = {
+ 		{"help", no_argument, NULL, 'h'},
+ 		{"genmc", no_argument, NULL, 'g'},
+@@ -121,6 +126,7 @@ void parse_options(struct model_params *params) {
+ 		{"genmc-bound", required_argument, NULL, 'b'},
+ 		{"genmc-sc-limit", required_argument, NULL, 'S'},
+ 		{"genmc-timeouts", required_argument, NULL, 'T'},
++		{"genmc-sc", required_argument, NULL, 'M'},
+ 		{"removevisible", no_argument, NULL, 'r'},
+ 		{"analysis", required_argument, NULL, 't'},
+ 		{"options", required_argument, NULL, 'o'},
+@@ -197,6 +203,14 @@ void parse_options(struct model_params *params) {
+ 			if (params->trusttimeouts < 1)
+ 				params->trusttimeouts = 1;
+ 			break;
++		case 'M':
++			if (strcmp(optarg, "rc11") == 0)
++				params->trustscmodel = 0;
++			else if (strcmp(optarg, "genmc") == 0)
++				params->trustscmodel = 1;
++			else
++				error = true;
++			break;
+ 		case 'n':
+ 			params->nofork = true;
+ 			break;
+diff --git a/params.h b/params.h
+index 16d12da..a7cc060 100644
+--- a/params.h
++++ b/params.h
+@@ -23,6 +23,9 @@ struct model_params {
+ 	/** @brief In TruSt mode, timeouts in a row at one call site with no
+ 	 *  atomic write in between before the next one blocks */
+ 	int trusttimeouts;
++	/** @brief In TruSt mode, the scb relation of the SC check:
++	 *  0 = RC11 as published, 1 = GenMC v0.20's (sb;hb) */
++	int trustscmodel;
+ 
+ 	/** @brief Verbosity (0 = quiet; 1 = noisy; 2 = noisier) */
+ 	int verbose;
+diff --git a/sccheck.cc b/sccheck.cc
+index 93dfb69..7754ae8 100644
+--- a/sccheck.cc
++++ b/sccheck.cc
+@@ -162,6 +162,9 @@ void SCCheck::buildStatic()
+ 				set(row(hbq, i), j);
+ 			}
+ 	}
++	/* RC11: sb|<>loc;hb;sb|<>loc.  GenMC v0.20: sb;hb (its psc forbids
++	 * WWmerge1's and Z6.U's extra rf-class) */
++	bool genmcScb = model->params.trustscmodel == 1;
+ 	/* P[j] = { d | d po j, loc(d) != loc(j) } */
+ 	uint64_t *P = newMatrix();
+ 	for (int j = 0;j < n;j++)
+@@ -173,7 +176,7 @@ void SCCheck::buildStatic()
+ 		uint64_t *s = row(scbStatic, i);
+ 		memset(U, 0, sizeof(uint64_t) * words);
+ 		for (int c = 0;c < n;c++)
+-			if (poAct(i, c) && diffLoc(nodes[i].loc, nodes[c].loc, nodes[i].isF, nodes[c].isF)) {
++			if (poAct(i, c) && (genmcScb || diffLoc(nodes[i].loc, nodes[c].loc, nodes[i].isF, nodes[c].isF))) {
+ 				const uint64_t *h = row(hb, c);
+ 				for (int w = 0;w < words;w++)
+ 					U[w] |= h[w];
+@@ -185,7 +188,9 @@ void SCCheck::buildStatic()
+ 			if (!e && get(row(hb, i), j) && !nodes[i].isF && !nodes[j].isF &&
+ 					nodes[i].loc == nodes[j].loc)
+ 				e = true;
+-			if (!e) {
++			if (!e && genmcScb && get(U, j))
++				e = true;
++			if (!e && !genmcScb) {
+ 				const uint64_t *p = row(P, j);
+ 				for (int w = 0;w < words;w++)
+ 					if (U[w] & p[w]) {

@@ -1,0 +1,137 @@
+From 9a1819814ad6301fa8e35bddf417c9b07b1126e8 Mon Sep 17 00:00:00 2001
+From: Gaetano Mendola <mendola@meta.com>
+Date: Mon, 20 Apr 2026 05:42:20 -0700
+Subject: [PATCH] Fix memory_order_relaxed on callbacks_ pointer publication
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Summary:
+NOTE: A human engineer reviewed, validated, and published this diff. The initial fix
+was drafted by an AI tool (Paladin Peel-the-Onion) and submitted in draft state for
+human review. Please apply your knowledge of the codebase to help validate this fix,
+as AI-generated code may contain subtle errors or miss important context.
+
+Flagged by: Both Paladin and Codex
+
+In `ContextCallbackList::addCallback()`, when a new `CallbacksObj` is allocated and stored to the `callbacks_` atomic pointer, both the store (line 662) and the load in `getContextString()` (line 668) used `memory_order_relaxed`. On weakly-ordered architectures (ARM), a reader thread could load the non-null pointer but not yet see the memory backing the `CallbacksObj` (constructor effects not visible), leading to undefined behavior.
+
+The `push()` → `forEach()` path was already correctly synchronized via `end_`'s release/acquire protocol. This fix addresses specifically the first-time pointer publication path (null → non-null transition of `callbacks_`).
+
+Fix: use `memory_order_release` on the store in `addCallback()` and `memory_order_acquire` on the load in `getContextString()`. The destructor's relaxed load (single-threaded teardown) and the `addCallback` load under `writeMutex_` (mutex provides acquire semantics) are correctly left as relaxed.
+
+Codex adversarial review notes:
+- The concurrent test exercises the code path but cannot deterministically catch the ordering bug on x86 (TSO provides stronger guarantees). On ARM under TSAN, the stress pattern (200 fresh LoggerDB instances each undergoing null→non-null transition with concurrent readers) would surface the race.
+
+Flagged by Both Paladin and Codex (General correctness / memory ordering).
+
+Reviewed By: fbarotov
+
+Differential Revision: D100477605
+
+fbshipit-source-id: 7c76dce3e7740b1860ad7e2c01982ec313ded5c9
+---
+ .../folly/src/folly/logging/LoggerDB.cpp      |  5 +-
+ .../src/folly/logging/test/LoggerDBTest.cpp   | 68 +++++++++++++++++++
+ 2 files changed, 71 insertions(+), 2 deletions(-)
+
+diff --git a/third-party/folly/src/folly/logging/LoggerDB.cpp b/third-party/folly/src/folly/logging/LoggerDB.cpp
+index cb91af8909937f..af500742577f0a 100644
+--- a/third-party/folly/src/folly/logging/LoggerDB.cpp
++++ b/third-party/folly/src/folly/logging/LoggerDB.cpp
+@@ -656,16 +656,17 @@ LoggerDB::ContextCallbackList::~ContextCallbackList() {
+ 
+ void LoggerDB::ContextCallbackList::addCallback(ContextCallback callback) {
+   std::lock_guard g(writeMutex_);
++  // relaxed is safe here: writeMutex_ provides acquire semantics
+   auto callbacks = callbacks_.load(std::memory_order_relaxed);
+   if (!callbacks) {
+     callbacks = new CallbacksObj();
+-    callbacks_.store(callbacks, std::memory_order_relaxed);
++    callbacks_.store(callbacks, std::memory_order_release);
+   }
+   callbacks->push(std::move(callback));
+ }
+ 
+ std::string LoggerDB::ContextCallbackList::getContextString() const {
+-  auto callbacks = callbacks_.load(std::memory_order_relaxed);
++  auto callbacks = callbacks_.load(std::memory_order_acquire);
+   if (callbacks == nullptr) {
+     return {};
+   }
+diff --git a/third-party/folly/src/folly/logging/test/LoggerDBTest.cpp b/third-party/folly/src/folly/logging/test/LoggerDBTest.cpp
+index d78b175a4bae9e..1d525ac5bed02d 100644
+--- a/third-party/folly/src/folly/logging/test/LoggerDBTest.cpp
++++ b/third-party/folly/src/folly/logging/test/LoggerDBTest.cpp
+@@ -134,3 +134,71 @@ TEST(LoggerDB, flushAllHandlersConcurrentWithReads) {
+ 
+   EXPECT_EQ(kIterations, handler->getFlushCount());
+ }
++
++TEST(LoggerDB, contextCallbackSingle) {
++  LoggerDB db{LoggerDB::TESTING};
++
++  // Before any callback is registered, getContextString() should return empty.
++  EXPECT_EQ("", db.getContextString());
++
++  // Add a callback that returns a known string.
++  db.addContextCallback([] { return std::string("hello"); });
++
++  // getContextString() prepends a space to each non-empty callback result.
++  EXPECT_EQ(" hello", db.getContextString());
++}
++
++TEST(LoggerDB, contextCallbackMultiple) {
++  LoggerDB db{LoggerDB::TESTING};
++
++  db.addContextCallback([] { return std::string("alpha"); });
++  db.addContextCallback([] { return std::string("beta"); });
++  db.addContextCallback([] { return std::string("gamma"); });
++
++  // Each callback result is space-prefixed and appended in order.
++  EXPECT_EQ(" alpha beta gamma", db.getContextString());
++}
++
++TEST(LoggerDB, contextCallbackConcurrentAddAndRead) {
++  // Smoke test for concurrent addContextCallback + getContextString.
++  // The release/acquire fix on callbacks_ ensures that a reader on a
++  // weakly-ordered architecture (ARM) sees fully-visible memory backing
++  // a newly-allocated CallbacksObj when it loads the non-null pointer.
++  // On x86 (TSO), relaxed stores behave like release stores, so this
++  // test cannot deterministically catch the ordering bug -- it requires
++  // ARM hardware or TSAN to surface the race. We stress many fresh
++  // LoggerDB instances to maximize the chance of hitting the null-to-
++  // non-null transition window concurrently.
++  constexpr int kInstances = 200;
++
++  for (int i = 0; i < kInstances; ++i) {
++    LoggerDB db{LoggerDB::TESTING};
++    std::atomic<bool> ready{false};
++    std::atomic<bool> stop{false};
++
++    // Reader thread: spins on getContextString() until told to stop.
++    std::thread reader([&]() {
++      // Signal that we are actively reading.
++      ready.store(true, std::memory_order_release);
++      while (!stop.load(std::memory_order_relaxed)) {
++        auto ctx = db.getContextString();
++        // Must be either empty (callback not yet visible) or correct.
++        if (!ctx.empty()) {
++          EXPECT_NE(std::string::npos, ctx.find("val"));
++        }
++      }
++    });
++
++    // Wait for reader to be running before adding the callback,
++    // maximizing the chance of concurrent null->non-null observation.
++    while (!ready.load(std::memory_order_acquire)) {
++      // spin
++    }
++
++    db.addContextCallback([] { return std::string("val"); });
++    EXPECT_EQ(" val", db.getContextString());
++
++    stop.store(true, std::memory_order_relaxed);
++    reader.join();
++  }
++}

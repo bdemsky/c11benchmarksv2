@@ -1,0 +1,20 @@
+DIFF  correct/data-structures/fcombiner-async/variants/main0.c: bug: genmc=False c11=True
+DIFF  correct/data-structures/linuxrwlocks/variants/linuxrwlocks0.c -DCONFIG_RWLOCK_READERS=0 -DCONFIG_RWLOCK_WRITERS=0 -DCONFIG_RWLOCK_RDWR=2: complete: genmc rf-classes=14 (no spin-assume: ?) c11=150
+DIFF  correct/data-structures/mpmc-queue/variants/main0.c: complete: genmc rf-classes=3 (no spin-assume: ?) c11=5
+OK*   correct/data-structures/ms-queue/variants/main0.c -DCONFIG_QUEUE_WRITERS=0 -DCONFIG_QUEUE_READERS=0 -DCONFIG_QUEUE_RDWR=2 (114; = GenMC without spin-assume, 50 with)
+DIFF  correct/data-structures/ttaslock/variants/ttaslock0.c: complete: genmc rf-classes=4 (no spin-assume: ?) c11=6
+DIFF  correct/infr/atomic-min-max/variants/atomic-min-max0.c: bug: genmc=False c11=True
+DIFF  correct/infr/TLS2/variants/tls20.c: complete: genmc rf-classes=1 (no spin-assume: 1) c11=2
+FAIL  correct/lapor/filesystem/variants/filesystem0.c -DN=19: c11tester timeout
+FAIL  correct/lapor/fine-set/variants/main0.c -DCONFIG_SET_SEEKERS=6 -DCONFIG_SET_ADDERS=0: c11tester timeout
+FAIL  correct/lapor/fine-set/variants/main0.c -DCONFIG_SET_SEEKERS=3 -DCONFIG_SET_ADDERS=3: c11tester timeout
+DIFF  correct/litmus/WWmerge1/variants/WWmerge10.c: complete: genmc rf-classes=17 (no spin-assume: 17) c11=18
+DIFF  correct/litmus/Z6.U/variants/Z6.U0.c: complete: genmc rf-classes=13 (no spin-assume: 13) c11=14
+OK*   correct/saver/spin-cas4/variants/spin-cas40.c (4; = GenMC without spin-assume, 2 with)
+DIFF  correct/saver/spin-cas5/variants/spin-cas50.c: complete: genmc rf-classes=3 (no spin-assume: 3) c11=2
+DIFF  correct/saver/spin-cas8/variants/spin-cas80.c: complete: genmc rf-classes=3 (no spin-assume: 3) c11=2
+DIFF  correct/saver/spin-load/variants/spin-load0.c: complete: genmc rf-classes=1 (no spin-assume: ?) c11=3
+DIFF  correct/saver/spin-lock/variants/spin-lock0.c: complete: genmc rf-classes=6 (no spin-assume: ?) c11=0
+DIFF  correct/synthetic/rwlock-w/variants/rwlock-w.c: complete: genmc rf-classes=8 (no spin-assume: 8) c11=1
+DIFF  correct/synthetic/wb3/variants/wb30.c: complete: genmc rf-classes=1 (no spin-assume: 1) c11=2
+summary: {'DIFF': 14, 'OK*': 2, 'OK': 20, 'FAIL': 3} unsupported: 0

@@ -1,0 +1,28 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+DBG chan_read real_read fd=5 cnt=2
+DBG chan_read real_read fd=5 cnt=1
+DBG chan_read real_read fd=5 cnt=1
+DBG chan_read real_read fd=5 cnt=1
+DBG chan_read real_read fd=5 cnt=1
+DBG chan_read real_read fd=5 cnt=1
+DBG chan_read real_read fd=5 cnt=1
+DBG esc_rw fd=5 wr=0
+DBG esc_rw fd=5 wr=0
+DBG esc_rw fd=5 wr=0
+DBG chan_read real_read fd=5 cnt=1
+DBG esc_rw fd=5 wr=0
+DBG esc_rw fd=5 wr=0
+DBG esc_rw fd=5 wr=0
+DBG esc_rw fd=6 wr=1
+DBG esc_rw fd=5 wr=0
+DBG esc_rw fd=5 wr=0
+DBG chan_read real_read fd=5 cnt=1
+DBG chan_read real_read fd=5 cnt=1
+DBG chan_read real_read fd=5 cnt=1
+DBG chan_read real_read fd=5 cnt=1
+DBG esc_rw fd=5 wr=0
+DBG esc_rw fd=5 wr=0

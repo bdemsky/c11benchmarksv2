@@ -1,0 +1,22 @@
+From 1db03e952b4ee998f2a19c037f60d17dc90e8f6c Mon Sep 17 00:00:00 2001
+From: "Ronald S. Bultje" <rsbultje@gmail.com>
+Date: Tue, 12 Sep 2017 15:02:20 -0400
+Subject: [PATCH] vp9: fix explicit memory order for report_progress.
+
+---
+ libavcodec/vp9.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libavcodec/vp9.c b/libavcodec/vp9.c
+index 66ccb6c49ca01..6b5de19266f33 100644
+--- a/libavcodec/vp9.c
++++ b/libavcodec/vp9.c
+@@ -73,7 +73,7 @@ static int vp9_alloc_entries(AVCodecContext *avctx, int n) {
+ 
+ static void vp9_report_tile_progress(VP9Context *s, int field, int n) {
+     pthread_mutex_lock(&s->progress_mutex);
+-    atomic_fetch_add_explicit(&s->entries[field], n, memory_order_relaxed);
++    atomic_fetch_add_explicit(&s->entries[field], n, memory_order_release);
+     pthread_cond_signal(&s->progress_cond);
+     pthread_mutex_unlock(&s->progress_mutex);
+ }

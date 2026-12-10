@@ -1,0 +1,3522 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x7ce6e2c788bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x7ce6e2c7af85]
+./bin/arangodbtests(+0xb6da739) [0x5bda582f8739]
+./bin/arangodbtests(+0xb6da7a9) [0x5bda582f87a9]
+./bin/arangodbtests(+0xb6e3c36) [0x5bda58301c36]
+./bin/arangodbtests(+0xb6e40f8) [0x5bda583020f8]
+./bin/arangodbtests(+0xb6e248d) [0x5bda5830048d]
+./bin/arangodbtests(+0xb6d7bdf) [0x5bda582f5bdf]
+./bin/arangodbtests(+0x4342767) [0x5bda50f60767]
+./bin/arangodbtests(+0x434234c) [0x5bda50f6034c]
+./bin/arangodbtests(+0x41e0ce9) [0x5bda50dfece9]
+./bin/arangodbtests(+0x7cdcf94) [0x5bda548faf94]
+./bin/arangodbtests(+0x7cdbff5) [0x5bda548f9ff5]
+./bin/arangodbtests(+0x7cdc019) [0x5bda548fa019]
+./bin/arangodbtests(+0x9d16702) [0x5bda56934702]
+./bin/arangodbtests(+0x9d31425) [0x5bda5694f425]
+./bin/arangodbtests(+0x9d15d96) [0x5bda56933d96]
+./bin/arangodbtests(+0x9cf5450) [0x5bda56913450]
+./bin/arangodbtests(+0x9cf5dcf) [0x5bda56913dcf]
+./bin/arangodbtests(+0x9d07e8f) [0x5bda56925e8f]
+./bin/arangodbtests(+0x9d31a25) [0x5bda5694fa25]
+./bin/arangodbtests(+0x9d187a6) [0x5bda569367a6]
+./bin/arangodbtests(+0x9d07824) [0x5bda56925824]
+./bin/arangodbtests(+0x43e4031) [0x5bda51002031]
+./bin/arangodbtests(+0x43e2a78) [0x5bda51000a78]
+./bin/arangodbtests(+0x43e29f3) [0x5bda510009f3]
+./bin/arangodbtests(+0x43e27a2) [0x5bda510007a2]
+./bin/arangodbtests(+0x43e24cc) [0x5bda510004cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7ce6e1eb5601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7ce6e1eb5718]
+./bin/arangodbtests(+0x410b185) [0x5bda50d29185]
+
+Data race detected @ address 00005BDA8B735B20:
+    Access 1:  read in thread  8 @ clock 195212
+    Access 2: write in thread  1 @ clock 8652307
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (10538 ms)
+[----------] 1 test from RebootTrackerTest (10538 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10538 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9937 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_older_id (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=281.938307656 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x70d2c674a8bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x70d2c674cf85]
+./bin/arangodbtests(+0xb6da739) [0x556f6f6ff739]
+./bin/arangodbtests(+0xb6da7a9) [0x556f6f6ff7a9]
+./bin/arangodbtests(+0xb6e3c36) [0x556f6f708c36]
+./bin/arangodbtests(+0xb6e40f8) [0x556f6f7090f8]
+./bin/arangodbtests(+0xb6e248d) [0x556f6f70748d]
+./bin/arangodbtests(+0xb6d7bdf) [0x556f6f6fcbdf]
+./bin/arangodbtests(+0x4342767) [0x556f68367767]
+./bin/arangodbtests(+0x434234c) [0x556f6836734c]
+./bin/arangodbtests(+0x41e0ce9) [0x556f68205ce9]
+./bin/arangodbtests(+0x7cdcf94) [0x556f6bd01f94]
+./bin/arangodbtests(+0x7cdbfa5) [0x556f6bd00fa5]
+./bin/arangodbtests(+0x7cdbfc9) [0x556f6bd00fc9]
+./bin/arangodbtests(+0x9d16702) [0x556f6dd3b702]
+./bin/arangodbtests(+0x9d31425) [0x556f6dd56425]
+./bin/arangodbtests(+0x9d15d96) [0x556f6dd3ad96]
+./bin/arangodbtests(+0x9cf5450) [0x556f6dd1a450]
+./bin/arangodbtests(+0x9cf5dcf) [0x556f6dd1adcf]
+./bin/arangodbtests(+0x9d07e8f) [0x556f6dd2ce8f]
+./bin/arangodbtests(+0x9d31a25) [0x556f6dd56a25]
+./bin/arangodbtests(+0x9d187a6) [0x556f6dd3d7a6]
+./bin/arangodbtests(+0x9d07824) [0x556f6dd2c824]
+./bin/arangodbtests(+0x43e4031) [0x556f68409031]
+./bin/arangodbtests(+0x43e2a78) [0x556f68407a78]
+./bin/arangodbtests(+0x43e29f3) [0x556f684079f3]
+./bin/arangodbtests(+0x43e27a2) [0x556f684077a2]
+./bin/arangodbtests(+0x43e24cc) [0x556f684074cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x70d2c5987601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x70d2c5987718]
+./bin/arangodbtests(+0x410b185) [0x556f68130185]
+
+Data race detected @ address 0000556F827A7AF0:
+    Access 1:  read in thread  8 @ clock 195204
+    Access 2: write in thread  1 @ clock 8652237
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (10088 ms)
+[----------] 1 test from RebootTrackerTest (10088 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10088 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (10088 ms)
+[----------] 1 test from RebootTrackerTest (10088 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10088 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (9937 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (10088 ms)
+[----------] 1 test from RebootTrackerTest (10088 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10088 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id
+[       OK ] RebootTrackerTest.one_server_add_callback_before_state_with_same_id (10088 ms)
+[----------] 1 test from RebootTrackerTest (10088 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10088 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=283.734178729 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x790b124688bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x790b1246af85]
+./bin/arangodbtests(+0xb6da739) [0x56298dfa8739]
+./bin/arangodbtests(+0xb6da7a9) [0x56298dfa87a9]
+./bin/arangodbtests(+0xb6e3c36) [0x56298dfb1c36]
+./bin/arangodbtests(+0xb6e40f8) [0x56298dfb20f8]
+./bin/arangodbtests(+0xb6e248d) [0x56298dfb048d]
+./bin/arangodbtests(+0xb6d7bdf) [0x56298dfa5bdf]
+./bin/arangodbtests(+0x4342767) [0x562986c10767]
+./bin/arangodbtests(+0x434234c) [0x562986c1034c]
+./bin/arangodbtests(+0x41e0ce9) [0x562986aaece9]
+./bin/arangodbtests(+0x7cdcf94) [0x56298a5aaf94]
+./bin/arangodbtests(+0x7cdbe65) [0x56298a5a9e65]
+./bin/arangodbtests(+0x7cdbe89) [0x56298a5a9e89]
+./bin/arangodbtests(+0x9d16702) [0x56298c5e4702]
+./bin/arangodbtests(+0x9d31425) [0x56298c5ff425]
+./bin/arangodbtests(+0x9d15d96) [0x56298c5e3d96]
+./bin/arangodbtests(+0x9cf5450) [0x56298c5c3450]
+./bin/arangodbtests(+0x9cf5dcf) [0x56298c5c3dcf]
+./bin/arangodbtests(+0x9d07e8f) [0x56298c5d5e8f]
+./bin/arangodbtests(+0x9d31a25) [0x56298c5ffa25]
+./bin/arangodbtests(+0x9d187a6) [0x56298c5e67a6]
+./bin/arangodbtests(+0x9d07824) [0x56298c5d5824]
+./bin/arangodbtests(+0x43e4031) [0x562986cb2031]
+./bin/arangodbtests(+0x43e2a78) [0x562986cb0a78]
+./bin/arangodbtests(+0x43e29f3) [0x562986cb09f3]
+./bin/arangodbtests(+0x43e27a2) [0x562986cb07a2]
+./bin/arangodbtests(+0x43e24cc) [0x562986cb04cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x790b116a5601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x790b116a5718]
+./bin/arangodbtests(+0x410b185) [0x5629869d9185]
+
+Data race detected @ address 00005629BE3D1AE0:
+    Access 1:  read in thread  8 @ clock 195200
+    Access 2: write in thread  1 @ clock 8652679
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x790b1246a858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x790b1246cfaf]
+./bin/arangodbtests(+0x100b997b) [0x56299298797b]
+./bin/arangodbtests(+0x100baec7) [0x562992988ec7]
+./bin/arangodbtests(+0x100b666d) [0x56299298466d]
+./bin/arangodbtests(+0x100b4ea4) [0x562992982ea4]
+./bin/arangodbtests(+0x100b18fa) [0x56299297f8fa]
+./bin/arangodbtests(+0x100b0887) [0x56299297e887]
+./bin/arangodbtests(+0x100baaea) [0x562992988aea]
+./bin/arangodbtests(+0x103ec08b) [0x562992cba08b]
+./bin/arangodbtests(+0x103ebb52) [0x562992cb9b52]
+./bin/arangodbtests(+0x1043d4fa) [0x562992d0b4fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x790b124631ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x790b12463355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x790b1171eeda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x790b117b270c]
+
+Data race detected @ address 00005629C8954681:
+    Access 1: write in thread 12 @ clock 6538358
+    Access 2:  read in thread 11 @ clock 6538457
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x790b1246a858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x790b1246cfaf]
+./bin/arangodbtests(+0x100b997b) [0x56299298797b]
+./bin/arangodbtests(+0x100baec7) [0x562992988ec7]
+./bin/arangodbtests(+0x100b666d) [0x56299298466d]
+./bin/arangodbtests(+0x100b4ea4) [0x562992982ea4]
+./bin/arangodbtests(+0x100b1ae0) [0x56299297fae0]
+./bin/arangodbtests(+0x100b0887) [0x56299297e887]
+./bin/arangodbtests(+0x100baaea) [0x562992988aea]
+./bin/arangodbtests(+0x103ec08b) [0x562992cba08b]
+./bin/arangodbtests(+0x103ebb52) [0x562992cb9b52]
+./bin/arangodbtests(+0x1043d4fa) [0x562992d0b4fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x790b124631ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x790b12463355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x790b1171eeda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x790b117b270c]
+
+Data race detected @ address 00005629BD9A4B01:
+    Access 1: write in thread 12 @ clock 6537828
+    Access 2:  read in thread 11 @ clock 6537841
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (9937 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x790b1246a858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x790b1246cfaf]
+./bin/arangodbtests(+0x100b997b) [0x56299298797b]
+./bin/arangodbtests(+0x100baec7) [0x562992988ec7]
+./bin/arangodbtests(+0x100b666d) [0x56299298466d]
+./bin/arangodbtests(+0x100b4ea4) [0x562992982ea4]
+./bin/arangodbtests(+0x100b1d63) [0x56299297fd63]
+./bin/arangodbtests(+0x100b0887) [0x56299297e887]
+./bin/arangodbtests(+0x100baaea) [0x562992988aea]
+./bin/arangodbtests(+0x103ec08b) [0x562992cba08b]
+./bin/arangodbtests(+0x103ebb52) [0x562992cb9b52]
+./bin/arangodbtests(+0x1043d4fa) [0x562992d0b4fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x790b124631ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x790b12463355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x790b1171eeda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x790b117b270c]
+
+Data race detected @ address 00005629C8954681:
+    Access 1: write in thread 13 @ clock 6538464
+    Access 2:  read in thread 11 @ clock 6538541
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_interleaved
+[       OK ] RebootTrackerTest.one_server_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=306.623546359 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7b3bea35c858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7b3bea35efaf]
+./bin/arangodbtests(+0x100b997b) [0x5df468ebb97b]
+./bin/arangodbtests(+0x100baec7) [0x5df468ebcec7]
+./bin/arangodbtests(+0x100b666d) [0x5df468eb866d]
+./bin/arangodbtests(+0x100b4ea4) [0x5df468eb6ea4]
+./bin/arangodbtests(+0x100b1ae0) [0x5df468eb3ae0]
+./bin/arangodbtests(+0x100b0887) [0x5df468eb2887]
+./bin/arangodbtests(+0x100baaea) [0x5df468ebcaea]
+./bin/arangodbtests(+0x103ec08b) [0x5df4691ee08b]
+./bin/arangodbtests(+0x103ebb52) [0x5df4691edb52]
+./bin/arangodbtests(+0x1043d4fa) [0x5df46923f4fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7b3bea3551ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7b3bea355355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7b3be9610eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7b3be96a470c]
+
+Data race detected @ address 00005DF4AB4CDB01:
+    Access 1: write in thread 12 @ clock 6537809
+    Access 2:  read in thread 11 @ clock 6537818
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x7b3bea35a8bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x7b3bea35cf85]
+./bin/arangodbtests(+0xb6da739) [0x5df4644dc739]
+./bin/arangodbtests(+0xb6da7a9) [0x5df4644dc7a9]
+./bin/arangodbtests(+0xb6e3c36) [0x5df4644e5c36]
+./bin/arangodbtests(+0xb6e40f8) [0x5df4644e60f8]
+./bin/arangodbtests(+0xb6e248d) [0x5df4644e448d]
+./bin/arangodbtests(+0xb6d7bdf) [0x5df4644d9bdf]
+./bin/arangodbtests(+0x4342767) [0x5df45d144767]
+./bin/arangodbtests(+0x434234c) [0x5df45d14434c]
+./bin/arangodbtests(+0x41e0ce9) [0x5df45cfe2ce9]
+./bin/arangodbtests(+0x7cdcf94) [0x5df460adef94]
+./bin/arangodbtests(+0x7cdbd65) [0x5df460addd65]
+./bin/arangodbtests(+0x7cdbd89) [0x5df460addd89]
+./bin/arangodbtests(+0x9d16702) [0x5df462b18702]
+./bin/arangodbtests(+0x9d31425) [0x5df462b33425]
+./bin/arangodbtests(+0x9d15d96) [0x5df462b17d96]
+./bin/arangodbtests(+0x9cf5450) [0x5df462af7450]
+./bin/arangodbtests(+0x9cf5dcf) [0x5df462af7dcf]
+./bin/arangodbtests(+0x9d07e8f) [0x5df462b09e8f]
+./bin/arangodbtests(+0x9d31a25) [0x5df462b33a25]
+./bin/arangodbtests(+0x9d187a6) [0x5df462b1a7a6]
+./bin/arangodbtests(+0x9d07824) [0x5df462b09824]
+./bin/arangodbtests(+0x43e4031) [0x5df45d1e6031]
+./bin/arangodbtests(+0x43e2a78) [0x5df45d1e4a78]
+./bin/arangodbtests(+0x43e29f3) [0x5df45d1e49f3]
+./bin/arangodbtests(+0x43e27a2) [0x5df45d1e47a2]
+./bin/arangodbtests(+0x43e24cc) [0x5df45d1e44cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7b3be9597601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7b3be9597718]
+./bin/arangodbtests(+0x410b185) [0x5df45cf0d185]
+
+Data race detected @ address 00005DF4ABEFAAE0:
+    Access 1:  read in thread  8 @ clock 195202
+    Access 2: write in thread  1 @ clock 8652479
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (10338 ms)
+[----------] 1 test from RebootTrackerTest (10338 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10338 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7b3bea35c858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7b3bea35efaf]
+./bin/arangodbtests(+0x100b997b) [0x5df468ebb97b]
+./bin/arangodbtests(+0x100baec7) [0x5df468ebcec7]
+./bin/arangodbtests(+0x100b666d) [0x5df468eb866d]
+./bin/arangodbtests(+0x100b4ea4) [0x5df468eb6ea4]
+./bin/arangodbtests(+0x100b18fa) [0x5df468eb38fa]
+./bin/arangodbtests(+0x100b0887) [0x5df468eb2887]
+./bin/arangodbtests(+0x100baaea) [0x5df468ebcaea]
+./bin/arangodbtests(+0x103ec08b) [0x5df4691ee08b]
+./bin/arangodbtests(+0x103ebb52) [0x5df4691edb52]
+./bin/arangodbtests(+0x1043d4fa) [0x5df46923f4fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7b3bea3551ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7b3bea355355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7b3be9610eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7b3be96a470c]
+
+Data race detected @ address 00005DF4AB4CDB01:
+    Access 1: write in thread 12 @ clock 6537872
+    Access 2:  read in thread 13 @ clock 6538014
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_after_change
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_after_change
+[       OK ] RebootTrackerTest.one_server_call_once_after_change (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=327.405259302 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x7b173ae818bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x7b173ae83f85]
+./bin/arangodbtests(+0xb6da739) [0x6083b4844739]
+./bin/arangodbtests(+0xb6da7a9) [0x6083b48447a9]
+./bin/arangodbtests(+0xb6e3c36) [0x6083b484dc36]
+./bin/arangodbtests(+0xb6e40f8) [0x6083b484e0f8]
+./bin/arangodbtests(+0xb6e248d) [0x6083b484c48d]
+./bin/arangodbtests(+0xb6d7bdf) [0x6083b4841bdf]
+./bin/arangodbtests(+0x4342767) [0x6083ad4ac767]
+./bin/arangodbtests(+0x434234c) [0x6083ad4ac34c]
+./bin/arangodbtests(+0x41e0ce9) [0x6083ad34ace9]
+./bin/arangodbtests(+0x7cdcf94) [0x6083b0e46f94]
+./bin/arangodbtests(+0x7cdbe15) [0x6083b0e45e15]
+./bin/arangodbtests(+0x7cdbe39) [0x6083b0e45e39]
+./bin/arangodbtests(+0x9d16702) [0x6083b2e80702]
+./bin/arangodbtests(+0x9d31425) [0x6083b2e9b425]
+./bin/arangodbtests(+0x9d15d96) [0x6083b2e7fd96]
+./bin/arangodbtests(+0x9cf5450) [0x6083b2e5f450]
+./bin/arangodbtests(+0x9cf5dcf) [0x6083b2e5fdcf]
+./bin/arangodbtests(+0x9d07e8f) [0x6083b2e71e8f]
+./bin/arangodbtests(+0x9d31a25) [0x6083b2e9ba25]
+./bin/arangodbtests(+0x9d187a6) [0x6083b2e827a6]
+./bin/arangodbtests(+0x9d07824) [0x6083b2e71824]
+./bin/arangodbtests(+0x43e4031) [0x6083ad54e031]
+./bin/arangodbtests(+0x43e2a78) [0x6083ad54ca78]
+./bin/arangodbtests(+0x43e29f3) [0x6083ad54c9f3]
+./bin/arangodbtests(+0x43e27a2) [0x6083ad54c7a2]
+./bin/arangodbtests(+0x43e24cc) [0x6083ad54c4cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7b173a0be601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7b173a0be718]
+./bin/arangodbtests(+0x410b185) [0x6083ad275185]
+
+Data race detected @ address 00006083E5090AF0:
+    Access 1:  read in thread  8 @ clock 195203
+    Access 2: write in thread  1 @ clock 8652394
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7b173ae83858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7b173ae85faf]
+./bin/arangodbtests(+0x100b997b) [0x6083b922397b]
+./bin/arangodbtests(+0x100baec7) [0x6083b9224ec7]
+./bin/arangodbtests(+0x100b666d) [0x6083b922066d]
+./bin/arangodbtests(+0x100b4ea4) [0x6083b921eea4]
+./bin/arangodbtests(+0x100b1ae0) [0x6083b921bae0]
+./bin/arangodbtests(+0x100b0887) [0x6083b921a887]
+./bin/arangodbtests(+0x100baaea) [0x6083b9224aea]
+./bin/arangodbtests(+0x103ec08b) [0x6083b955608b]
+./bin/arangodbtests(+0x103ebb52) [0x6083b9555b52]
+./bin/arangodbtests(+0x1043d4fa) [0x6083b95a74fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7b173ae7c1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7b173ae7c355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7b173a137eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7b173a1cb70c]
+
+Data race detected @ address 00006083E463F9C1:
+    Access 1: write in thread 12 @ clock 6537819
+    Access 2:  read in thread 10 @ clock 6537849
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7b173ae83858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7b173ae85faf]
+./bin/arangodbtests(+0x100b997b) [0x6083b922397b]
+./bin/arangodbtests(+0x100baec7) [0x6083b9224ec7]
+./bin/arangodbtests(+0x100b666d) [0x6083b922066d]
+./bin/arangodbtests(+0x100b4ea4) [0x6083b921eea4]
+./bin/arangodbtests(+0x100b18fa) [0x6083b921b8fa]
+./bin/arangodbtests(+0x100b0887) [0x6083b921a887]
+./bin/arangodbtests(+0x100baaea) [0x6083b9224aea]
+./bin/arangodbtests(+0x103ec08b) [0x6083b955608b]
+./bin/arangodbtests(+0x103ebb52) [0x6083b9555b52]
+./bin/arangodbtests(+0x1043d4fa) [0x6083b95a74fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7b173ae7c1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7b173ae7c355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7b173a137eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7b173a1cb70c]
+
+Data race detected @ address 00006083E463F9C1:
+    Access 1: write in thread 11 @ clock 6537736
+    Access 2:  read in thread 12 @ clock 6537776
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (10738 ms)
+[----------] 1 test from RebootTrackerTest (10738 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10738 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7b173ae83858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7b173ae85faf]
+./bin/arangodbtests(+0x100b997b) [0x6083b922397b]
+./bin/arangodbtests(+0x100baec7) [0x6083b9224ec7]
+./bin/arangodbtests(+0x100b666d) [0x6083b922066d]
+./bin/arangodbtests(+0x100b4ea4) [0x6083b921eea4]
+./bin/arangodbtests(+0x100b1d63) [0x6083b921bd63]
+./bin/arangodbtests(+0x100b0887) [0x6083b921a887]
+./bin/arangodbtests(+0x100baaea) [0x6083b9224aea]
+./bin/arangodbtests(+0x103ec08b) [0x6083b955608b]
+./bin/arangodbtests(+0x103ebb52) [0x6083b9555b52]
+./bin/arangodbtests(+0x1043d4fa) [0x6083b95a74fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7b173ae7c1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7b173ae7c355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7b173a137eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7b173a1cb70c]
+
+Data race detected @ address 00006083E463F9C1:
+    Access 1: write in thread 12 @ clock 6537818
+    Access 2:  read in thread 11 @ clock 6538030
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_once_with_old_rebootid
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_once_with_old_rebootid
+[       OK ] RebootTrackerTest.one_server_call_once_with_old_rebootid (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=310.936401983 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x79e84f03d8bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x79e84f03ff85]
+./bin/arangodbtests(+0xb6da739) [0x5e672bbb4739]
+./bin/arangodbtests(+0xb6da7a9) [0x5e672bbb47a9]
+./bin/arangodbtests(+0xb6e3c36) [0x5e672bbbdc36]
+./bin/arangodbtests(+0xb6e40f8) [0x5e672bbbe0f8]
+./bin/arangodbtests(+0xb6e248d) [0x5e672bbbc48d]
+./bin/arangodbtests(+0xb6d7bdf) [0x5e672bbb1bdf]
+./bin/arangodbtests(+0x4342767) [0x5e672481c767]
+./bin/arangodbtests(+0x434234c) [0x5e672481c34c]
+./bin/arangodbtests(+0x41e0ce9) [0x5e67246bace9]
+./bin/arangodbtests(+0x7cdcf94) [0x5e67281b6f94]
+./bin/arangodbtests(+0x7cdbeb5) [0x5e67281b5eb5]
+./bin/arangodbtests(+0x7cdbed9) [0x5e67281b5ed9]
+./bin/arangodbtests(+0x9d16702) [0x5e672a1f0702]
+./bin/arangodbtests(+0x9d31425) [0x5e672a20b425]
+./bin/arangodbtests(+0x9d15d96) [0x5e672a1efd96]
+./bin/arangodbtests(+0x9cf5450) [0x5e672a1cf450]
+./bin/arangodbtests(+0x9cf5dcf) [0x5e672a1cfdcf]
+./bin/arangodbtests(+0x9d07e8f) [0x5e672a1e1e8f]
+./bin/arangodbtests(+0x9d31a25) [0x5e672a20ba25]
+./bin/arangodbtests(+0x9d187a6) [0x5e672a1f27a6]
+./bin/arangodbtests(+0x9d07824) [0x5e672a1e1824]
+./bin/arangodbtests(+0x43e4031) [0x5e67248be031]
+./bin/arangodbtests(+0x43e2a78) [0x5e67248bca78]
+./bin/arangodbtests(+0x43e29f3) [0x5e67248bc9f3]
+./bin/arangodbtests(+0x43e27a2) [0x5e67248bc7a2]
+./bin/arangodbtests(+0x43e24cc) [0x5e67248bc4cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x79e84e27a601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x79e84e27a718]
+./bin/arangodbtests(+0x410b185) [0x5e67245e5185]
+
+Data race detected @ address 00005E67435B4AD0:
+    Access 1:  read in thread  8 @ clock 195209
+    Access 2: write in thread  1 @ clock 8652664
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x79e84f03f858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x79e84f041faf]
+./bin/arangodbtests(+0x100b997b) [0x5e673059397b]
+./bin/arangodbtests(+0x100baec7) [0x5e6730594ec7]
+./bin/arangodbtests(+0x100b666d) [0x5e673059066d]
+./bin/arangodbtests(+0x100b4ea4) [0x5e673058eea4]
+./bin/arangodbtests(+0x100b1ae0) [0x5e673058bae0]
+./bin/arangodbtests(+0x100b0887) [0x5e673058a887]
+./bin/arangodbtests(+0x100baaea) [0x5e6730594aea]
+./bin/arangodbtests(+0x103ec08b) [0x5e67308c608b]
+./bin/arangodbtests(+0x103ebb52) [0x5e67308c5b52]
+./bin/arangodbtests(+0x1043d4fa) [0x5e67309174fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x79e84f0381ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x79e84f038355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x79e84e2f3eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x79e84e38770c]
+
+Data race detected @ address 00005E6742B639C1:
+    Access 1: write in thread 11 @ clock 6537904
+    Access 2:  read in thread 12 @ clock 6537916
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x79e84f03f858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x79e84f041faf]
+./bin/arangodbtests(+0x100b997b) [0x5e673059397b]
+./bin/arangodbtests(+0x100baec7) [0x5e6730594ec7]
+./bin/arangodbtests(+0x100b666d) [0x5e673059066d]
+./bin/arangodbtests(+0x100b4ea4) [0x5e673058eea4]
+./bin/arangodbtests(+0x100b1d63) [0x5e673058bd63]
+./bin/arangodbtests(+0x100b0887) [0x5e673058a887]
+./bin/arangodbtests(+0x100baaea) [0x5e6730594aea]
+./bin/arangodbtests(+0x103ec08b) [0x5e67308c608b]
+./bin/arangodbtests(+0x103ebb52) [0x5e67308c5b52]
+./bin/arangodbtests(+0x1043d4fa) [0x5e67309174fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x79e84f0381ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x79e84f038355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x79e84e2f3eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x79e84e38770c]
+
+Data race detected @ address 00005E6742B639C1:
+    Access 1: write in thread 12 @ clock 6537888
+    Access 2:  read in thread 11 @ clock 6538014
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_call_sequential
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_call_sequential
+[       OK ] RebootTrackerTest.one_server_call_sequential (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=297.790823241 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x7bda564018bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x7bda56403f85]
+./bin/arangodbtests(+0xb6da739) [0x5df51486f739]
+./bin/arangodbtests(+0xb6da7a9) [0x5df51486f7a9]
+./bin/arangodbtests(+0xb6e3c36) [0x5df514878c36]
+./bin/arangodbtests(+0xb6e40f8) [0x5df5148790f8]
+./bin/arangodbtests(+0xb6e248d) [0x5df51487748d]
+./bin/arangodbtests(+0xb6d7bdf) [0x5df51486cbdf]
+./bin/arangodbtests(+0x4342767) [0x5df50d4d7767]
+./bin/arangodbtests(+0x434234c) [0x5df50d4d734c]
+./bin/arangodbtests(+0x41e0ce9) [0x5df50d375ce9]
+./bin/arangodbtests(+0x7cdcf94) [0x5df510e71f94]
+./bin/arangodbtests(+0x7cdbf55) [0x5df510e70f55]
+./bin/arangodbtests(+0x7cdbf79) [0x5df510e70f79]
+./bin/arangodbtests(+0x9d16702) [0x5df512eab702]
+./bin/arangodbtests(+0x9d31425) [0x5df512ec6425]
+./bin/arangodbtests(+0x9d15d96) [0x5df512eaad96]
+./bin/arangodbtests(+0x9cf5450) [0x5df512e8a450]
+./bin/arangodbtests(+0x9cf5dcf) [0x5df512e8adcf]
+./bin/arangodbtests(+0x9d07e8f) [0x5df512e9ce8f]
+./bin/arangodbtests(+0x9d31a25) [0x5df512ec6a25]
+./bin/arangodbtests(+0x9d187a6) [0x5df512ead7a6]
+./bin/arangodbtests(+0x9d07824) [0x5df512e9c824]
+./bin/arangodbtests(+0x43e4031) [0x5df50d579031]
+./bin/arangodbtests(+0x43e2a78) [0x5df50d577a78]
+./bin/arangodbtests(+0x43e29f3) [0x5df50d5779f3]
+./bin/arangodbtests(+0x43e27a2) [0x5df50d5777a2]
+./bin/arangodbtests(+0x43e24cc) [0x5df50d5774cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7bda5563e601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7bda5563e718]
+./bin/arangodbtests(+0x410b185) [0x5df50d2a0185]
+
+Data race detected @ address 00005DF5386D8AC0:
+    Access 1:  read in thread  8 @ clock 195207
+    Access 2: write in thread  1 @ clock 8652559
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9937 ms)
+[----------] 1 test from RebootTrackerTest (9937 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7bda56403858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7bda56405faf]
+./bin/arangodbtests(+0x100b997b) [0x5df51924e97b]
+./bin/arangodbtests(+0x100baec7) [0x5df51924fec7]
+./bin/arangodbtests(+0x100b666d) [0x5df51924b66d]
+./bin/arangodbtests(+0x100b4ea4) [0x5df519249ea4]
+./bin/arangodbtests(+0x100b1ae0) [0x5df519246ae0]
+./bin/arangodbtests(+0x100b0887) [0x5df519245887]
+./bin/arangodbtests(+0x100baaea) [0x5df51924faea]
+./bin/arangodbtests(+0x103ec08b) [0x5df51958108b]
+./bin/arangodbtests(+0x103ebb52) [0x5df519580b52]
+./bin/arangodbtests(+0x1043d4fa) [0x5df5195d24fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7bda563fc1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7bda563fc355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7bda556b7eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7bda5574b70c]
+
+Data race detected @ address 00005DF538A530C1:
+    Access 1: write in thread 11 @ clock 6537906
+    Access 2:  read in thread 12 @ clock 6537917
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7bda56403858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7bda56405faf]
+./bin/arangodbtests(+0x100b997b) [0x5df51924e97b]
+./bin/arangodbtests(+0x100baec7) [0x5df51924fec7]
+./bin/arangodbtests(+0x100b666d) [0x5df51924b66d]
+./bin/arangodbtests(+0x100b4ea4) [0x5df519249ea4]
+./bin/arangodbtests(+0x100b1d63) [0x5df519246d63]
+./bin/arangodbtests(+0x100b0887) [0x5df519245887]
+./bin/arangodbtests(+0x100baaea) [0x5df51924faea]
+./bin/arangodbtests(+0x103ec08b) [0x5df51958108b]
+./bin/arangodbtests(+0x103ebb52) [0x5df519580b52]
+./bin/arangodbtests(+0x1043d4fa) [0x5df5195d24fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7bda563fc1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7bda563fc355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x7bda556b7eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x7bda5574b70c]
+
+Data race detected @ address 00005DF538A530C1:
+    Access 1: write in thread 12 @ clock 6537925
+    Access 2:  read in thread 11 @ clock 6538010
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9937 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_doesnt_interfere
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_doesnt_interfere
+[       OK ] RebootTrackerTest.one_server_guard_doesnt_interfere (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=284.312323875 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x76ab1cebd8bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x76ab1cebff85]
+./bin/arangodbtests(+0xb6da739) [0x6170ba087739]
+./bin/arangodbtests(+0xb6da7a9) [0x6170ba0877a9]
+./bin/arangodbtests(+0xb6e3c36) [0x6170ba090c36]
+./bin/arangodbtests(+0xb6e40f8) [0x6170ba0910f8]
+./bin/arangodbtests(+0xb6e248d) [0x6170ba08f48d]
+./bin/arangodbtests(+0xb6d7bdf) [0x6170ba084bdf]
+./bin/arangodbtests(+0x4342767) [0x6170b2cef767]
+./bin/arangodbtests(+0x434234c) [0x6170b2cef34c]
+./bin/arangodbtests(+0x41e0ce9) [0x6170b2b8dce9]
+./bin/arangodbtests(+0x7cdcf94) [0x6170b6689f94]
+./bin/arangodbtests(+0x7cdbf05) [0x6170b6688f05]
+./bin/arangodbtests(+0x7cdbf29) [0x6170b6688f29]
+./bin/arangodbtests(+0x9d16702) [0x6170b86c3702]
+./bin/arangodbtests(+0x9d31425) [0x6170b86de425]
+./bin/arangodbtests(+0x9d15d96) [0x6170b86c2d96]
+./bin/arangodbtests(+0x9cf5450) [0x6170b86a2450]
+./bin/arangodbtests(+0x9cf5dcf) [0x6170b86a2dcf]
+./bin/arangodbtests(+0x9d07e8f) [0x6170b86b4e8f]
+./bin/arangodbtests(+0x9d31a25) [0x6170b86dea25]
+./bin/arangodbtests(+0x9d187a6) [0x6170b86c57a6]
+./bin/arangodbtests(+0x9d07824) [0x6170b86b4824]
+./bin/arangodbtests(+0x43e4031) [0x6170b2d91031]
+./bin/arangodbtests(+0x43e2a78) [0x6170b2d8fa78]
+./bin/arangodbtests(+0x43e29f3) [0x6170b2d8f9f3]
+./bin/arangodbtests(+0x43e27a2) [0x6170b2d8f7a2]
+./bin/arangodbtests(+0x43e24cc) [0x6170b2d8f4cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x76ab1c0fa601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x76ab1c0fa718]
+./bin/arangodbtests(+0x410b185) [0x6170b2ab8185]
+
+Data race detected @ address 00006170C8440AD0:
+    Access 1:  read in thread  8 @ clock 195207
+    Access 2: write in thread  1 @ clock 8652216
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (10088 ms)
+[----------] 1 test from RebootTrackerTest (10088 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10088 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (10088 ms)
+[----------] 1 test from RebootTrackerTest (10088 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10088 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (10088 ms)
+[----------] 1 test from RebootTrackerTest (10088 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10088 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (9888 ms)
+[----------] 1 test from RebootTrackerTest (9888 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9888 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (10088 ms)
+[----------] 1 test from RebootTrackerTest (10088 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10088 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.one_server_guard_removes_callback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.one_server_guard_removes_callback
+[       OK ] RebootTrackerTest.one_server_guard_removes_callback (9937 ms)
+[----------] 1 test from RebootTrackerTest (9937 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=283.696169400 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x7052935c68bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x7052935c8f85]
+./bin/arangodbtests(+0xb6da739) [0x5a1a4edfa739]
+./bin/arangodbtests(+0xb6da7a9) [0x5a1a4edfa7a9]
+./bin/arangodbtests(+0xb6e3c36) [0x5a1a4ee03c36]
+./bin/arangodbtests(+0xb6e40f8) [0x5a1a4ee040f8]
+./bin/arangodbtests(+0xb6e248d) [0x5a1a4ee0248d]
+./bin/arangodbtests(+0xb6d7bdf) [0x5a1a4edf7bdf]
+./bin/arangodbtests(+0x4342767) [0x5a1a47a62767]
+./bin/arangodbtests(+0x434234c) [0x5a1a47a6234c]
+./bin/arangodbtests(+0x41e0ce9) [0x5a1a47900ce9]
+./bin/arangodbtests(+0x7cdcf94) [0x5a1a4b3fcf94]
+./bin/arangodbtests(+0x7cdc045) [0x5a1a4b3fc045]
+./bin/arangodbtests(+0x7cdc069) [0x5a1a4b3fc069]
+./bin/arangodbtests(+0x9d16702) [0x5a1a4d436702]
+./bin/arangodbtests(+0x9d31425) [0x5a1a4d451425]
+./bin/arangodbtests(+0x9d15d96) [0x5a1a4d435d96]
+./bin/arangodbtests(+0x9cf5450) [0x5a1a4d415450]
+./bin/arangodbtests(+0x9cf5dcf) [0x5a1a4d415dcf]
+./bin/arangodbtests(+0x9d07e8f) [0x5a1a4d427e8f]
+./bin/arangodbtests(+0x9d31a25) [0x5a1a4d451a25]
+./bin/arangodbtests(+0x9d187a6) [0x5a1a4d4387a6]
+./bin/arangodbtests(+0x9d07824) [0x5a1a4d427824]
+./bin/arangodbtests(+0x43e4031) [0x5a1a47b04031]
+./bin/arangodbtests(+0x43e2a78) [0x5a1a47b02a78]
+./bin/arangodbtests(+0x43e29f3) [0x5a1a47b029f3]
+./bin/arangodbtests(+0x43e27a2) [0x5a1a47b027a2]
+./bin/arangodbtests(+0x43e24cc) [0x5a1a47b024cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x705292803601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x705292803718]
+./bin/arangodbtests(+0x410b185) [0x5a1a4782b185]
+
+Data race detected @ address 00005A1A81B07AD0:
+    Access 1:  read in thread  8 @ clock 195209
+    Access 2: write in thread  1 @ clock 8652899
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (10138 ms)
+[----------] 1 test from RebootTrackerTest (10138 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (10138 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7052935c8858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7052935cafaf]
+./bin/arangodbtests(+0x100b997b) [0x5a1a537d997b]
+./bin/arangodbtests(+0x100baec7) [0x5a1a537daec7]
+./bin/arangodbtests(+0x100b666d) [0x5a1a537d666d]
+./bin/arangodbtests(+0x100b4ea4) [0x5a1a537d4ea4]
+./bin/arangodbtests(+0x100b18fa) [0x5a1a537d18fa]
+./bin/arangodbtests(+0x100b0887) [0x5a1a537d0887]
+./bin/arangodbtests(+0x100baaea) [0x5a1a537daaea]
+./bin/arangodbtests(+0x103ec08b) [0x5a1a53b0c08b]
+./bin/arangodbtests(+0x103ebb52) [0x5a1a53b0bb52]
+./bin/arangodbtests(+0x1043d4fa) [0x5a1a53b5d4fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7052935c11ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7052935c1355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x70529287ceda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x70529291070c]
+
+Data race detected @ address 00005A1A810B69C1:
+    Access 1: write in thread 12 @ clock 6537899
+    Access 2:  read in thread 13 @ clock 6537929
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7052935c8858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7052935cafaf]
+./bin/arangodbtests(+0x100b997b) [0x5a1a537d997b]
+./bin/arangodbtests(+0x100baec7) [0x5a1a537daec7]
+./bin/arangodbtests(+0x100b666d) [0x5a1a537d666d]
+./bin/arangodbtests(+0x100b4ea4) [0x5a1a537d4ea4]
+./bin/arangodbtests(+0x100b1d63) [0x5a1a537d1d63]
+./bin/arangodbtests(+0x100b0887) [0x5a1a537d0887]
+./bin/arangodbtests(+0x100baaea) [0x5a1a537daaea]
+./bin/arangodbtests(+0x103ec08b) [0x5a1a53b0c08b]
+./bin/arangodbtests(+0x103ebb52) [0x5a1a53b0bb52]
+./bin/arangodbtests(+0x1043d4fa) [0x5a1a53b5d4fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7052935c11ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7052935c1355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x70529287ceda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x70529291070c]
+
+Data race detected @ address 00005A1A8C08A6C1:
+    Access 1: write in thread 12 @ clock 6538349
+    Access 2:  read in thread 13 @ clock 6538364
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x7052935c8858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x7052935cafaf]
+./bin/arangodbtests(+0x100b997b) [0x5a1a537d997b]
+./bin/arangodbtests(+0x100baec7) [0x5a1a537daec7]
+./bin/arangodbtests(+0x100b666d) [0x5a1a537d666d]
+./bin/arangodbtests(+0x100b4ea4) [0x5a1a537d4ea4]
+./bin/arangodbtests(+0x100b1ae0) [0x5a1a537d1ae0]
+./bin/arangodbtests(+0x100b0887) [0x5a1a537d0887]
+./bin/arangodbtests(+0x100baaea) [0x5a1a537daaea]
+./bin/arangodbtests(+0x103ec08b) [0x5a1a53b0c08b]
+./bin/arangodbtests(+0x103ebb52) [0x5a1a53b0bb52]
+./bin/arangodbtests(+0x1043d4fa) [0x5a1a53b5d4fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x7052935c11ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x7052935c1355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x70529287ceda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x70529291070c]
+
+Data race detected @ address 00005A1A810B69C1:
+    Access 1: write in thread 12 @ clock 6537824
+    Access 2:  read in thread 11 @ clock 6537852
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = RebootTrackerTest.two_servers_call_interleaved
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RebootTrackerTest
+[ RUN      ] RebootTrackerTest.two_servers_call_interleaved
+[       OK ] RebootTrackerTest.two_servers_call_interleaved (9938 ms)
+[----------] 1 test from RebootTrackerTest (9938 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (9938 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=283.155347613 s
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x78ad2f755858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x78ad2f757faf]
+./bin/arangodbtests(+0x100b997b) [0x63a95bc0e97b]
+./bin/arangodbtests(+0x100baec7) [0x63a95bc0fec7]
+./bin/arangodbtests(+0x100b666d) [0x63a95bc0b66d]
+./bin/arangodbtests(+0x100b4ea4) [0x63a95bc09ea4]
+./bin/arangodbtests(+0x100b1ae0) [0x63a95bc06ae0]
+./bin/arangodbtests(+0x100b0887) [0x63a95bc05887]
+./bin/arangodbtests(+0x100baaea) [0x63a95bc0faea]
+./bin/arangodbtests(+0x103ec08b) [0x63a95bf4108b]
+./bin/arangodbtests(+0x103ebb52) [0x63a95bf40b52]
+./bin/arangodbtests(+0x1043d4fa) [0x63a95bf924fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x78ad2f74e1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x78ad2f74e355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x78ad2ea09eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x78ad2ea9d70c]
+
+Data race detected @ address 000063A974E41301:
+    Access 1: write in thread 13 @ clock 197173
+    Access 2:  read in thread 11 @ clock 197231
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x78ad2f755858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x78ad2f757faf]
+./bin/arangodbtests(+0x100b997b) [0x63a95bc0e97b]
+./bin/arangodbtests(+0x100baec7) [0x63a95bc0fec7]
+./bin/arangodbtests(+0x100b666d) [0x63a95bc0b66d]
+./bin/arangodbtests(+0x100b4ea4) [0x63a95bc09ea4]
+./bin/arangodbtests(+0x100b18fa) [0x63a95bc068fa]
+./bin/arangodbtests(+0x100b0887) [0x63a95bc05887]
+./bin/arangodbtests(+0x100baaea) [0x63a95bc0faea]
+./bin/arangodbtests(+0x103ec08b) [0x63a95bf4108b]
+./bin/arangodbtests(+0x103ebb52) [0x63a95bf40b52]
+./bin/arangodbtests(+0x1043d4fa) [0x63a95bf924fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x78ad2f74e1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x78ad2f74e355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x78ad2ea09eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x78ad2ea9d70c]
+
+Data race detected @ address 000063A974E41301:
+    Access 1: write in thread 13 @ clock 197173
+    Access 2:  read in thread 14 @ clock 197252
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x78ad2f7538bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x78ad2f755f85]
+./bin/arangodbtests(+0x100be877) [0x63a95bc13877]
+./bin/arangodbtests(+0x100be577) [0x63a95bc13577]
+./bin/arangodbtests(+0x100be4cf) [0x63a95bc134cf]
+./bin/arangodbtests(+0x100b671d) [0x63a95bc0b71d]
+./bin/arangodbtests(+0x100ad40b) [0x63a95bc0240b]
+./bin/arangodbtests(+0x8208dba) [0x63a953d5ddba]
+./bin/arangodbtests(+0x8203ba5) [0x63a953d58ba5]
+./bin/arangodbtests(+0x8202cef) [0x63a953d57cef]
+./bin/arangodbtests(+0x9d31425) [0x63a955886425]
+./bin/arangodbtests(+0x9d15d96) [0x63a95586ad96]
+./bin/arangodbtests(+0x9cf471e) [0x63a95584971e]
+./bin/arangodbtests(+0x9cf53d8) [0x63a95584a3d8]
+./bin/arangodbtests(+0x9cf5dcf) [0x63a95584adcf]
+./bin/arangodbtests(+0x9d07e8f) [0x63a95585ce8f]
+./bin/arangodbtests(+0x9d31a25) [0x63a955886a25]
+./bin/arangodbtests(+0x9d187a6) [0x63a95586d7a6]
+./bin/arangodbtests(+0x9d07824) [0x63a95585c824]
+./bin/arangodbtests(+0x43e4031) [0x63a94ff39031]
+./bin/arangodbtests(+0x43e2a78) [0x63a94ff37a78]
+./bin/arangodbtests(+0x43e29f3) [0x63a94ff379f3]
+./bin/arangodbtests(+0x43e27a2) [0x63a94ff377a2]
+./bin/arangodbtests(+0x43e24cc) [0x63a94ff374cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x78ad2e990601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x78ad2e990718]
+./bin/arangodbtests(+0x410b185) [0x63a94fc60185]
+
+Data race detected @ address 000063A974E5D448:
+    Access 1:  read in thread 12 @ clock 197182
+    Access 2: write in thread  1 @ clock 197465
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z17atomraceCheckReadiPKv+0x118) [0x78ad2f755858]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(cds_atomic_load64+0x9f) [0x78ad2f757faf]
+./bin/arangodbtests(+0x100b997b) [0x63a95bc0e97b]
+./bin/arangodbtests(+0x100baec7) [0x63a95bc0fec7]
+./bin/arangodbtests(+0x100b666d) [0x63a95bc0b66d]
+./bin/arangodbtests(+0x100b4ea4) [0x63a95bc09ea4]
+./bin/arangodbtests(+0x100b1d63) [0x63a95bc06d63]
+./bin/arangodbtests(+0x100b0887) [0x63a95bc05887]
+./bin/arangodbtests(+0x100baaea) [0x63a95bc0faea]
+./bin/arangodbtests(+0x103ec08b) [0x63a95bf4108b]
+./bin/arangodbtests(+0x103ebb52) [0x63a95bf40b52]
+./bin/arangodbtests(+0x1043d4fa) [0x63a95bf924fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x78ad2f74e1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x78ad2f74e355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x78ad2ea09eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x78ad2ea9d70c]
+
+Data race detected @ address 000063A974E5D441:
+    Access 1: write in thread 13 @ clock 197339
+    Access 2:  read in thread 11 @ clock 197493
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x78ad2f7538bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x78ad2f755f85]
+./bin/arangodbtests(+0xb6da739) [0x63a95722f739]
+./bin/arangodbtests(+0xb6da7a9) [0x63a95722f7a9]
+./bin/arangodbtests(+0xb6e3c36) [0x63a957238c36]
+./bin/arangodbtests(+0xb6e40f8) [0x63a9572390f8]
+./bin/arangodbtests(+0xb6e248d) [0x63a95723748d]
+./bin/arangodbtests(+0xb6d7bdf) [0x63a95722cbdf]
+./bin/arangodbtests(+0x4342767) [0x63a94fe97767]
+./bin/arangodbtests(+0x434234c) [0x63a94fe9734c]
+./bin/arangodbtests(+0x41e0ce9) [0x63a94fd35ce9]
+./bin/arangodbtests(+0x820df74) [0x63a953d62f74]
+./bin/arangodbtests(+0x820c275) [0x63a953d61275]
+./bin/arangodbtests(+0x820c299) [0x63a953d61299]
+./bin/arangodbtests(+0x9d16702) [0x63a95586b702]
+./bin/arangodbtests(+0x9d31425) [0x63a955886425]
+./bin/arangodbtests(+0x9d15d96) [0x63a95586ad96]
+./bin/arangodbtests(+0x9cf5450) [0x63a95584a450]
+./bin/arangodbtests(+0x9cf5dcf) [0x63a95584adcf]
+./bin/arangodbtests(+0x9d07e8f) [0x63a95585ce8f]
+./bin/arangodbtests(+0x9d31a25) [0x63a955886a25]
+./bin/arangodbtests(+0x9d187a6) [0x63a95586d7a6]
+./bin/arangodbtests(+0x9d07824) [0x63a95585c824]
+./bin/arangodbtests(+0x43e4031) [0x63a94ff39031]
+./bin/arangodbtests(+0x43e2a78) [0x63a94ff37a78]
+./bin/arangodbtests(+0x43e29f3) [0x63a94ff379f3]
+./bin/arangodbtests(+0x43e27a2) [0x63a94ff377a2]
+./bin/arangodbtests(+0x43e24cc) [0x63a94ff374cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x78ad2e990601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x78ad2e990718]
+./bin/arangodbtests(+0x410b185) [0x63a94fc60185]
+
+Data race detected @ address 000063A9758A5F70:
+    Access 1:  read in thread  8 @ clock 195233
+    Access 2: write in thread  1 @ clock 238648
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [7-1] INFO {cluster} Starting up with role SINGLE
+2026-12-09T16:01:54.876628Z [7-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+2026-12-09T16:01:55.876708Z [7-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (2427 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (2427 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2427 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1e2de) [0x78ad2f7552de]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z15raceCheckRead64iPKv+0x55) [0x78ad2f755c95]
+./bin/arangodbtests(+0x100bcb2d) [0x63a95bc11b2d]
+./bin/arangodbtests(+0x100bb24d) [0x63a95bc1024d]
+./bin/arangodbtests(+0x100bb012) [0x63a95bc10012]
+./bin/arangodbtests(+0x100b666d) [0x63a95bc0b66d]
+./bin/arangodbtests(+0x100b4ea4) [0x63a95bc09ea4]
+./bin/arangodbtests(+0x100b1d63) [0x63a95bc06d63]
+./bin/arangodbtests(+0x100b0887) [0x63a95bc05887]
+./bin/arangodbtests(+0x100baaea) [0x63a95bc0faea]
+./bin/arangodbtests(+0x103ec08b) [0x63a95bf4108b]
+./bin/arangodbtests(+0x103ebb52) [0x63a95bf40b52]
+./bin/arangodbtests(+0x1043d4fa) [0x63a95bf924fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x78ad2f74e1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x78ad2f74e355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x78ad2ea09eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x78ad2ea9d70c]
+
+Data race detected @ address 000063A974E40E88:
+    Access 1: write in thread  1 @ clock 198064
+    Access 2:  read in thread 14 @ clock 198203
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1c8bb) [0x78ad2f7538bb]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z16raceCheckWrite64iPKv+0x55) [0x78ad2f755f85]
+./bin/arangodbtests(+0x100be877) [0x63a95bc13877]
+./bin/arangodbtests(+0x100be577) [0x63a95bc13577]
+./bin/arangodbtests(+0x100be4cf) [0x63a95bc134cf]
+./bin/arangodbtests(+0x100b671d) [0x63a95bc0b71d]
+./bin/arangodbtests(+0x100ad40b) [0x63a95bc0240b]
+./bin/arangodbtests(+0x82098ba) [0x63a953d5e8ba]
+./bin/arangodbtests(+0x8203c85) [0x63a953d58c85]
+./bin/arangodbtests(+0x8203511) [0x63a953d58511]
+./bin/arangodbtests(+0x9d31425) [0x63a955886425]
+./bin/arangodbtests(+0x9d15d96) [0x63a95586ad96]
+./bin/arangodbtests(+0x9cf471e) [0x63a95584971e]
+./bin/arangodbtests(+0x9cf53d8) [0x63a95584a3d8]
+./bin/arangodbtests(+0x9cf5dcf) [0x63a95584adcf]
+./bin/arangodbtests(+0x9d07e8f) [0x63a95585ce8f]
+./bin/arangodbtests(+0x9d31a25) [0x63a955886a25]
+./bin/arangodbtests(+0x9d187a6) [0x63a95586d7a6]
+./bin/arangodbtests(+0x9d07824) [0x63a95585c824]
+./bin/arangodbtests(+0x43e4031) [0x63a94ff39031]
+./bin/arangodbtests(+0x43e2a78) [0x63a94ff37a78]
+./bin/arangodbtests(+0x43e29f3) [0x63a94ff379f3]
+./bin/arangodbtests(+0x43e27a2) [0x63a94ff377a2]
+./bin/arangodbtests(+0x43e24cc) [0x63a94ff374cc]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x78ad2e990601]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x78ad2e990718]
+./bin/arangodbtests(+0x410b185) [0x63a94fc60185]
+
+Data race detected @ address 000063A974E5D448:
+    Access 1:  read in thread 13 @ clock 199722
+    Access 2: write in thread  1 @ clock 200019
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1e2de) [0x78ad2f7552de]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z15raceCheckRead64iPKv+0x55) [0x78ad2f755c95]
+./bin/arangodbtests(+0x100bcb2d) [0x63a95bc11b2d]
+./bin/arangodbtests(+0x100bb24d) [0x63a95bc1024d]
+./bin/arangodbtests(+0x100bb012) [0x63a95bc10012]
+./bin/arangodbtests(+0x100b666d) [0x63a95bc0b66d]
+./bin/arangodbtests(+0x100b4ea4) [0x63a95bc09ea4]
+./bin/arangodbtests(+0x100b18fa) [0x63a95bc068fa]
+./bin/arangodbtests(+0x100b0887) [0x63a95bc05887]
+./bin/arangodbtests(+0x100baaea) [0x63a95bc0faea]
+./bin/arangodbtests(+0x103ec08b) [0x63a95bf4108b]
+./bin/arangodbtests(+0x103ebb52) [0x63a95bf40b52]
+./bin/arangodbtests(+0x1043d4fa) [0x63a95bf924fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x78ad2f74e1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x78ad2f74e355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x78ad2ea09eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x78ad2ea9d70c]
+
+Data race detected @ address 000063A974E770C8:
+    Access 1: write in thread  1 @ clock 200720
+    Access 2:  read in thread 12 @ clock 200917
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [21-1] INFO {cluster} Starting up with role SINGLE
+2026-12-09T16:01:54.876124Z [21-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=30
+2026-12-09T16:01:55.876227Z [21-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+2026-12-09T16:01:56.876279Z [21-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (3427 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (3427 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (3427 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [35-1] INFO {cluster} Starting up with role SINGLE
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (426 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (426 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (426 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(+0x1e2de) [0x78ad2f7552de]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z15raceCheckRead64iPKv+0x55) [0x78ad2f755c95]
+./bin/arangodbtests(+0x100bcb2d) [0x63a95bc11b2d]
+./bin/arangodbtests(+0x100bb24d) [0x63a95bc1024d]
+./bin/arangodbtests(+0x100bb012) [0x63a95bc10012]
+./bin/arangodbtests(+0x100b666d) [0x63a95bc0b66d]
+./bin/arangodbtests(+0x100b4ea4) [0x63a95bc09ea4]
+./bin/arangodbtests(+0x100b1ae0) [0x63a95bc06ae0]
+./bin/arangodbtests(+0x100b0887) [0x63a95bc05887]
+./bin/arangodbtests(+0x100baaea) [0x63a95bc0faea]
+./bin/arangodbtests(+0x103ec08b) [0x63a95bf4108b]
+./bin/arangodbtests(+0x103ebb52) [0x63a95bf40b52]
+./bin/arangodbtests(+0x1043d4fa) [0x63a95bf924fa]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z14thread_startupv+0xdf) [0x78ad2f74e1ef]
+/home/bdemsky/mc/benchmarks/lib-next/libmodel.so(_Z13helper_threadPv+0xb5) [0x78ad2f74e355]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3eda) [0x78ad2ea09eda]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13770c) [0x78ad2ea9d70c]
+
+Data race detected @ address 000063A974E41308:
+    Access 1: write in thread  1 @ clock 200126
+    Access 2:  read in thread 11 @ clock 200243
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [49-1] INFO {cluster} Starting up with role SINGLE
+2026-12-09T16:01:54.875829Z [49-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+2026-12-09T16:01:55.875881Z [49-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (2427 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (2427 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2427 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [63-1] INFO {cluster} Starting up with role SINGLE
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (60407 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (60407 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (60407 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [77-1] INFO {cluster} Starting up with role SINGLE
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (426 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (426 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (426 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [91-1] INFO {cluster} Starting up with role SINGLE
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (626 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (626 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (626 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [105-1] INFO {cluster} Starting up with role SINGLE
+2026-12-09T16:01:54.875938Z [105-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (1426 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (1426 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1426 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [119-1] INFO {cluster} Starting up with role SINGLE
+2026-12-09T16:01:54.876725Z [119-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=30
+2026-12-09T16:01:55.876808Z [119-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (2427 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (2427 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2427 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+key_delete is called
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+Note: Google Test filter = SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from SupervisedSchedulerExecContextTest
+[ RUN      ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs
+2026-12-09T16:01:54.867893Z [133-1] INFO {cluster} Starting up with role SINGLE
+2026-12-09T16:01:54.875976Z [133-1] WARNING {threads} Scheduler received shutdown, but there are still tasks on the queue: jobsSubmitted=32 jobsDone=31
+[       OK ] SupervisedSchedulerExecContextTest.worker_installs_captured_context_and_clears_it_between_jobs (1426 ms)
+[----------] 1 test from SupervisedSchedulerExecContextTest (1426 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1426 ms total)
+[  PASSED  ] 1 test.
+---- END PROGRAM OUTPUT   ----
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 10
+Number of buggy executions: 0
+Total executions: 10
+rc=0 wall=140.015736660 s

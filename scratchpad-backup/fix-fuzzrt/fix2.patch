@@ -1,0 +1,88 @@
+diff --git a/execution.cc b/execution.cc
+index c4e8447..1dce244 100644
+--- a/execution.cc
++++ b/execution.cc
+@@ -1924,8 +1924,11 @@ void ModelExecution::removeAction(ModelAction *act) {
+ 		action_trace.removeAction(act);
+ 	}
+ 	{
+-		SnapVector<action_list_t> *vec = get_safe_ptr_vect_action(&obj_thrd_map, act->get_location());
+-		(*vec)[act->get_tid()].removeAction(act);
++		/* absent, or of the location's next life, if forget_range
++		 * dropped the location's state */
++		SnapVector<action_list_t> *vec = obj_thrd_map.get(act->get_location());
++		if (vec != NULL && id_to_int(act->get_tid()) < (int)vec->size())
++			(*vec)[act->get_tid()].removeAction(act);
+ 	}
+ 	if ((act->is_fence() && act->is_seqcst()) || act->is_unlock()) {
+ 		sllnode<ModelAction *> * listref = act->getActionRef();
+@@ -2197,6 +2200,45 @@ Fuzzer * ModelExecution::getFuzzer() {
+  * so that the next access converts the memory's current contents into an
+  * initial store, as for memory never touched.  Both together: clearing
+  * only the shadow leaves histories the next initial store conflicts with. */
++/* Drop the model state of one location (see forget_range).  Its actions
++ * stay in action_trace (a thread's last action may be among them, and a
++ * read pruned from obj_thrd_map is reachable only from the trace), so
++ * mark them for memory-bounded mode (-m): its writes become ready to free,
++ * which makes collectActions remove them and every read of them, and no
++ * action keeps a reference into the lists deleted here, which removeAction
++ * would otherwise erase from (or index) the lists of the location's next
++ * life. */
++void ModelExecution::forget_location(const void *loc)
++{
++	if (SnapVector<action_list_t> *vec = obj_thrd_map.remove(loc)) {
++		for (unsigned int i = 0;i < vec->size();i++) {
++			for (sllnode<ModelAction *> *it = (*vec)[i].begin();it != NULL;it = it->getNext()) {
++				ModelAction *act = it->getVal();
++				if (act->is_write())
++					act->set_free();
++			}
++			(*vec)[i].clear();
++		}
++		delete vec;
++	}
++	if (SnapVector<simple_action_list_t> *vec = obj_wr_thrd_map.remove(loc)) {
++		for (unsigned int i = 0;i < vec->size();i++) {
++			for (sllnode<ModelAction *> *it = (*vec)[i].begin();it != NULL;it = it->getNext())
++				it->getVal()->setActionRef(NULL);
++			(*vec)[i].clear();
++		}
++		delete vec;
++	}
++	/* unlocks of a lock here, and waits that released it */
++	if (simple_action_list_t *list = obj_map.remove(loc)) {
++		for (sllnode<ModelAction *> *it = list->begin();it != NULL;it = it->getNext())
++			it->getVal()->setActionRef(NULL);
++		list->clear();
++		delete list;
++	}
++	obj_last_sc_map.remove(loc);
++}
++
+ void ModelExecution::forget_range(const void *p, size_t n)
+ {
+ 	uintptr_t a = (uintptr_t)p, end = a + n;
+@@ -2214,10 +2256,7 @@ void ModelExecution::forget_range(const void *p, size_t n)
+ 		if (obj_thrd_map.get(loc) == NULL && obj_wr_thrd_map.get(loc) == NULL &&
+ 				obj_map.get(loc) == NULL && obj_last_sc_map.get(loc) == NULL)
+ 			continue;
+-		obj_map.remove(loc);
+-		obj_thrd_map.remove(loc);
+-		obj_wr_thrd_map.remove(loc);
+-		obj_last_sc_map.remove(loc);
++		forget_location(loc);
+ 	}
+ 	/* mutexes and condition variables are keyed by their address */
+ 	if (n <= 65536)
+diff --git a/execution.h b/execution.h
+index 3277ffa..025464e 100644
+--- a/execution.h
++++ b/execution.h
+@@ -91,6 +91,7 @@ public:
+ 	/** Freed memory: forget the model's per-location state for it, so
+ 	 *  its next life starts like fresh memory. */
+ 	void forget_range(const void *p, size_t n);
++	void forget_location(const void *loc);
+ 	bool has_assume_blocked() const;
+ 
+ 	action_list_t * get_action_trace() { return &action_trace; }

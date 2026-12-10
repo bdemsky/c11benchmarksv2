@@ -1,0 +1,34 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+KataGo v1.18.2
+Using TrompTaylor rules initially, unless GTP/GUI overrides this
+Initializing board with boardXSize 19 boardYSize 19
+Loaded config configs/gtp_example.cfg and/or command-line and query overrides
+Loaded model tests/models/b1c6nbt.bin.gz
+Model name: b1c6nbt
+GTP ready, beginning main protocol loop
+Arithmetic exception at 00007398E8E2BB62
+stack trace:
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : ()+0x14ded
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : Fuzzer::selectWrite(ModelAction*, SnapVector<ModelAction*>*)+0x12
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : ModelExecution::process_read(ModelAction*, SnapVector<ModelAction*>*)+0x2e8
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : ModelExecution::check_current_action(ModelAction*)+0x179
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : ModelExecution::take_step(ModelAction*)+0x27
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : ModelChecker::handleChosenThread(Thread*)+0x65
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : ModelChecker::switch_thread(ModelAction*)+0x1ab
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : cds_atomic_fetch_add32()+0x26
+  ./build-c11e/katago : ()+0x138008
+  ./build-c11e/katago : ()+0x132bc5
+  ./build-c11e/katago : ()+0x10b683
+  ./build-c11e/katago : ()+0x108cc3
+  ./build-c11e/katago : ()+0x112077
+  /usr/lib/x86_64-linux-gnu/libstdc++.so.6 : ()+0xf5ef9
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : thread_startup()+0xc7
+  /home/bdemsky/mc/benchmarks/lib-free/libmodel.so : helper_thread(void*)+0xb4
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+C11Tester: execution process 3077069 exited with status 136; run aborted

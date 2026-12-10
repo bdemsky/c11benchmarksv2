@@ -1,0 +1,22 @@
+From 2693544faa38cf2d411d9f6e44d553ed3b385954 Mon Sep 17 00:00:00 2001
+From: Stenzek <stenzek@gmail.com>
+Date: Mon, 5 Feb 2024 01:58:33 +1000
+Subject: [PATCH] GS/Vulkan: Fix incorrect memory order arg
+
+---
+ pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
+index 0c5e969b18cf7..079c032f6a5b4 100644
+--- a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
++++ b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
+@@ -1312,7 +1312,7 @@ void GSDeviceVK::StopPresentThread()
+ 	{
+ 		std::unique_lock<std::mutex> lock(m_present_mutex);
+ 		WaitForPresentComplete(lock);
+-		m_present_thread_done.store(true, std::memory_order_acquire);
++		m_present_thread_done.store(true, std::memory_order_release);
+ 		m_present_queued_cv.notify_one();
+ 	}
+ 

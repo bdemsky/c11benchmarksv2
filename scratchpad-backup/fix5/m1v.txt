@@ -1,0 +1,504 @@
+C11Tester
+Copyright (c) 2013 and 2019 Regents of the University of California. All rights reserved.
+Distributed under the GPLv2
+Written by Weiyu Luo, Brian Norris, and Brian Demsky
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+Race detected at location: 
+/home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so(+0x1e6db) [0x733dfc95e6db]
+/home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so(_Z16raceCheckWrite32iPKv+0x55) [0x733dfc960ed5]
+./g1m1.exe(+0x12d5) [0x58119c9ec2d5]
+/home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so(_Z14thread_startupv+0xdf) [0x733dfc958c3f]
+/home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so(_Z13helper_threadPv+0xb5) [0x733dfc958da5]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0xa3dba) [0x733dfc6a3dba]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x13758c) [0x733dfc73758c]
+
+Data race detected @ address 0000000000000000:
+    Access 1: write in thread  1 @ clock   5
+    Access 2: write in thread  2 @ clock  11
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x12d5
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : thread_startup()+0xdf
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : helper_thread(void*)+0xb5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+TruSt graph (23 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#9
+  #11 T1.7 Wx loc=0000733DFC928230 val=1
+  #12 T1.8 W loc=0000733DFC928230 val=2
+  #14 T2.1 R loc=000058119C9EF090 rf=#15
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0
+  #16 T2.2 R loc=000058119C9EF098 rf=#7
+  #17 T2.3 R loc=0000733DFC928230 rf=#12
+  #19 T3.1 W loc=000058119C9EF090 val=1
+  #20 T3.2 W loc=000058119C9EF088 val=1
+  #21 T3.3 W loc=0000733DFCA55D6C val=1
+  #22 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 1:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 3 bugs detected
+  [BUG] Segmentation fault
+  [BUG] Data race @ address (nil) (write in thread 1 / write in thread 2)
+  [BUG] Segmentation fault
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+TruSt graph (26 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0 [nr]
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0 [nr]
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0 [nr]
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#9
+  #11 T1.7 Wx loc=0000733DFC928230 val=1
+  #12 T1.8 W loc=0000733DFC928230 val=2
+  #14 T2.1 R loc=000058119C9EF090 rf=#19
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0 [nr]
+  #19 T3.1 W loc=000058119C9EF090 val=1 [nr]
+  #24 T2.2 W loc=000058119C9EF08C val=1
+  #25 T0.-1 Wna loc=000058119C9EF08C val=0
+  #26 T2.3 W loc=0000733DFCA55D68 val=1
+  #27 T0.-1 Wna loc=0000733DFCA55D68 val=0
+  #29 T3.2 W loc=000058119C9EF088 val=1
+  #30 T3.3 W loc=0000733DFCA55D6C val=1
+  #31 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 2:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 1 bug detected
+  [BUG] Segmentation fault
+
+TruSt graph (27 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#29
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0 [nr]
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0 [nr]
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0 [nr]
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0 [nr]
+  #19 T3.1 W loc=000058119C9EF090 val=1 [nr]
+  #25 T0.-1 Wna loc=000058119C9EF08C val=0 [nr]
+  #27 T0.-1 Wna loc=0000733DFCA55D68 val=0 [nr]
+  #29 T3.2 W loc=000058119C9EF088 val=1 [nr]
+  #33 T1.4 R loc=000058119C9EF08C rf=#34
+  #34 T0.-1 Wna loc=000058119C9EF08C val=0
+  #36 T2.1 R loc=000058119C9EF090 rf=#19
+  #37 T2.2 W loc=000058119C9EF08C val=1
+  #38 T2.3 W loc=0000733DFCA55D68 val=1
+  #39 T0.-1 Wna loc=0000733DFCA55D68 val=0
+  #42 T3.3 W loc=0000733DFCA55D6C val=1
+  #43 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 3:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+TruSt graph (27 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#29
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0 [nr]
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0 [nr]
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0 [nr]
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0 [nr]
+  #19 T3.1 W loc=000058119C9EF090 val=1 [nr]
+  #25 T0.-1 Wna loc=000058119C9EF08C val=0 [nr]
+  #27 T0.-1 Wna loc=0000733DFCA55D68 val=0 [nr]
+  #29 T3.2 W loc=000058119C9EF088 val=1 [nr]
+  #33 T1.4 R loc=000058119C9EF08C rf=#37
+  #34 T0.-1 Wna loc=000058119C9EF08C val=0 [nr]
+  #36 T2.1 R loc=000058119C9EF090 rf=#19 [nr]
+  #37 T2.2 W loc=000058119C9EF08C val=1 [nr]
+  #47 T2.3 W loc=0000733DFCA55D68 val=1
+  #48 T0.-1 Wna loc=0000733DFCA55D68 val=0
+  #51 T3.3 W loc=0000733DFCA55D6C val=1
+  #52 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 4:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x12d5
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : thread_startup()+0xdf
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : helper_thread(void*)+0xb5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+TruSt graph (27 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#29
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0 [nr]
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0 [nr]
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0 [nr]
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0 [nr]
+  #19 T3.1 W loc=000058119C9EF090 val=1 [nr]
+  #25 T0.-1 Wna loc=000058119C9EF08C val=0 [nr]
+  #27 T0.-1 Wna loc=0000733DFCA55D68 val=0 [nr]
+  #29 T3.2 W loc=000058119C9EF088 val=1 [nr]
+  #33 T1.4 R loc=000058119C9EF08C rf=#34
+  #34 T0.-1 Wna loc=000058119C9EF08C val=0
+  #36 T2.1 R loc=000058119C9EF090 rf=#15
+  #47 T2.2 R loc=000058119C9EF098 rf=#48
+  #48 T0.-1 Wna loc=000058119C9EF098 val=0
+  #49 T2.3 R loc=0000733DFC928230 rf=#50
+  #50 T0.-1 Wna loc=0000733DFC928230 val=0
+  #51 T2.4 Rx loc=0000733DFC928230 rf=#50
+  #52 T2.5 Wx loc=0000733DFC928230 val=1
+  #53 T2.6 W loc=0000733DFC928230 val=2
+  #54 T3.3 W loc=0000733DFCA55D6C val=1
+  #55 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 5:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 1 bug detected
+  [BUG] Segmentation fault
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x12d5
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : thread_startup()+0xdf
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : helper_thread(void*)+0xb5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+TruSt graph (25 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#9
+  #11 T1.7 Wx loc=0000733DFC928230 val=1
+  #12 T1.8 W loc=0000733DFC928230 val=2
+  #14 T2.1 R loc=000058119C9EF090 rf=#15
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0
+  #16 T2.2 R loc=000058119C9EF098 rf=#7
+  #17 T2.3 R loc=0000733DFC928230 rf=#11
+  #24 T2.4 Rx loc=0000733DFC928230 rf=#12
+  #25 T2.5 R loc=0000733DFC928230 rf=#12
+  #27 T3.1 W loc=000058119C9EF090 val=1
+  #28 T3.2 W loc=000058119C9EF088 val=1
+  #29 T3.3 W loc=0000733DFCA55D6C val=1
+  #30 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 6:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 3 bugs detected
+  [BUG] Segmentation fault
+  [BUG] Data race @ address (nil) (write in thread 1 / write in thread 2)
+  [BUG] Segmentation fault
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x12d5
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : thread_startup()+0xdf
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : helper_thread(void*)+0xb5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+TruSt graph (25 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#9
+  #11 T1.7 Wx loc=0000733DFC928230 val=1
+  #12 T1.8 W loc=0000733DFC928230 val=2
+  #14 T2.1 R loc=000058119C9EF090 rf=#15
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0
+  #16 T2.2 R loc=000058119C9EF098 rf=#7
+  #17 T2.3 R loc=0000733DFC928230 rf=#11
+  #24 T2.4 Rx loc=0000733DFC928230 rf=#11
+  #32 T2.5 R loc=0000733DFC928230 rf=#12
+  #34 T3.1 W loc=000058119C9EF090 val=1
+  #35 T3.2 W loc=000058119C9EF088 val=1
+  #36 T3.3 W loc=0000733DFCA55D6C val=1
+  #37 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 7:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 3 bugs detected
+  [BUG] Segmentation fault
+  [BUG] Data race @ address (nil) (write in thread 1 / write in thread 2)
+  [BUG] Segmentation fault
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+Segmentation fault
+stack trace:
+TruSt graph (25 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#9
+  #11 T1.7 Wx loc=0000733DFC928230 val=1
+  #12 T1.8 W loc=0000733DFC928230 val=2
+  #14 T2.1 R loc=000058119C9EF090 rf=#15
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0
+  #16 T2.2 R loc=000058119C9EF098 rf=#7
+  #17 T2.3 R loc=0000733DFC928230 rf=#11
+  #24 T2.4 Rx loc=0000733DFC928230 rf=#11
+  #32 T2.5 R loc=0000733DFC928230 rf=#11
+  #40 T3.1 W loc=000058119C9EF090 val=1
+  #41 T3.2 W loc=000058119C9EF088 val=1
+  #42 T3.3 W loc=0000733DFCA55D6C val=1
+  #43 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 8:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 2 bugs detected
+  [BUG] Segmentation fault
+  [BUG] Data race @ address (nil) (write in thread 1 / write in thread 2)
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x12d5
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : thread_startup()+0xdf
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : helper_thread(void*)+0xb5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+TruSt graph (25 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#9
+  #11 T1.7 Wx loc=0000733DFC928230 val=1
+  #12 T1.8 W loc=0000733DFC928230 val=2
+  #14 T2.1 R loc=000058119C9EF090 rf=#15
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0
+  #16 T2.2 R loc=000058119C9EF098 rf=#7
+  #17 T2.3 R loc=0000733DFC928230 rf=#9
+  #45 T2.4 Rx loc=0000733DFC928230 rf=#12
+  #46 T2.5 R loc=0000733DFC928230 rf=#12
+  #48 T3.1 W loc=000058119C9EF090 val=1
+  #49 T3.2 W loc=000058119C9EF088 val=1
+  #50 T3.3 W loc=0000733DFCA55D6C val=1
+  #51 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 9:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 3 bugs detected
+  [BUG] Segmentation fault
+  [BUG] Data race @ address (nil) (write in thread 1 / write in thread 2)
+  [BUG] Segmentation fault
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x12d5
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : thread_startup()+0xdf
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : helper_thread(void*)+0xb5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+TruSt graph (25 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#9
+  #11 T1.7 Wx loc=0000733DFC928230 val=1
+  #12 T1.8 W loc=0000733DFC928230 val=2
+  #14 T2.1 R loc=000058119C9EF090 rf=#15
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0
+  #16 T2.2 R loc=000058119C9EF098 rf=#7
+  #17 T2.3 R loc=0000733DFC928230 rf=#9
+  #45 T2.4 Rx loc=0000733DFC928230 rf=#11
+  #53 T2.5 R loc=0000733DFC928230 rf=#12
+  #55 T3.1 W loc=000058119C9EF090 val=1
+  #56 T3.2 W loc=000058119C9EF088 val=1
+  #57 T3.3 W loc=0000733DFCA55D6C val=1
+  #58 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 10:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 3 bugs detected
+  [BUG] Segmentation fault
+  [BUG] Data race @ address (nil) (write in thread 1 / write in thread 2)
+  [BUG] Segmentation fault
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+Segmentation fault
+stack trace:
+TruSt graph (25 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#9
+  #11 T1.7 Wx loc=0000733DFC928230 val=1
+  #12 T1.8 W loc=0000733DFC928230 val=2
+  #14 T2.1 R loc=000058119C9EF090 rf=#15
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0
+  #16 T2.2 R loc=000058119C9EF098 rf=#7
+  #17 T2.3 R loc=0000733DFC928230 rf=#9
+  #45 T2.4 Rx loc=0000733DFC928230 rf=#11
+  #53 T2.5 R loc=0000733DFC928230 rf=#11
+  #61 T3.1 W loc=000058119C9EF090 val=1
+  #62 T3.2 W loc=000058119C9EF088 val=1
+  #63 T3.3 W loc=0000733DFCA55D6C val=1
+  #64 T0.-1 Wna loc=0000733DFCA55D6C val=0
+Program output from execution 11:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 2 bugs detected
+  [BUG] Segmentation fault
+  [BUG] Data race @ address (nil) (write in thread 1 / write in thread 2)
+
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x1231
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x2a601
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : __libc_start_main()+0x88
+  ./g1m1.exe : ()+0x10f5
+Segmentation fault
+stack trace:
+TruSt: abandoning execution: RMW atomicity violation
+Segmentation fault
+stack trace:
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x12d5
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : thread_startup()+0xdf
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : helper_thread(void*)+0xb5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+TruSt: abandoning execution: replay cannot make progress
+Segmentation fault
+stack trace:
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : ()+0x1880d
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  ./g1m1.exe : ()+0x12d5
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : thread_startup()+0xdf
+  /home/bdemsky/mc/benchmarks/wt-fix5-fuzz/libmodel.so : helper_thread(void*)+0xb5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3dba
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13758c
+TruSt graph (18 events):
+  #4 T1.3 R loc=000058119C9EF088 rf=#5
+  #5 T0.-1 Wna loc=000058119C9EF088 val=0 [nr]
+  #6 T1.4 R loc=000058119C9EF098 rf=#7
+  #7 T0.-1 Wna loc=000058119C9EF098 val=0 [nr]
+  #8 T1.5 R loc=0000733DFC928230 rf=#9
+  #9 T0.-1 Wna loc=0000733DFC928230 val=0 [nr]
+  #10 T1.6 Rx loc=0000733DFC928230 rf=#66
+  #14 T2.1 R loc=000058119C9EF090 rf=#15 [nr]
+  #15 T0.-1 Wna loc=000058119C9EF090 val=0 [nr]
+  #16 T2.2 R loc=000058119C9EF098 rf=#7 [nr]
+  #17 T2.3 R loc=0000733DFC928230 rf=#9 [nr]
+  #45 T2.4 Rx loc=0000733DFC928230 rf=#9 [nr]
+  #66 T2.5 Wx loc=0000733DFC928230 val=1 [nr]
+Program output from execution 14:
+---- BEGIN PROGRAM OUTPUT ----
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 2 bugs detected
+  [BUG] Data race @ address (nil) (write in thread 1 / write in thread 2)
+  [BUG] Segmentation fault
+
+******* Model-checking complete: *******
+Number of complete, bug-free executions: 2
+Number of buggy executions: 10
+Total executions: 12
+TruSt: complete executions: 2
+TruSt: blocked executions: 0
+TruSt: pruned (inconsistent) executions: 2
+TruSt: buggy executions: 10
+TruSt: time in executions 0.030s of 0.041s

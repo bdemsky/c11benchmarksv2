@@ -1,0 +1,9 @@
+3530328 exit(0)                         = ?
+3530328 +++ exited with 0 +++
+3530327 tgkill(3530327, 3530327, SIGABRT) = 0
+3530327 --- SIGABRT {si_signo=SIGABRT, si_code=SI_TKILL, si_pid=3530327, si_uid=1000} ---
+3530329 +++ killed by SIGABRT (core dumped) +++
+3530327 +++ killed by SIGABRT (core dumped) +++
+3530326 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_DUMPED, si_pid=3530327, si_uid=1000, si_status=SIGABRT, si_utime=2 /* 0.02 s */, si_stime=0} ---
+3530326 exit_group(0)                   = ?
+3530326 +++ exited with 0 +++

@@ -1,0 +1,22 @@
+From e3b61a4ea76350412e578c22228e9eb14dec92cc Mon Sep 17 00:00:00 2001
+From: Igor Nikonov <igor@clickhouse.com>
+Date: Wed, 12 Apr 2023 19:35:12 +0000
+Subject: [PATCH] Fix memory order in number_mt
+
+---
+ src/Storages/System/StorageSystemNumbers.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Storages/System/StorageSystemNumbers.cpp b/src/Storages/System/StorageSystemNumbers.cpp
+index 70c0c64305d00..6b5fd46fe1e4a 100644
+--- a/src/Storages/System/StorageSystemNumbers.cpp
++++ b/src/Storages/System/StorageSystemNumbers.cpp
+@@ -79,7 +79,7 @@ class NumbersMultiThreadedSource : public ISource
+         if (block_size == 0)
+             return {};
+ 
+-        UInt64 curr = state->counter.fetch_add(block_size, std::memory_order_acquire);
++        UInt64 curr = state->counter.fetch_add(block_size, std::memory_order_relaxed);
+ 
+         if (curr >= max_counter)
+             return {};

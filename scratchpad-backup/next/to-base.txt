@@ -1,0 +1,12 @@
+correct/lapor/filesystem/variants/filesystem0.c -DN=19
+correct/lapor/fine-set/variants/main0.c -DCONFIG_SET_SEEKERS=6 -DCONFIG_SET_ADDERS=0
+correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=7
+correct/lapor/N-reads-lock/variants/lockN-r0.c -DN=8
+correct/saver/spin-2cas-join2/variants/spin-2cas-join20.c
+correct/saver/spin-2cas-se/variants/spin-2cas-se0.c
+correct/saver/spin-2cas/variants/spin-2cas10.c
+correct/synthetic/barrier2/variants/barrier20.c -DN=4
+correct/synthetic/barrier3/variants/barrier30.c -DN=4
+correct/synthetic/barrier5/variants/barrier50.c
+correct/synthetic/lock2inc/variants/lock2inc0.c -DN=7
+correct/synthetic/lockinc/variants/lockinc0.c -DN=7
