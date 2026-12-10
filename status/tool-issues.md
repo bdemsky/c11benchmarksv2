@@ -16,3 +16,9 @@ their status files) and the coordinator triages them into fix rounds.
 | TI-9 | DuckStation T3 | rwlock tryrdlock/unlock/trywrlock reported as deadlock on 0adcea7 (`scripts/duckstation/repro/rw_trylock3.c`). | Sent to fix4-prim (round-3 rwlock try-lock finding). |
 | TI-10 | ClickHouse T5 | `prctl(PR_SET_NAME)` names were shared across model threads. | Fixed in a54f9da (lib-next updated). |
 | TI-11 | ClickHouse T4 | A program that defines its own `pthread_mutex_lock`/`unlock` calling glibc's `__pthread_mutex_lock` bypasses the model; the reproducer `scripts/clickhouse/repro/mutex_interpose.cc` dies with status 139 before the banner. Worked around in ClickHouse (THREAD_FUZZER_WRAP_PTHREAD=0, as its TSan build does). | Open: at least fail with a clear message instead of a crash. |
+
+## TI-12: fuzzing runs out of memory on a livelock (constraint)
+A non-terminating fuzzing execution (an ABBA spinlock livelock, or a loop that keeps writing)
+grows its action lists until the 8 GB limit and segfaults (exit 139) instead of reporting.
+-g reports the deadlock. Seen in review round 5 (minor 5) and gate 7. Nice-to-have: a clean
+"execution too long" cut-off in fuzzing.
