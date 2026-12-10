@@ -22,3 +22,8 @@ A non-terminating fuzzing execution (an ABBA spinlock livelock, or a loop that k
 grows its action lists until the 8 GB limit and segfaults (exit 139) instead of reporting.
 -g reports the deadlock. Seen in review round 5 (minor 5) and gate 7. Nice-to-have: a clean
 "execution too long" cut-off in fuzzing.
+
+## TI-13: promise::set_value_at_thread_exit waited on before join (TI-7 family)
+libstdc++.so makes the shared state ready with an uninstrumented xchg at thread exit, which the
+model never sees: waiting on the future before join gives a false deadlock in both modes.
+Review round 6, minor 4 (review6-rt/cx/ate.cc V=0). Candidate for a C++ library interposer.
