@@ -97,3 +97,9 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m1: the failed-trylock hb divergence changes multiplicities, not outcome sets (trysig3.c: word c=18, event c=22).
 - m2: fuzzing cannot follow -g executions where a trylock fails by reading a stale held write; such -g bugs won't replay in fuzzing. Document it.
 - m3: chainCandidates is quadratic per execution on repeated trylock/timedlock failures by one thread (the CoRR loop). **Fix before step 13 makes event the default.**
+
+## Gate 21 (agent-a1) minors (review/gate21-a1.md)
+- 20 one-line minors are listed in the report; the LLM-usability ones not fixed in A1 (noisy names such as std::__future_base::..._M_run and main::$_3) belong to step E's polish.
+- Constraint: a plugin with cds_thread_site needs a matching libmodel. Deploy the two together.
+- Constraint: names depend on the creating thread, so racy creators give different names. The docs must not overclaim.
+- An events build slows session window exploration by about 20%.
