@@ -513,3 +513,4 @@ two condvars:  W on c; W on c2; locked signal on c; locked signal on c2
 - The deadlock check (region_reads_latest) must be chain-aware for condvar waits.
 - Store per-record deltas so a ghost can compute the condvar state (P1). The hook is in 4bac256.
 - P5: restrict selectThread's sleep-set branch (trust.cc ~519) to THREAD_SLEEP.
+- (gate 20) Condvar blocking steps need the probe-step treatment: recorded as `T rf=W probe`, followed by -g, skipped by fuzzing. Any chain init write is matched by identity, not by value width.
