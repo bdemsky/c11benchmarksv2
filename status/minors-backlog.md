@@ -62,3 +62,11 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
   - failed commands in batch mode aren't counted;
   - a disconnect is noticed only at the next reply;
   - the client's close()/kill() cleanup.
+
+## Gate 16 (hyb5-sc, step 5) minors (review/gate16-hyb5.md)
+- sc_certified can be true when the execution order isn't a psc linearization (about 50 of 3000 on joined psc-wb-fixpoint); the window then prunes everything and says "modulo prefix-first".
+- window-oracle `--window-no-cut` fails on g147_CO and g273_CO (fence edges fix the prefix's mo).
+- sc-free path: a forced priorset can drop coherence edges.
+- `--fuzz-sc=c11` isn't written to a script's options line.
+- Doc wording: the losses come from S contradicting porf, not hb; genmc-mode.md overstates.
+- Constraint: S = execution order loses some RC11-allowed outcomes (lit/iriw_lost.c; 1 of 360 random programs).
