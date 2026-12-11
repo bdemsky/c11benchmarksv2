@@ -500,3 +500,7 @@ pd     T0: signal(c2);  W(1);  W(2);  T3: signal(c);
 two condvars:  W on c; W on c2; locked signal on c; locked signal on c2
 3 waiters:     W(1); W(2); W(3);  lock(m); signal(c); signal(c); unlock(m);
 ```
+
+## Decisions for step 10 (user, 2026-12-11)
+- **Notify synchronization: C++ semantics.** A notify does not synchronize with the waiter it wakes; only the mutex carries happens-before, in both modes. Document the POSIX difference, and offer an option that adds the notify-to-waiter edge in both modes (off by default).
+- **The plan:** §3.3 with fixes P1-P3 and simplification S1. Spurious wakeups are off in -g by default and documented (P4). The acceptance tests are §7 step 10 plus the counts above and the `pd` program.
