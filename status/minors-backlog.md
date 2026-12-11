@@ -92,3 +92,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - chan_replace keeps only O_NONBLOCK.
 - epoll_wait with maxevents smaller than the ready count always returns the first entries (old behaviour).
 - The "compare.py 184 OK" in step reports is the litmus + data-structures subset, not the full corpus; say so in reports.
+
+## Gate 20 (hyb8-mutex, step 8) minors (review/gate20-hyb8.md)
+- m1: the failed-trylock hb divergence changes multiplicities, not outcome sets (trysig3.c: word c=18, event c=22).
+- m2: fuzzing cannot follow -g executions where a trylock fails by reading a stale held write; such -g bugs won't replay in fuzzing. Document it.
+- m3: chainCandidates is quadratic per execution on repeated trylock/timedlock failures by one thread (the CoRR loop). **Fix before step 13 makes event the default.**
