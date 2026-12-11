@@ -112,3 +112,6 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - 14 minors in the report; the usability ones were sent to the A2 fix. The author's self-review batch: duplicate hold entries for one thread; replay inherits the cursor's holds; the function-event log misses events when the last action changes without the thread running (and keeps only 16 functions between actions); choices probes go through run_started; serve can nest on a stall at start; small leaks of point definitions in the model heap; store() doesn't match RMWs; JSON "n" applies only to the last atom.
 - Possible: a kernel-waiter wake could make a script diverge on replay (found by reading the code; no reproducer).
 - fork-replay.sh only covers C session tests; extend it to C++.
+
+## Gate 24 (agent-d) minors (review/gate24-d.md)
+- 17 minors and 3 constraints in the report. Examples: pairs seen only through rf have no protected/unprotected tag; once the shadow table is full, every later new location is ignored; doc mismatches (default top, threads over 256, plain reads' read_from); a crafted DWARF 4 unit with an empty file table segfaults.
