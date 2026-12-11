@@ -142,3 +142,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 29 (hyb9) minors (review/gate29-hyb9.md)
 - m1–m6 (m5 and m6 also occur on lib-next); C1: a TIMEOUT_WAIT resumed in a window diverges on continue, with a clear error.
 - Perf (deferred by the user): fuzzing on the timed-lock micro-benchmarks v-lockonly is +2.4 to +3.7% and sleepy +1.5 to +3.5%. msqueue -g is +2.8%.
+
+## Gate 30 (hyb10) minors (review/gate30-hyb10.md)
+- P7 destroy/reinit: replaying -g scripts in fuzzing fails on 8 of 9 dr scripts.
+- Constraints: a retry loop that counts its timeouts never trips -T (runs until -b); fuzzing scripts replayed under -g fail for condvar and mutex programs (pre-existing).
