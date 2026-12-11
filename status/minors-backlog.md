@@ -118,3 +118,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 25 (agent-b) minors (review/gate25-b.md)
 - 13 minors in the report; the mis-scoping and usability ones were sent to the B fix. m1: an `at=L#K` end point does not count the thread's action pending at the opening, while holds do count it. Make them consistent.
+
+## Gate 26 (agent-e2) minors (review/gate26-e2.md)
+- 21 minors in the report; the deep-path, same-name race, leftovers, guide build line, packaging and MCP schema ones were sent to the E2 fix.
+- Process: reviewer kill harnesses must only remove directories they created themselves (gate 26 may have deleted another agent's session dir).
