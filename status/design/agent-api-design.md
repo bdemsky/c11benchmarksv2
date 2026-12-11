@@ -329,6 +329,46 @@ with prog.session() as s:
 - **The library is generated from the `describe` schema,** so it cannot
   drift from the protocol.
 
+
+### 11.1 How Python connects (user question, 2026-12-11)
+
+Options:
+- **In-process binding (ctypes into libmodel): no.** The model checker owns
+  the process: it replaces the scheduler, snapshots memory and forks.
+  Python inside it would be snapshotted and forked too.
+- **Python launches the program and owns the session:** what
+  c11session.py does today. Python listens on a socket; the program
+  connects; the session dies when the client goes.
+- **Attach to a running checker: yes, and the default.** LLM agents run
+  many short Python scripts, not one long one. If the session dies with
+  each script, every script must rebuild its state from scratch. So a
+  session must outlive its client.
+
+Design:
+- **A session is a named, persistent server process.**
+  `c11t.start("./ht", name="ht-resize", seed=7)` launches it detached; it
+  listens on `.c11t/sessions/<name>.sock` and writes its pid and
+  metadata next to it.
+- **Attach:** `c11t.attach("ht-resize")` from any later script, or from
+  the MCP server. `c11t.sessions()` lists the live ones, with their
+  cursor and state.
+- **One controller at a time.** A second client may attach read-only
+  (state, outcomes, trace), or take control explicitly (`take=True`). A
+  disconnect never ends the session or a running explore. Long commands
+  (explore, fuzz, run_until) run in the server; a client that drops can
+  reattach and collect the result (`s.wait(job)`), so a script timeout
+  never loses work.
+- **Lifetime:** `s.stop()`, an idle timeout (default 1 hour), or
+  `c11t.stop_all()`. Sessions are cheap to keep: one process tree.
+- **The MCP server is just another client** of the same named sessions,
+  so an agent can mix MCP calls and Python scripts on one session.
+- **The protocol stays JSON lines over a Unix socket.** The Python package
+  is generated from `describe`; any language can speak it.
+
+This changes today's behaviour, where the session ends when the client is
+gone (doc/session.md); keep that as an option (`--session-once`) for
+regress.
+
 The MCP server keeps one session per id and exposes the same commands as
 tools. Maps, traces and scenes are MCP resources.
 
@@ -346,7 +386,7 @@ still needed. Each step gets one gate review; majors only.
 | B | windows from scenes: chosen threads, frozen threads, end points per thread, results with scope | the window oracle on frozen-thread windows (= `-g` on the program with the frozen threads removed at the cut); results recheck |
 | C | `choices` and fork-backed `restore`; `branch()` | the Python DFS equals `-g`'s graph set on the small corpus; restore is O(1) |
 | D | conflict map, `conflicts`, `suggest` | speed when off unchanged; when on, reported cost; on known-bug corpus programs, the bug's sites rank in the top 10 |
-| E | `c11t` package, `describe`, MCP server, `trace`, `explain`, `diff`, agent guide | an agent with only the guide finds a seeded bug in an unfamiliar program; MCP and Python give the same replies |
+| E | `c11t` package, persistent named sessions with attach (§11.1), `describe`, MCP server, `trace`, `explain`, `diff`, agent guide | an agent with only the guide finds a seeded bug in an unfamiliar program; MCP and Python give the same replies |
 | F | scenes and results on disk, robust replay, `map check` | a scene survives a code edit that shifts lines and adds a call |
 
 **The evaluation:** the bugs in the benchmark corpus (status/), found by an
