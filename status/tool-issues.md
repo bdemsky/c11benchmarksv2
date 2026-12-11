@@ -60,3 +60,6 @@ Gate 18 m9, baseline behaviour. A missed misuse report, not a false bug.
 
 ## TI-23: -g never terminates on std::scoped_lock with 2-3 mutexes; timedlock retry loop with a global counter
 Gate 20 (both encodings, predates step 8): scoped_lock (try-and-back-off lock ordering) exhausts the model heap at about 12,900 executions; a timedlock retry loop that increments a global defeats the repeated-timeout rule. Needs a bound or a reduction for try-lock back-off loops.
+
+## TI-24: a -g script with a data race replays in fuzzing without reporting the race
+Found in gate 30's follow-up. A -g script whose execution has a race (-g reports it as buggy) replays in fuzzing with the same trace hash, but no race is reported; the execution is "complete". This also happens on a two-thread race program with no locks or condvars. Fuzzing's race detection appears not to fire under script-following. To check: the race detector's sampling or ordering assumptions under ScriptController.
