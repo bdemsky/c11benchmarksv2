@@ -79,3 +79,9 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Docs: name --window-replay as a workaround.
 - Constraints: raw clone doesn't carry robust-futex lists, POSIX timers, ITIMER_VIRTUAL/PROF or pending signals; long-prefix windows need C11TESTER_HEAP_MB.
 - Step 6 author's limitations: per-child cost is linear in the prefix (the porf view; keep the prefix rows once); continue/restore/replay still replay.
+
+## Gate 18 (hyb7-await, step 7) minors (review/gate18-hyb7.md)
+- m1: the in-window grant can repeat executions (7 complete, only 2 distinct) on a mixed prefix/window tryrdlock iteration.
+- m3/m4: plain stores or memset to a primitive word don't wake parked waiters (that is a reported race).
+- m5: adoption sets the canonical id from the runtime id, not Thread::cid.
+- m6: an overflowed watch list rescans the trace on every write (unreachable today).
