@@ -11,7 +11,18 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - TI-14: relaxed RMWs look quadratic. TI-16: jemalloc preload. TI-17: iris lfringbuffer. TI-20: libmodel memcpy binds to the program's (beyond what step 2 fixes). See tool-issues.md.
 
 ## Step 2 (hyb2-ctrl), gate 11c leftovers
-(to be filled from the author's report)
+- C3: `expect-outcome buggy` accepts any bug; let it name the bug, and print which bug fired.
+- C4: a relative --record/--replay path is resolved at model start, not at process start.
+- C5: a bad option value prints usage and exits 0.
+- C6: parser leftovers (`-w -5`, extra tokens, `--seed` shown as -s, `@dir/f.c:N`, a 0-byte script gives rc 0).
+- C7: a script path over 1024 bytes is truncated; a getcwd failure is silent.
+- C8: the parent-side append can duplicate a chunk or touch an inconsistent mspace (theoretical).
+- C9: message consistency (rmw vs cas-read; "ok" printed after "failed"; the cas-fail text omits the value).
+- C10: `end stop` runs one more action after a divergence.
+- C11: recording a replay that stopped early writes `end random`.
+- Doc and UX (a)-(j) from the step 2 author's final report: the -g `finish` claim; `val:0` matching the initial value; scheduling heuristics; `@prog.c` without a line; hex line numbers; no line when `end random` takes over; `--exec` override note; buggy exit code; "must be impossible" assertions; misc.
+- Lock locations in comments are raw addresses.
+- TI-20 remainder: calls from libstdc++ and libgcc_s can still reach the program's definitions.
 
 ## Gate 13 (fix11-misc, merged), minors 1-8 (review/gate13-misc.md)
 - on_exit handlers and thread_local destructors don't run at a thread's exit().
