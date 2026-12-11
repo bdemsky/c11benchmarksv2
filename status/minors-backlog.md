@@ -146,3 +146,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 30 (hyb10) minors (review/gate30-hyb10.md)
 - P7 destroy/reinit: replaying -g scripts in fuzzing fails on 8 of 9 dr scripts.
 - Constraints: a retry loop that counts its timeouts never trips -T (runs until -b); fuzzing scripts replayed under -g fail for condvar and mutex programs (pre-existing).
+
+## Gate 31 (trace-hash) minors and constraints (review/gate31-hash.md)
+- C2: the zone raises the minimum ulimit -v from about 655 MB to about 918 MB. C3: MAP_FIXED_NOREPLACE and mmap hints in the zone behave differently. C4: no stability under ulimit -s unlimited. C5: each thread loses 16 KB of stack.
+- Minors: key tj_done by tid; the 128-library cap; TLS over 14 KB disables padding; the "tool changed" reason can mask a behaviour change; a partly reserved zone counts as complete; lock comments read libmodel+0x.
