@@ -126,3 +126,6 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 27 (agent-e1) minors (review/gate27-e1.md)
 - 12 minors in the report. Usability: summaries are long and lead with bookkeeping; heap objects are named by raw address; eN.scr numbers shift after a trace.
 - Found by gate 27: conflicts-scene.cc and conflicts-reads.c depend on binary layout (suggest ordered pairs by site id). The fix was assigned to E1.
+
+## After gate 26 (merge check)
+- The test scripts (persist.py and others) default CDSPASS to /home/bdemsky/mc/c11tester-llvm/build/libCDSPass.so, which is stale (no -cds-func-events). Default to lib-next, or fail with a clear message.
