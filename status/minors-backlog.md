@@ -12,3 +12,13 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Step 2 (hyb2-ctrl), gate 11c leftovers
 (to be filled from the author's report)
+
+## Gate 13 (fix11-misc, merged), minors 1-8 (review/gate13-misc.md)
+- on_exit handlers and thread_local destructors don't run at a thread's exit().
+- -g: a thread's exit after main returned runs pre-model static destructors; a sentinel handler would stop that.
+- Two threads exiting at once: status attribution (`exit_status` is a single static).
+- The exit status is not masked with & 0xff.
+- quick_exit from a thread ends the run silently (rc 0).
+- -g executions bounded after an exit are counted as complete.
+- Fd visibility: close() on a runtime fd returns 0; the runtime fds show in /proc/self/fd; F_DUPFD skips them; RLIMIT_NOFILE lowered mid-run.
+- With RLIMIT_NOFILE < 64 the old placement is used (not documented).
