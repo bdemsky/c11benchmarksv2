@@ -138,3 +138,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## After gate 28 fixes
 - U3 `finish=run` (run all threads to completion after a window execution so end-of-main checks fire) was deferred to its own step (see the F report: TruSt finishing mode, window.cc unfreeze, scripts line).
 - Store commands are not jobs and have no per-scene budget. Heap #K shifts with earlier allocations. Left minors: m2, m7–m9, m11, m13, m16.
+
+## Gate 29 (hyb9) minors (review/gate29-hyb9.md)
+- m1–m6 (m5 and m6 also occur on lib-next); C1: a TIMEOUT_WAIT resumed in a window diverges on continue, with a clear error.
+- Perf (deferred by the user): fuzzing on the timed-lock micro-benchmarks v-lockonly is +2.4 to +3.7% and sleepy +1.5 to +3.5%. msqueue -g is +2.8%.
