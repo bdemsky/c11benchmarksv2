@@ -129,3 +129,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## After gate 26 (merge check)
 - The test scripts (persist.py and others) default CDSPASS to /home/bdemsky/mc/c11tester-llvm/build/libCDSPass.so, which is stale (no -cds-func-events). Default to lib-next, or fail with a clear message.
+
+## Gate 28 (agent-f) minors (review/gate28-f.md)
+- 17 minors in the report. Sent to the F fix: corrupt JSON, regress rewriting without --update, absolute fingerprint paths, steer for at=.
+- To decide later: store commands as jobs with budgets, so MCP `map check` doesn't block.
+- Assessment of A1–F: still missing fix verification as a command, and scheduled switching between fuzzing and windows.
