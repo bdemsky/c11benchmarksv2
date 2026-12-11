@@ -39,3 +39,6 @@ Found in gate 10b (2026-12-10). It also happens on the pre-hyb1 base, so it is n
 
 ## TI-17: iris test_lfringbuffer: -x10 segfaults, -g -x3 times out
 Found in gate 10b. It also happens on the pre-hyb1 base and with --keep-aslr. Benchmark under gate10b scratch bench/.
+
+## TI-18: exit() from a non-main thread hangs
+Reported by the hybrid step 2 author (2026-12-11). It also happens on next 0287209. Workaround in tests: _exit. Needs a reproducer and a fix: exit should end the execution, as the assert-ends-execution path does.
