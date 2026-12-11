@@ -43,3 +43,13 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - call_once/pthread_once before main's first model action runs natively.
 - eff_writes keeps counting past -b.
 - uninit-barrier: `--window 0` differs from -g.
+
+## Gate 15 (hyb4-protocol, step 4) minors
+- The 12 minors and 9 usability friction points listed in review/gate15-hyb4.md. Main ones:
+  - the doc lacks build instructions;
+  - thread numbers have to be inferred;
+  - inlined call-site lines don't match `at=`;
+  - spin-assume "blocked" outcomes look like deadlocks;
+  - `expect foo` reads past its argument's end;
+  - the client's close() leaks the socket on error paths.
+- Step 4 author's limitations: no final memory values in outcomes; near-unique groups on busy structures (coarser grouping needed); debug line 0 at -O1; one driver per window kept in the model heap.
