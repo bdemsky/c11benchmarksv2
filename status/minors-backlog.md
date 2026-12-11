@@ -53,3 +53,12 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
   - `expect foo` reads past its argument's end;
   - the client's close() leaks the socket on error paths.
 - Step 4 author's limitations: no final memory values in outcomes; near-unique groups on busy structures (coarser grouping needed); debug line 0 at -O1; one driver per window kept in the model heap.
+- Step 4 author's leftovers after the gate 15 fixes:
+  - `at=` on inlined call sites;
+  - `pick rf=` on a step with no read;
+  - int casts on large arguments;
+  - replay/record paths are logged;
+  - program arguments aren't saved in session files;
+  - failed commands in batch mode aren't counted;
+  - a disconnect is noticed only at the next reply;
+  - the client's close()/kill() cleanup.
