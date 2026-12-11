@@ -103,3 +103,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Constraint: a plugin with cds_thread_site needs a matching libmodel. Deploy the two together.
 - Constraint: names depend on the creating thread, so racy creators give different names. The docs must not overclaim.
 - An events build slows session window exploration by about 20%.
+
+## Gate 22 (agent-c) minors (review/gate22-c.md)
+- 11 minors and 4 constraints are in the report; the LLM-usability ones were sent to the C fix.
+- Process: the reviewer wrote 34 GB under /tmp and filled it. Reviewers must keep bulk output in the scratchpad and watch disk use.
