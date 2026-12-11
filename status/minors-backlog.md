@@ -134,3 +134,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - 17 minors in the report. Sent to the F fix: corrupt JSON, regress rewriting without --update, absolute fingerprint paths, steer for at=.
 - To decide later: store commands as jobs with budgets, so MCP `map check` doesn't block.
 - Assessment of A1–F: still missing fix verification as a command, and scheduled switching between fuzzing and windows.
+
+## After gate 28 fixes
+- U3 `finish=run` (run all threads to completion after a window execution so end-of-main checks fire) was deferred to its own step (see the F report: TruSt finishing mode, window.cc unfreeze, scripts line).
+- Store commands are not jobs and have no per-scene budget. Heap #K shifts with earlier allocations. Left minors: m2, m7–m9, m11, m13, m16.
