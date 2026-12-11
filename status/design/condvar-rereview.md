@@ -504,3 +504,12 @@ two condvars:  W on c; W on c2; locked signal on c; locked signal on c2
 ## Decisions for step 10 (user, 2026-12-11)
 - **Notify synchronization: C++ semantics.** A notify does not synchronize with the waiter it wakes; only the mutex carries happens-before, in both modes. Document the POSIX difference, and offer an option that adds the notify-to-waiter edge in both modes (off by default).
 - **The plan:** §3.3 with fixes P1-P3 and simplification S1. Spurious wakeups are off in -g by default and documented (P4). The acceptance tests are §7 step 10 plus the counts above and the `pd` program.
+
+## Lessons from step 8 (mutex chains, hyb8-mutex) for step 10
+- At window open, a thread fuzzing parked must be woken (a condvar waiter through its probe or resolve).
+- A chain's init write and per-object records must be allocated in fuzzing before the fork.
+- Fuzzing must record each chain read's rf whenever a recorder or script is active: joins, leaves and picks too.
+- Probes and resolves must be invisible to script step counts, the trace hash and window step counts.
+- The deadlock check (region_reads_latest) must be chain-aware for condvar waits.
+- Store per-record deltas so a ghost can compute the condvar state (P1). The hook is in 4bac256.
+- P5: restrict selectThread's sleep-set branch (trust.cc ~519) to THREAD_SLEEP.
