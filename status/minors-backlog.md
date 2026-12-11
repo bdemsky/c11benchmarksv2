@@ -122,3 +122,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 26 (agent-e2) minors (review/gate26-e2.md)
 - 21 minors in the report; the deep-path, same-name race, leftovers, guide build line, packaging and MCP schema ones were sent to the E2 fix.
 - Process: reviewer kill harnesses must only remove directories they created themselves (gate 26 may have deleted another agent's session dir).
+
+## Gate 27 (agent-e1) minors (review/gate27-e1.md)
+- 12 minors in the report. Usability: summaries are long and lead with bookkeeping; heap objects are named by raw address; eN.scr numbers shift after a trace.
+- Found by gate 27: conflicts-scene.cc and conflicts-reads.c depend on binary layout (suggest ordered pairs by site id). The fix was assigned to E1.
