@@ -70,3 +70,12 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - `--fuzz-sc=c11` isn't written to a script's options line.
 - Doc wording: the losses come from S contradicting porf, not hb; genmc-mode.md overstates.
 - Constraint: S = execution order loses some RC11-allowed outcomes (lit/iriw_lost.c; 1 of 360 random programs).
+
+## Gate 17 (hyb6-fork, step 6) minors (review/gate17-hyb6.md)
+- Nesting depth > 1 is unreachable: windows fork only at depth 0. The NEST_MAX/multi-level code is untested.
+- When W is killed, the death message names a child's script, and window .scr files land in the cwd.
+- OUT_LEVELS and NEST_MAX should be one constant.
+- raise(SIGSEGV) prints si_uid/si_pid as the fault address (predates step 6).
+- Docs: name --window-replay as a workaround.
+- Constraints: raw clone doesn't carry robust-futex lists, POSIX timers, ITIMER_VIRTUAL/PROF or pending signals; long-prefix windows need C11TESTER_HEAP_MB.
+- Step 6 author's limitations: per-child cost is linear in the prefix (the porf view; keep the prefix rows once); continue/restore/replay still replay.
