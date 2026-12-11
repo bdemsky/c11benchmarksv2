@@ -115,3 +115,6 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 24 (agent-d) minors (review/gate24-d.md)
 - 17 minors and 3 constraints in the report. Examples: pairs seen only through rf have no protected/unprotected tag; once the shadow table is full, every later new location is ignored; doc mismatches (default top, threads over 256, plain reads' read_from); a crafted DWARF 4 unit with an empty file table segfaults.
+
+## Gate 25 (agent-b) minors (review/gate25-b.md)
+- 13 minors in the report; the mis-scoping and usability ones were sent to the B fix. m1: an `at=L#K` end point does not count the thread's action pending at the opening, while holds do count it. Make them consistent.
