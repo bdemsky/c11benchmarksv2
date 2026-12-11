@@ -85,3 +85,10 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m3/m4: plain stores or memset to a primitive word don't wake parked waiters (that is a reported race).
 - m5: adoption sets the canonical id from the runtime id, not Thread::cid.
 - m6: an overflowed watch list rescans the trace on every write (unreachable today).
+
+## Gate 19 (hyb12-fd, step 12) minors (review/gate19-hyb12.md)
+- fds 0-2 are never checked for refusal; an unreadable /proc entry counts as "no peer".
+- The pipe copy packs data into fewer buffers, so a pipe full by buffer count accepts a non-blocking write in the copy.
+- chan_replace keeps only O_NONBLOCK.
+- epoll_wait with maxevents smaller than the ready count always returns the first entries (old behaviour).
+- The "compare.py 184 OK" in step reports is the litmus + data-structures subset, not the full corpus; say so in reports.
