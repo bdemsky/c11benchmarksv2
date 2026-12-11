@@ -42,3 +42,6 @@ Found in gate 10b. It also happens on the pre-hyb1 base and with --keep-aslr. Be
 
 ## TI-18: exit() from a non-main thread hangs
 Reported by the hybrid step 2 author (2026-12-11). It also happens on next 0287209. Workaround in tests: _exit. Needs a reproducer and a fix: exit should end the execution, as the assert-ends-execution path does.
+
+## TI-19: closing every fd from 3 up hangs the run
+Found in gate 11b (2026-12-11). It also happens on base. Reproducer: scratchpad gate11b/fd/cf3.c variants. Probably closes C11Tester's internal fds (pipes or snapshot channels); the runtime should protect them.
