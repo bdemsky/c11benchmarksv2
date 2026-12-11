@@ -45,3 +45,6 @@ Reported by the hybrid step 2 author (2026-12-11). It also happens on next 02872
 
 ## TI-19: closing every fd from 3 up hangs the run
 Found in gate 11b (2026-12-11). It also happens on base. Reproducer: scratchpad gate11b/fd/cf3.c variants. Probably closes C11Tester's internal fds (pipes or snapshot channels); the runtime should protect them.
+
+## TI-20: libmodel calls to memcpy/strlen/strcmp can bind to the program's own definitions
+Found by the hybrid step 2 author (2026-12-11). When the program defines memcpy (pass-memcpy-inline.cc), the dynamic linker binds libmodel's calls to it. That gives spurious races and changed hashes. The step-2 recorder avoids these calls; trust.h `PVec::copy_from` and probably more of libmodel still use them. Fix idea: route libmodel's own calls through real_memcpy and friends, or link with -Bsymbolic plus internal aliases.
