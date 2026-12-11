@@ -33,3 +33,13 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - -g executions bounded after an exit are counted as complete.
 - Fd visibility: close() on a runtime fd returns 0; the runtime fds show in /proc/self/fd; F_DUPFD skips them; RLIMIT_NOFILE lowered mid-run.
 - With RLIMIT_NOFILE < 64 the old placement is used (not documented).
+
+## Gate 14 (hyb3-window, step 3) minors (review/gate14-hyb3.md)
+- `--window 0` is refused when main's first operation is a primitive.
+- `--window-at` can't match pthread_create/join lines.
+- The refusal message "reads from a write that is not in the prefix" is cryptic.
+- `-W` counts the prefix's spurious CAS failures against the window's budget.
+- A window session at `--window 0` is about 15% slower than -g.
+- call_once/pthread_once before main's first model action runs natively.
+- eff_writes keeps counting past -b.
+- uninit-barrier: `--window 0` differs from -g.
