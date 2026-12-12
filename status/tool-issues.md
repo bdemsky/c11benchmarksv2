@@ -75,3 +75,9 @@ Gate 32 P1. l10 diverges on 4 of 24 scripts and d5-sc.c on 8 of 30, the latter a
 
 ## TI-28: session restore or continue after a hold-until-stall state with fuzzing spurious condvar wakes diverges, then shows a buggy execution as "complete"
 Gate 32 P2, from step 10 on. A `spurious=N` step does not replay from that state ("thread 2 is not runnable"). The divergence is reported, but the outcome shown afterwards is wrong, which is misleading for an agent.
+
+## TI-29: -g execution time grows about cubically with events (collect-join)
+Found by the replay agent (2026-12-12). For a single -g execution of collect-join, -b 500/1000/2000/4000 took 0.12 s / 0.9 s / 8 s / over 60 s. Scratch: replay/.
+
+## TI-30: trace-hash-churn -g→fuzz gives "trace hash differs" at about 50000 actions
+With about 30000 cv/mutex objects, the replay follows every step with the right outcome but the hash differs; it matches at up to 45000 actions, and in -g→-g and fuzz→fuzz. Suspected: the trace-hash alias table at scale. Gate 33 is diagnosing it.
