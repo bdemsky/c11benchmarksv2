@@ -49,7 +49,7 @@ Found in gate 11b (2026-12-11). It also happens on base. Reproducer: scratchpad 
 ## TI-20: libmodel calls to memcpy/strlen/strcmp can bind to the program's own definitions
 Found by the hybrid step 2 author (2026-12-11). When the program defines memcpy (pass-memcpy-inline.cc), the dynamic linker binds libmodel's calls to it. That gives spurious races and changed hashes. The step-2 recorder avoids these calls; trust.h `PVec::copy_from` and probably more of libmodel still use them. Fix idea: route libmodel's own calls through real_memcpy and friends, or link with -Bsymbolic plus internal aliases.
 
-## TI-21: false deadlocks with C++20 semaphore and latch (tier 3; fix in hybrid step 11)
+## TI-21 (FIXED in step 11, next): false deadlocks with C++20 semaphore and latch (m7 is a real libstdc++ 15 bug; m8 is handled by the libstdc++ wait fence)
 Found in gate 18 (2026-12-11), present in the baseline:
 - (m7) fuzzing: a rare false deadlock with std::counting_semaphore, about 1 in 3000; scratchpad gate18/sem.scr replays it.
 - (m8) -g: a deadlock reported for a correct std::latch program (gate18/cxx-*.cc).
