@@ -28,7 +28,7 @@ libstdc++.so makes the shared state ready with an uninstrumented xchg at thread 
 model never sees: waiting on the future before join gives a false deadlock in both modes.
 Review round 6, minor 4 (review6-rt/cx/ate.cc V=0). Candidate for a C++ library interposer.
 
-## TI-14: relaxed RMW path looks quadratic (performance)
+## TI-14 (FIXED, next 9526322): relaxed RMW path looks quadratic (performance)
 Found during hybrid step 1 (2026-12-10): two threads doing 20k relaxed `fetch_add` each take 15 s in fuzzing, both on next 6c88472 and on hyb1-seed. To investigate later (maybe the release-sequence or mo-graph walk).
 
 ## TI-15: compare.py MemoryError on large GenMC output
@@ -76,7 +76,7 @@ Gate 32 P1. l10 diverges on 4 of 24 scripts and d5-sc.c on 8 of 30, the latter a
 ## TI-28: session restore or continue after a hold-until-stall state with fuzzing spurious condvar wakes diverges, then shows a buggy execution as "complete"
 Gate 32 P2, from step 10 on. A `spurious=N` step does not replay from that state ("thread 2 is not runnable"). The divergence is reported, but the outcome shown afterwards is wrong, which is misleading for an agent.
 
-## TI-29: -g execution time grows about cubically with events (collect-join)
+## TI-29 (FIXED for execution 1 and appends, next 9526322; revisit path maxKeptWrite still slow): -g execution time grows about cubically with events (collect-join)
 Found by the replay agent (2026-12-12). For a single -g execution of collect-join, -b 500/1000/2000/4000 took 0.12 s / 0.9 s / 8 s / over 60 s. Scratch: replay/.
 
 ## TI-30: -g and fuzzing trace hashes differ once a non-main thread allocates locks from its glibc arena
