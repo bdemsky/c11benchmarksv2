@@ -6,22 +6,22 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - gate9 M1: `spuriousCount()` scans the whole graph on every weak CAS; keep a running count (review/gate9-wbudget.md).
 - gate10b A: Go-style auxv walkers see an empty auxv after the guard is removed (review/gate10-hyb1.md). **FIXED (minors-b e467b5f)**
 - gate10b B: the zeroed guard appears as about 30 empty entries in /proc/self/environ. **FIXED (minors-b e467b5f)**
-- gate10b D: the trace-hash key of argv/env strings changes when a variable is inserted before it (document).
+- gate10b D: the trace-hash key of argv/env strings changes when a variable is inserted before it (document). **DOCUMENTED (minors-d 89fb3d2)**
 - gate12: shadow memory grows at 8 B per byte for huge memops; the >62-thread memop gives expanded records (review/gate12-memop.md). **DOCUMENTED (minors-a 4af9a7c)**
 - TI-14: relaxed RMWs look quadratic. TI-16: jemalloc preload. TI-17: iris lfringbuffer. TI-20: libmodel memcpy binds to the program's (beyond what step 2 fixes). See tool-issues.md.
 
 ## Step 2 (hyb2-ctrl), gate 11c leftovers
-- C3: `expect-outcome buggy` accepts any bug; let it name the bug, and print which bug fired.
-- C4: a relative --record/--replay path is resolved at model start, not at process start.
+- C3: `expect-outcome buggy` accepts any bug; let it name the bug, and print which bug fired. **FIXED (minors-d 9761aa7)**
+- C4: a relative --record/--replay path is resolved at model start, not at process start. **FIXED (minors-d 6a70861)**
 - C5: a bad option value prints usage and exits 0. **FIXED (minors-b 7178a15)**
-- C6: parser leftovers (`-w -5`, extra tokens, `--seed` shown as -s, `@dir/f.c:N`, a 0-byte script gives rc 0). **FIXED (minors-b 7178a15, e3861c0; `@dir/f.c:N` left)**
-- C7: a script path over 1024 bytes is truncated; a getcwd failure is silent.
-- C8: the parent-side append can duplicate a chunk or touch an inconsistent mspace (theoretical).
+- C6: parser leftovers (`-w -5`, extra tokens, `--seed` shown as -s, `@dir/f.c:N`, a 0-byte script gives rc 0). **FIXED (minors-b 7178a15, e3861c0; `@dir/f.c:N` minors-d 9761aa7)**
+- C7: a script path over 1024 bytes is truncated; a getcwd failure is silent. **FIXED (minors-d 6a70861)**
+- C8: the parent-side append can duplicate a chunk or touch an inconsistent mspace (theoretical). **duplicate chunk FIXED (minors-d 1fa0328, e87cc18); abandon still allocates in the mspace**
 - C9: message consistency (rmw vs cas-read; "ok" printed after "failed"; the cas-fail text omits the value). **FIXED (minors-b 90a024a)**
 - C10: `end stop` runs one more action after a divergence. **FIXED (minors-b 94f48b1)**
-- C11: recording a replay that stopped early writes `end random`.
-- Doc and UX (a)-(j) from the step 2 author's final report: the -g `finish` claim; `val:0` matching the initial value; scheduling heuristics; `@prog.c` without a line; hex line numbers; no line when `end random` takes over; `--exec` override note; buggy exit code; "must be impossible" assertions; misc. ((f): **FIXED minors-b 90a024a**)
-- Lock locations in comments are raw addresses.
+- C11: recording a replay that stopped early writes `end random`. **FIXED (minors-d 9761aa7)**
+- Doc and UX (a)-(j) from the step 2 author's final report: the -g `finish` claim; `val:0` matching the initial value; scheduling heuristics; `@prog.c` without a line; hex line numbers; no line when `end random` takes over; `--exec` override note; buggy exit code; "must be impossible" assertions; misc. ((f): **FIXED minors-b 90a024a**; (a)(b)(c)(h)(i) **DOCUMENTED minors-d 89fb3d2**, (d)(e) **FIXED 9761aa7**, (g) **FIXED a28aad2**, (j) partly obsolete)
+- Lock locations in comments are raw addresses. **FIXED (minors-d 8d6bfe0)**
 - TI-20 remainder: calls from libstdc++ and libgcc_s can still reach the program's definitions. **FIXED (minors-b README 0b6ba37, documented)**
 
 ## Gate 13 (fix11-misc, merged), minors 1-8 (review/gate13-misc.md)
@@ -37,7 +37,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 14 (hyb3-window, step 3) minors (review/gate14-hyb3.md)
 - `--window 0` is refused when main's first operation is a primitive.
 - `--window-at` can't match pthread_create/join lines. **FIXED (minors-a b5006f2)**
-- The refusal message "reads from a write that is not in the prefix" is cryptic.
+- The refusal message "reads from a write that is not in the prefix" is cryptic. **FIXED (minors-d 1890e9a)**
 - `-W` counts the prefix's spurious CAS failures against the window's budget. **FIXED (minors-a 8bc344b)**
 - A window session at `--window 0` is about 15% slower than -g.
 - call_once/pthread_once before main's first model action runs natively. **DOCUMENTED (minors-a 4af9a7c)**
@@ -64,7 +64,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
   - the client's close()/kill() cleanup.
 
 ## Gate 16 (hyb5-sc, step 5) minors (review/gate16-hyb5.md)
-- sc_certified can be true when the execution order isn't a psc linearization (about 50 of 3000 on joined psc-wb-fixpoint); the window then prunes everything and says "modulo prefix-first".
+- sc_certified can be true when the execution order isn't a psc linearization (about 50 of 3000 on joined psc-wb-fixpoint); the window then prunes everything and says "modulo prefix-first". **FIXED (minors-d 1890e9a: refused at adoption)**
 - window-oracle `--window-no-cut` fails on g147_CO and g273_CO (fence edges fix the prefix's mo). **DOCUMENTED (minors-a 4af9a7c)**
 - sc-free path: a forced priorset can drop coherence edges. **NOT REPRODUCIBLE (minors-a: 0 hits instrumented)**
 - `--fuzz-sc=c11` isn't written to a script's options line. **FIXED (minors-b 6f11631)**
@@ -73,7 +73,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 17 (hyb6-fork, step 6) minors (review/gate17-hyb6.md)
 - Nesting depth > 1 is unreachable: windows fork only at depth 0. The NEST_MAX/multi-level code is untested.
-- When W is killed, the death message names a child's script, and window .scr files land in the cwd.
+- When W is killed, the death message names a child's script, and window .scr files land in the cwd. **FIXED (minors-d 9e82034; .scr in the cwd documented 89fb3d2)**
 - OUT_LEVELS and NEST_MAX should be one constant. **FIXED (minors-b 6e105fe)**
 - raise(SIGSEGV) prints si_uid/si_pid as the fault address (predates step 6). **FIXED (minors-b 0abdf98)**
 - Docs: name --window-replay as a workaround.
@@ -95,7 +95,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 20 (hyb8-mutex, step 8) minors (review/gate20-hyb8.md)
 - m1: the failed-trylock hb divergence changes multiplicities, not outcome sets (trysig3.c: word c=18, event c=22).
-- m2: fuzzing cannot follow -g executions where a trylock fails by reading a stale held write; such -g bugs won't replay in fuzzing. Document it.
+- m2: fuzzing cannot follow -g executions where a trylock fails by reading a stale held write; such -g bugs won't replay in fuzzing. Document it. **DOCUMENTED + hint (minors-d 89fb3d2, 9761aa7)**
 - m3: chainCandidates is quadratic per execution on repeated trylock/timedlock failures by one thread (the CoRR loop). **Fix before step 13 makes event the default.**
 
 ## Gate 21 (agent-a1) minors (review/gate21-a1.md)
@@ -124,7 +124,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Process: reviewer kill harnesses must only remove directories they created themselves (gate 26 may have deleted another agent's session dir).
 
 ## Gate 27 (agent-e1) minors (review/gate27-e1.md)
-- 12 minors in the report. Usability: summaries are long and lead with bookkeeping; heap objects are named by raw address; eN.scr numbers shift after a trace.
+- 12 minors in the report. Usability: summaries are long and lead with bookkeeping; heap objects are named by raw address; eN.scr numbers shift after a trace. (heap/condvar names in the trace: **FIXED minors-d 8d6bfe0**)
 - Found by gate 27: conflicts-scene.cc and conflicts-reads.c depend on binary layout (suggest ordered pairs by site id). The fix was assigned to E1.
 
 ## After gate 26 (merge check)
@@ -148,8 +148,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Constraints: a retry loop that counts its timeouts never trips -T (runs until -b); fuzzing scripts replayed under -g fail for condvar and mutex programs (pre-existing).
 
 ## Gate 31 (trace-hash) minors and constraints (review/gate31-hash.md)
-- C2: the zone raises the minimum ulimit -v from about 655 MB to about 918 MB. C3: MAP_FIXED_NOREPLACE and mmap hints in the zone behave differently. C4: no stability under ulimit -s unlimited. C5: each thread loses 16 KB of stack.
-- Minors: key tj_done by tid; the 128-library cap; TLS over 14 KB disables padding; the "tool changed" reason can mask a behaviour change; a partly reserved zone counts as complete; lock comments read libmodel+0x. **"tool changed" wording: storage side FIXED (minors-c b45d761)** ("tool changed": **FIXED minors-b 90a024a**)
+- C2: the zone raises the minimum ulimit -v from about 655 MB to about 918 MB. C3: MAP_FIXED_NOREPLACE and mmap hints in the zone behave differently. C4: no stability under ulimit -s unlimited. C5: each thread loses 16 KB of stack. (C3-C5 **DOCUMENTED minors-d 89fb3d2**)
+- Minors: key tj_done by tid; the 128-library cap; TLS over 14 KB disables padding; the "tool changed" reason can mask a behaviour change; a partly reserved zone counts as complete; lock comments read libmodel+0x. (tj_done named tj_done[cid], key kept: **minors-d 8d6bfe0**; lock comments **FIXED 8d6bfe0**) **"tool changed" wording: storage side FIXED (minors-c b45d761)** ("tool changed": **FIXED minors-b 90a024a**)
 
 ## After gate 30 fixes
 - set_thread_operand is called unconditionally on fuzzing's notify_one. P7 destroy/reinit replay remains open.
@@ -159,7 +159,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Constraints: no spurious futex wakes in -g; REQUEUE is modelled as wake-all (lost wakeups of requeued waiters are missed); the m8 rule depends on libstdc++ 15's layout.
 
 ## Gate 33 (replay-fix) minors (review/gate33-replay.md)
-- m3: a session reply shows only the first race. **FIXED (minors-c e510483)** m4: following a -g -G script stops at the first race with no -G note. m5: `cut-off` with script version still 1. m7: the session race buffer is 128 bytes vs 160.
+- m3: a session reply shows only the first race. **FIXED (minors-c e510483)** m4: following a -g -G script stops at the first race with no -G note. **FIXED (minors-d 9761aa7)** m5: `cut-off` with script version still 1. **FIXED (minors-d 9761aa7 `requires`)** m7: the session race buffer is 128 bytes vs 160.
 
 ## Gate 34 (asm-atomics, ti7-asm) minors (review/gate34-ti7-asm.md)
 - A setz in a separate asm statement reads clobbered flags with no warning. AsmOpnd::Referenced is unused. ck's mov loads and stores are unmodelled (add a README line). The asm-site note stops after 64 sites. The external-write replay tests use one thread only. (setz: **FIXED c11tester-llvm 6924a09**; ck README line, asm-site note cap: **FIXED minors-b 0b6ba37, 0abdf98**)
@@ -181,8 +181,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m5: stored sem/futex window results come back as "changed" through their blocked, pruned and stalled groups. **FIXED (minors-c b45d761, "tool changed")**
 
 ## Gate 38 (scale-ti14) minors (review/gate38-scale.md)
-- m1: once a run of more than 64 writes is dropped by the floor, fixed-seed fuzzing changes deterministically (f3023.c: 81 vs 80 buggy executions). `--seed`/`-e N` reproductions from older builds may not repeat, though scripts with rf= do. Fix the "draws are what they were" comment, and note this in the docs.
-- m2: after step 13, later reads in a glued step use the floor, so glued scripts from before the merge can pick differently (likewise `end random` tails and steps without rf=).
+- m1: once a run of more than 64 writes is dropped by the floor, fixed-seed fuzzing changes deterministically (f3023.c: 81 vs 80 buggy executions). `--seed`/`-e N` reproductions from older builds may not repeat, though scripts with rf= do. Fix the "draws are what they were" comment, and note this in the docs. **DOCUMENTED (minors-d 3a8beae, 89fb3d2)**
+- m2: after step 13, later reads in a glued step use the floor, so glued scripts from before the merge can pick differently (likewise `end random` tails and steps without rf=). **DOCUMENTED (minors-d 89fb3d2)**
 - m3: the certificate answers yes where SCCheck gives up at the default -S, so give-ups and counts can differ from older builds. The check build's `_Exit(98)` should exclude `sc->gaveUp()`. (`_Exit(98)`: **FIXED minors-b 4e8db6f**)
 - m4: the floor is off whenever any fence exists in fuzzing (performance only).
 
@@ -205,7 +205,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - pthread_mutex_destroy, timedlock and rwlocks have no allocator check. **FIXED (minors-a 754d311)**
 - A program's own mutex wrapper defeats TI-16 for a preloaded allocator.
 - TI-8 may leave libgcc's lock held after the jump out (rare, -G only).
-- Pre-existing: futex scripts recorded in fuzzing never replay under -g (20/20 diverge, even without requeue).
+- Pre-existing: futex scripts recorded in fuzzing never replay under -g (20/20 diverge, even without requeue). **DOCUMENTED + hint (minors-d 9761aa7, 89fb3d2)**
 - Pre-existing: a futex syscall made before the model exists goes to the kernel.
 
 ## Batch A (branch minors-a, from next b61bcc2; review/minors-triage.md rows)
@@ -237,7 +237,19 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
   (truncated names, 3d2b2c7), README rows 10, 87, 186, 191 (0b6ba37); pass rows 86 (06e28cc) and 185 (6924a09).
   Also: model_print wrote a cut message's 0 byte, and the usage was cut at 2 KB in three places (7178a15).
 - Left: rows 54 (NEST_MAX depth), 55 (window scripts' directory, W's message), 78 and 40 (session.cc, batch C),
-  172's storage.py side (batch C), 79's frame cap in `threads` (session.cc), C6's `@dir/f.c:N` (script.cc, batch D).
+  172's storage.py side (batch C), 79's frame cap in `threads` (session.cc), C6's `@dir/f.c:N` (script.cc, batch D: **FIXED minors-d 9761aa7**).
+
+## Batch D (branch minors-d from next acd8fe9, merged next ab0e17f at 7e67a8f; review/minors-triage.md rows)
+- FIXED: rows 11 and 19 and 180/181/225 (P2: `expect-bug`, `end stop` recorded, `requires`, divergenceHint(),
+  9761aa7; also C6 `@dir/f.c:N` and 20(d)(e)), 12 and 15 (startup cwd, path limits, 6a70861), 16 (spill re-append,
+  1fa0328, e87cc18), 21/134/169 (P4 addr_name, 8d6bfe0), 55 (9e82034), 20(g) (a28aad2), 205 (3a8beae), 48 and 32
+  (trust.cc, 1890e9a), 132 (was UNKNOWN, 99f8f88); docs rows 5, 20(a)(b)(c)(h)(i), 74, 156, 168, 181, 205, 206, 225,
+  55 (89fb3d2). Gate 45: m1 PAD hints (benchmarks 48bfd31), m2/m5/m6 (692203a). persist.py half_close: a real
+  server bug (2aec095). session-trace-names.c epoch pin (15549b9).
+- Left: row 64 (ctid := cid; no observable effect, so no failing test); C8's second window (abandon allocates via
+  addf in a possibly inconsistent mspace); UNKNOWN rows 36 and 220 (trust.cc, kept small), 41, 159, 182 (not in
+  batch D's files or not cheap); row 225's futex-specific hint has no regress test; row 169's hash key stays the
+  first-use ordinal (hash identity).
 
 ## Gate 46 (minors-c) (review/gate46-minors-c.md)
 - M1 "tool changed" hid program edits: FIXED (minors-c e34dafc). M2 the scripts cap broke backtracking: FIXED (003ac49).
@@ -248,7 +260,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - choice-check.py fails on condvar.c and spdelay.c (spurious= choices) on lib-next too: predates minors-c.
 
 ## Merge notes (2026-12-12)
-- persist.py test_half_close is flaky (1 of 8 on next 43ff06d and on minors-b alike): "a closed client's reply is collected later" sometimes gets the earlier `state` reply, so a command sent just before close may be dropped or its job not become wait's default. Investigate in batch D or with session work.
+- persist.py test_half_close is flaky (1 of 8 on next 43ff06d and on minors-b alike): "a closed client's reply is collected later" sometimes gets the earlier `state` reply, so a command sent just before close may be dropped or its job not become wait's default. Investigate in batch D or with session work. **FIXED (minors-d 2aec095: a real sessionserver bug, a closed client's buffered command was dropped)**
 
 ## Gate 47 (TI-34, minmerge)
 - m1: window-m-early-thread.c's comment could say the window finds 6 executions without -m too (wording).
