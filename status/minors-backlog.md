@@ -4,8 +4,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## From gates already merged
 - gate9 M1: `spuriousCount()` scans the whole graph on every weak CAS; keep a running count (review/gate9-wbudget.md).
-- gate10b A: Go-style auxv walkers see an empty auxv after the guard is removed (review/gate10-hyb1.md).
-- gate10b B: the zeroed guard appears as about 30 empty entries in /proc/self/environ.
+- gate10b A: Go-style auxv walkers see an empty auxv after the guard is removed (review/gate10-hyb1.md). **FIXED (minors-b e467b5f)**
+- gate10b B: the zeroed guard appears as about 30 empty entries in /proc/self/environ. **FIXED (minors-b e467b5f)**
 - gate10b D: the trace-hash key of argv/env strings changes when a variable is inserted before it (document).
 - gate12: shadow memory grows at 8 B per byte for huge memops; the >62-thread memop gives expanded records (review/gate12-memop.md). **DOCUMENTED (minors-a 4af9a7c)**
 - TI-14: relaxed RMWs look quadratic. TI-16: jemalloc preload. TI-17: iris lfringbuffer. TI-20: libmodel memcpy binds to the program's (beyond what step 2 fixes). See tool-issues.md.
@@ -13,22 +13,22 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Step 2 (hyb2-ctrl), gate 11c leftovers
 - C3: `expect-outcome buggy` accepts any bug; let it name the bug, and print which bug fired.
 - C4: a relative --record/--replay path is resolved at model start, not at process start.
-- C5: a bad option value prints usage and exits 0.
-- C6: parser leftovers (`-w -5`, extra tokens, `--seed` shown as -s, `@dir/f.c:N`, a 0-byte script gives rc 0).
+- C5: a bad option value prints usage and exits 0. **FIXED (minors-b 7178a15)**
+- C6: parser leftovers (`-w -5`, extra tokens, `--seed` shown as -s, `@dir/f.c:N`, a 0-byte script gives rc 0). **FIXED (minors-b 7178a15, e3861c0; `@dir/f.c:N` left)**
 - C7: a script path over 1024 bytes is truncated; a getcwd failure is silent.
 - C8: the parent-side append can duplicate a chunk or touch an inconsistent mspace (theoretical).
-- C9: message consistency (rmw vs cas-read; "ok" printed after "failed"; the cas-fail text omits the value).
-- C10: `end stop` runs one more action after a divergence.
+- C9: message consistency (rmw vs cas-read; "ok" printed after "failed"; the cas-fail text omits the value). **FIXED (minors-b 90a024a)**
+- C10: `end stop` runs one more action after a divergence. **FIXED (minors-b 94f48b1)**
 - C11: recording a replay that stopped early writes `end random`.
-- Doc and UX (a)-(j) from the step 2 author's final report: the -g `finish` claim; `val:0` matching the initial value; scheduling heuristics; `@prog.c` without a line; hex line numbers; no line when `end random` takes over; `--exec` override note; buggy exit code; "must be impossible" assertions; misc.
+- Doc and UX (a)-(j) from the step 2 author's final report: the -g `finish` claim; `val:0` matching the initial value; scheduling heuristics; `@prog.c` without a line; hex line numbers; no line when `end random` takes over; `--exec` override note; buggy exit code; "must be impossible" assertions; misc. ((f): **FIXED minors-b 90a024a**)
 - Lock locations in comments are raw addresses.
-- TI-20 remainder: calls from libstdc++ and libgcc_s can still reach the program's definitions.
+- TI-20 remainder: calls from libstdc++ and libgcc_s can still reach the program's definitions. **FIXED (minors-b README 0b6ba37, documented)**
 
 ## Gate 13 (fix11-misc, merged), minors 1-8 (review/gate13-misc.md)
 - on_exit handlers and thread_local destructors don't run at a thread's exit(). **DOCUMENTED (minors-a 4af9a7c)**
 - -g: a thread's exit after main returned runs pre-model static destructors; a sentinel handler would stop that. **DOCUMENTED (minors-a 4af9a7c)**
 - Two threads exiting at once: status attribution (`exit_status` is a single static). **DOCUMENTED (minors-a 4af9a7c)**
-- The exit status is not masked with & 0xff.
+- The exit status is not masked with & 0xff. **FIXED (minors-b 4ecdf06)**
 - quick_exit from a thread ends the run silently (rc 0).
 - -g executions bounded after an exit are counted as complete. **FIXED (minors-a ab6858b)**
 - Fd visibility: close() on a runtime fd returns 0; the runtime fds show in /proc/self/fd; F_DUPFD skips them; RLIMIT_NOFILE lowered mid-run. **DOCUMENTED (minors-a 4af9a7c)**
@@ -67,15 +67,15 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - sc_certified can be true when the execution order isn't a psc linearization (about 50 of 3000 on joined psc-wb-fixpoint); the window then prunes everything and says "modulo prefix-first".
 - window-oracle `--window-no-cut` fails on g147_CO and g273_CO (fence edges fix the prefix's mo). **DOCUMENTED (minors-a 4af9a7c)**
 - sc-free path: a forced priorset can drop coherence edges. **NOT REPRODUCIBLE (minors-a: 0 hits instrumented)**
-- `--fuzz-sc=c11` isn't written to a script's options line.
+- `--fuzz-sc=c11` isn't written to a script's options line. **FIXED (minors-b 6f11631)**
 - Doc wording: the losses come from S contradicting porf, not hb; genmc-mode.md overstates.
 - Constraint: S = execution order loses some RC11-allowed outcomes (lit/iriw_lost.c; 1 of 360 random programs). **DOCUMENTED (minors-a 4af9a7c)**
 
 ## Gate 17 (hyb6-fork, step 6) minors (review/gate17-hyb6.md)
 - Nesting depth > 1 is unreachable: windows fork only at depth 0. The NEST_MAX/multi-level code is untested.
 - When W is killed, the death message names a child's script, and window .scr files land in the cwd.
-- OUT_LEVELS and NEST_MAX should be one constant.
-- raise(SIGSEGV) prints si_uid/si_pid as the fault address (predates step 6).
+- OUT_LEVELS and NEST_MAX should be one constant. **FIXED (minors-b 6e105fe)**
+- raise(SIGSEGV) prints si_uid/si_pid as the fault address (predates step 6). **FIXED (minors-b 0abdf98)**
 - Docs: name --window-replay as a workaround.
 - Constraints: raw clone doesn't carry robust-futex lists, POSIX timers, ITIMER_VIRTUAL/PROF or pending signals; long-prefix windows need C11TESTER_HEAP_MB. **DOCUMENTED (minors-a 4af9a7c)**
 - Step 6 author's limitations: per-child cost is linear in the prefix (the porf view; keep the prefix rows once); continue/restore/replay still replay.
@@ -99,8 +99,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m3: chainCandidates is quadratic per execution on repeated trylock/timedlock failures by one thread (the CoRR loop). **Fix before step 13 makes event the default.**
 
 ## Gate 21 (agent-a1) minors (review/gate21-a1.md)
-- 20 one-line minors are listed in the report; the LLM-usability ones not fixed in A1 (noisy names such as std::__future_base::..._M_run and main::$_3) belong to step E's polish.
-- Constraint: a plugin with cds_thread_site needs a matching libmodel. Deploy the two together.
+- 20 one-line minors are listed in the report; the LLM-usability ones not fixed in A1 (noisy names such as std::__future_base::..._M_run and main::$_3) belong to step E's polish. (m7 truncated names: **FIXED minors-b 3d2b2c7**; m20 thread-ctor sites: **FIXED c11tester-llvm 06e28cc**)
+- Constraint: a plugin with cds_thread_site needs a matching libmodel. Deploy the two together. **FIXED (minors-b README 0b6ba37, documented)**
 - Constraint: names depend on the creating thread, so racy creators give different names. The docs must not overclaim.
 - An events build slows session window exploration by about 20%.
 
@@ -128,7 +128,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Found by gate 27: conflicts-scene.cc and conflicts-reads.c depend on binary layout (suggest ordered pairs by site id). The fix was assigned to E1.
 
 ## After gate 26 (merge check)
-- The test scripts (persist.py and others) default CDSPASS to /home/bdemsky/mc/c11tester-llvm/build/libCDSPass.so, which is stale (no -cds-func-events). Default to lib-next, or fail with a clear message.
+- The test scripts (persist.py and others) default CDSPASS to /home/bdemsky/mc/c11tester-llvm/build/libCDSPass.so, which is stale (no -cds-func-events). Default to lib-next, or fail with a clear message. **FIXED (minors-b 304a70c)**
 
 ## Gate 28 (agent-f) minors (review/gate28-f.md)
 - 17 minors in the report. Sent to the F fix: corrupt JSON, regress rewriting without --update, absolute fingerprint paths, steer for at=.
@@ -149,7 +149,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 31 (trace-hash) minors and constraints (review/gate31-hash.md)
 - C2: the zone raises the minimum ulimit -v from about 655 MB to about 918 MB. C3: MAP_FIXED_NOREPLACE and mmap hints in the zone behave differently. C4: no stability under ulimit -s unlimited. C5: each thread loses 16 KB of stack.
-- Minors: key tj_done by tid; the 128-library cap; TLS over 14 KB disables padding; the "tool changed" reason can mask a behaviour change; a partly reserved zone counts as complete; lock comments read libmodel+0x.
+- Minors: key tj_done by tid; the 128-library cap; TLS over 14 KB disables padding; the "tool changed" reason can mask a behaviour change; a partly reserved zone counts as complete; lock comments read libmodel+0x. ("tool changed": **FIXED minors-b 90a024a**)
 
 ## After gate 30 fixes
 - set_thread_operand is called unconditionally on fuzzing's notify_one. P7 destroy/reinit replay remains open.
@@ -162,11 +162,11 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m3: a session reply shows only the first race. m4: following a -g -G script stops at the first race with no -G note. m5: `cut-off` with script version still 1. m7: the session race buffer is 128 bytes vs 160.
 
 ## Gate 34 (asm-atomics, ti7-asm) minors (review/gate34-ti7-asm.md)
-- A setz in a separate asm statement reads clobbered flags with no warning. AsmOpnd::Referenced is unused. ck's mov loads and stores are unmodelled (add a README line). The asm-site note stops after 64 sites. The external-write replay tests use one thread only.
+- A setz in a separate asm statement reads clobbered flags with no warning. AsmOpnd::Referenced is unused. ck's mov loads and stores are unmodelled (add a README line). The asm-site note stops after 64 sites. The external-write replay tests use one thread only. (setz: **FIXED c11tester-llvm 6924a09**; ck README line, asm-site note cap: **FIXED minors-b 0b6ba37, 0abdf98**)
 - Observation: t08 and t11 spin locks at -O0 stall under -g (asm and builtin alike).
 
 ## Gate 35 (hangs-fix) minors (review/gate35-hangs.md)
-- strerrordesc_np needs glibc 2.32 or later. at_quick_exit handlers registered before the model starts never run. std::thread threads show "(no source position)" in cut-off reports. Replaying a 7.1M-action script diverges (base can't load it).
+- strerrordesc_np needs glibc 2.32 or later. at_quick_exit handlers registered before the model starts never run. std::thread threads show "(no source position)" in cut-off reports. Replaying a 7.1M-action script diverges (base can't load it). (strerrordesc_np: **documented, minors-b 0b6ba37**)
 - Halide lost_wakeup100 (572k actions) dies of memory exhaustion in a session, base included.
 - writer.c-style relaxed spin against an endless writer is about quadratic in fuzzing (old): add to TI-14.
 - Constraint: ArangoDB and V8 can't run under ulimit -v 8000000; V8's RPATH points at lib-next.
@@ -183,7 +183,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 38 (scale-ti14) minors (review/gate38-scale.md)
 - m1: once a run of more than 64 writes is dropped by the floor, fixed-seed fuzzing changes deterministically (f3023.c: 81 vs 80 buggy executions). `--seed`/`-e N` reproductions from older builds may not repeat, though scripts with rf= do. Fix the "draws are what they were" comment, and note this in the docs.
 - m2: after step 13, later reads in a glued step use the floor, so glued scripts from before the merge can pick differently (likewise `end random` tails and steps without rf=).
-- m3: the certificate answers yes where SCCheck gives up at the default -S, so give-ups and counts can differ from older builds. The check build's `_Exit(98)` should exclude `sc->gaveUp()`.
+- m3: the certificate answers yes where SCCheck gives up at the default -S, so give-ups and counts can differ from older builds. The check build's `_Exit(98)` should exclude `sc->gaveUp()`. (`_Exit(98)`: **FIXED minors-b 4e8db6f**)
 - m4: the floor is off whenever any fence exists in fuzzing (performance only).
 
 ## Gate 39 (ti33-symtab) minors (review/gate39-ti33.md)
@@ -228,4 +228,14 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
   the wrappers' return address where it is the program's (TRUST_SITE).
 - Perf (gate 43 m6): d94f8ae doubles the pruned executions of semaphore SB litmus tests (sem-sb 2 -> 4; a 4-thread
   getvalue IRIW 52 -> 76).
+
+## Batch B (branch minors-b from next 7ee410a; c11tester-llvm minors-b-pass from llvm21 e0dc773; review/minors-triage.md rows)
+- FIXED: rows 13 and 14 (P3: one checked number parser, exit status 1 on every option error, 7178a15; empty script
+  e3861c0), 51 (--fuzz-sc in scripts, 6f11631), 17 and 20(f) and 172 (script messages, 90a024a), 18 (`end stop`,
+  94f48b1), 57 and 188 (raised-signal address, asm note cap, 0abdf98), 25 (exit status & 0xff, 4ecdf06), 56
+  (6e105fe), 207 (TI29_CHECK, 4e8db6f), 2 and 3 (env guard slot, e467b5f), 141 (CDSPASS defaults, 304a70c), 79
+  (truncated names, 3d2b2c7), README rows 10, 87, 186, 191 (0b6ba37); pass rows 86 (06e28cc) and 185 (6924a09).
+  Also: model_print wrote a cut message's 0 byte, and the usage was cut at 2 KB in three places (7178a15).
+- Left: rows 54 (NEST_MAX depth), 55 (window scripts' directory, W's message), 78 and 40 (session.cc, batch C),
+  172's storage.py side (batch C), 79's frame cap in `threads` (session.cc), C6's `@dir/f.c:N` (script.cc, batch D).
 
