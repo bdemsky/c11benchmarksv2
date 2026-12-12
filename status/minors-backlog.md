@@ -157,3 +157,6 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 32 (hyb11) minors (review/gate32-hyb11.md)
 - Stale "release (or stronger)" comments; the CMP_REQUEUE word read is outside the queue lock; `explore` gives an empty bugs list for deadlocks; futex EAGAIN retry loops never terminate in -g.
 - Constraints: no spurious futex wakes in -g; REQUEUE is modelled as wake-all (lost wakeups of requeued waiters are missed); the m8 rule depends on libstdc++ 15's layout.
+
+## Gate 33 (replay-fix) minors (review/gate33-replay.md)
+- m3: a session reply shows only the first race. m4: following a -g -G script stops at the first race with no -G note. m5: `cut-off` with script version still 1. m7: the session race buffer is 128 bytes vs 160.
