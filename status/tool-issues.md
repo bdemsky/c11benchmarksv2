@@ -107,3 +107,9 @@ Fix: a missing entry counts as 0 in `minmerge` (its only caller is `computeMinim
 
 ## TI-35: -g misses complete graphs on futex-requeue-cross.c (next cb6e5c0)
 Found by the park rule work (2026-12-12, logs/park/). next's -g explores 69 complete graphs on test/regress/futex-requeue-cross.c; the park branch's futex commit (9dc855c) explores 104, and each of the 35 extra graphs replays as complete under `--park=off` with no duplicates. So next's futex-requeue exploration is incomplete (a missed-execution bug, not a count artefact). Related: dropping a woken waiter's wake-up on revisit (a park variant, left out) lost 9 of futex-requeue-bcast.c's 470 complete graphs. Root cause of both is not known yet.
+
+## TI-36: false "Deadlock detected" with timed rwlocks under -m (pre-existing, lib-next cb6e5c0)
+Gate 49 (status/review/gate49-ti22.md, reproducer appended there): `-x1000 -m 2 -f 1 --seed 7` on a timed-rwlock program reports a false deadlock in 6 executions. Not without -m, not without the timed calls. Likely collection freeing state a timed waiter's timeout needs.
+
+## TI-37: window oracle mismatches after rwlock destroy+init past the cut (pre-existing)
+Gate 49: 9 of 36 windows fail when the program destroys and re-inits an rwlock at the same address after the window's cut; same on lib-next. The init's words read plain:0; guess: init under -g only stores to words `trust->hasLocation` knows, and lazily adopted locations (step 14b) are not in that set.
