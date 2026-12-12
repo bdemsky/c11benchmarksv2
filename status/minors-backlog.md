@@ -259,6 +259,14 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
   /tmp/c11tester-session-* dirs (predates minors-c).
 - choice-check.py fails on condvar.c and spdelay.c (spurious= choices) on lib-next too: predates minors-c.
 
+## Gate 48 (minors-d) (review/gate48-minors-d.md)
+- M1 the prefix linearization check's cost: FIXED (minors-d 4269408: only when lazy mo left an SC-relevant pair
+  unordered, cap 2000 events, bounded search, else "not checked" in the claim). m1, m2 FIXED (4269408). m4 FIXED
+  (c749220; accept_client still drops a closed controller's lines after a waiting one).
+- Open: m3 `expect-bug` records the raw bug message (addresses), not bug_ident's name; `#`/tab in messages.
+  m5 no test of `end stop` for a replayed window script. C1: with -m no prefix check (writeDone does not track).
+- PERF: writeDone adds a hash lookup per write (scale-prefix 10^6 without -m: 2.75 s vs 2.70 s).
+
 ## Merge notes (2026-12-12)
 - persist.py test_half_close is flaky (1 of 8 on next 43ff06d and on minors-b alike): "a closed client's reply is collected later" sometimes gets the earlier `state` reply, so a command sent just before close may be dropped or its job not become wait's default. Investigate in batch D or with session work. **FIXED (minors-d 2aec095: a real sessionserver bug, a closed client's buffered command was dropped)**
 
