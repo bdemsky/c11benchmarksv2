@@ -273,3 +273,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 47 (TI-34, minmerge)
 - m1: window-m-early-thread.c's comment could say the window finds 6 executions without -m too (wording).
 - PERF (pre-existing): message-passing programs with a relaxed producer free nothing under `-m 1 -f 1`, even on lib-next (RSS stays ~310 MB); see gate47-ti34.md p2/p4.
+
+## Gate 51 (TI-36/37)
+- m1: the TI-36 freed-read shortcut skips await_may_end's own-later-write rule (no current AWAIT loop needs it).
+- m2: doc/genmc-mode.md §4.5 should mention reads removed by -m.
+- m3 (memory): with step_names set, kept condvars cost ~1.5 KB per init/destroy, not reclaimed by -m (3M cycles -> 5.9 GB). Fix: free kept objects once step_names->prune passes the chain's last action.
