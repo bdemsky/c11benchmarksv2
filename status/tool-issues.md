@@ -7,7 +7,7 @@ their status files) and the coordinator triages them into fix rounds.
 |---|---|---|---|
 | TI-1 (FIXED f2725f9/e0dc773) | YugabyteDB T1 | Inline-asm atomics (`lock cmpxchg`, `xchg`, `lock xadd`, `mfence`) are invisible to the model: a load after an asm CAS saw the old value (`scripts/yugabyte/repro/asmcas.c`). Worked around in YB by switching to `__atomic` builtins. | **Design question for the user**: have CDSPass recognize the common x86 asm idioms, or document as a limitation and keep source workarounds. |
 | TI-2 | YugabyteDB T2 | `ThreadSubPoolBase::Shutdown` waits forever for `weak_ptr::expired()`; 49/64 YB workloads never finish an execution. Suspected cause: the refcount is touched both by inlined (instrumented) code and by YB's uninstrumented libc++.so (`weak_ptr::lock`). Smaller reproducers don't trigger it. | Open; triage after fix round 4. |
-| TI-3 | ArangoDB T4 | Lockfree ping-pong perf test: an execution runs away (grew to ~200 GB, host OOM kills 20:52-21:05 on 12-09) after 4-46 good executions. | Open; needs a reproducer under a memory cap. |
+| TI-3 (FIXED 77abe03) | ArangoDB T4 | Lockfree ping-pong perf test: an execution runs away (grew to ~200 GB, host OOM kills 20:52-21:05 on 12-09) after 4-46 good executions. | Open; needs a reproducer under a memory cap. |
 | TI-4 | ArangoDB F1 | ICU `RBBIDataWrapper` refcount assertion in 20/20 executions; natively passes; ICU is compiled natively. Possibly the same mixed instrumented/uninstrumented-atomics problem as TI-2. | Open. |
 | TI-5 | ArangoDB T3 | Concurrent runs in one directory mixed output via `./C11FuzzerTmp<pid>`. Capture files are anonymous (O_TMPFILE) since b881e21, so new libmodel builds no longer create that file; model.cc and snapshot.cc still unlink the old name (dead code). | Likely fixed by b881e21; remove the dead unlinks. |
 | TI-6 | YugabyteDB C1/C2 | Segfaults in execution 1 in `LongOperationTrackerHelper::Execute` and thread-pool `Worker::Execute`. | Unclassified (program or tool). |
@@ -17,7 +17,7 @@ their status files) and the coordinator triages them into fix rounds.
 | TI-10 | ClickHouse T5 | `prctl(PR_SET_NAME)` names were shared across model threads. | Fixed in a54f9da (lib-next updated). |
 | TI-11 | ClickHouse T4 | A program that defines its own `pthread_mutex_lock`/`unlock` calling glibc's `__pthread_mutex_lock` bypasses the model; the reproducer `scripts/clickhouse/repro/mutex_interpose.cc` dies with status 139 before the banner. Worked around in ClickHouse (THREAD_FUZZER_WRAP_PTHREAD=0, as its TSan build does). | Open: at least fail with a clear message instead of a crash. |
 
-## TI-12: fuzzing runs out of memory on a livelock (constraint)
+## TI-12 (FIXED, next 77abe03): fuzzing runs out of memory on a livelock (constraint)
 A non-terminating fuzzing execution (an ABBA spinlock livelock, or a loop that keeps writing)
 grows its action lists until the 8 GB limit and segfaults (exit 139) instead of reporting.
 -g reports the deadlock. Seen in review round 5 (minor 5) and gate 7. Nice-to-have: a clean
@@ -40,13 +40,13 @@ Found in gate 10b (2026-12-10). It also happens on the pre-hyb1 base, so it is n
 ## TI-17: iris test_lfringbuffer: -x10 segfaults, -g -x3 times out
 Found in gate 10b. It also happens on the pre-hyb1 base and with --keep-aslr. Benchmark under gate10b scratch bench/.
 
-## TI-18: exit() from a non-main thread hangs
+## TI-18 (FIXED, next 77abe03): exit() from a non-main thread hangs
 Reported by the hybrid step 2 author (2026-12-11). It also happens on next 0287209. Workaround in tests: _exit. Needs a reproducer and a fix: exit should end the execution, as the assert-ends-execution path does.
 
-## TI-19: closing every fd from 3 up hangs the run
+## TI-19 (FIXED, next 77abe03): closing every fd from 3 up hangs the run
 Found in gate 11b (2026-12-11). It also happens on base. Reproducer: scratchpad gate11b/fd/cf3.c variants. Probably closes C11Tester's internal fds (pipes or snapshot channels); the runtime should protect them.
 
-## TI-20: libmodel calls to memcpy/strlen/strcmp can bind to the program's own definitions
+## TI-20 (FIXED, next 77abe03): libmodel calls to memcpy/strlen/strcmp can bind to the program's own definitions
 Found by the hybrid step 2 author (2026-12-11). When the program defines memcpy (pass-memcpy-inline.cc), the dynamic linker binds libmodel's calls to it. That gives spurious races and changed hashes. The step-2 recorder avoids these calls; trust.h `PVec::copy_from` and probably more of libmodel still use them. Fix idea: route libmodel's own calls through real_memcpy and friends, or link with -Bsymbolic plus internal aliases.
 
 ## TI-21 (FIXED in step 11, next): false deadlocks with C++20 semaphore and latch (m7 is a real libstdc++ 15 bug; m8 is handled by the libstdc++ wait fence)
