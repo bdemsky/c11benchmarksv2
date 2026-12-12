@@ -174,3 +174,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 36 (window-finish) minors and constraints (review/gate36-finish.md)
 - fin_taken is never reset (harmless).
 - C2: with finish=run, `continue K` lands at the execution's end, so there is no switch back to fuzzing at the window end. C3: a window that stalls never runs a finish. C4: a counter-bounded spin is reported too-long, by design.
+
+## Gate 37 (hyb13-noword) minors (review/gate37-hyb13.md)
+- m1: `window-oracle.py --threads` fails 9 windows on futex programs. The oracle can't see a wake-up depending on a frozen waker; the window itself is right. Add futex and sem programs to an oracle suite.
+- m3: `sem_getvalue` and a failed trywait synchronize, which is stronger than glibc and POSIX.
+- m5: stored sem/futex window results come back as "changed" through their blocked, pruned and stalled groups.

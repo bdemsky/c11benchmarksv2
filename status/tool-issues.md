@@ -84,3 +84,6 @@ Gate 33 diagnosis: the hashes agree through 45008 steps of trace-hash-churn and 
 
 ## TI-31 (perf, deferred): futex/sem under --prim=event: 12x to 37x slower -g from the queue's internal mutex
 Step 11 (gate 32): l11 takes 2.11 s vs 0.18 s (184/680/829 complete/blocked/pruned vs 32/32/63), and q6-wake2 7.0 s vs 0.19 s. The cost is graphs that differ only in the order of the queue's critical sections, plus probes and ghosts. Fix ideas: an atomic fast path (a count RMW, locking only to block or wake), or treating the queue mutex as internal to TruSt's mutex chain.
+
+## TI-32: FUTEX_REQUEUE wakes every waiter (found at gate 37; predates step 13)
+`FUTEX_REQUEUE(1,0)` can return 2, and it misses a deadlock that strands waiters. It should wake N waiters and requeue up to M onto the second futex.
