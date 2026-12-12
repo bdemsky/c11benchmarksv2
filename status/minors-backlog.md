@@ -190,3 +190,6 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Symbol names depend on free heap: the half and quarter thresholds make fuzz, -g and sessions name huge tables (more than about 95 MB) differently. Decide before the snapshot, and put the entries in their own mapping.
 - Uncached demangle: every lookup demangles every symbol (about 1M on ArangoDB), with a 1024-byte buffer where the cache uses 4096. The cache's doubling can briefly need about 3/4 of the free heap.
 - The mapping is visible in /proc/self/maps; a module reopened after unloading leaks its old mapping; sym_prepare opens system libraries on every startup; big-symtab.cc adds about 10 s to run.sh.
+
+## Gate 40 (replay-tis) minors (review/gate40-replay-tis.md)
+- TI-30: MREMAP now resizes in place only, so growing a big chunk copies it and peak address space is old plus new. Under `ulimit -v 3000000`, a 2-thread × 3M-RMW program is cut off about 2.4% earlier than before.
