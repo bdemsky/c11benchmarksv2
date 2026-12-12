@@ -185,3 +185,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m2: after step 13, later reads in a glued step use the floor, so glued scripts from before the merge can pick differently (likewise `end random` tails and steps without rf=).
 - m3: the certificate answers yes where SCCheck gives up at the default -S, so give-ups and counts can differ from older builds. The check build's `_Exit(98)` should exclude `sc->gaveUp()`.
 - m4: the floor is off whenever any fence exists in fuzzing (performance only).
+
+## Gate 39 (ti33-symtab) minors (review/gate39-ti33.md)
+- Symbol names depend on free heap: the half and quarter thresholds make fuzz, -g and sessions name huge tables (more than about 95 MB) differently. Decide before the snapshot, and put the entries in their own mapping.
+- Uncached demangle: every lookup demangles every symbol (about 1M on ArangoDB), with a 1024-byte buffer where the cache uses 4096. The cache's doubling can briefly need about 3/4 of the free heap.
+- The mapping is visible in /proc/self/maps; a module reopened after unloading leaks its old mapping; sym_prepare opens system libraries on every startup; big-symtab.cc adds about 10 s to run.sh.
