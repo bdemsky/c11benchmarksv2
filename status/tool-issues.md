@@ -69,3 +69,9 @@ Found by the trace-hash agent (2026-12-11); it also happens on lib-next 60699a2.
 
 ## TI-26: a -g --prim=event script cut off by the event bound diverges on replay
 trace-hash-churn under -g --prim=event: a script cut by -b diverges at step 9 ("notify_one ... no plain store of that value is a candidate"). Found by the trace-hash agent; it also happens on lib-next.
+
+## TI-27: -g scripts whose step order disagrees with seq_cst RMW modification order don't replay in fuzzing
+Gate 32 P1. l10 diverges on 4 of 24 scripts and d5-sc.c on 8 of 30, the latter also on lib-next. Fix: order the script's steps so each RMW reads the mo-latest write. Not TI-24, 25 or 26.
+
+## TI-28: session restore or continue after a hold-until-stall state with fuzzing spurious condvar wakes diverges, then shows a buggy execution as "complete"
+Gate 32 P2, from step 10 on. A `spurious=N` step does not replay from that state ("thread 2 is not runnable"). The divergence is reported, but the outcome shown afterwards is wrong, which is misleading for an agent.
