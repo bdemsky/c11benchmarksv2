@@ -61,13 +61,13 @@ Gate 18 m9, baseline behaviour. A missed misuse report, not a false bug.
 ## TI-23: -g never terminates on std::scoped_lock with 2-3 mutexes; timedlock retry loop with a global counter
 Gate 20 (both encodings, predates step 8): scoped_lock (try-and-back-off lock ordering) exhausts the model heap at about 12,900 executions; a timedlock retry loop that increments a global defeats the repeated-timeout rule. Needs a bound or a reduction for try-lock back-off loops.
 
-## TI-24: a -g script with a data race replays in fuzzing without reporting the race
+## TI-24 (FIXED, next c10acf4): a -g script with a data race replays in fuzzing without reporting the race
 Found in gate 30's follow-up. A -g script whose execution has a race (-g reports it as buggy) replays in fuzzing with the same trace hash, but no race is reported; the execution is "complete". This also happens on a two-thread race program with no locks or condvars. Fuzzing's race detection appears not to fire under script-following. To check: the race detector's sampling or ordering assumptions under ScriptController.
 
-## TI-25: some -g --prim=event scripts recorded as pruned replay as blocked
+## TI-25 (FIXED, next c10acf4): some -g --prim=event scripts recorded as pruned replay as blocked
 Found by the trace-hash agent (2026-12-11); it also happens on lib-next 60699a2. About 10 of 308 recorded scripts of prim-event-cv-timeout fail with "outcome differs: blocked, the script expects pruned", and so do some of cond-timedwait-stale, session-cv-lostwake, session-cv-parked and session-cv-signalled. The failure is reported, not silent. Scratch: hash/cvstab.out.
 
-## TI-26: a -g --prim=event script cut off by the event bound diverges on replay
+## TI-26 (FIXED, next c10acf4): a -g --prim=event script cut off by the event bound diverges on replay
 trace-hash-churn under -g --prim=event: a script cut by -b diverges at step 9 ("notify_one ... no plain store of that value is a candidate"). Found by the trace-hash agent; it also happens on lib-next.
 
 ## TI-27: -g scripts whose step order disagrees with seq_cst RMW modification order don't replay in fuzzing
