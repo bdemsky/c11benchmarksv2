@@ -179,3 +179,9 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m1: `window-oracle.py --threads` fails 9 windows on futex programs. The oracle can't see a wake-up depending on a frozen waker; the window itself is right. Add futex and sem programs to an oracle suite.
 - m3: `sem_getvalue` and a failed trywait synchronize, which is stronger than glibc and POSIX.
 - m5: stored sem/futex window results come back as "changed" through their blocked, pruned and stalled groups.
+
+## Gate 38 (scale-ti14) minors (review/gate38-scale.md)
+- m1: once a run of more than 64 writes is dropped by the floor, fixed-seed fuzzing changes deterministically (f3023.c: 81 vs 80 buggy executions). `--seed`/`-e N` reproductions from older builds may not repeat, though scripts with rf= do. Fix the "draws are what they were" comment, and note this in the docs.
+- m2: after step 13, later reads in a glued step use the floor, so glued scripts from before the merge can pick differently (likewise `end random` tails and steps without rf=).
+- m3: the certificate answers yes where SCCheck gives up at the default -S, so give-ups and counts can differ from older builds. The check build's `_Exit(98)` should exclude `sc->gaveUp()`.
+- m4: the floor is off whenever any fence exists in fuzzing (performance only).
