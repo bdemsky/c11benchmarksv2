@@ -55,8 +55,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Step 4 author's limitations: no final memory values in outcomes; near-unique groups on busy structures (coarser grouping needed); debug line 0 at -O1; one driver per window kept in the model heap.
 - Step 4 author's leftovers after the gate 15 fixes:
   - `at=` on inlined call sites;
-  - `pick rf=` on a step with no read;
-  - int casts on large arguments;
+  - `pick rf=` on a step with no read; **not reproducible: every step is checked (minors-c e510483 pins it)**
+  - int casts on large arguments; **FIXED (minors-c e510483)**
   - replay/record paths are logged;
   - program arguments aren't saved in session files;
   - failed commands in batch mode aren't counted;
@@ -99,28 +99,28 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m3: chainCandidates is quadratic per execution on repeated trylock/timedlock failures by one thread (the CoRR loop). **Fix before step 13 makes event the default.**
 
 ## Gate 21 (agent-a1) minors (review/gate21-a1.md)
-- 20 one-line minors are listed in the report; the LLM-usability ones not fixed in A1 (noisy names such as std::__future_base::..._M_run and main::$_3) belong to step E's polish. (m7 truncated names: **FIXED minors-b 3d2b2c7**; m20 thread-ctor sites: **FIXED c11tester-llvm 06e28cc**)
+- 20 one-line minors are listed in the report; the LLM-usability ones not fixed in A1 (noisy names such as std::__future_base::..._M_run and main::$_3) belong to step E's polish. **Names, lambda numbering and `=user` without -g DOCUMENTED (minors-c e6e6d1b)** (m7 truncated names: **FIXED minors-b 3d2b2c7**; m20 thread-ctor sites: **FIXED c11tester-llvm 06e28cc**)
 - Constraint: a plugin with cds_thread_site needs a matching libmodel. Deploy the two together. **FIXED (minors-b README 0b6ba37, documented)**
 - Constraint: names depend on the creating thread, so racy creators give different names. The docs must not overclaim.
 - An events build slows session window exploration by about 20%.
 
 ## Gate 22 (agent-c) minors (review/gate22-c.md)
-- 11 minors and 4 constraints are in the report; the LLM-usability ones were sent to the C fix.
+- 11 minors and 4 constraints are in the report; the LLM-usability ones were sent to the C fix. **m4 FIXED (minors-c e510483); m5 not reproducible; m7 FIXED (d8fec05); m10, m11 FIXED (55a9f53)**
 - Process: the reviewer wrote 34 GB under /tmp and filled it. Reviewers must keep bulk output in the scratchpad and watch disk use.
 
 ## Gate 23 (agent-a2) minors (review/gate23-a2.md)
-- 14 minors in the report; the usability ones were sent to the A2 fix. The author's self-review batch: duplicate hold entries for one thread; replay inherits the cursor's holds; the function-event log misses events when the last action changes without the thread running (and keeps only 16 functions between actions); choices probes go through run_started; serve can nest on a stall at start; small leaks of point definitions in the model heap; store() doesn't match RMWs; JSON "n" applies only to the last atom.
-- Possible: a kernel-waiter wake could make a script diverge on replay (found by reading the code; no reproducer).
+- 14 minors in the report; the usability ones were sent to the A2 fix. **m5, m7, m9 FIXED (minors-c 55a9f53)** The author's self-review batch: duplicate hold entries for one thread; replay inherits the cursor's holds; the function-event log misses events when the last action changes without the thread running (and keeps only 16 functions between actions); choices probes go through run_started; serve can nest on a stall at start; small leaks of point definitions in the model heap; store() doesn't match RMWs; JSON "n" applies only to the last atom.
+- Possible: a kernel-waiter wake could make a script diverge on replay (found by reading the code; no reproducer). **OPEN (minors-c: no reproducer yet)**
 - fork-replay.sh only covers C session tests; extend it to C++.
 
 ## Gate 24 (agent-d) minors (review/gate24-d.md)
-- 17 minors and 3 constraints in the report. Examples: pairs seen only through rf have no protected/unprotected tag; once the shadow table is full, every later new location is ignored; doc mismatches (default top, threads over 256, plain reads' read_from); a crafted DWARF 4 unit with an empty file table segfaults.
+- 17 minors and 3 constraints in the report. Examples: pairs seen only through rf have no protected/unprotected tag; once the shadow table is full, every later new location is ignored; doc mismatches (default top, threads over 256, plain reads' read_from); a crafted DWARF 4 unit with an empty file table segfaults. **Full shadow: FIXED (minors-c 835112a, `partial`); constraints documented (835112a)**
 
 ## Gate 25 (agent-b) minors (review/gate25-b.md)
 - 13 minors in the report; the mis-scoping and usability ones were sent to the B fix. m1: an `at=L#K` end point does not count the thread's action pending at the opening, while holds do count it. Make them consistent. **m1 FIXED (minors-a e0e0db3, documented)**
 
 ## Gate 26 (agent-e2) minors (review/gate26-e2.md)
-- 21 minors in the report; the deep-path, same-name race, leftovers, guide build line, packaging and MCP schema ones were sent to the E2 fix.
+- 21 minors in the report; the deep-path, same-name race, leftovers, guide build line, packaging and MCP schema ones were sent to the E2 fix. **m9, m10 FIXED (minors-c f8d0499); m13 FIXED (0e0c34e); m20 FIXED (5d5192b)**
 - Process: reviewer kill harnesses must only remove directories they created themselves (gate 26 may have deleted another agent's session dir).
 
 ## Gate 27 (agent-e1) minors (review/gate27-e1.md)
@@ -132,12 +132,12 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 28 (agent-f) minors (review/gate28-f.md)
 - 17 minors in the report. Sent to the F fix: corrupt JSON, regress rewriting without --update, absolute fingerprint paths, steer for at=.
-- To decide later: store commands as jobs with budgets, so MCP `map check` doesn't block.
+- To decide later: store commands as jobs with budgets, so MCP `map check` doesn't block. **FIXED (minors-c 50f971a)**
 - Assessment of A1–F: still missing fix verification as a command, and scheduled switching between fuzzing and windows.
 
 ## After gate 28 fixes
 - U3 `finish=run` (run all threads to completion after a window execution so end-of-main checks fire) was deferred to its own step (see the F report: TruSt finishing mode, window.cc unfreeze, scripts line).
-- Store commands are not jobs and have no per-scene budget. Heap #K shifts with earlier allocations. Left minors: m2, m7–m9, m11, m13, m16.
+- Store commands are not jobs and have no per-scene budget. Heap #K shifts with earlier allocations. Left minors: m2, m7–m9, m11, m13, m16. **m7, m8 FIXED (minors-c 16e2cf3); m9 and jobs FIXED (50f971a); m16 FIXED (024b320)**
 
 ## Gate 29 (hyb9) minors (review/gate29-hyb9.md)
 - m1–m6 (m5 and m6 also occur on lib-next); C1: a TIMEOUT_WAIT resumed in a window diverges on continue, with a clear error.
@@ -149,7 +149,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 31 (trace-hash) minors and constraints (review/gate31-hash.md)
 - C2: the zone raises the minimum ulimit -v from about 655 MB to about 918 MB. C3: MAP_FIXED_NOREPLACE and mmap hints in the zone behave differently. C4: no stability under ulimit -s unlimited. C5: each thread loses 16 KB of stack.
-- Minors: key tj_done by tid; the 128-library cap; TLS over 14 KB disables padding; the "tool changed" reason can mask a behaviour change; a partly reserved zone counts as complete; lock comments read libmodel+0x. ("tool changed": **FIXED minors-b 90a024a**)
+- Minors: key tj_done by tid; the 128-library cap; TLS over 14 KB disables padding; the "tool changed" reason can mask a behaviour change; a partly reserved zone counts as complete; lock comments read libmodel+0x. **"tool changed" wording: storage side FIXED (minors-c b45d761)** ("tool changed": **FIXED minors-b 90a024a**)
 
 ## After gate 30 fixes
 - set_thread_operand is called unconditionally on fuzzing's notify_one. P7 destroy/reinit replay remains open.
@@ -159,7 +159,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Constraints: no spurious futex wakes in -g; REQUEUE is modelled as wake-all (lost wakeups of requeued waiters are missed); the m8 rule depends on libstdc++ 15's layout.
 
 ## Gate 33 (replay-fix) minors (review/gate33-replay.md)
-- m3: a session reply shows only the first race. m4: following a -g -G script stops at the first race with no -G note. m5: `cut-off` with script version still 1. m7: the session race buffer is 128 bytes vs 160.
+- m3: a session reply shows only the first race. **FIXED (minors-c e510483)** m4: following a -g -G script stops at the first race with no -G note. m5: `cut-off` with script version still 1. m7: the session race buffer is 128 bytes vs 160.
 
 ## Gate 34 (asm-atomics, ti7-asm) minors (review/gate34-ti7-asm.md)
 - A setz in a separate asm statement reads clobbered flags with no warning. AsmOpnd::Referenced is unused. ck's mov loads and stores are unmodelled (add a README line). The asm-site note stops after 64 sites. The external-write replay tests use one thread only. (setz: **FIXED c11tester-llvm 6924a09**; ck README line, asm-site note cap: **FIXED minors-b 0b6ba37, 0abdf98**)
@@ -178,7 +178,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 37 (hyb13-noword) minors (review/gate37-hyb13.md)
 - m1: `window-oracle.py --threads` fails 9 windows on futex programs. The oracle can't see a wake-up depending on a frozen waker; the window itself is right. Add futex and sem programs to an oracle suite.
 - m3: `sem_getvalue` and a failed trywait synchronize, which is stronger than glibc and POSIX. **FIXED (minors-a d94f8ae)**
-- m5: stored sem/futex window results come back as "changed" through their blocked, pruned and stalled groups.
+- m5: stored sem/futex window results come back as "changed" through their blocked, pruned and stalled groups. **FIXED (minors-c b45d761, "tool changed")**
 
 ## Gate 38 (scale-ti14) minors (review/gate38-scale.md)
 - m1: once a run of more than 64 writes is dropped by the floor, fixed-seed fuzzing changes deterministically (f3023.c: 81 vs 80 buggy executions). `--seed`/`-e N` reproductions from older builds may not repeat, though scripts with rf= do. Fix the "draws are what they were" comment, and note this in the docs.

@@ -101,8 +101,8 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 36 | eff_writes keeps counting past -b | g14-7 | UNKNOWN | — | trust.cc:2019 reads it; not re-checked | check with a -b window test | 0.25 |
 | 37 | uninit-barrier: `--window 0` differs from -g | g14 | FIXED | — | repro (barrier-first): complete 2, blocked 2 in both; the window also has 2 pruned | — | — |
 | 38 | gate 15 fixed minors: session dir removed, at= on inlined call sites, expect OOB, committed .pyc, blocked-spin doc | g15-1,2,3,11,12 | FIXED | — | 7542943; script.cc:1004 matches any chain position; session.md:1396 | — | — |
-| 39 | `pick 1 rf=9.9` on a step with no read accepted | g15-4 | PRESENT | FIX | e905c83 checks pick's last step only | check every step's annotations | 0.5 |
-| 40 | `fuzz N`/`explore N` cast long long to int | g15-5 | PRESENT | FIX | session.cc:1967 `(int)n` | refuse N > INT_MAX | 0.25 |
+| 39 | `pick 1 rf=9.9` on a step with no read accepted | g15-4 | NOT REPRODUCIBLE | — | e510483 (minors-c): every step's annotations are checked; pinned by session-pick-races.c | — | — |
+| 40 | `fuzz N`/`explore N` cast long long to int | g15-5 | FIXED | — | e510483 (minors-c): numbers parsed in int range (64-bit for addresses); session-pick-races.c | — | — |
 | 41 | replay/record log absolute paths into the temp session dir | g15-6 | UNKNOWN | — | not re-checked | session.md note | 0.1 |
 | 42 | program arguments not saved in the session file | g15-7 | UNKNOWN | — | not re-checked | session.md note or an `args` line | 0.25 |
 | 43 | `--session-file`: a failed command without expect not counted | g15-8 | UNKNOWN | — | not re-checked | count `ok:false` as a failure | 0.25 |
@@ -149,38 +149,38 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 79 | long demangled names truncated (1024) without saying so; 17 KB frames in `threads` | g21-7,8 | FIXED | — | 3d2b2c7 (minors-b): cut names end with "...(truncated)"; sym-truncated.cc. Frame size in `threads` (session.cc) not capped | mark "truncated"; cap frame names | 0.5 |
 | 80 | 256 MB mapping failure degrades names silently | g21-9 | UNKNOWN | — | not re-checked | note in the reply's `stacks` | 0.25 |
 | 81 | `__memcpy_chk` bypasses WRAPPED | g21-10 | FIXED | — | libc-internal.c:243 wraps `__memcpy_chk` | — | — |
-| 82 | `=user` without -g instruments every function | g21-11 | PRESENT | DOC | pass: no DISubprogram, no filter | session.md: `-g` is required for `=user` | 0.1 |
+| 82 | `=user` without -g instruments every function | g21-11 | FIXED | — | e6e6d1b (minors-c): documented | — | — |
 | 83 | isSystemFile is `/usr/` only | g21-12 | PRESENT | DOC | CDSPass.cpp:3327 | doc: programs under /usr/src get no user events | 0.1 |
 | 84 | lost-frame counters pop unmatched; name depth > 64; names > 1000 chars | g21-13,14 | UNKNOWN | — | not re-checked | — | — |
-| 85 | `main::$_N` lambda numbering shifts on edits; std::function/virtual threads named `thread`; `__clang_call_terminate` as a user frame; noisy std::async names | g21-15,16,17,LLM | PRESENT | DOC | design (30e3a00 docs cover determinism, not edits) | session.md: names shift when a lambda is added; suggest `lambda@LINE` later | 0.25 |
+| 85 | `main::$_N` lambda numbering shifts on edits; std::function/virtual threads named `thread`; `__clang_call_terminate` as a user frame; noisy std::async names | g21-15,16,17,LLM | FIXED | — | e6e6d1b (minors-c): documented | — | — |
 | 86 | the pass's `_ZNSt6threadC1/C2` prefix also matches move/default ctors (stale site) | g21-20 | FIXED | — | c11tester-llvm 06e28cc (minors-b-pass): C1I/C2I only; pass-thread-move-site.cc | match the templated ctor (`C1I`/`C2I`) only | 0.5 |
 | 87 | constraint: a plugin with cds_thread_site needs a matching libmodel | g21-C | FIXED | — | 0b6ba37 (minors-b): README line | README line (or a weak reference) | 0.1 |
 | 88 | constraint: names depend on the creating thread | g21-C | FIXED | — | 30e3a00 docs: determinism caveats | — | — |
 | 89 | events build slows session window exploration ~20% | g21-C | PRESENT | PERF | not re-measured | perf backlog | — |
 | 90 | gate 22 fixed minors: lock label, deadlock end, `ms` everywhere, hang-up while forking; pick's last step checked | g22-1,2,3,9,(4) | FIXED | — | e905c83 | — | — |
-| 91 | `pick 2` on a read takes a random rf and does not echo it | g22-m4 | UNKNOWN | — | not re-checked | echo the chosen rf | 0.25 |
-| 92 | `choices` consumes a command number (changes later seeds) | g22-m5 | UNKNOWN | — | not re-checked | don't count read-only commands | 0.5 |
+| 91 | `pick 2` on a read takes a random rf and does not echo it | g22-m4 | FIXED | — | e510483 (minors-c): pick replies `taken` (the steps with their rf); session-pick-races.c | — | — |
+| 92 | `choices` consumes a command number (changes later seeds) | g22-m5 | NOT REPRODUCIBLE | — | minors-c: `choices` leaves later seeds unchanged (same trace hashes with and without it) | — | — |
 | 93 | a kept restore never checks file writes | g22-m6 | FIXED | — | 9731ee6 (minors-a): kept restore checks file writes, loss LOSS_FILE; kept-restore-file.c, window-fork-file.c | — | — |
-| 94 | session dir grows one script per state | g22-m7 | PRESENT | FIX | not re-checked; no change in the log | drop scripts of states no longer reachable, or a cap with a note | 1 |
+| 94 | session dir grows one script per state | g22-m7 | FIXED | — | d8fec05 (minors-c): C11TESTER_SESSION_SCRIPTS cap (default 100000) drops the oldest state scripts and non-example window scripts, with a note; persist test_scripts_cap | — | — |
 | 95 | fork vs `--window-replay` fuzz replies differ after a diverged continue | g22-m8 | UNKNOWN | — | not re-run | — | — |
-| 96 | Python `Choices` empty list on an error reply; `branch()` finally hides the first error | g22-m10,m11 | UNKNOWN | — | not re-checked | raise on error replies | 0.5 |
+| 96 | Python `Choices` empty list on an error reply; `branch()` finally hides the first error | g22-m10,m11 | FIXED | — | 55a9f53 (minors-c): choices() raises SessionError; branch() keeps the first error; persist test_client_errors | — | — |
 | 97 | constraints: spin loops make the choice tree infinite; sockets refuse keeping; spawned child waits | g22-C | PRESENT | DOC | design | session.md | 0.1 |
 | 98 | gate 23 fixed minors: stalled choices/fuzz, all-held stall, rwlock/barrier stall reasons, grammar spaces/quotes, -late error text, stall given once; AF_UNIX path; fork-replay C++ | g23-1,2,3,4,6,8,13 | FIXED | — | 632e5a7, 2a25cb5, 7bf95e7 | — | — |
-| 99 | scene asks for more threads of a query than exist | g23-m5 | UNKNOWN | — | not re-checked | refuse at parse | 0.25 |
-| 100 | `hold T at=POINT` replies held:false when POINT holds at the cursor | g23-m7 | UNKNOWN | — | not re-checked | — | 0.5 |
-| 101 | `continue K` ends with the window parent's holds | g23-m9 | UNKNOWN | — | not re-checked | drop holds on ended states | 0.25 |
-| 102 | kernel-waiter wake through the hold filter could make a script diverge | g23-m10 | PRESENT | FIX | b0a9c0e stopped replies from waking; the filtered scheduler path still wakes | record the wake as a step, or don't wake under a filter | 1 |
+| 99 | scene asks for more threads of a query than exist | g23-m5 | FIXED | — | 55a9f53 (minors-c): the hint says N parts ask for threads matching Q; session-holds-now.c | — | — |
+| 100 | `hold T at=POINT` replies held:false when POINT holds at the cursor | g23-m7 | FIXED | — | 55a9f53 (minors-c): held at once when the point holds at the cursor; session-holds-now.c | — | — |
+| 101 | `continue K` ends with the window parent's holds | g23-m9 | FIXED | — | 55a9f53 (minors-c): an ended state drops finished threads' holds; session-holds-now.c | — | — |
+| 102 | kernel-waiter wake through the hold filter could make a script diverge | g23-m10 | PRESENT | FIX | b0a9c0e stopped replies from waking; the filtered scheduler path still wakes (minors-c: not done, no reproducer yet) | record the wake as a step, or don't wake under a filter | 1 |
 | 103 | deadlock among unheld threads reported as "stalled" while a held thread is runnable | g23-m11 | FIXED | — | 6ea3b0d (minors-a): reproduced; a lost wake-up under holds is a stall by design (a held thread may wake it), deadlock once released; documented; the stall reason named a semaphore "mutex 0x0": fixed; session-hold-lost-wake.c | — | — |
 | 104 | scene failure hint picks the worst-reached part over a stall | g23-m12 | UNKNOWN | — | not re-checked | — | 0.25 |
 | 105 | sched_filter through the GOT | g23-m14 | PRESENT | PERF | not measurable | — | — |
 | 106 | author's batch: duplicate hold entries; replay inherits holds; func-event log misses/keeps 16 functions; probes via run_started; nested serve; point leaks; store() vs RMW; JSON "n" | g23-auth | UNKNOWN | — | not re-checked | one review pass of scene.cc | 2 |
 | 107 | gate 24 fixed minors: rf-only pairs, file-table crash, plain read_from, default top, paging (skip=), >256 threads counted, sites_json linear, fuzz() timeout/seed, HELD_MAX; runnable suggest commands; guide's hashtable.cc exists | g24-1,3,7,8,9,10,11,12,13,14,15 | FIXED | — | 6ec7922, f5fcd15, f32054f | — | — |
-| 108 | full shadow ignores later locations; surviving pairs show unprotected:0 | g24-m2 | PRESENT | FIX | no change in the log | mark rows "partial (shadow full)" | 0.5 |
-| 109 | compressed debug sections give no lines (undocumented) | g24-m4 | PRESENT | DOC | — | session.md Conflicts | 0.1 |
-| 110 | `func:""` for inlined/header lines; non-inlined wrappers collapse | g24-m5,m6 | PRESENT | DOC | constraint c2 | doc | 0.1 |
-| 111 | address-keyed shadow: heap reuse can pair unrelated objects | g24-m16 | PRESENT | DOC | no repro | doc | 0.1 |
+| 108 | full shadow ignores later locations; surviving pairs show unprotected:0 | g24-m2 | FIXED | — | 835112a (minors-c): pairs seen in executions with a full shadow carry `partial`/`partial_why`; conflicts-shadow-full.c | — | — |
+| 109 | compressed debug sections give no lines (undocumented) | g24-m4 | FIXED | — | 835112a (minors-c): documented | — | — |
+| 110 | `func:""` for inlined/header lines; non-inlined wrappers collapse | g24-m5,m6 | FIXED | — | 835112a (minors-c): documented | — | — |
+| 111 | address-keyed shadow: heap reuse can pair unrelated objects | g24-m16 | FIXED | — | 835112a (minors-c): documented | — | — |
 | 112 | conflicts off +2.1% on ms-queue | g24-m17 | PRESENT | PERF | — | perf backlog | — |
-| 113 | constraints: user-built locks unseen; sites without call context; scheduler bias | g24-C | PRESENT | DOC | — | session.md | 0.1 |
+| 113 | constraints: user-built locks unseen; sites without call context; scheduler bias | g24-C | FIXED | — | 835112a (minors-c): documented | — | — |
 | 114 | gate 25 fixed minors: end= warnings, unknown atom error, spin "needs" wording, stalls in the claim, fork-replay, Python errors, socket path | g25-2,3,4,5,7,10,11 | FIXED | — | 551b0a1, d9283c0, 2a25cb5 | — | — |
 | 115 | `#K` on `at=` end points does not count the pending action at the opening | g25-m1 | FIXED | — | e0e0db3 (minors-a): documented: #K counts arrivals after the opening (a stop needs one action); window-threads.c EXPECT | — | — |
 | 116 | oracle coverage: stalled executions not compared; end points only at= | g25-m6 | PRESENT | FIX | test/trust/window-oracle.py | add ora2/ora3 projections | 2 |
@@ -196,12 +196,12 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 |---|---|---|---|---|---|---|---|
 | 122 | gate 26 fixed minors: deep-path socket, same-name race, registry cleanup, logs, leaked dirs, build line, blank line, server SIGKILL, MCP descriptions/threads/packaging, permissions, wait default | g26-1..7,11,14..18,21 | FIXED | — | 2a25cb5, 341f48f, 92273b5; mcp.py:110 says default 60 | — | — |
 | 123 | guide: "generated from the schema" | g26-m8 | FIXED | — | no longer in agent-guide.md | — | — |
-| 124 | `wait` default is the latest job of any client | g26-m9 | UNKNOWN | — | not re-checked | this client's latest | 0.5 |
-| 125 | observer jobs can evict unread controller replies | g26-m10 | UNKNOWN | — | not re-checked | pin unread replies | 0.5 |
+| 124 | `wait` default is the latest job of any client | g26-m9 | FIXED | — | f8d0499 (minors-c): wait/job default is the client's own latest job, else the latest not observed; persist test_observer_jobs | — | — |
+| 125 | observer jobs can evict unread controller replies | g26-m10 | FIXED | — | f8d0499 (minors-c): observed jobs in a ring of their own (16); persist test_observer_jobs | — | — |
 | 126 | single-threaded server, SO_SNDTIMEO 10 s per reply | g26-m12 | UNKNOWN | — | not re-checked | — | — |
-| 127 | POLLRDHUP (half-close) treated as gone | g26-m13 | PRESENT | FIX | e905c83 added POLLRDHUP polling as "client hung up" | treat a half-close as "no more input", deliver the reply | 0.5 |
+| 127 | POLLRDHUP (half-close) treated as gone | g26-m13 | FIXED | — | 0e0c34e (minors-c): a half-closed client's lines run and replies are delivered; persist test_half_close | — | — |
 | 128 | bug scripts printed inside the session dir that `stop` deletes | g26-m19 | UNKNOWN | — | F's `bug save` copies; outcomes still print paths | doc line | 0.1 |
-| 129 | `c11t.stop_all()` stops every session of the user, other agents' too | g26-m20 | PRESENT | FIX | server.py:479 stops every registry entry | scope to `dir=`/names this process started; `all=True` for the rest | 0.5 |
+| 129 | `c11t.stop_all()` stops every session of the user, other agents' too | g26-m20 | FIXED | — | 5d5192b (minors-c): stop_all() stops this process's sessions (dir=, all=True for every one); persist test_stop_all | — | — |
 | 130 | constraints: `_exit`/SIGKILL aborts the session; spinning jobs never end; registry in XDG_RUNTIME_DIR; idle | g26-C | PRESENT | DOC | documented (session.md idle) | — | — |
 | 131 | process: reviewer kill harnesses remove only their own dirs | g26 | PRESENT | DOC | process | reviewer brief template | 0.1 |
 | 132 | thread-exit store shown as a program event at a libc site | g27-m1 | UNKNOWN | — | trace.cc not re-checked | show it as "thread finish" | 0.25 |
@@ -216,15 +216,15 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 141 | test scripts default CDSPASS to the stale c11tester-llvm/build plugin | after g26 | FIXED | — | 304a70c (minors-b): test/cdspass.sh, test/cdspass.py: $CDSPASS, else lib-next; missing stops | default to lib-next, or fail when the plugin lacks -cds-func-events | 0.5 |
 | 142 | gate 28 fixed minors: corrupt JSON, steer for at=, flock, live markers, short fingerprints, executions listed, Session.close, moved with context; unmet run_until now fails a scene | g28-1,3,4,5,6,10,12,17,11 | FIXED | — | 028d851; storage.py:960 `_failed` | — | — |
 | 143 | a scene saved after `continue K` that ends mid-window never replays exact | g28-m2 | UNKNOWN | — | 028d851 changed continue to groups; hold re-application not re-run | — | 0.5 |
-| 144 | a copied store silently checks the original tree's binary | g28-m7 | PRESENT | **MAJOR** | storage.py:216 falls back to `program_abs` | use program_abs only when the store has not moved, else refuse ("program not built here") or say so in every verdict | 0.5 |
-| 145 | `$C11T_STORE` is one directory for every program | g28-m8 | PRESENT | FIX | storage.py:175 | `$C11T_STORE/PROGRAM` | 0.5 |
-| 146 | `map_check(timeout=)` unused; no per-scene budget; MCP map not a job | g28-m9 | PRESENT | FIX | storage.py:1792 takes `timeout` and never reads it | per-scene budget; map as a job | 2 |
+| 144 | a copied store silently checks the original tree's binary | g28-m7 | FIXED | — | 16e2cf3 (minors-c): a moved store resolves its own program, lib and cwd, never the original tree's (StoreError instead); spilled prefixes expanded; store-verdicts moved, spilled | — | — |
+| 145 | `$C11T_STORE` is one directory for every program | g28-m8 | FIXED | — | 16e2cf3 (minors-c): `$C11T_STORE/PROGRAM`; store-verdicts store_env | — | — |
+| 146 | `map_check(timeout=)` unused; no per-scene budget; MCP map not a job | g28-m9 | FIXED | — | 50f971a (minors-c): per-scene budget, whole-check timeout (timed_out scenes unverified), MCP map as a job; store-verdicts budget | — | — |
 | 147 | `auto_result` parses every scene after every explore | g28-m13 | PRESENT | PERF | — | index file | — |
 | 148 | partial-budget result rechecked in new DFS order: noisy `changed` | g28-m14 | UNKNOWN | — | — | — | — |
-| 149 | result keys unreadable; 150 KB results | g28-m16 | PRESENT | FIX | — | dict keys | 1 |
+| 149 | result keys unreadable; 150 KB results | g28-m16 | FIXED | — | 024b320 (minors-c): result groups keep named fields and no opaque key (storage.group_key); store-verdicts readable | — | — |
 | 150 | describe.cc/session.py comments say store.py | g28-m15 | FIXED | — | no "store.py" left | — | — |
-| 151 | constraint C1: re-found counts as a pass | g28-C1 | PRESENT | DOC | — | agent-guide: "re-found = the commands still ran" | 0.1 |
-| 152 | store commands are not jobs; heap #K shifts with earlier allocations | after g28 | PRESENT | FIX | heap pointers named by allocation site (028d851); jobs not done | with row 146 | (146) |
+| 151 | constraint C1: re-found counts as a pass | g28-C1 | FIXED | — | e6e6d1b (minors-c): documented | — | — |
+| 152 | store commands are not jobs; heap #K shifts with earlier allocations | after g28 | FIXED | — | 50f971a (minors-c): MCP map check is a job (heap #K: 028d851) | — | — |
 | 153 | U3 finish=run | after g28 | FIXED | — | f068301 (window finish) | — | — |
 | 154 | assessment: fix verification as a command; scheduled fuzz/window switching | g28 | PRESENT | DOC | feature requests | roadmap, not this backlog | — |
 | 155 | `explore` gives an empty bugs list for deadlocks | g32-m3 | FIXED | — | repro: dl.c window explore lists the deadlock in "bugs" | — | — |
@@ -249,14 +249,14 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 169 | tj_done keyed by first-use ordinal | g31-m1 | PRESENT | FIX | scripts.md:292 | key it by cid | 0.5 |
 | 170 | 128-library cap | g31-m2 | UNKNOWN | — | 156d167 made the alias table growable; MAX_LIBS not re-checked | — | 0.25 |
 | 171 | TLS over 14 KB disables padding | g31-m3 | PRESENT | DOC | — | doc | 0.1 |
-| 172 | "the tool changed" can mask a behaviour change | g31-m4 | FIXED | — | 90a024a (minors-b): "(the tool changed too: ...; the program's execution may differ as well)"; script-tool-changed.c. storage.py `_exact`: batch C | "(the tool changed too: ...)"; same in storage `_exact` | 0.25 |
+| 172 | "the tool changed" can mask a behaviour change | g31-m4 | FIXED | — | b45d761 (minors-c): storage side (`_exact`: "the tool, or the program's behaviour, may differ"); controller.cc wording not touched | — | — |
 | 173 | a partly reserved zone counts as complete | g31-m5 | UNKNOWN | — | — | — | 0.25 |
 | 174 | stale "release (or stronger)" comments | g32-m1 | FIXED | — | ea20f30: release RMWs only | — | — |
 | 175 | CMP_REQUEUE word read outside the queue lock | g32-m2 | PRESENT | DOC | effect EAGAIN vs wake-all only | comment | 0.1 |
 | 176 | futex EAGAIN retry loops never end under -g | g32-m4 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 177 | constraints: no spurious futex wakes in -g; libstdc++ 15 layout rule | g32-C1,C3 | PRESENT | DOC | — | — | — |
 | 178 | REQUEUE modelled as wake-all | g32-C2, g37-m6 | FIXED | — | TI-32 (a1a36ee, c091532): requeued waiters move queues | — | — |
-| 179 | a cursor reply gives only the first race | g33-m3 | PRESENT | FIX | first_race_msg only | `"races":N` and the list of distinct races | 0.5 |
+| 179 | a cursor reply gives only the first race | g33-m3 | FIXED | — | e510483 (minors-c): `race_count` and `race_list` (up to 8 distinct); session-pick-races.c | — | — |
 | 180 | following a -g -G script stops at the first race with no -G note | g33-m4 | PRESENT | FIX | no change in the log | divergence hint (pattern P2) | (P2) |
 | 181 | `cut-off` with script version still 1 | g33-m5 | PRESENT | DOC | header still `c11tester-script 1` | version policy (pattern P2) | (P2) |
 | 182 | race buffer 128 vs 160 | g33-m7 | UNKNOWN | — | — | one constant | 0.1 |
@@ -285,7 +285,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 200 | C1 finish cost (TI-29 on finishes with SC); C2-C4 | g36-C | PRESENT | PERF | — | wall-clock bound for finishes | — |
 | 201 | `window-oracle.py --threads` fails on futex programs; no futex/sem programs in oracle suites | g37-m1 | PRESENT | FIX | tests | add a5/s3 once the oracle reads the wake's notifier | 1.5 |
 | 202 | sem_getvalue and failed trywait synchronize | g37-m3 | FIXED | — | d94f8ae (minors-a): peeks and failed trywaits synchronize nothing (sem_sync); sem-getvalue-race.c, sem-trywait-fail-race.c, sem-peek-relseq.c | — | — |
-| 203 | stored sem/futex window results come back `changed` through blocked/pruned/stalled groups | g37-m5 | PRESENT | FIX | storage compares all groups | when only blocked/pruned/stalled groups differ and the build changed, say "tool changed" | 0.5 |
+| 203 | stored sem/futex window results come back `changed` through blocked/pruned/stalled groups | g37-m5 | FIXED | — | b45d761 (minors-c): only blocked/pruned/stalled groups differ, same bugs, another libmodel: "tool changed", not changed; store-verdicts tool | — | — |
 | 204 | gate 37 fixed minors: word-encoded scripts hint, `--prim=word` names the script, `-x` usage | g37-m2,m4,m7 | FIXED | — | c091532 | — | — |
 | 205 | fixed-seed fuzzing changes after a >64 drop; "draws are what they were" comment | g38-m1 | PRESENT | DOC | execution.cc:3948 comment; docs silent | fix the comment; scripts.md: seeds don't reproduce across builds, scripts with rf= do | 0.25 |
 | 206 | glued pre-merge scripts can pick differently | g38-m2 | PRESENT | DOC | — | with 205 | (205) |
