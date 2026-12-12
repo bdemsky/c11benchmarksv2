@@ -264,3 +264,10 @@ Findings, recorded exactly as reported (none classified):
 * `transaction.cc` (top-1): only reachable through MiniCluster tests. Not attempted.
 * The debug build exists (`src/yugabyte__build/debug-clang21-dynamic-ninja`, without the T1
   workaround). It is not used.
+
+## Finding (2026-12-12, TI re-check with next a35c72e): PreparerImpl lost wakeup (C11-allowed, x86-forbidden)
+In `TabletPeerTest.TestLogAnchorsAndGC` and `TestActiveOperationPreventsLogGC`, main can wait forever in `CountDownLatch::Wait`:
+- In `PreparerImpl::Submit`, the failed CAS on `running_` (preparer.cc:213) reads the thread's own stale `true`.
+- Meanwhile the worker's `running_.exchange(false)` (:246) is followed by `active_tasks_.load` (:248), which reads 0, so the worker exits.
+
+This is store buffering through acq_rel RMWs. x86 forbids it, because locked instructions are full fences; making the operations seq_cst fixes it. It is like V8 F2. Evidence: session runs in logs/ti-recheck/ybgdb/.
