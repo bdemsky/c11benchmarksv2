@@ -141,3 +141,15 @@ Fix (trust.cc): the DUPLICATE check hashes graphs without the model thread's pla
 Found checking TI-37 (logs/ti36/re2/mutex-noreinit.c, `// ORACLE-OPTS: --prim=event`; no destroy/init needed). A -g execution where thread 2's trylock and timedlock of m read main's lock 1.3 although main's unlock 1.5 comes before them in the script: the --window-replay run diverged at that step and the oracle skipped the cuts. Still on next c48f5be: 5 failed, 8 skipped of 36 windows.
 Cause: both sides refused the prefix: fuzzing's trylock always read the chain end, so the script diverged ("1.3 is not a candidate"). The forked window opened once on the diverged prefix; each --window-replay execution diverged again and the controller chose on from there, so their outputs differed. -g is right: the chain rules let a failed trylock read any held write from the last chain write that happens before it (and CoRR) to the end, and GenMC explores such reads too.
 Fix: fuzzing follows it. trylock_fuzz_stale (execution.cc): following a script whose trylock step names a write other than the end, if it is a held chain write that is such a candidate, the trylock fails reading it (no synchronization, tables untouched); adoptChain keeps that rf for the window's prefix. The documented limit (doc/scripts.md section 5) and its hint are gone. Test trylock-stale-replay.c (7 of 10 expectations fail before): the -g scripts replay with matching hashes, and forked and replayed windows over them agree. mutex-noreinit.c and mutex-reinit.c: 36 windows each, 0 failed, 0 skipped (--fork-replay; mutex-reinit.c had 6 failed, 8 skipped).
+
+## TI-40: CDSPass misses spin loops whose header phi comes via extractvalue of a phi of CAS results (GenMC parity P1)
+status/genmc-parity.md P1: saver/spin-2cas-se (GenMC 1 complete, we 0 + an event-bound cut) and spin-2cas-join2 (we time out at 600 s, GenMC 43 in 0.04 s). The loop header phi merges two CASes' {i32,i1} results and the loop tests an extractvalue of it, so no cds_spin_* calls are emitted. Repro: logs/parity/repro/spin-2cas-se.c.
+
+## TI-41: compare.py misreads GenMC wrong/ tests (parity P4)
+(1) clang -O1 deletes unused racy reads before CDSPass runs (all 8 wrong/racy diffs; volatile shows we report the race); compare should build those so the read survives, or mark them. (2) ERROR_RE misses GenMC's other `Error:` lines (memory errors, invalid join/unlock, uninitialized reads): 34 SKIPs. (3) compare.py must run from the GenMC root (args files use -I./tests); make that the default. Repro: logs/parity/repro/racy-deadread.c.
+
+## TI-42: barrier re-init not reported; uninitialized heap atomic read returns 0 silently (parity P5)
+wrong/barriers/multiple-inits (repro/barrier-reinit.c); repro/uninit-atomic.c although genmc-mode.md §5.4 lists "uninitialized load" as an error event. Also P6: aligned_alloc invalid alignment not checked (out of scope unless cheap).
+
+## TI-43 (PERF): -g far slower than GenMC on lock/barrier scaling tests (parity)
+N-reads-lock N=8 times out at 600 s where GenMC finds 40320 in 2.5 s; barrier2 N=4 times out (GenMC 2.9 s); barrier3 N=4 needs 600 s for 576. 100x+ gaps.
