@@ -64,7 +64,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 4 | over 65534 env vars silently truncated | g10b-C | FIXED | — | main.cc:1235-1241 skip the re-exec with a warning | — | — |
 | 5 | trace-hash key of argv/env strings changes when a variable is inserted before it | g10b-D | PRESENT | DOC | scripts.md:282 says "(string, offset)" only | scripts.md 3.2.1: "(the string's index in argv/envp, offset): a variable inserted before it changes the hash" | 0.1 |
 | 6 | `--seed 0x0x5` accepted | g10b-E | FIXED | — | parse_u64 rejects it (gate 12 §3) | — | — |
-| 7 | shadow memory 8 B per byte for huge memops; >62 threads expand records | g12 | PRESENT | DOC | constraint, unchanged | genmc-mode.md costs: "a memop of N bytes costs 8N bytes of race shadow; with more than 62 threads, records are expanded" | 0.1 |
+| 7 | shadow memory 8 B per byte for huge memops; >62 threads expand records | g12 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 8 | gate 12 triage: snapshot_calloc NULL, compare.py cap, recordCalloc dead, commit-message nit | g12 | FIXED | — | mymemory.cc:78 OOM_CHECK; TI-15 fixed; recordCalloc gone; the nit is in history (obsolete) | — | — |
 | 9 | TI-14, TI-16, TI-17, TI-20 | TI | FIXED | — | tool-issues.md: TI-14 9526322, TI-16 0e886a1, TI-17 not reproduced, TI-20 77abe03 (--wrap) | — | — |
 | 10 | TI-20 remainder: libstdc++ and libgcc_s can reach the program's mem*/str* | g11/TI-20 | PRESENT | DOC | libc-internal.c:235 patches libgcc_s's GOT only; libmodel makes no libstdc++ mem* calls on its paths that we found | README: "libmodel patches libgcc_s's GOT; a program-defined memcpy is still seen by libstdc++ code that libmodel calls" | 0.1 |
@@ -79,25 +79,25 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 19 | recording a replay that stopped early writes `end random` | g11c-C11 | PRESENT | FIX | repro: `--replay stop.scr --record x.rec` writes `end random`; x.rec fails "outcome differs" | record `end stop` when the script stopped the execution | 0.5 |
 | 20 | doc/UX (a)-(j): -g `finish` claim, `val:0` initial value, heuristics, `@prog.c`, hex lines, no line when `end random` takes over, `--exec` note, buggy exit code, "must be impossible", misc | g11c | PRESENT | FIX | (a) scripts.md:419 unchanged; (b) not said; (f) controller.cc:401 prints only with -v or end stop; others not re-checked | one scripts.md pass for (a)-(e), (h)-(j); print the takeover line at -v0 (f); `--exec` note (g) | 1.5 |
 | 21 | lock locations in script comments are raw addresses | g11 | PRESENT | FIX | repro: comments print `0x555555558078`; libmodel's own locks are `libmodel+0x` | name locations as race_id does (symbol+off, heap site) in comments | 1 |
-| 22 | on_exit handlers and thread_local dtors don't run at a thread's exit() | g13-1 | PRESENT | DOC | threads.cc:140 runs `__cxa_finalize` only | genmc-mode.md exit section: "on_exit and thread_local destructors do not run at a thread's exit" | 0.1 |
-| 23 | -g: a thread's exit after main returned runs pre-model static dtors | g13-2 | PRESENT | DOC | threads.cc:107 re-registers modelexit; no sentinel | document; a sentinel handler only if a case shows up | 0.1 |
-| 24 | two concurrent exits: single static `exit_status` | g13-3 | PRESENT | DOC | threads.cc:87 | document (message only) | 0.1 |
+| 22 | on_exit handlers and thread_local dtors don't run at a thread's exit() | g13-1 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
+| 23 | -g: a thread's exit after main returned runs pre-model static dtors | g13-2 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
+| 24 | two concurrent exits: single static `exit_status` | g13-3 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 25 | exit status not masked with & 0xff | g13-4 | PRESENT | FIX | the run status is masked (snapshot.cc:1195); the message prints the raw value (threads.cc:112) | print `status & 0xff` | 0.1 |
 | 26 | quick_exit from a thread ends the run silently, rc 0 | g13-5 | FIXED | — | 6925735: quick_exit/_exit end the execution like exit (threads.cc model_thread_exit_now) | — | — |
-| 27 | -g executions bounded after an exit count as complete | g13-6 | PRESENT | FIX | model.cc:1220 `exitCalled()` before the cut-off check | test isCutOff first (counts only) | 0.25 |
-| 28 | fd visibility (close of runtime fd returns 0, /proc/self/fd, F_DUPFD, RLIMIT lowered) | g13-7 | PRESENT | DOC | constraint | genmc-mode.md fd section | 0.1 |
-| 29 | RLIMIT_NOFILE < 64 uses the old placement, undocumented | g13-8 | PRESENT | DOC | genmc-mode.md:924 says min(RLIMIT_NOFILE, 1024) only | add the < 64 case | 0.1 |
+| 27 | -g executions bounded after an exit count as complete | g13-6 | FIXED | — | ab6858b (minors-a): cut off before exit is blocked; exit-after-cutoff.c | — | — |
+| 28 | fd visibility (close of runtime fd returns 0, /proc/self/fd, F_DUPFD, RLIMIT lowered) | g13-7 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
+| 29 | RLIMIT_NOFILE < 64 uses the old placement, undocumented | g13-8 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 
 ### Gates 14-18 (windows, sessions, SC, fork, await)
 
 | # | Item | Gate | Status | Class | Evidence | Suggested fix | Effort |
 |---|---|---|---|---|---|---|---|
 | 30 | `--window 0` refused when main's first op is a primitive | g14-1 | FIXED | — | repro: mutex-first and barrier-first programs open at step 0 with -g's complete/blocked counts | — | — |
-| 31 | `--window-at` can't match pthread_create/join lines | g14-2 | PRESENT | FIX | repro: `--window-at mp.c:8` (create/join line) "never opened (its condition did not hold)" | use the caller's line for pthread calls (gate 23 M4 machinery), or say "LINE holds only thread calls" | 1 |
+| 31 | `--window-at` can't match pthread_create/join lines | g14-2 | FIXED | — | b5006f2 (minors-a), 265a26c: --window-at and at= stops use the pthread call's line; window-at-pthread.c | — | — |
 | 32 | refusal "reads from a write that is not in the prefix" is cryptic | g14-3 | PRESENT | FIX | trust.cc:3602, 3850 unchanged | name the likely cause (mixed-width or unrecorded write) | 0.25 |
-| 33 | `-W` counts the prefix's spurious CAS failures | g14-4 | PRESENT | DOC | trust.cc:1927 counts them by design (budget per execution) | windows.md + claim: "the prefix's N spurious failures count against -W" | 0.5 |
+| 33 | `-W` counts the prefix's spurious CAS failures | g14-4 | FIXED | — | 8bc344b (minors-a): window summary and session claim note the prefix's -W use; window-weak-budget.c | — | — |
 | 34 | window session at `--window 0` ~15% slower than -g | g14-5 | PRESENT | PERF | not re-measured | perf backlog | — |
-| 35 | call_once/pthread_once before main's first model action runs natively | g14-6 | PRESENT | DOC | harmless | windows.md one line | 0.1 |
+| 35 | call_once/pthread_once before main's first model action runs natively | g14-6 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 36 | eff_writes keeps counting past -b | g14-7 | UNKNOWN | — | trust.cc:2019 reads it; not re-checked | check with a -b window test | 0.25 |
 | 37 | uninit-barrier: `--window 0` differs from -g | g14 | FIXED | — | repro (barrier-first): complete 2, blocked 2 in both; the window also has 2 pruned | — | — |
 | 38 | gate 15 fixed minors: session dir removed, at= on inlined call sites, expect OOB, committed .pyc, blocked-spin doc | g15-1,2,3,11,12 | FIXED | — | 7542943; script.cc:1004 matches any chain position; session.md:1396 | — | — |
@@ -109,23 +109,23 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 44 | a disconnect is noticed only at the next reply | g15-9 | FIXED | — | e905c83: nest_wait polls the socket for POLLRDHUP while executions run | — | — |
 | 45 | c11session close() leaks the socket; kill() kills only the top process | g15-10 | FIXED | — | 15a2e00/2a25cb5: c11t package, process groups, reaper | — | — |
 | 46 | step 4 limitations: no final memory values in outcomes; near-unique groups; line 0 at -O1; one driver per window in the heap | g15-auth | PRESENT | DOC | design limits | session.md limits list | 0.25 |
-| 47 | window with stops: an execution where some thread hit a stop counts as complete before the deadlock checks | g15-C | PRESENT | **MAJOR** | repro dlx.c (above): ABBA deadlock reported complete, "exhaustive" | in model.cc, run the assume-blocked/deadlock check over the threads that did not stop before the stops rule | 1.5 |
+| 47 | window with stops: an execution where some thread hit a stop counts as complete before the deadlock checks | g15-C | FIXED | — | 9b5c724 (minors-a): stops windows: deadlock/stall checks before complete; session-stops-deadlock.c, session-stops-stall.c (seeds pinned 932e471) | — | — |
 | 48 | sc_certified true when the execution order is not a psc linearization | g16-1 | PRESENT | FIX | repro: pscwb `--validate-sc -x3000`: 58 not linearizable, 0 uncertified. The all-pruned symptom now says "NOT verified exhaustive" (1b8d5d5) | uncertify at adoption when the window's prefix fails the validator's linearization check (as gate 40 M1 did for TI-27) | 2 |
-| 49 | `--window-no-cut` fails on g147_CO/g273_CO; doc says no-cut equals -g | g16-3 | PRESENT | DOC | doc claim unchanged | windows.md: "fuzzing's fence edges can fix prefix mo, so no-cut can miss -g executions" | 0.1 |
-| 50 | sc-free path: a forced priorset can drop coherence edges | g16-4 | UNKNOWN | — | execution.cc process_read not re-read in depth | a targeted test (C11-off fails after C11 succeeds) | 1 |
+| 49 | `--window-no-cut` fails on g147_CO/g273_CO; doc says no-cut equals -g | g16-3 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
+| 50 | sc-free path: a forced priorset can drop coherence edges | g16-4 | NOT REPRODUCIBLE | — | minors-a: instrumented ok&&!coh in process_read: 0 hits over full regress (1532), window-scripts.sh, window-oracle.py (204 windows); C11-rules edges include the C11-off ones given sb coherence edges | — | — |
 | 51 | `--fuzz-sc=c11` not written to a script's options line | g16-5 | PRESENT | FIX | main.cc:772 script_options has no fuzz-sc | add it (and accept it in the options line) | 0.25 |
 | 52 | docs: losses from S contradicting porf, not hb; genmc-mode.md overstates | g16-6 | UNKNOWN | — | not re-checked | doc pass | 0.25 |
-| 53 | constraint: S = execution order loses RC11-allowed outcomes (iriw_lost) | g16-C1 | PRESENT | DOC | inherent | genmc-mode.md example | 0.1 |
+| 53 | constraint: S = execution order loses RC11-allowed outcomes (iriw_lost) | g16-C1 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 54 | nesting depth > 1 unreachable; NEST_MAX/multi-level code untested | g17-2 | PRESENT | FIX | snapshot.cc:433 NEST_MAX 3 | drop to depth 1, or a synthetic nest test | 1 |
 | 55 | W killed: message names a child's script; window .scr files land in the cwd | g17-1 | PRESENT | FIX | window.cc:88 relative `c11tester-window-%d.scr`; snapshot.cc:568 abandon names the recorder's file | put window scripts in the session/record dir; name W's own script | 0.5 |
 | 56 | OUT_LEVELS and NEST_MAX should be one constant | g17-3 | PRESENT | FIX | common.cc:310 OUT_LEVELS 8 | one constant | 0.1 |
 | 57 | raise(SIGSEGV) prints si_uid/si_pid as the fault address | g17-4 | PRESENT | FIX | model.cc:108 excludes SIGABRT only | print the address only when `si_code > 0` | 0.1 |
 | 58 | docs: name --window-replay as the workaround | g17-5 | OBSOLETE | — | M1/M2 fixed in 5fa41c4; windows.md:38,91 describe --window-replay | — | — |
 | 59 | stale ulimit pre-check | g17-6 | FIXED | — | 3d53b61 checks reservations | — | — |
-| 60 | constraints: raw clone doesn't carry robust futex lists, timers, pending signals; long prefixes need C11TESTER_HEAP_MB | g17-C | PRESENT | DOC | design | windows.md limits | 0.1 |
+| 60 | constraints: raw clone doesn't carry robust futex lists, timers, pending signals; long prefixes need C11TESTER_HEAP_MB | g17-C | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 61 | per-child cost linear in the prefix; continue/restore/replay still replay | g17-auth | PRESENT | PERF | the cost part is fixed (20f487d linear adoption and reused check, 9f9055b lazy adoption); continue/restore still replay | perf backlog (fork for continue) | — |
 | 62 | in-window grant repeats executions (7 complete, 2 distinct) | g18-m1 | UNKNOWN | — | no fix in the log; not re-run (needs gate 18's m2-tryrd prefix) | dedupe the granted re-iteration, or count it redundant | 1 |
-| 63 | plain stores/memset to a primitive word don't wake parked waiters | g18-m3/m4 | PRESENT | DOC | a race, reported | genmc-mode.md one line | 0.1 |
+| 63 | plain stores/memset to a primitive word don't wake parked waiters | g18-m3/m4 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 64 | adoption sets ctid from the runtime id, not Thread::cid | g18-m5 | PRESENT | FIX | trust.cc adopt; harmless today | ctid := cid when adoption is touched next (after scale-spill) | 0.5 |
 | 65 | overflowed watch list rescans the trace on every write | g18-m6 | PRESENT | PERF | unreachable today | perf backlog | — |
 
@@ -134,10 +134,10 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | # | Item | Gate | Status | Class | Evidence | Suggested fix | Effort |
 |---|---|---|---|---|---|---|---|
 | 66 | eventfd count ≥ 2^63; a failed copy left the claim "exhaustive" | g19-m1,m2 | FIXED | — | commit "Gate 19 minors": unsigned parse; copy failures make the summary not exhaustive | — | — |
-| 67 | fds 0-2 never checked for refusal | g19-m3 | PRESENT | FIX | pipe.cc:1629 `fd <= 2` skipped | check 0-2 like the rest (a socket/FIFO the program dup2'd there) or mark the claim not exhaustive | 0.5 |
-| 68 | an unreadable /proc entry counts as "no peer" (and no /proc: no refusal) | g19-m4 | PRESENT | FIX | pipe.cc:1624 returns false when /proc/self/fd can't be opened; live_peer | treat unreadable as a copy failure (not exhaustive) | 0.5 |
-| 69 | pipe copy packs data into fewer buffers | g19-m5 | PRESENT | DOC | design | windows.md fd limits | 0.1 |
-| 70 | chan_replace keeps only O_NONBLOCK | g19-m6 | PRESENT | FIX | pipe.cc chan_replace | copy F_GETFL's O_APPEND/O_ASYNC too | 0.25 |
+| 67 | fds 0-2 never checked for refusal | g19-m3 | FIXED | — | f218c10 (minors-a): 0-2 checked; window-fd-std-socket.c | — | — |
+| 68 | an unreadable /proc entry counts as "no peer" (and no /proc: no refusal) | g19-m4 | FIXED | — | 9731ee6 (minors-a): no /proc: the claim notes a loss (LOSS_SHARED); not testable here (no way to hide /proc unprivileged) | — | — |
+| 69 | pipe copy packs data into fewer buffers | g19-m5 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
+| 70 | chan_replace keeps only O_NONBLOCK | g19-m6 | FIXED | — | f218c10 (minors-a): O_APPEND, O_ASYNC (owner, signal) kept; window-fd-flags.c | — | — |
 | 71 | epoll_wait with small maxevents returns the first entries | g19-m7 | PRESENT | DOC | old behaviour | doc (fuzzing can starve a descriptor); rotate if it matters | 0.1 |
 | 72 | "compare.py 184 OK" is a subset; say so in reports | g19 | PRESENT | DOC | process | step-report template | 0.1 |
 | 73 | failed-trylock word/event multiplicities | g20-m1 | OBSOLETE | — | word encoding removed (step 13) | — | — |
@@ -160,7 +160,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 90 | gate 22 fixed minors: lock label, deadlock end, `ms` everywhere, hang-up while forking; pick's last step checked | g22-1,2,3,9,(4) | FIXED | — | e905c83 | — | — |
 | 91 | `pick 2` on a read takes a random rf and does not echo it | g22-m4 | UNKNOWN | — | not re-checked | echo the chosen rf | 0.25 |
 | 92 | `choices` consumes a command number (changes later seeds) | g22-m5 | UNKNOWN | — | not re-checked | don't count read-only commands | 0.5 |
-| 93 | a kept restore never checks file writes | g22-m6 | PRESENT | FIX | snapshot.cc:912 calls nest_check_writes for nested levels only, not KEEP_LEVEL | call it (or its keep-level twin) on a kept restore | 0.5 |
+| 93 | a kept restore never checks file writes | g22-m6 | FIXED | — | 9731ee6 (minors-a): kept restore checks file writes, loss LOSS_FILE; kept-restore-file.c, window-fork-file.c | — | — |
 | 94 | session dir grows one script per state | g22-m7 | PRESENT | FIX | not re-checked; no change in the log | drop scripts of states no longer reachable, or a cap with a note | 1 |
 | 95 | fork vs `--window-replay` fuzz replies differ after a diverged continue | g22-m8 | UNKNOWN | — | not re-run | — | — |
 | 96 | Python `Choices` empty list on an error reply; `branch()` finally hides the first error | g22-m10,m11 | UNKNOWN | — | not re-checked | raise on error replies | 0.5 |
@@ -170,7 +170,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 100 | `hold T at=POINT` replies held:false when POINT holds at the cursor | g23-m7 | UNKNOWN | — | not re-checked | — | 0.5 |
 | 101 | `continue K` ends with the window parent's holds | g23-m9 | UNKNOWN | — | not re-checked | drop holds on ended states | 0.25 |
 | 102 | kernel-waiter wake through the hold filter could make a script diverge | g23-m10 | PRESENT | FIX | b0a9c0e stopped replies from waking; the filtered scheduler path still wakes | record the wake as a step, or don't wake under a filter | 1 |
-| 103 | deadlock among unheld threads reported as "stalled" while a held thread is runnable | g23-m11 | UNKNOWN | — | not re-run | check wait cycles among unheld threads (as 551b0a1 does for windows) | 1 |
+| 103 | deadlock among unheld threads reported as "stalled" while a held thread is runnable | g23-m11 | FIXED | — | 6ea3b0d (minors-a): reproduced; a lost wake-up under holds is a stall by design (a held thread may wake it), deadlock once released; documented; the stall reason named a semaphore "mutex 0x0": fixed; session-hold-lost-wake.c | — | — |
 | 104 | scene failure hint picks the worst-reached part over a stall | g23-m12 | UNKNOWN | — | not re-checked | — | 0.25 |
 | 105 | sched_filter through the GOT | g23-m14 | PRESENT | PERF | not measurable | — | — |
 | 106 | author's batch: duplicate hold entries; replay inherits holds; func-event log misses/keeps 16 functions; probes via run_started; nested serve; point leaks; store() vs RMW; JSON "n" | g23-auth | UNKNOWN | — | not re-checked | one review pass of scene.cc | 2 |
@@ -182,7 +182,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 112 | conflicts off +2.1% on ms-queue | g24-m17 | PRESENT | PERF | — | perf backlog | — |
 | 113 | constraints: user-built locks unseen; sites without call context; scheduler bias | g24-C | PRESENT | DOC | — | session.md | 0.1 |
 | 114 | gate 25 fixed minors: end= warnings, unknown atom error, spin "needs" wording, stalls in the claim, fork-replay, Python errors, socket path | g25-2,3,4,5,7,10,11 | FIXED | — | 551b0a1, d9283c0, 2a25cb5 | — | — |
-| 115 | `#K` on `at=` end points does not count the pending action at the opening | g25-m1 | PRESENT | FIX | scene.cc:3032 `c.first = false` always | set `first` on the first look (as holds do), or document "arrivals after the window opens" | 0.5 |
+| 115 | `#K` on `at=` end points does not count the pending action at the opening | g25-m1 | FIXED | — | e0e0db3 (minors-a): documented: #K counts arrivals after the opening (a stop needs one action); window-threads.c EXPECT | — | — |
 | 116 | oracle coverage: stalled executions not compared; end points only at= | g25-m6 | PRESENT | FIX | test/trust/window-oracle.py | add ora2/ora3 projections | 2 |
 | 117 | `--window-at` with `--window-threads` logs a refusal at every hit | g25-m8 | UNKNOWN | — | not re-run | say it once | 0.25 |
 | 118 | compat note for old saved sessions expecting a mutex refusal | g25-m9 | UNKNOWN | — | — | session.md compat note | 0.1 |
@@ -242,7 +242,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 162 | fuzzing timed-lock micro-benchmarks +2.4-3.7%, msqueue -g +2.8% | g29 | PRESENT | PERF | deferred by the user | perf backlog | — |
 | 163 | P7 destroy/reinit: -g scripts fail in fuzzing | g30 | FIXED | — | 715cd64 m1: cond_destroy frees the cv, -g forgets the location (script-cv-reuse.c) | — | — |
 | 164 | parked cv waiter shown `ready`; condsync test; doc of fuzzing's waiter list | g30 | FIXED | — | 1bf86eb minors | — | — |
-| 165 | constraints: counting retry loop never trips -T; fuzz scripts under -g fail for condvar/mutex | g30-C | PRESENT | DOC | TI-23 family | genmc-mode.md | 0.1 |
+| 165 | constraints: counting retry loop never trips -T; fuzz scripts under -g fail for condvar/mutex | g30-C | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 166 | `set_thread_operand` unconditional on notify_one | after g30 | OBSOLETE | — | word encoding removed | — | — |
 | 167 | C2: zone raises minimum ulimit -v | g31-C2 | FIXED | — | scripts.md:276: zones not reserved under ulimit -v < 2 GB | — | — |
 | 168 | C3/C4/C5: MAP_FIXED_NOREPLACE in the zone; ulimit -s unlimited; 16 KB less stack | g31-C | PRESENT | DOC | — | scripts.md 3.2.1 | 0.25 |
@@ -253,7 +253,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 173 | a partly reserved zone counts as complete | g31-m5 | UNKNOWN | — | — | — | 0.25 |
 | 174 | stale "release (or stronger)" comments | g32-m1 | FIXED | — | ea20f30: release RMWs only | — | — |
 | 175 | CMP_REQUEUE word read outside the queue lock | g32-m2 | PRESENT | DOC | effect EAGAIN vs wake-all only | comment | 0.1 |
-| 176 | futex EAGAIN retry loops never end under -g | g32-m4 | PRESENT | DOC | TI-23 family | genmc-mode.md: "-g needs -b for such loops" | 0.1 |
+| 176 | futex EAGAIN retry loops never end under -g | g32-m4 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 177 | constraints: no spurious futex wakes in -g; libstdc++ 15 layout rule | g32-C1,C3 | PRESENT | DOC | — | — | — |
 | 178 | REQUEUE modelled as wake-all | g32-C2, g37-m6 | FIXED | — | TI-32 (a1a36ee, c091532): requeued waiters move queues | — | — |
 | 179 | a cursor reply gives only the first race | g33-m3 | PRESENT | FIX | first_race_msg only | `"races":N` and the list of distinct races | 0.5 |
@@ -280,11 +280,11 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 
 | # | Item | Gate | Status | Class | Evidence | Suggested fix | Effort |
 |---|---|---|---|---|---|---|---|
-| 198 | finish: an explicit -b equal to the default is treated as unset; scFeasible's noteCut in a finish weakens the claim; blocked definition | g36 | PRESENT | FIX | window_finish_over uses `lim == d.trustbound`; noteCut not gated on finishing | use `trustboundset`; don't count finish cuts in numCut | 0.5 |
+| 198 | finish: an explicit -b equal to the default is treated as unset; scFeasible's noteCut in a finish weakens the claim; blocked definition | g36 | FIXED | — | already on next: 3205319 (trustboundset; noteCut gated on !finishing); re-checked in minors-a (-b 100000 says "(-b)") | — | — |
 | 199 | `fin_taken` never reset; too-long comment reworded | g36 | PRESENT | DOC | harmless | — | — |
 | 200 | C1 finish cost (TI-29 on finishes with SC); C2-C4 | g36-C | PRESENT | PERF | — | wall-clock bound for finishes | — |
 | 201 | `window-oracle.py --threads` fails on futex programs; no futex/sem programs in oracle suites | g37-m1 | PRESENT | FIX | tests | add a5/s3 once the oracle reads the wake's notifier | 1.5 |
-| 202 | sem_getvalue and failed trywait synchronize | g37-m3 | PRESENT | **MAJOR** | repro sg.c: no race in -g or 200 fuzz runs | a peek is a relaxed (non-synchronizing) chain read; a failed trywait the same | 1.5 |
+| 202 | sem_getvalue and failed trywait synchronize | g37-m3 | FIXED | — | d94f8ae (minors-a): peeks and failed trywaits synchronize nothing (sem_sync); sem-getvalue-race.c, sem-trywait-fail-race.c, sem-peek-relseq.c | — | — |
 | 203 | stored sem/futex window results come back `changed` through blocked/pruned/stalled groups | g37-m5 | PRESENT | FIX | storage compares all groups | when only blocked/pruned/stalled groups differ and the build changed, say "tool changed" | 0.5 |
 | 204 | gate 37 fixed minors: word-encoded scripts hint, `--prim=word` names the script, `-x` usage | g37-m2,m4,m7 | FIXED | — | c091532 | — | — |
 | 205 | fixed-seed fuzzing changes after a >64 drop; "draws are what they were" comment | g38-m1 | PRESENT | DOC | execution.cc:3948 comment; docs silent | fix the comment; scripts.md: seeds don't reproduce across builds, scripts with rf= do | 0.25 |
@@ -304,7 +304,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 219 | ensureFullPrefix adopts everything when any SC fence exists | g41-m5 | PRESENT | PERF | — | after scale-spill | — |
 | 220 | prefixActBySeq MCHECK does not stop; callers don't handle NULL | g41-m6 | UNKNOWN | — | 735ef80 fixed M2's NULL; others not re-checked | — | 0.25 |
 | 221 | -m keeps every chain action; windows over lock-heavy prefixes super-quadratic | g41-C | PRESENT | PERF | scale-spill is changing -m chain collection | after scale-spill | — |
-| 222 | allocator checks missing on timedlock/clocklock and rwlocks (destroy returns 0) | g42-m4 | PRESENT | FIX | pthread.cc:648 destroy is a no-op; no ALLOC_REAL on timedlock/rwlock | add the checks | 1 |
+| 222 | allocator checks missing on timedlock/clocklock and rwlocks (destroy returns 0) | g42-m4 | FIXED | — | 754d311 (minors-a): ALLOC_PASS on destroy, timed/clock locks, rwlocks; preload-allocator-rw.c | — | — |
 | 223 | a program's mutex wrapper defeats TI-16 | g42-m5 | PRESENT | DOC | — | TI-16 note | 0.1 |
 | 224 | TI-8 may leave libgcc's object_mutex held (-G) | g42-m7 | PRESENT | DOC | rare | — | 0.1 |
 | 225 | fuzz-recorded futex scripts never replay under -g | g42-m8 | PRESENT | DOC | repro: 20/20 diverge ("action 6 is no write") | scripts.md §5 and the divergence hint (P2) | 0.25 |

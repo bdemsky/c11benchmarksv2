@@ -7,7 +7,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - gate10b A: Go-style auxv walkers see an empty auxv after the guard is removed (review/gate10-hyb1.md).
 - gate10b B: the zeroed guard appears as about 30 empty entries in /proc/self/environ.
 - gate10b D: the trace-hash key of argv/env strings changes when a variable is inserted before it (document).
-- gate12: shadow memory grows at 8 B per byte for huge memops; the >62-thread memop gives expanded records (review/gate12-memop.md).
+- gate12: shadow memory grows at 8 B per byte for huge memops; the >62-thread memop gives expanded records (review/gate12-memop.md). **DOCUMENTED (minors-a 4af9a7c)**
 - TI-14: relaxed RMWs look quadratic. TI-16: jemalloc preload. TI-17: iris lfringbuffer. TI-20: libmodel memcpy binds to the program's (beyond what step 2 fixes). See tool-issues.md.
 
 ## Step 2 (hyb2-ctrl), gate 11c leftovers
@@ -25,22 +25,22 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - TI-20 remainder: calls from libstdc++ and libgcc_s can still reach the program's definitions.
 
 ## Gate 13 (fix11-misc, merged), minors 1-8 (review/gate13-misc.md)
-- on_exit handlers and thread_local destructors don't run at a thread's exit().
-- -g: a thread's exit after main returned runs pre-model static destructors; a sentinel handler would stop that.
-- Two threads exiting at once: status attribution (`exit_status` is a single static).
+- on_exit handlers and thread_local destructors don't run at a thread's exit(). **DOCUMENTED (minors-a 4af9a7c)**
+- -g: a thread's exit after main returned runs pre-model static destructors; a sentinel handler would stop that. **DOCUMENTED (minors-a 4af9a7c)**
+- Two threads exiting at once: status attribution (`exit_status` is a single static). **DOCUMENTED (minors-a 4af9a7c)**
 - The exit status is not masked with & 0xff.
 - quick_exit from a thread ends the run silently (rc 0).
-- -g executions bounded after an exit are counted as complete.
-- Fd visibility: close() on a runtime fd returns 0; the runtime fds show in /proc/self/fd; F_DUPFD skips them; RLIMIT_NOFILE lowered mid-run.
-- With RLIMIT_NOFILE < 64 the old placement is used (not documented).
+- -g executions bounded after an exit are counted as complete. **FIXED (minors-a ab6858b)**
+- Fd visibility: close() on a runtime fd returns 0; the runtime fds show in /proc/self/fd; F_DUPFD skips them; RLIMIT_NOFILE lowered mid-run. **DOCUMENTED (minors-a 4af9a7c)**
+- With RLIMIT_NOFILE < 64 the old placement is used (not documented). **DOCUMENTED (minors-a 4af9a7c)**
 
 ## Gate 14 (hyb3-window, step 3) minors (review/gate14-hyb3.md)
 - `--window 0` is refused when main's first operation is a primitive.
-- `--window-at` can't match pthread_create/join lines.
+- `--window-at` can't match pthread_create/join lines. **FIXED (minors-a b5006f2)**
 - The refusal message "reads from a write that is not in the prefix" is cryptic.
-- `-W` counts the prefix's spurious CAS failures against the window's budget.
+- `-W` counts the prefix's spurious CAS failures against the window's budget. **FIXED (minors-a 8bc344b)**
 - A window session at `--window 0` is about 15% slower than -g.
-- call_once/pthread_once before main's first model action runs natively.
+- call_once/pthread_once before main's first model action runs natively. **DOCUMENTED (minors-a 4af9a7c)**
 - eff_writes keeps counting past -b.
 - uninit-barrier: `--window 0` differs from -g.
 
@@ -65,11 +65,11 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 16 (hyb5-sc, step 5) minors (review/gate16-hyb5.md)
 - sc_certified can be true when the execution order isn't a psc linearization (about 50 of 3000 on joined psc-wb-fixpoint); the window then prunes everything and says "modulo prefix-first".
-- window-oracle `--window-no-cut` fails on g147_CO and g273_CO (fence edges fix the prefix's mo).
-- sc-free path: a forced priorset can drop coherence edges.
+- window-oracle `--window-no-cut` fails on g147_CO and g273_CO (fence edges fix the prefix's mo). **DOCUMENTED (minors-a 4af9a7c)**
+- sc-free path: a forced priorset can drop coherence edges. **NOT REPRODUCIBLE (minors-a: 0 hits instrumented)**
 - `--fuzz-sc=c11` isn't written to a script's options line.
 - Doc wording: the losses come from S contradicting porf, not hb; genmc-mode.md overstates.
-- Constraint: S = execution order loses some RC11-allowed outcomes (lit/iriw_lost.c; 1 of 360 random programs).
+- Constraint: S = execution order loses some RC11-allowed outcomes (lit/iriw_lost.c; 1 of 360 random programs). **DOCUMENTED (minors-a 4af9a7c)**
 
 ## Gate 17 (hyb6-fork, step 6) minors (review/gate17-hyb6.md)
 - Nesting depth > 1 is unreachable: windows fork only at depth 0. The NEST_MAX/multi-level code is untested.
@@ -77,19 +77,19 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - OUT_LEVELS and NEST_MAX should be one constant.
 - raise(SIGSEGV) prints si_uid/si_pid as the fault address (predates step 6).
 - Docs: name --window-replay as a workaround.
-- Constraints: raw clone doesn't carry robust-futex lists, POSIX timers, ITIMER_VIRTUAL/PROF or pending signals; long-prefix windows need C11TESTER_HEAP_MB.
+- Constraints: raw clone doesn't carry robust-futex lists, POSIX timers, ITIMER_VIRTUAL/PROF or pending signals; long-prefix windows need C11TESTER_HEAP_MB. **DOCUMENTED (minors-a 4af9a7c)**
 - Step 6 author's limitations: per-child cost is linear in the prefix (the porf view; keep the prefix rows once); continue/restore/replay still replay.
 
 ## Gate 18 (hyb7-await, step 7) minors (review/gate18-hyb7.md)
 - m1: the in-window grant can repeat executions (7 complete, only 2 distinct) on a mixed prefix/window tryrdlock iteration.
-- m3/m4: plain stores or memset to a primitive word don't wake parked waiters (that is a reported race).
+- m3/m4: plain stores or memset to a primitive word don't wake parked waiters (that is a reported race). **DOCUMENTED (minors-a 4af9a7c)**
 - m5: adoption sets the canonical id from the runtime id, not Thread::cid.
 - m6: an overflowed watch list rescans the trace on every write (unreachable today).
 
 ## Gate 19 (hyb12-fd, step 12) minors (review/gate19-hyb12.md)
-- fds 0-2 are never checked for refusal; an unreadable /proc entry counts as "no peer".
-- The pipe copy packs data into fewer buffers, so a pipe full by buffer count accepts a non-blocking write in the copy.
-- chan_replace keeps only O_NONBLOCK.
+- fds 0-2 are never checked for refusal; an unreadable /proc entry counts as "no peer". **FIXED (minors-a f218c10, 9731ee6)**
+- The pipe copy packs data into fewer buffers, so a pipe full by buffer count accepts a non-blocking write in the copy. **DOCUMENTED (minors-a 4af9a7c)**
+- chan_replace keeps only O_NONBLOCK. **FIXED (minors-a f218c10)**
 - epoll_wait with maxevents smaller than the ready count always returns the first entries (old behaviour).
 - The "compare.py 184 OK" in step reports is the litmus + data-structures subset, not the full corpus; say so in reports.
 
@@ -117,7 +117,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - 17 minors and 3 constraints in the report. Examples: pairs seen only through rf have no protected/unprotected tag; once the shadow table is full, every later new location is ignored; doc mismatches (default top, threads over 256, plain reads' read_from); a crafted DWARF 4 unit with an empty file table segfaults.
 
 ## Gate 25 (agent-b) minors (review/gate25-b.md)
-- 13 minors in the report; the mis-scoping and usability ones were sent to the B fix. m1: an `at=L#K` end point does not count the thread's action pending at the opening, while holds do count it. Make them consistent.
+- 13 minors in the report; the mis-scoping and usability ones were sent to the B fix. m1: an `at=L#K` end point does not count the thread's action pending at the opening, while holds do count it. Make them consistent. **m1 FIXED (minors-a e0e0db3, documented)**
 
 ## Gate 26 (agent-e2) minors (review/gate26-e2.md)
 - 21 minors in the report; the deep-path, same-name race, leftovers, guide build line, packaging and MCP schema ones were sent to the E2 fix.
@@ -177,7 +177,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 37 (hyb13-noword) minors (review/gate37-hyb13.md)
 - m1: `window-oracle.py --threads` fails 9 windows on futex programs. The oracle can't see a wake-up depending on a frozen waker; the window itself is right. Add futex and sem programs to an oracle suite.
-- m3: `sem_getvalue` and a failed trywait synchronize, which is stronger than glibc and POSIX.
+- m3: `sem_getvalue` and a failed trywait synchronize, which is stronger than glibc and POSIX. **FIXED (minors-a d94f8ae)**
 - m5: stored sem/futex window results come back as "changed" through their blocked, pruned and stalled groups.
 
 ## Gate 38 (scale-ti14) minors (review/gate38-scale.md)
@@ -202,8 +202,17 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Fuzzing with SC fences is super-quadratic, the same on lib-next (TI-14 floor off with fences).
 
 ## Gate 42 (robust-tis) minors (review/gate42-robust.md)
-- pthread_mutex_destroy, timedlock and rwlocks have no allocator check.
+- pthread_mutex_destroy, timedlock and rwlocks have no allocator check. **FIXED (minors-a 754d311)**
 - A program's own mutex wrapper defeats TI-16 for a preloaded allocator.
 - TI-8 may leave libgcc's lock held after the jump out (rare, -G only).
 - Pre-existing: futex scripts recorded in fuzzing never replay under -g (20/20 diverge, even without requeue).
 - Pre-existing: a futex syscall made before the model exists goes to the kernel.
+
+## Batch A (branch minors-a, from next b61bcc2; review/minors-triage.md rows)
+- FIXED: rows 47 (9b5c724), 202 (d94f8ae), P1 loss record with 68 and 93 (9731ee6), 67 and 70 (f218c10), 27 (ab6858b),
+  33 (8bc344b), 115 (e0e0db3, doc), 31 (b5006f2, 265a26c), 222 (754d311), 103 (6ea3b0d: a stall by design; the
+  semaphore's stall reason fixed); docs rows 7, 22-24, 28, 29, 35, 49, 53, 60, 63, 69, 165, 176 (4af9a7c).
+- Already fixed on next: row 198 (3205319).  Not reproducible: row 50 (0 hits of the condition, instrumented).
+- Left: row 48 (uncertify at adoption: adoption code, scale-spill's territory); row 68 has no regress test (no
+  unprivileged way to hide /proc).
+
