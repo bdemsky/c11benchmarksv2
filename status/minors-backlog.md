@@ -219,3 +219,13 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 43 (minors-a) minors and constraints (review/gate43-minors-a.md)
 - See the report's 9 one-line minors and 2 design constraints. In particular: sem_getvalue stays a chain RMW, so it always reads the latest count. That is stricter than glibc (it never shows the IRIW outcome glibc allows) and adds prunes. explain's bug text for a deadlock under stops differs from the window's.
+- Gate 43 fixes (branch minors-a): M1 c5219bf (+943fe0e), M2 e4feb26, M3 06d4043, M4 74c9b18, M5 and m1 0357acc
+  (+59a0808), window-chain-cut counts 90efc80 (d94f8ae's trywait; next merged at 1ea37b9); m7, m8 documented (74c9b18); C1, C2 documented (06d4043).  Left: m2-m5 (stall/deadlock wording and
+  outcome naming across replies), m6 (perf), m9 (no action).
+- Perf (gate 43, b5006f2): with `--window-at` or a session `at=` stop, every pthread call unwinds natively to find
+  its call site: a 1200-pthread-call loop at -x 2000 goes 4.3 s -> 6.5 s and 28 -> 74 MB RSS.  Not cached (a call
+  site is known only after the unwind); candidates: stop noting once the window has opened (fuzz --window-at), or
+  the wrappers' return address where it is the program's (TRUST_SITE).
+- Perf (gate 43 m6): d94f8ae doubles the pruned executions of semaphore SB litmus tests (sem-sb 2 -> 4; a 4-thread
+  getvalue IRIW 52 -> 76).
+
