@@ -161,7 +161,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 91 | `pick 2` on a read takes a random rf and does not echo it | g22-m4 | FIXED | — | e510483 (minors-c): pick replies `taken` (the steps with their rf); session-pick-races.c | — | — |
 | 92 | `choices` consumes a command number (changes later seeds) | g22-m5 | NOT REPRODUCIBLE | — | minors-c: `choices` leaves later seeds unchanged (same trace hashes with and without it) | — | — |
 | 93 | a kept restore never checks file writes | g22-m6 | FIXED | — | 9731ee6 (minors-a): kept restore checks file writes, loss LOSS_FILE; kept-restore-file.c, window-fork-file.c | — | — |
-| 94 | session dir grows one script per state | g22-m7 | FIXED | — | d8fec05 (minors-c): C11TESTER_SESSION_SCRIPTS cap (default 100000) drops the oldest state scripts and non-example window scripts, with a note; persist test_scripts_cap | — | — |
+| 94 | session dir grows one script per state | g22-m7 | FIXED | — | d8fec05 (minors-c): C11TESTER_SESSION_SCRIPTS cap (default 100000) drops the oldest state scripts and non-example window scripts, with a note; persist test_scripts_cap; gate 46 M2: the cursor's ancestors are never trimmed, abandoned branches newest first (003ac49, persist test_scripts_cap_dfs) | — | — |
 | 95 | fork vs `--window-replay` fuzz replies differ after a diverged continue | g22-m8 | UNKNOWN | — | not re-run | — | — |
 | 96 | Python `Choices` empty list on an error reply; `branch()` finally hides the first error | g22-m10,m11 | FIXED | — | 55a9f53 (minors-c): choices() raises SessionError; branch() keeps the first error; persist test_client_errors | — | — |
 | 97 | constraints: spin loops make the choice tree infinite; sockets refuse keeping; spawned child waits | g22-C | PRESENT | DOC | design | session.md | 0.1 |
@@ -201,7 +201,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 126 | single-threaded server, SO_SNDTIMEO 10 s per reply | g26-m12 | UNKNOWN | — | not re-checked | — | — |
 | 127 | POLLRDHUP (half-close) treated as gone | g26-m13 | FIXED | — | 0e0c34e (minors-c): a half-closed client's lines run and replies are delivered; persist test_half_close | — | — |
 | 128 | bug scripts printed inside the session dir that `stop` deletes | g26-m19 | UNKNOWN | — | F's `bug save` copies; outcomes still print paths | doc line | 0.1 |
-| 129 | `c11t.stop_all()` stops every session of the user, other agents' too | g26-m20 | FIXED | — | 5d5192b (minors-c): stop_all() stops this process's sessions (dir=, all=True for every one); persist test_stop_all | — | — |
+| 129 | `c11t.stop_all()` stops every session of the user, other agents' too | g26-m20 | FIXED | — | 5d5192b (minors-c): stop_all() stops this process's sessions (dir=, all=True for every one); persist test_stop_all; gate 46 m4: __init__ docstring (f78642d) | — | — |
 | 130 | constraints: `_exit`/SIGKILL aborts the session; spinning jobs never end; registry in XDG_RUNTIME_DIR; idle | g26-C | PRESENT | DOC | documented (session.md idle) | — | — |
 | 131 | process: reviewer kill harnesses remove only their own dirs | g26 | PRESENT | DOC | process | reviewer brief template | 0.1 |
 | 132 | thread-exit store shown as a program event at a libc site | g27-m1 | UNKNOWN | — | trace.cc not re-checked | show it as "thread finish" | 0.25 |
@@ -217,7 +217,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 142 | gate 28 fixed minors: corrupt JSON, steer for at=, flock, live markers, short fingerprints, executions listed, Session.close, moved with context; unmet run_until now fails a scene | g28-1,3,4,5,6,10,12,17,11 | FIXED | — | 028d851; storage.py:960 `_failed` | — | — |
 | 143 | a scene saved after `continue K` that ends mid-window never replays exact | g28-m2 | UNKNOWN | — | 028d851 changed continue to groups; hold re-application not re-run | — | 0.5 |
 | 144 | a copied store silently checks the original tree's binary | g28-m7 | FIXED | — | 16e2cf3 (minors-c): a moved store resolves its own program, lib and cwd, never the original tree's (StoreError instead); spilled prefixes expanded; store-verdicts moved, spilled | — | — |
-| 145 | `$C11T_STORE` is one directory for every program | g28-m8 | FIXED | — | 16e2cf3 (minors-c): `$C11T_STORE/PROGRAM`; store-verdicts store_env | — | — |
+| 145 | `$C11T_STORE` is one directory for every program | g28-m8 | FIXED | — | 16e2cf3 (minors-c): `$C11T_STORE/PROGRAM`; store-verdicts store_env; gate 46 m2, m3: `$C11T_STORE/PROGRAM-HASH`, the old layout used with a note (f78642d) | — | — |
 | 146 | `map_check(timeout=)` unused; no per-scene budget; MCP map not a job | g28-m9 | FIXED | — | 50f971a (minors-c): per-scene budget, whole-check timeout (timed_out scenes unverified), MCP map as a job; store-verdicts budget | — | — |
 | 147 | `auto_result` parses every scene after every explore | g28-m13 | PRESENT | PERF | — | index file | — |
 | 148 | partial-budget result rechecked in new DFS order: noisy `changed` | g28-m14 | UNKNOWN | — | — | — | — |
@@ -256,7 +256,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 176 | futex EAGAIN retry loops never end under -g | g32-m4 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 177 | constraints: no spurious futex wakes in -g; libstdc++ 15 layout rule | g32-C1,C3 | PRESENT | DOC | — | — | — |
 | 178 | REQUEUE modelled as wake-all | g32-C2, g37-m6 | FIXED | — | TI-32 (a1a36ee, c091532): requeued waiters move queues | — | — |
-| 179 | a cursor reply gives only the first race | g33-m3 | FIXED | — | e510483 (minors-c): `race_count` and `race_list` (up to 8 distinct); session-pick-races.c | — | — |
+| 179 | a cursor reply gives only the first race | g33-m3 | FIXED | — | e510483 (minors-c): `race_count` and `race_list` (up to 8 distinct); session-pick-races.c; gate 46 m5: race_count exact past 8 (f78642d, session-race-count.c) | — | — |
 | 180 | following a -g -G script stops at the first race with no -G note | g33-m4 | PRESENT | FIX | no change in the log | divergence hint (pattern P2) | (P2) |
 | 181 | `cut-off` with script version still 1 | g33-m5 | PRESENT | DOC | header still `c11tester-script 1` | version policy (pattern P2) | (P2) |
 | 182 | race buffer 128 vs 160 | g33-m7 | UNKNOWN | — | — | one constant | 0.1 |
@@ -285,7 +285,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 200 | C1 finish cost (TI-29 on finishes with SC); C2-C4 | g36-C | PRESENT | PERF | — | wall-clock bound for finishes | — |
 | 201 | `window-oracle.py --threads` fails on futex programs; no futex/sem programs in oracle suites | g37-m1 | PRESENT | FIX | tests | add a5/s3 once the oracle reads the wake's notifier | 1.5 |
 | 202 | sem_getvalue and failed trywait synchronize | g37-m3 | FIXED | — | d94f8ae (minors-a): peeks and failed trywaits synchronize nothing (sem_sync); sem-getvalue-race.c, sem-trywait-fail-race.c, sem-peek-relseq.c | — | — |
-| 203 | stored sem/futex window results come back `changed` through blocked/pruned/stalled groups | g37-m5 | FIXED | — | b45d761 (minors-c): only blocked/pruned/stalled groups differ, same bugs, another libmodel: "tool changed", not changed; store-verdicts tool | — | — |
+| 203 | stored sem/futex window results come back `changed` through blocked/pruned/stalled groups | g37-m5 | FIXED | — | b45d761 (minors-c): only blocked/pruned/stalled groups differ, same bugs, another libmodel: "tool changed", not changed; store-verdicts tool; gate 46 M1: only when the program is the same build (e34dafc, store-verdicts tool_edit) | — | — |
 | 204 | gate 37 fixed minors: word-encoded scripts hint, `--prim=word` names the script, `-x` usage | g37-m2,m4,m7 | FIXED | — | c091532 | — | — |
 | 205 | fixed-seed fuzzing changes after a >64 drop; "draws are what they were" comment | g38-m1 | PRESENT | DOC | execution.cc:3948 comment; docs silent | fix the comment; scripts.md: seeds don't reproduce across builds, scripts with rf= do | 0.25 |
 | 206 | glued pre-merge scripts can pick differently | g38-m2 | PRESENT | DOC | — | with 205 | (205) |

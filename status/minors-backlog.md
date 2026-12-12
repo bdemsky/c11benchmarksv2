@@ -239,3 +239,10 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Left: rows 54 (NEST_MAX depth), 55 (window scripts' directory, W's message), 78 and 40 (session.cc, batch C),
   172's storage.py side (batch C), 79's frame cap in `threads` (session.cc), C6's `@dir/f.c:N` (script.cc, batch D).
 
+## Gate 46 (minors-c) (review/gate46-minors-c.md)
+- M1 "tool changed" hid program edits: FIXED (minors-c e34dafc). M2 the scripts cap broke backtracking: FIXED (003ac49).
+  m2-m5 FIXED (f78642d).
+- Open: m1 verify_bug compares named saved bugs with the raw live message (heap race ids, `&sym` vs ADDR); m6 MCP map
+  check returns a job after 60 s (documented); m7 MCP map with session= releases control; m8 some test leaks
+  /tmp/c11tester-session-* dirs (predates minors-c).
+- choice-check.py fails on condvar.c and spdelay.c (spurious= choices) on lib-next too: predates minors-c.
