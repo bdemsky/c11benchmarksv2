@@ -82,7 +82,7 @@ Found by the replay agent (2026-12-12). For a single -g execution of collect-joi
 ## TI-30: -g and fuzzing trace hashes differ once a non-main thread allocates locks from its glibc arena
 Gate 33 diagnosis: the hashes agree through 45008 steps of trace-hash-churn and differ from the point where thread 3 mallocs its first mutex or condvar. Thread 3's glibc per-thread arena is at a different address under -g and under fuzzing (0x7fff64000880 vs 0x7fff98000880); thread 2's is the same. The hash uses program mutex/condvar addresses as they are, so any lock or atomic in a non-main thread's heap can make -g→fuzz hashes differ. This is broader than the documented "per-thread arenas" limit. Fix ideas: make arena placement deterministic across modes (same mmap order), or hash heap addresses by allocation identity (thread, allocation ordinal, offset).
 
-## TI-31 (perf, deferred): futex/sem under --prim=event: 12x to 37x slower -g from the queue's internal mutex
+## TI-31 (FIXED, next a35c72e): futex/sem under --prim=event: 12x to 37x slower -g from the queue's internal mutex
 Step 11 (gate 32): l11 takes 2.11 s vs 0.18 s (184/680/829 complete/blocked/pruned vs 32/32/63), and q6-wake2 7.0 s vs 0.19 s. The cost is graphs that differ only in the order of the queue's critical sections, plus probes and ghosts. Fix ideas: an atomic fast path (a count RMW, locking only to block or wake), or treating the queue mutex as internal to TruSt's mutex chain.
 
 ## TI-32: FUTEX_REQUEUE wakes every waiter (found at gate 37; predates step 13)
