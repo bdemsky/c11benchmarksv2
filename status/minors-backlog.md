@@ -200,3 +200,10 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - `ensureFullPrefix` adopts the whole prefix whenever any SC fence exists.
 - Explain labels shift under `-m`.
 - Fuzzing with SC fences is super-quadratic, the same on lib-next (TI-14 floor off with fences).
+
+## Gate 42 (robust-tis) minors (review/gate42-robust.md)
+- pthread_mutex_destroy, timedlock and rwlocks have no allocator check.
+- A program's own mutex wrapper defeats TI-16 for a preloaded allocator.
+- TI-8 may leave libgcc's lock held after the jump out (rare, -G only).
+- Pre-existing: futex scripts recorded in fuzzing never replay under -g (20/20 diverge, even without requeue).
+- Pre-existing: a futex syscall made before the model exists goes to the kernel.
