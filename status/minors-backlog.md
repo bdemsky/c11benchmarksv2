@@ -249,3 +249,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Merge notes (2026-12-12)
 - persist.py test_half_close is flaky (1 of 8 on next 43ff06d and on minors-b alike): "a closed client's reply is collected later" sometimes gets the earlier `state` reply, so a command sent just before close may be dropped or its job not become wait's default. Investigate in batch D or with session work.
+
+## Gate 47 (TI-34, minmerge)
+- m1: window-m-early-thread.c's comment could say the window finds 6 executions without -m too (wording).
+- PERF (pre-existing): message-passing programs with a relaxed producer free nothing under `-m 1 -f 1`, even on lib-next (RSS stays ~310 MB); see gate47-ti34.md p2/p4.
