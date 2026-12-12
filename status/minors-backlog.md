@@ -246,3 +246,6 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
   check returns a job after 60 s (documented); m7 MCP map with session= releases control; m8 some test leaks
   /tmp/c11tester-session-* dirs (predates minors-c).
 - choice-check.py fails on condvar.c and spdelay.c (spurious= choices) on lib-next too: predates minors-c.
+
+## Merge notes (2026-12-12)
+- persist.py test_half_close is flaky (1 of 8 on next 43ff06d and on minors-b alike): "a closed client's reply is collected later" sometimes gets the earlier `state` reply, so a command sent just before close may be dropped or its job not become wait's default. Investigate in batch D or with session work.
