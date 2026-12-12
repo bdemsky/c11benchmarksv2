@@ -164,3 +164,9 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 34 (asm-atomics, ti7-asm) minors (review/gate34-ti7-asm.md)
 - A setz in a separate asm statement reads clobbered flags with no warning. AsmOpnd::Referenced is unused. ck's mov loads and stores are unmodelled (add a README line). The asm-site note stops after 64 sites. The external-write replay tests use one thread only.
 - Observation: t08 and t11 spin locks at -O0 stall under -g (asm and builtin alike).
+
+## Gate 35 (hangs-fix) minors (review/gate35-hangs.md)
+- strerrordesc_np needs glibc 2.32 or later. at_quick_exit handlers registered before the model starts never run. std::thread threads show "(no source position)" in cut-off reports. Replaying a 7.1M-action script diverges (base can't load it).
+- Halide lost_wakeup100 (572k actions) dies of memory exhaustion in a session, base included.
+- writer.c-style relaxed spin against an endless writer is about quadratic in fuzzing (old): add to TI-14.
+- Constraint: ArangoDB and V8 can't run under ulimit -v 8000000; V8's RPATH points at lib-next.
