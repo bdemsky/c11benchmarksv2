@@ -170,3 +170,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Halide lost_wakeup100 (572k actions) dies of memory exhaustion in a session, base included.
 - writer.c-style relaxed spin against an endless writer is about quadratic in fuzzing (old): add to TI-14.
 - Constraint: ArangoDB and V8 can't run under ulimit -v 8000000; V8's RPATH points at lib-next.
+
+## Gate 36 (window-finish) minors and constraints (review/gate36-finish.md)
+- fin_taken is never reset (harmless).
+- C2: with finish=run, `continue K` lands at the execution's end, so there is no switch back to fuzzing at the window end. C3: a window that stalls never runs a finish. C4: a counter-bounded spin is reported too-long, by design.
