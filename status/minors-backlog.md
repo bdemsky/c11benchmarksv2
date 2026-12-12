@@ -193,3 +193,10 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 40 (replay-tis) minors (review/gate40-replay-tis.md)
 - TI-30: MREMAP now resizes in place only, so growing a big chunk copies it and peak address space is old plus new. Under `ulimit -v 3000000`, a 2-thread × 3M-RMW program is cut off about 2.4% earlier than before.
+
+## Gate 41 (scale-prefix) minors (review/gate41-prefix.md)
+- Lazy adoption opens windows that eager adoption refuses (beyond M4).
+- `-m` changes fuzzing schedules (pre-existing).
+- `ensureFullPrefix` adopts the whole prefix whenever any SC fence exists.
+- Explain labels shift under `-m`.
+- Fuzzing with SC fences is super-quadratic, the same on lib-next (TI-14 floor off with fences).
