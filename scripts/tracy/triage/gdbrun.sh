@@ -3,7 +3,9 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE/.."
 N="${1:-10}"; LOG="${2:-triage/g.log}"; CLIENT="${CLIENT:-./test_small_i10.native}"
 LIB="${LIB:-/home/bdemsky/mc/benchmarks/wt-tracy}"
-export C11TESTER="${PAD:-}-v1 -x$N $3"
+# (no PAD: the old pad1..pad5 C11TESTER padding is gone, and libmodel now
+# refuses stray words with exit 1; run_capture.sh)
+export C11TESTER="-v1 -x$N $3"
 exec docker run --rm -i ${NAME:+--name $NAME} -u "$(id -u):$(id -g)" -e HOME="$HOME" -e C11TESTER \
 	-v /home/bdemsky/mc:/home/bdemsky/mc -w "$PWD" --cap-add SYS_PTRACE --security-opt seccomp=unconfined \
 	--ulimit core=0 c11bench bash -c "
