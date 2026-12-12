@@ -70,16 +70,16 @@ Found by the trace-hash agent (2026-12-11); it also happens on lib-next 60699a2.
 ## TI-26 (FIXED, next c10acf4): a -g --prim=event script cut off by the event bound diverges on replay
 trace-hash-churn under -g --prim=event: a script cut by -b diverges at step 9 ("notify_one ... no plain store of that value is a candidate"). Found by the trace-hash agent; it also happens on lib-next.
 
-## TI-27: -g scripts whose step order disagrees with seq_cst RMW modification order don't replay in fuzzing
+## TI-27 (FIXED, next 0006ced): -g scripts whose step order disagrees with seq_cst RMW modification order don't replay in fuzzing
 Gate 32 P1. l10 diverges on 4 of 24 scripts and d5-sc.c on 8 of 30, the latter also on lib-next. Fix: order the script's steps so each RMW reads the mo-latest write. Not TI-24, 25 or 26.
 
-## TI-28: session restore or continue after a hold-until-stall state with fuzzing spurious condvar wakes diverges, then shows a buggy execution as "complete"
+## TI-28 (FIXED, next 0006ced): session restore or continue after a hold-until-stall state with fuzzing spurious condvar wakes diverges, then shows a buggy execution as "complete"
 Gate 32 P2, from step 10 on. A `spurious=N` step does not replay from that state ("thread 2 is not runnable"). The divergence is reported, but the outcome shown afterwards is wrong, which is misleading for an agent.
 
 ## TI-29 (FIXED for execution 1 and appends, next 9526322; revisit path maxKeptWrite still slow): -g execution time grows about cubically with events (collect-join)
 Found by the replay agent (2026-12-12). For a single -g execution of collect-join, -b 500/1000/2000/4000 took 0.12 s / 0.9 s / 8 s / over 60 s. Scratch: replay/.
 
-## TI-30: -g and fuzzing trace hashes differ once a non-main thread allocates locks from its glibc arena
+## TI-30 (FIXED, next 0006ced): -g and fuzzing trace hashes differ once a non-main thread allocates locks from its glibc arena
 Gate 33 diagnosis: the hashes agree through 45008 steps of trace-hash-churn and differ from the point where thread 3 mallocs its first mutex or condvar. Thread 3's glibc per-thread arena is at a different address under -g and under fuzzing (0x7fff64000880 vs 0x7fff98000880); thread 2's is the same. The hash uses program mutex/condvar addresses as they are, so any lock or atomic in a non-main thread's heap can make -g→fuzz hashes differ. This is broader than the documented "per-thread arenas" limit. Fix ideas: make arena placement deterministic across modes (same mmap order), or hash heap addresses by allocation identity (thread, allocation ordinal, offset).
 
 ## TI-31 (FIXED, next a35c72e): futex/sem under --prim=event: 12x to 37x slower -g from the queue's internal mutex
