@@ -59,8 +59,9 @@ Found in gate 18 (2026-12-11), present in the baseline:
 - (m8) -g: a deadlock reported for a correct std::latch program (gate18/cxx-*.cc).
 Both go through atomic::wait / futex (sysfutex.cc). Step 11 (futex and semaphore) must fix and test them.
 
-## TI-22: rwlock unlock by a non-holder goes unreported while another thread holds the write lock
+## TI-22 (FIXED, ti22 2e0995e): rwlock unlock by a non-holder goes unreported while another thread holds the write lock
 Gate 18 m9, baseline behaviour. A missed misuse report, not a false bug.
+Cause: pthread_rwlock_unlock judged from the thread's own lock word only. A writer puts WRITER on every word, and the shared word 0 counts all its threads' read locks, so an unlock with nothing held while another thread held the write lock, an extra unlock on the shared word, or a writer's second unlock after another writer took the lock, released another thread's lock unreported (fuzzing and -g). Fix: each thread records the rwlocks it holds (Thread::rw_held: read count, write flag); unlock reports "does not hold" (assert_user_bug, EPERM, as the existing report) when the record has nothing or disagrees with the word. Mutexes have no such report (only EPERM for ERRORCHECK/RECURSIVE). Tests: rwlock-foreign-unlock, rwlock-shared-word-unlock, rwlock-double-unlock, rwlock-writer-double-unlock (all fail before). Regress 1692/0, fork-replay 56/0; -g counts and fixed-seed hashes unchanged vs cb6e5c0 (53 programs, 153 comparisons).
 
 ## TI-23: -g never terminates on std::scoped_lock with 2-3 mutexes; timedlock retry loop with a global counter
 Gate 20 (both encodings, predates step 8): scoped_lock (try-and-back-off lock ordering) exhausts the model heap at about 12,900 executions; a timedlock retry loop that increments a global defeats the repeated-timeout rule. Needs a bound or a reduction for try-lock back-off loops.
