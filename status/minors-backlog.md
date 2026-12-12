@@ -216,3 +216,6 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - Left: row 48 (uncertify at adoption: adoption code, scale-spill's territory); row 68 has no regress test (no
   unprivileged way to hide /proc).
 
+
+## Gate 43 (minors-a) minors and constraints (review/gate43-minors-a.md)
+- See the report's 9 one-line minors and 2 design constraints. In particular: sem_getvalue stays a chain RMW, so it always reads the latest count. That is stricter than glibc (it never shows the IRIW outcome glibc allows) and adds prunes. explain's bug text for a deadlock under stops differs from the window's.
