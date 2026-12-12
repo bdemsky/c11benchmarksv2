@@ -160,3 +160,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 33 (replay-fix) minors (review/gate33-replay.md)
 - m3: a session reply shows only the first race. m4: following a -g -G script stops at the first race with no -G note. m5: `cut-off` with script version still 1. m7: the session race buffer is 128 bytes vs 160.
+
+## Gate 34 (asm-atomics, ti7-asm) minors (review/gate34-ti7-asm.md)
+- A setz in a separate asm statement reads clobbered flags with no warning. AsmOpnd::Referenced is unused. ck's mov loads and stores are unmodelled (add a README line). The asm-site note stops after 64 sites. The external-write replay tests use one thread only.
+- Observation: t08 and t11 spin locks at -O0 stall under -g (asm and builtin alike).
