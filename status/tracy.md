@@ -207,3 +207,12 @@ publication flag** (`m_connected.store(false, relaxed)` at :2932 / `IsConnected(
 not publish the Exec thread's data to main, and main does not join Exec before `Write`). UB by the standard and
 possible on weakly ordered CPUs (ARM); benign on x86 in practice. Fix: release store / acquire load (or join first).
 Not a tool false positive.
+
+### Deadlock reclassified (2026-12-13): real lost-wakeup bug
+The "Deadlock detected" reports are a real bug, not only a C11 stale read. `Shutdown()` (TracyWorker.hpp:713) stores `m_shutdown` relaxed with no lock and no notify, and Exec notifies `m_netWriteCv` without `m_netWriteLock` (TracyWorker.cpp:2707). The Network thread checks its predicate under the lock (TracyWorker.cpp:2668), so this sequentially consistent interleaving hangs:
+1. Network checks the predicate and finds it false.
+2. Main stores `m_shutdown = true`.
+3. Exec notifies; nobody is waiting yet, so the notify is lost.
+4. Network waits forever, and `~Worker` hangs joining it.
+
+That is a lost wakeup on any hardware, in a narrow window. C11Tester's traces reach the same deadlock through a stale relaxed read as well. Fix: store `m_shutdown` under `m_netWriteLock`, then notify.
