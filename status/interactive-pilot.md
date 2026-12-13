@@ -203,6 +203,18 @@ for read-only clients although the guide says "any client"), TI-59 (the failed-s
 debug information when the thread was never created), TI-60 (`explore` after a refused `window` returns the
 previous window's result). See tool-issues.md.
 
+### Round-2 fixes (c11tester branch pilot-c 4ee8d48, on next e661f95; not merged)
+TI-56..60 fixed (tool-issues.md). Friction: 1 suggest's points are `in=CALLER & at=LINE` (the function the site
+ran in at its first cross-thread access, its caller if that is the site's own function); 2 `file=` matches any part
+of the base name, `did_you_mean` on no match; 3 the explore reply has `stall`, `stall_needs`, `stall_hint` (end
+after the unlock); 4 `finish.pruned_why` and the claim give a pruned finish's reason; 5 `no-init` drops one thread's
+own never-concurrent pairs, `?` sites are keyed by code address (named by line); 6 creation-named threads are
+`in:FUNC` in suggest (window threads=/end= take a repeated query as the held threads in turn); 8 = TI-57.
+Round 1: #5 bounded_window offered whenever both sides have a function (map func or frames); #1 -O0 checked on a
+small always_inline test (site inl.cc:5 in `bump`, suggestion met). Tests: persist.py test_pilot_c. run.sh
+1898/2 (preload-allocator-reuse, stop-run-grace: timing, pass rerun alone), fork-replay 58/0, persist,
+describe-sync, e2e-agent, mcp-client, scene-store, store-verdicts ok. Not re-run on brpc/RocksDB.
+
 ### Time / executions
 | Target | step | executions | time |
 |---|---|---|---|
