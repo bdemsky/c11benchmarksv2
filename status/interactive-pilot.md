@@ -124,3 +124,94 @@ Fixed in the client, the server's replies or the docs:
 * #15 a next action on a local has `loc_frame` ("a local of runner in main's stack") in state/threads/choices/scene replies (function events needed; the frame from the threads' current frames).
 * Batch A's `cancel` and progress documented (session.md, agent-guide).
 Not done (architectural): TI-54, TI-56 (see tool-issues). #15 names the frame's function and thread, not a frame-relative offset (`stack-0xN` stays the script name, scripts depend on it).
+
+## Round 2 (2026-12-13, lib-next = next e661f95, docs wt-next)
+
+Same setup: an agent working only from agent-guide.md (+ session.md), the Python API, inside a long-lived
+`c11bench` container (`docker run -d ... sleep infinity` + `docker exec -e C11T_HOME=/tmp/...`, the guide's
+container recipe; worked first time). Builds used the guide's "rebuild one file" recipe (wsq test TU 0.8 s;
+RocksDB `db/write_thread.cc` -O1 + func events, its .o put before `librocksdb.a` on the build's own link line, 2.2 s).
+Scratch: `scratchpad/pilot2/` (binaries deleted).
+
+### Target 1: brpc `WSQTest.sanity`, unmodified (8 stealers, pusher, popper, N=512Ki)
+* Fuzz 30 runs (`-B 20000`), 19 s, 0 bugs. `conflicts kind=atomic no_init`: 22 of 86 pairs; rank 1 =
+  pop CAS `:105` vs steal CAS `:128` (`never-stale`). `suggest 1` gave the two-part scene; met in 1 try, 0.1 s.
+  **Windows now open** on the unmodified test (TI-54 fixed; prefix 1,553 events).
+* Window pop+stealer#5 (ends `return=WorkStealingQueue::pop/steal`): 19 executions (13 complete, 6 pruned),
+  0 bugs, 1.5 s, "exhaustive relative to the prefix" (12 SC candidates rejected).
+* + a second stealer: 62 executions (36 complete), 0 bugs, 5.6 s, same claim.
+* + the pusher: my first ends (pop `return=pop`) stalled all 36 completions; `outcomes match stalled` said
+  exactly why (pusher waits for the test's mutex held by pop, stopped at its end). End pop at the
+  `g_stop` load after unlock (`at=..._unittest.cpp:74`), pusher `return=push`: **703 executions (492 complete,
+  211 pruned), 0 bugs, 69.9 s, exhaustive relative to the prefix.**
+* + a third stealer (5 threads): ran 60 s with live progress (557 then 644 ran), `cancel` -> partial
+  result 760 executions (465 complete), `cancelled: true`, not exhaustive.
+* No bug. (Round 1's slot race needs push wrap-around after a pop's relaxed `_bottom` store; not in these
+  windows. It stays the C++20-only race classified in round 1.)
+
+### Target 2: RocksDB `WriteThread` group commit (`DBWriteTest.WriteThreadWaitNanosCounter/0`)
+Chosen over Tracy SPSC (no concurrent test) and Mooncake (OffsetAllocator test is single-threaded,
+BucketIdGenerator is one relaxed fetch_add). The test makes main the batch leader and a second writer a
+follower, sync points forcing the follower to block before the leader exits.
+* Fuzz 10 runs, 5.2 s, 0 bugs. Map rank 1: `write_thread.cc:47` (follower's CAS to `STATE_LOCKED_WAITING`
+  in `BlockingAwaitState`) vs `:214` (`SetState`'s acquire load), `one-order` (10/0).
+* `suggest`'s scene (`T#31: at=:47 & main: at=:214`) failed after 100 tries, 334 s: main is held at
+  the first `SetState` (DB open), so the follower is never created; the hint blamed missing debug info (TI-59).
+* Hand scene with the new filters: `run_until in:rocksdb::WriteThread::BlockingAwaitState: at=write_thread.cc:47
+  & main: in=rocksdb::WriteThread::ExitAsBatchGroupLeader & at=write_thread.cc:214 tries=20 strategy=steer`:
+  met in 2.0 s, both at the same `Writer::state` byte (prefix 33,489 events).
+* Window follower+main (ends `return=JoinBatchGroup` / `return=ExitAsBatchGroupLeader`):
+  **exhaustive, 12 executions (5 complete, 7 pruned), 0 bugs, 0.1 s**: the CAS-vs-SetState race in both
+  orders (the mutex/condvar path and the failed-CAS path). With `finish=run`: 48.7 s, finish 1 complete,
+  4 pruned, 0 bugs (the end-of-test `ASSERT_GT(write_thread_wait_nanos)` ran once).
+* No bug. The one-order of the pair is the test's sync-point protocol, not a missed schedule.
+
+### Target 3 (skiplist re-run): skipped for budget; cancel and progress were exercised on target 1 instead.
+
+### Round 1 findings, rechecked
+| # | status |
+|---|---|
+| 1 atomic sites at `atomic_base.h` (-O0) | fixed for -O1 rebuilds (sites name `work_stealing_queue.h:105`, `write_thread.cc:47` through inlining); -O0 builds not retested |
+| 2 rebuild-one-TU recipe | fixed (used twice, worked as written) |
+| 3 map filters | fixed (`kind`, `no_init`, `in:`); but `file=write_thread` matches 0, `file=write_thread.cc` 29 |
+| 4 two-part scene | fixed |
+| 5 `bounded_window` | partly: never offered here, since the map's `func` is empty for one side (TI-56) |
+| 6 repeated thread queries | documented (not needed) |
+| 7 `in:FUNC` thread query | fixed; it made target 2's scene work |
+| 8 progress / cancel | fixed for `explore` (live `ran`, partial result); `run_until` still has neither (TI-57) |
+| 9 mixed-size refusal | gone (TI-54 fixed) |
+| 10 claim wording | fixed |
+| 11 `outcomes match=` | fixed (`match='stalled'` used) |
+| 12 name truncation | fixed |
+| 13 two exhaustives | documented |
+| 14 container recipe | fixed (worked as written) |
+| 15 local's frame | fixed (`loc_frame` "a local of WSQTest_sanity_Test::TestBody in main's stack") |
+
+### New friction (problem -> suggested fix)
+1. `suggest` holds a thread at the first time it reaches a line (`main: at=write_thread.cc:214` = DB open's `SetState`) -> add `in=<func of the site's first non-init caller>` to each part.
+2. `file=` is an exact base name (`write_thread` matches nothing) -> match a substring or a stem, or say "0 matched; did you mean write_thread.cc".
+3. After a refused `window`, `explore` re-reports the previous window's result (TI-60) -> refuse "no window".
+4. A window whose ends stop a thread holding a lock stalls every execution; only `outcomes` explains it -> put the stall reason in the explore reply when stalled > 0, and document "end after the unlock".
+5. `finish=run` reports `pruned: 4` of 5 finishes with no reason -> say why a finish was pruned.
+6. `kind=atomic no_init` still lists `?`-site pairs inside `main` (`? env_posix.cc:512`, `ordered`) -> drop same-thread `ordered` init pairs, name `?` sites.
+7. Thread names for pool or `std::thread` threads are `main/thread@std::thread::thread+0x61#31` (#31 = the 31st thread from that site) -> in `suggest`, use `in:` with the site's function instead of the ordinal.
+8. The cancel note's "other commands finish" is easy to miss: `cancelling: true` comes back for a `run_until` it does not stop (TI-57).
+
+### Tool bugs filed
+TI-57 (`cancel` accepts a `run_until` and says cancelling, but it runs all its tries), TI-58 (`cancel` refused
+for read-only clients although the guide says "any client"), TI-59 (the failed-scene hint blames missing
+debug information when the thread was never created), TI-60 (`explore` after a refused `window` returns the
+previous window's result). See tool-issues.md.
+
+### Time / executions
+| Target | step | executions | time |
+|---|---|---|---|
+| WSQ test | fuzz `-B 20000` | 30 | 19 s |
+| WSQ test | scene (suggest 1) | 1 try | 0.1 s |
+| WSQ test | window pop+steal / +stealer / +pusher (exhaustive rel. prefix) | 19 / 62 / 703 | 1.5 / 5.6 / 69.9 s |
+| WSQ test | 5-thread window, cancelled | 760 (partial) | 80 s |
+| WriteThread | fuzz | 10 | 5.2 s |
+| WriteThread | suggested scene (not met) | 100 tries | 334 s |
+| WriteThread | hand scene (`in:`) | 1 search | 2.0 s |
+| WriteThread | window leader/follower, exhaustive | 12 | 0.1 s |
+| WriteThread | same + `finish=run` | 12 | 48.7 s |
