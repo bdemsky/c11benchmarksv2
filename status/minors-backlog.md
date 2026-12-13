@@ -280,3 +280,5 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m3 (memory): with step_names set, kept condvars cost ~1.5 KB per init/destroy, not reclaimed by -m (3M cycles -> 5.9 GB). Fix: free kept objects once step_names->prune passes the chain's last action.
 
 - TI-44 (gate 56, inline review): the model's own context runs with the last program thread's PKRU (swap to the model context saves but does not reset it); harmless for write-disable keys (model reads only), would matter for ACCESS_DISABLE on memory the model reads. Possibly reset to model_init_pkru on entry to the model context.
+
+- gate 56 (TI-45) minors: entropy same in every execution of a run (key = seed only; add execution number if replay can know it); open()+read of /dev/urandom not intercepted; fileno() of substituted urandom stream is -1; syscall(SYS_getrandom) ignores bad buffer/flags; getpid/getrandom before model start inside a preloaded allocator init could re-enter (theoretical); /proc/<getpid()> reaches p0's stale entry; glibc inline gettid() returns the real tid. Details: status/review/gate56-ti45.md.
