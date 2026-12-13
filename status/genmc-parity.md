@@ -7,7 +7,50 @@ plugin lib-next/libCDSPass.so) against GenMC v0.20 on GenMC's own
 reproducers: `benchmarks/logs/parity/` (gitignored; repro/ holds the
 reproducers named below).
 
-## Summary
+## Rerun after TI-41/TI-42 (2026-12-13)
+
+Branch ti41 (wt-ti41 90957c8 + TI-41/42 commits up to bc0f893, on next
+9ea6695), plugin lib-next/libCDSPass.so = llvm21 28ad36f (TI-40),
+`compare.py` from ti41 run from a scratch directory (no cwd needed),
+`-j 3 --timeout 120`.  Log: `logs/ti41/full.log`.  compare.py now counts
+every GenMC `Error:` line as a bug and rebuilds at -O0 a test GenMC
+calls racy whose -O1 build shows no race (OK-O0).
+
+| set | runs | OK | OK-O0 | OK* | (a) fewer | (b) more | (c) verdict | DEADLK | (d) our timeout | (d) compile fail | GenMC timeout | GenMC failed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| correct | 519 | 468 | 0 | 1 | 1 | 1 | 1 | 1 | 8 | 11 | 20 | 7 |
+| wrong | 135 | 67 | 8 | 0 | 0 | 0 | 15 | 0 | 0 | 9 | 1 | 35 |
+| **all** | **654** | **535** | **8** | **1** | **1** | **1** | **16** | **1** | **8** | **20** | **21** | **42** |
+
+Changes against the first run:
+- correct: spin-2cas-se (1) and spin-2cas-join2 (43) are OK (TI-40,
+  P1 fixed); the other correct/ lines are unchanged (qspinlock P2,
+  spin-cas5 and spin-load (e), fine-set DEADLK, ms-queue OK*, the 8
+  timeouts, 11 compile failures, 7 GenMC failures).
+- wrong/racy: the 8 (c) lines are OK-O0 (P4, TI-41).
+- wrong/barriers/multiple-inits: OK (P5, TI-42 barrier re-init).
+- The 34 former SKIPs ("GenMC errors compare.py does not parse") are
+  compared: 20 OK, uninit-multi-writer-nohb x2 (TI-42 uninitialized
+  heap read) and the 18 that -g already reported (read-from-null x4,
+  unalloc-cas/fai/lock, join-invalid-tid x3, diff-thread-unlock,
+  mixed-size-load, norev-replay, access-freed30, malloc-not-hb x4); 14
+  are (c) DIFFs,
+  all out of scope (genmc-mode.md §5.4): use after free (access-freed
+  x2, access-freed2 x2, free-struct, stack-freed, stack-freed2),
+  malloc-not-hb2 x2, allocation failure (alloc-oom, alloc-oom-huge-align),
+  uninitialized stack memory and plain reads (stack-uninit, stack-uninit2,
+  uninit-partial-write: -g checks atomic reads of malloc'd memory only).
+- wrong/infr/alloc-invalid-align stays a (c) DIFF: -g now reports
+  aligned_alloc with a bad alignment (regress aligned-alloc-invalid.c),
+  but this test is single-threaded (never enters the model) and clang -O1
+  deletes its unused allocation (P6, documented).
+- GenMC failed is now 42: wrong/fs 26, wrong/lkmm 7, wrong/saver
+  help-annot 2, correct 7 (as before).
+
+So the remaining (c) lines are 1 GenMC difference (qspinlock, P2) and 15
+out-of-scope wrong/ checks (14 memory-safety, 1 single-threaded).
+
+## Summary (first run, next 272337c)
 
 654 compare runs (564 variant files, 14 unsupported by compare.py's filter;
 `args.rc11.mo.in` lines multiply variants).  `--timeout 120`, `-j 4`, 51 min
@@ -67,7 +110,7 @@ were checked by hand (`run-genmc-errors.sh`, `genmc-errors.log`):
 
 ## Real mismatches and reproducers
 
-### P1 (a), ours: CDSPass misses a spin loop whose header phi comes through a struct phi of two CASes
+### P1 (a), ours (FIXED, TI-40, plugin llvm21 28ad36f): CDSPass misses a spin loop whose header phi comes through a struct phi of two CASes
 `saver/spin-2cas-se`: GenMC 1 complete + 2 blocked; -g 0 complete and 1
 execution cut off at the event bound ("exploration is incomplete").  The
 loop has a CAS on each of two paths; clang merges the `{i32, i1}` results
@@ -113,7 +156,7 @@ is the more permissive and arguably right one.
   g702_004") and, if exact parity is wanted, a TI for an option making a
   failed trylock an acquire read of the holder's lock.
 
-### P4 (c), harness: dead racy reads are optimized away
+### P4 (c), harness: dead racy reads are optimized away (FIXED, TI-41: compare.py OK-O0)
 All 8 `wrong/racy` DIFFs (MP+rel+rlx, MP+relf+rlx, MP+rels+rlx,
 MP+rlx+acq, MP+rlx+acqf, MP+rlx+rlx x2, r+w): GenMC reports the race, -g
 does not, because `r_x = x` is unused and clang -O1 deletes it before
@@ -127,7 +170,7 @@ CDSPass (thread_2's IR has only the load of y).  With `volatile int r_x`
   verdicts"), and run the cwd fix below by default.  Worth noting for users: -g only sees
   races on accesses that survive the optimizer.
 
-### P5 (c), ours (minor): checks GenMC makes that -g does not
+### P5 (c), ours (minor): checks GenMC makes that -g does not (FIXED, TI-42: barrier re-init, uninitialized heap atomic reads in -g)
 - Barrier re-init: `wrong/barriers/multiple-inits`; repro
   `logs/parity/repro/barrier-reinit.c` (init 2, then init 1 in another
   thread): GenMC "pthread_barrier_init() called on an already initialized
@@ -142,7 +185,7 @@ CDSPass (thread_2's IR has only the load of y).  With `volatile int r_x`
   memory (reads the allocation's 0) or re-init of a barrier; GenMC does."
   Use-after-free and malloc-not-hb are out of scope (document).
 
-### P6 (c), out of scope: `aligned_alloc(3, 9)`
+### P6 (c), out of scope: `aligned_alloc(3, 9)` (TI-42: checked in threaded programs; this test stays a DIFF)
 `wrong/infr/alloc-invalid-align`: single-threaded; GenMC rejects the
 alignment, -g never enters the checker.  Document only.
 
