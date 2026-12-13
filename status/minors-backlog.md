@@ -285,3 +285,5 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 - TI-46 (inline review): program key destructors are now run only by the model (glibc gets NULL dtors), so threads the model does not run (threads in a forked child running natively, any unmodelled real thread) never run program key destructors. Run them in those threads too (e.g. a real-thread exit hook when model_forked_child).
 - TI-49: PCSX2 harness binaries were built with the old CDSPass (cds_spin_block); rebuild them with the current pass before trusting -g results (mtgs -g deadlock likely the same).
+
+- gate 58 (pilot-fixes A) minors m1-m6: see status/review/gate58-pilotA.md (frame walk on no-frame-pointer code + sigaltstack; non-atomic cache insert; progress page torn reads; cancel on non-explore jobs is a no-op; TI-53 scan misses dlopen; line-keyed sites merge).
