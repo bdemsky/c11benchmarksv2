@@ -50,6 +50,15 @@ Changes against the first run:
 So the remaining (c) lines are 1 GenMC difference (qspinlock, P2) and 15
 out-of-scope wrong/ checks (14 memory-safety, 1 single-threaded).
 
+Gate 54 minors (compare.py da8e806, wrong/ rerun `logs/ti41/wrong2.log`):
+OK-O0 needs a race in the -O0 build (all 8 still OK-O0); when both tools
+report a bug, GenMC's kind (race, uninitialized read, assertion,
+liveness) must be among ours; GenMC's Annotation, Mixed-size and System
+errors get their own status, GERR.  wrong/: 65 OK, 8 OK-O0, 1 GERR
+(mixed-size-load), 16 (c): the 15 above plus norev-replay (GenMC: an
+uninitialized plain read of `q->r`; -g: the race on it, also real; plain
+uninitialized reads are out of scope).
+
 ## Summary (first run, next 272337c)
 
 654 compare runs (564 variant files, 14 unsupported by compare.py's filter;
