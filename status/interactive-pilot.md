@@ -108,3 +108,19 @@ header function instantiated in a DSO too). See tool-issues.md.
 
 ### Classification note (main, 2026-12-13)
 The WorkStealingQueue slot race is a C++20-model race only. Under C++11–17, pop's relaxed store to `_bottom` by the owner thread is in the release sequence headed by push's earlier release store to `_bottom` (the same-thread rule), so the stealer's acquire load synchronises with push and there is no race. C++20 (P0982) removed that rule, and C11Tester checks the C++20/RC11 model. Fix for C++20: make pop's store to `_bottom` a release. No hardware impact is expected.
+
+### Batch B (c11tester branch pilot-b, from next 9a87dc5; not merged)
+Fixed in the client, the server's replies or the docs:
+* #2 agent-guide recipe "Rebuild one file with -O1 and function events".
+* #3 `conflicts`/`suggest` filters `thread=`, `not-thread=`, `kind=atomic|plain`, `no-init` (constructors, static initializers); Python `thread`, `not_thread`, `kind`, `no_init`.
+* #4 `suggest`'s scene is one two-part `run_until A: at=X & B: at=Y` (both held), then the window (no separate `hold`).
+* #5 `suggest` gives `bounded_window` (`end=T:return=FUNC` per thread) when function events name both sites' functions; `run_suggestion(sug, bounded=True)`.
+* #6 repeated thread queries documented; JSON scenes take a list (`[["writer","at=.."],{"thread":"writer","point":"at=.."}]`), Python `run_until([(T, P), (T, P)])`.
+* #7 thread query `in:FUNC` (FUNC on the thread's stack now; checked at each step in scenes).
+* #10 a window exhausted with only the prefix's SC-order cut claims "exhaustive relative to the prefix: every execution that keeps the prefix's SC order first (...)" (`exhaustive` stays false).
+* #11 `outcomes match=TEXT` accepted, in the usage line and help.
+* #12 trace/explain site texts were cut at 64 bytes (`hdr.h:N @ caller.cc:M`): now 160.
+* #13, #14 agent-guide: the two meanings of exhaustive (`-g` stops at the first bug, `explore` counts all); a container recipe (`docker run -d ... sleep infinity`, `docker exec` with one writable `C11T_HOME`).
+* #15 a next action on a local has `loc_frame` ("a local of runner in main's stack") in state/threads/choices/scene replies (function events needed; the frame from the threads' current frames).
+* Batch A's `cancel` and progress documented (session.md, agent-guide).
+Not done (architectural): TI-54, TI-56 (see tool-issues). #15 names the frame's function and thread, not a frame-relative offset (`stack-0xN` stays the script name, scripts depend on it).
