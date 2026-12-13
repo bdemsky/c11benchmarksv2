@@ -187,3 +187,31 @@ Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/
 ### TI-49 triage (2026-12-13): mtvu `-g` "Deadlock detected" = tool artifact of the old CDSPass
 `--record g%d.scr` on `hbuild/mtvu/harness` (lib-next): the buggy run is script 6 (reported as execution 4; two pruned ones are numbered too). Its end (`-g --replay g6.scr -v3`): T1 main in `pthread_join`, T2 MTVU in `sem_wait` (WaitForWork after CAS RUNNING_0 -> SLEEPING, 2.97), T4 MTGS finished, and T3 EE **spin-blocked at Semaphore.cpp:99**, the header of WorkSema::WaitForEmpty's loop. T3's load (3.46) read the stale RUNNING_0 (allowed), its CAS (3.47) then failed reading SLEEPING (-1), the latest value; the next iteration would see `value < 0` and return (WaitVU returns, IsDone holds, EE finishes, main's Close wakes MTVU). A fuzzing session replaying g6 shows T3 *ready* there and 3/3 fuzz runs from that state complete. The harness binary was built 2026-12-09 with a CDSPass that emits `cds_spin_start`/`cds_spin_block`; that pass treats a failed-CAS iteration as a side-effect-free spin iteration and blocks the thread, although the loop's header exits on the CAS's old value, and the deadlock check then sees every read at the latest write. Minimal repro `scripts/pcsx2/repro/casexit.c`: with that pass (wt-halide-llvm/build) `-g` gives 1 buggy "Deadlock detected"; with lib-next's pass (`cds_spin_enter`/`cds_spin_exit`, which checks the old value before blocking) 0 buggy. The same harness sources rebuilt with lib-next's pass into scratch (frozen files unchanged): `-g` ran 4141 executions in 120 s with no bug report (not exhaustive). Verdict: no PCSX2 bug; the frozen binary's `-g` results need a rebuild with the current pass. Not a lib-next bug (already fixed in the pass).
 * `pthread_getcpuclockid(pthread_self())` (item 2): **FIXED (6919b54)**, small check (both threads get a clock and read it, 3/3).
+
+## Rerun on lib-next 32861de (2026-12-13): harnesses rebuilt with the current pass
+Frozen sources unchanged (`sha256sum -c` FROZEN.sha256 all OK before the build). `harness_runs.sh` now takes `HB=<outdir>`,
+`LIB=<lib dir>` (forwards `C11TESTER_DIR`/`CDSPASS_PLUGIN` into the container), `GTMO=<-g cap>` and runs under
+`ulimit -v 8000000`. Build: `HB=$PWD/scripts/pcsx2/hbuild-next LIB=$PWD/lib-next scripts/pcsx2/harness_runs.sh build`
+(all three build, RUNPATH lib-next, no pass warnings); outputs in `scripts/pcsx2/hbuild-next/` (the 12-09 binaries in
+`hbuild/` are kept for comparison). Runs: `... fuzz`, `... tfrloop`, `GTMO=600 ... exhaustive`.
+
+| harness | `-x1000` | per exec (was) | `-g`, 600 s cap |
+|---|---|---|---|
+| mtgs | 594 bug-free, **406 `Deadlock detected`** (F1) | 3.4 ms (34 ms) | stops at execution 2: `Deadlock detected` = **F1** (0.7 s) |
+| threadedfilereader | in one process: 1 + 999 H1 aborts. 1000 fresh `-x1` processes: 712 clean, **288 F2** (172 write side :27, 116 read side :64/:67; T1 vs T2), 0 other | 2.7 ms | exec 1 clean, exec 2 `[BUG] Abort` (H1, file already unlinked) |
+| mtvu | 1000 bug-free, no race | 2.8 ms (56 ms) | **no bug report in 600 s** (~36 exec/s by `-v1`, so ~20k executions; not exhaustive). No summary printed: TI-50 |
+
+Triage:
+* **mtgs `-g` deadlock = F1 (already classified C11-only).** `--record` script of execution 2 (534 actions): GS thread
+  (T2) runs `Kill` (CAS/fetch_or to DEAD 0x80000000, Semaphore.cpp:130), posts `s_open_or_close_done`, `Reset()` seq_cst
+  store RUNNING_0 (Semaphore.cpp:137), reads `s_shutdown_flag`=0 (MTGS.cpp:162; main had not stored it yet), CASes to
+  SLEEPING and blocks in the semaphore. Main joins EE, stores `s_shutdown_flag=true` and `NotifyOfWork` `fetch_add(2,
+  release)` reads DEAD (0x80000000 -> 0x80000002): mo places it between Kill and Reset (no hb from Reset to main: main's
+  only edge from T2 is via `s_open_or_close_done`, posted before Reset), so no `sem_post`; GS sleeps forever. Same
+  sequence as F1. The `-g` report text "each blocked thread's reads already see the latest writes" is right: T2 is
+  blocked on the semaphore, not spinning.
+* threadedfilereader: F2 unchanged (288/1000 vs 294); `-g` cannot reach it past H1 (harness note, not changed).
+* mtvu: the old TI-49 report is gone with the rebuilt binary, as predicted.
+* Executions are 10-20x faster than with the 12-09 binaries (old pass + old library).
+* New tool issue: **TI-50** (time-capped `-g`/fuzz run killed by `timeout -s INT` prints no summary, exit 137; repro
+  `scripts/pcsx2/repro/sigint_g.c`). Minor; does not affect bug detection.

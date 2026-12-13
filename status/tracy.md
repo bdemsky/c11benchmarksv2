@@ -165,3 +165,45 @@ Tool problems 1 (getopt state), 2 (stack smash) and 3 (races on the mutex-protec
 ## Tool recheck on lib-next 6919b54 (2026-12-13)
 Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
 * Item 4 (no summary on death): **FIXED (6919b54)**, same check as blink bug 3. Items 1-3 were fixed before. The 21% `Deadlock detected` reports are a program-triage item, not rechecked.
+
+## Rerun on lib-next 32861de (2026-12-13): rebuild, deadlock triage, `m_connected` races
+Rebuild: the server binary was from 2026-12-09 (old pass, `../c11tester` rpath). `build_capture.sh` now exports
+`C11TESTER_DIR`/`CDSPASS_PLUGIN` inside the container (bin/dk does not forward them) and caps `ulimit -v 8000000`:
+`J=8 CLEAN=1 SKIP_NATIVE=1 C11TESTER_DIR=$PWD/lib-next CDSPASS_PLUGIN=$PWD/lib-next/libCDSPass.so scripts/tracy/build_capture.sh`
+(all objects, RUNPATH lib-next, no pass warnings; log `out/build-capture-c11-libnext.log`). Client binaries not rebuilt (the
+server workload uses the native client).
+
+`run_capture.sh 1000 out/libnext-x1000.log` (now with `ulimit -v 8000000`): 1000 executions in **5.7 s (5.7 ms/exec,
+was 0.23 s)**, 677 bug-free, **323 `[BUG] Deadlock detected`**. Because executions are now ~40x faster than the native
+client's lifetime, 990/1000 executions take the "client already connected" path (`HandshakeNotAvailable`); only 10 are
+full captures (was 35%). The deadlock reports are all on the already-connected path.
+
+### Deadlock triage: C11-allowed stale read (lost wakeup on a relaxed flag); not a tool artifact
+Recorded 30 executions (`--record`, 7 deadlocks); all 7 scripts end the same way. Execution 7 (71 actions):
+* T3 Network (TracyWorker.cpp:2668) holds `m_netWriteLock`, evaluates the `m_netWriteCv.wait` predicate (`m_shutdown`
+  relaxed load reads the initial 0, 3.3) and waits (3.4).
+* T2 Exec gets `HandshakeNotAvailable` (store `m_handshake`=3, 2.34) and goes to `close:` (:2929): `Shutdown()` =
+  `m_shutdown.store(true, relaxed)` (2.35), then `m_netWriteCv.notify_one()` (2.36, wakes T3) **without taking
+  `m_netWriteLock`**, closes the socket, stores `m_connected=false`, finishes.
+* T3 re-locks and re-evaluates the predicate: the relaxed load (3.7) reads the **initial 0 again**, and T3 waits (3.8).
+  Nothing orders T2's store before it: T2 never touches the mutex and `notify_one` does not synchronize. Coherence allows
+  it (T3's previous read was also 0). Nobody notifies again.
+* T1 main: `WaitForConnection` reads `m_handshake`=3, prints "already connected", returns 2; `~Worker` stores
+  `m_shutdown=true` (TracyWorker.cpp:1887) without a notify and joins `m_threadNet` (T3) forever.
+On x86 this exact trace cannot happen (the store is visible to T3 after the futex wake). Classification: **C11-allowed
+stale read** (the protocol's C11-only class), not a tool artifact (C11Tester is right not to create hb from
+notify to the woken thread). Source note for Tracy (not tested natively): the same code also has the classic
+real-hardware lost-wakeup window, since `Shutdown()` + `notify_one` run outside `m_netWriteLock` and can land between T3's
+predicate check and its wait; `~Worker` also never notifies. Fix: set `m_shutdown` (or notify) under `m_netWriteLock`,
+and notify in `~Worker`. Scripts were in scratch (deleted).
+
+### `m_connected` races (re-measured)
+`classify.sh` on `out/libnext-x1000.log` -> `out/libnext-x1000-classified.txt`: 986 race reports from the ~10 full-capture
+executions (lib-next reports per execution, the old library once per run), 230 distinct sites, **all main (T1) vs
+Exec (T2)**, none involving Network T3: `Worker::Write`, `FileWrite::Write/WriteSmall`, `Vector::Realloc`, hash-table
+inserts, `WriteTimeline`, capture.cpp:159 (`GetFrameCount/...`) on main vs the Exec thread's `Process*`/`NewZone`/
+`InsertMessageData`/`StoreString` writes. Same class as before. Classification: **real C11 data race via a relaxed
+publication flag** (`m_connected.store(false, relaxed)` at :2932 / `IsConnected()` relaxed load at TracyWorker.hpp:709 do
+not publish the Exec thread's data to main, and main does not join Exec before `Write`). UB by the standard and
+possible on weakly ordered CPUs (ARM); benign on x86 in practice. Fix: release store / acquire load (or join first).
+Not a tool false positive.

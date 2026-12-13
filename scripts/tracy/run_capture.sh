@@ -14,5 +14,5 @@ exec docker run --rm -i ${NAME:+--name $NAME} -u "$(id -u):$(id -g)" -e HOME="$H
 	--ulimit core=0 c11bench bash -c "
   (while [ ! -f /tmp/stop ]; do timeout 20 $CLIENT; done) &
   sleep 0.3
-  time timeout -s KILL ${TMO:-1800} ../../src/tracy/build/capture-c11/tracy-capture -o /tmp/c11cap.tracy -a 127.0.0.1 -f; echo rc=\$?
+  ulimit -v 8000000; time timeout -s KILL ${TMO:-1800} ../../src/tracy/build/capture-c11/tracy-capture -o /tmp/c11cap.tracy -a 127.0.0.1 -f; echo rc=\$?
   touch /tmp/stop" > "$LOG" 2>&1
