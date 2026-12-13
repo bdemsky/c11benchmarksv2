@@ -289,3 +289,5 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - gate 58 (pilot-fixes A) minors m1-m6: see status/review/gate58-pilotA.md (frame walk on no-frame-pointer code + sigaltstack; non-atomic cache insert; progress page torn reads; cancel on non-explore jobs is a no-op; TI-53 scan misses dlopen; line-keyed sites merge).
 
 - gate 59 (pilot-b) minors: 9 in status/review/gate59-pilotB.md (bounded_window missing for map sites without a function + silent fallback; in:FUNC demangles every frame per step (perf); 1300-byte bounded_window truncation; template commas in end= list; thread filters test one example name per side; no-init edges; loc_frame mislabels; claim wording).
+
+- gate 60 (TI-54) minors: store-buffering outcome on adjacent atomics inside a merged block is lost (missed, not false; document in check_access_width comment); -g restart zeroes counts, so the discovering execution's bug is not counted (say so in the message); merged blocks keyed by address also apply to later objects at that address; merge write carries every part's sync (hides races, never invents). See status/review/gate60-ti54.md.
