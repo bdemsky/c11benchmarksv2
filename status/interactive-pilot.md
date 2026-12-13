@@ -105,3 +105,6 @@ header function instantiated in a DSO too). See tool-issues.md.
 | WSQ harness | fuzz | 500 (7 race runs) | ~3 s |
 | WSQ harness | window pop/steal | 7 | <0.1 s |
 | WSQ harness | window all threads, exhaustive | 14,827 (184 buggy) | 25.1 s |
+
+### Classification note (main, 2026-12-13)
+The WorkStealingQueue slot race is a C++20-model race only. Under C++11–17, pop's relaxed store to `_bottom` by the owner thread is in the release sequence headed by push's earlier release store to `_bottom` (the same-thread rule), so the stealer's acquire load synchronises with push and there is no race. C++20 (P0982) removed that rule, and C11Tester checks the C++20/RC11 model. Fix for C++20: make pop's store to `_bottom` a release. No hardware impact is expected.
