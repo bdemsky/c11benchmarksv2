@@ -152,3 +152,11 @@ the commands given.
 * Classify R2 (snapshot list) with a write-side stack (gdb).
 * `write_prepared_txn_db.cc` (§3.3 #3): `write_prepared_transaction_test` has multi-threaded cases;
   not built yet.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T1 function-local statics: **FIXED (6919b54)**: `static_local.cc` 100/100, 0 races.
+* T2 munmap keeps model state: **FIXED (6919b54)**: `mmap_reuse.cc` 3/3 `loaded 0`; `munmap_shim.so` no longer needed.
+* T3 gettid shared: **FIXED (6919b54)**: `gettid.cc` 3/3 distinct tids; `gettid_shim.so` no longer needed.
+* T4 timed waits expire early: **FIXED (6919b54)**: `timedwait3.cc` 100/100 `elapsed >=20ms`, `timedwait2.cc` 100/100 `timeouts 0`.
+* T5 NUL output: **not rechecked** (no repro).

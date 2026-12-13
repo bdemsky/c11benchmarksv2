@@ -194,3 +194,7 @@ Findings (program), as reported:
   the current workload; `-Wl,--as-needed` can stay).
 * T3 fix in the tool, then rerun the 2 SharedMutex tests.
 * Triage F1 (C11 trace of a failing execution).
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T3 (rwlock try-lock sequence → deadlock, TI-9): **FIXED (6919b54)**: `repro/rw_trylock3.c` 2/2 `0 0 16 (expect 0 0 16)`.

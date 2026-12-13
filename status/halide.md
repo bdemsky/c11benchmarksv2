@@ -157,3 +157,7 @@ Native times as before (lost_wakeup 2000 trials 0.28 s, keep_awake 0.69 s).
 
 ### What remains
 * Unmodified lost_wakeup/keep_awake need T8 fixed (or stay at the reduced sizes used above).
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T8 (superlinear cost per execution): **improved, still open** (TI-47). Existing `bin/lost_wakeupN` with LD_LIBRARY_PATH=lib-next, `-x1`: kTrials 40/100/200 = 0.39/1.45/5.7 s (was 5.5/79/662 s), about quadratic now. Unmodified `lost_wakeup2000` stops after 76 s with "out of memory for the model's snapshotted heap" under `ulimit -v 8000000`.

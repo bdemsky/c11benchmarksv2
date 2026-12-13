@@ -190,3 +190,7 @@ Findings, recorded exactly as reported (none classified):
 * F1 (ICU refcount assertion): needs triage. It is likely the instrumented/uninstrumented
   atomic boundary: ICU-legacy is native, and IResearch reaches it from instrumented code.
 * T4 ping-pong run-aways: triage.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T3 (`C11FuzzerTmp<pid>` output clash): **FIXED (6919b54)**: two concurrent `outclash` runs (`-x10`) in one directory: no cross-lines, no capture file left (O_TMPFILE). T4 was fixed as TI-3 (77abe03); F1 as TI-4.

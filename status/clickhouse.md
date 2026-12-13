@@ -243,3 +243,7 @@ Earlier problems:
 * Larger sizes / more executions for the dbms suites (200 each so far).
 * Parquet ReadManager / SpillingHashJoin: no option (a); (c) needs the full `clickhouse` binary with
   Parquet, (b) a new harness. Not started.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T4 (program-defined `pthread_mutex_lock`): fixed as TI-11 (0e886a1); `repro/mutex_interpose.cc` (libstdc++; libc++ headers are not on the host) 20/20 `v=7` on 6919b54.

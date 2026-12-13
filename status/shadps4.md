@@ -165,3 +165,12 @@ No exhaustive run got anywhere near the 30-minute limit.
   is the same crash as `scripts/pcsx2/grepro/cv.cc`.
 * T4 (minor): with `-G` (font), TruSt stops after the first execution, which has a data race
   ("Model-checking complete", 1 execution). It does not explore further.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* Tool problem 1 (`pthread_getname_np` segfault, `gnrepro/getname.c`): **FIXED (6919b54)**, 3/3 complete.
+* Tool problem 2 (segfaulting run cannot be killed): **FIXED (6919b54)**: a segfault is reported per execution (`[BUG] Segmentation fault`), the run continues and ends normally.
+* T1 SIGFPE empty rf_set: **FIXED (6919b54)**. `spinlock_mixed2.cpp` and `spinlock_mixed.cpp` (`-std=c++20`) 20/20 complete; only the real plain/atomic race reports remain.
+* T2 trylock on an unmapped mutex: **FIXED (6919b54)**, `trylock_first.cpp` 10/10.
+* T3 `-g` crash in `should_wake_up`: **FIXED (6919b54)**, `cv_wait.cpp` `-g` 5/5 complete.
+* T4 `-G` stops after the first execution: **FIXED (6919b54)**: `hbuild/font/harness` `-G` keeps exploring (killed at 120 s); `-g` stops at the first race by design.

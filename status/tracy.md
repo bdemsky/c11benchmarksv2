@@ -161,3 +161,7 @@ Server findings compared with the previous status:
 
 Tool problems 1 (getopt state), 2 (stack smash) and 3 (races on the mutex-protected counter) above are
 **resolved** (93bbe49, 4f58438). No new tool crash, hang or suspected false positive.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* Item 4 (no summary on death): **FIXED (6919b54)**, same check as blink bug 3. Items 1-3 were fixed before. The 21% `Deadlock detected` reports are a program-triage item, not rechecked.

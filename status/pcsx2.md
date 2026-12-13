@@ -178,3 +178,9 @@ and report completion.
 ### Not found / what remains
 mtvu: no report in 1000 executions. Exhaustive results need T1 fixed (and the
 early stop investigated); threadedfilereader exhaustive also needs H1 resolved.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T1 (`-g` SIGSEGV in `should_wake_up`): **FIXED (lib-next 6919b54)**. `grepro/cv.cc` `-g`: 5/5 runs complete (2 complete + 3 pruned), no crash.
+* Second `-g` symptom (stop after 1 blocked + 1 pruned): gone. With `-g` the existing harnesses (`hbuild/*/harness`, LD_LIBRARY_PATH=lib-next) stop at the first bug, as designed: mtgs execution 2 and mtvu execution 4 report `Deadlock detected`. The mtvu `-g` deadlock is new (fuzzing never showed one) and untriaged: tool-issues TI-49.
+* `pthread_getcpuclockid(pthread_self())` (item 2): **FIXED (6919b54)**, small check (both threads get a clock and read it, 3/3).

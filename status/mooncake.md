@@ -105,3 +105,8 @@ Findings:
 * Larger campaigns (only 20–100 executions per case so far); hot standby needs the T4 behaviour fixed
   (or longer polling bounds) to be useful.
 * `RemoveFileWaitsForStoreInWriteCriticalSection` cannot run (blocking FIFO write).
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T6 (`PTHREAD_RWLOCK_WRITER_NONRECURSIVE_INITIALIZER_NP` livelock): **FIXED (6919b54)**: `repro/rwlock_np.cc` 3/3 `ok` **without** the shim, so `rwlock_np_shim.so` is no longer needed.
+* RocksDB T1/T2/T4 noted here: fixed, see status/rocksdb.md.

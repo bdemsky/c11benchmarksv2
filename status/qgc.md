@@ -493,3 +493,11 @@ is exported by lib-next's libmodel.
 4. Image packages that would remove the vendored dirs: `libgstreamer-plugins-extra1.0-dev`,
    `gstreamer1.0-plugins-{base,good,bad,ugly}`, `gstreamer1.0-libav`, `uv` (or
    python3-jinja2/lxml/defusedxml).
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T4 (`poll` not modelled): **FIXED (6919b54)**: `pollrepro/poll.c` 20/20 `got x`; `pollrepro/qthreadloop` and `qthreadloop_nosleep` (in bin/dk, no shim) 20/20 each. `pollshim.so` is no longer needed for these.
+* T6 (CDSPass invalid IR on sqlite3.c): **FIXED (6919b54, pass 28ad36f)**: `opt-21` on `sqlitecrash/reduced.ll` passes the verifier and the full `sqlite3_fts5.i` compiles at -O2 through bin/cc. The `C11TESTER_NATIVE` exclusion for sqlite3.c is no longer needed (not rebuilt).
+* T12 (pipe read from another process returns EOF): **FIXED (6919b54)**: `glibhb/pipespawn.c` 5/5 `got: hello`.
+* T7 (hand-off through uninstrumented GLib): **still open** (TI-48): `glibhb/asyncqueue.sysglib` and `asyncqueue` `-x50`: 2 race reports (`it->a`, `it->b`). Instrumented GLib remains the workaround.
+* T5 and T8: **not rechecked** (they need the QGC GStreamer suites).

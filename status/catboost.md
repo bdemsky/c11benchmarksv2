@@ -134,3 +134,7 @@ execution (`[DONE] ok: N` 1000/1000). Instrumentation confirmed in the objects (
   contract from queue.h).
 * Larger sizes (e.g. 3 threads, more elements) and more executions if budget allows; `-g` not tried.
 * If T1 is fixed, rerun the benchmark cases without `setarch -R`.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T1 (output lost after Google Benchmark's re-exec): **FIXED (6919b54)**: `repro/reexec2.cc` with ASLR on re-execs and prints both executions' stdout and the summary; `setarch -R` is no longer needed.

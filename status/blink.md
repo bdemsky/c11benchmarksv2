@@ -162,3 +162,8 @@ Tool problems rechecked:
   stays disabled in the blink build.
 
 Remaining: triage of `jit.threaded` and `GetMicroOpLength` (experiment arms); larger workloads.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* Bug 2 (pthread-key destructors after C11Tester's): **still open** (TI-46). `repro/keydtor.c` `-x10`: 10/10 buggy, 6 false `Deadlock detected`, 4 `[BUG] Abort` from `Thread::freeResources` ← `ModelChecker::getNextThread`, plus a race report.
+* Bug 3 (no summary when the process dies inside the model): **FIXED (6919b54)**: a null store after a thread gives `[BUG] Segmentation fault` per execution and the summary (3/3).

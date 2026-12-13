@@ -271,3 +271,8 @@ In `TabletPeerTest.TestLogAnchorsAndGC` and `TestActiveOperationPreventsLogGC`, 
 - Meanwhile the worker's `running_.exchange(false)` (:246) is followed by `active_tasks_.load` (:248), which reads 0, so the worker exits.
 
 This is store buffering through acq_rel RMWs. x86 forbids it, because locked instructions are full fences; making the operations seq_cst fixes it. It is like V8 F2. Evidence: session runs in logs/ti-recheck/ybgdb/.
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T1 (inline-asm atomics): **FIXED (6919b54)**: `repro/asmcas.c` `-x3` 3/3 clean (TI-1). Patch 5 (asm → `__atomic`) is likely no longer needed (not rebuilt).
+* T2: fixed (TI-2, a35c72e). C1/C2 (TI-6): **not rechecked** (needs the YB log-test run).

@@ -236,3 +236,8 @@ Build each with `bin/dk cc --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/15 -g
   load, which faulted inside the model; fixed by probing the address before entering the model
   (165f980, branch `probe-addr`): 200 executions complete, 13 report the segfault
   (`scripts/brpc/logs/r1209/probe-bt200.txt`).
+
+## Tool recheck on lib-next 6919b54 (2026-12-13)
+Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
+* T6 (`pthread_once`) was fixed in 4723c92; T1-T5 repros (`idle_exit.c` 20/20 on 6919b54) stay clean.
+* T7 (NUL output): **not rechecked** (no repro).
