@@ -287,3 +287,5 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - TI-49: PCSX2 harness binaries were built with the old CDSPass (cds_spin_block); rebuild them with the current pass before trusting -g results (mtgs -g deadlock likely the same).
 
 - gate 58 (pilot-fixes A) minors m1-m6: see status/review/gate58-pilotA.md (frame walk on no-frame-pointer code + sigaltstack; non-atomic cache insert; progress page torn reads; cancel on non-explore jobs is a no-op; TI-53 scan misses dlopen; line-keyed sites merge).
+
+- gate 59 (pilot-b) minors: 9 in status/review/gate59-pilotB.md (bounded_window missing for map sites without a function + silent fallback; in:FUNC demangles every frame per step (perf); 1300-byte bounded_window truncation; template commas in end= list; thread filters test one example name per side; no-init edges; loc_frame mislabels; claim wording).
