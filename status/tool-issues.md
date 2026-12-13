@@ -160,3 +160,5 @@ Gate 54 (status/review/gate54-ti41.md: no false report found) M1: a -g script wh
 
 ## TI-43 (PERF): -g far slower than GenMC on lock/barrier scaling tests (parity)
 N-reads-lock N=8 times out at 600 s where GenMC finds 40320 in 2.5 s; barrier2 N=4 times out (GenMC 2.9 s); barrier3 N=4 needs 600 s for 576. 100x+ gaps.
+
+TI-8 decision (user, 2026-12-13): wrap the client program's signal handlers. The model intercepts sigaction/signal and installs its own trampoline; the program's handler runs from it with the model aware it is in a signal context, instead of model calls from inside a raw handler. Not yet implemented (deferred for the token budget); design to be confirmed before coding.
