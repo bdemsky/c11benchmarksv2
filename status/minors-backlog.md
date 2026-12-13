@@ -278,3 +278,5 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m1: the TI-36 freed-read shortcut skips await_may_end's own-later-write rule (no current AWAIT loop needs it).
 - m2: doc/genmc-mode.md §4.5 should mention reads removed by -m.
 - m3 (memory): with step_names set, kept condvars cost ~1.5 KB per init/destroy, not reclaimed by -m (3M cycles -> 5.9 GB). Fix: free kept objects once step_names->prune passes the chain's last action.
+
+- TI-44 (gate 56, inline review): the model's own context runs with the last program thread's PKRU (swap to the model context saves but does not reset it); harmless for write-disable keys (model reads only), would matter for ACCESS_DISABLE on memory the model reads. Possibly reset to model_init_pkru on entry to the model context.
