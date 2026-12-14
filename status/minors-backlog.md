@@ -293,3 +293,5 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - gate 60 (TI-54) minors: store-buffering outcome on adjacent atomics inside a merged block is lost (missed, not false; document in check_access_width comment); -g restart zeroes counts, so the discovering execution's bug is not counted (say so in the message); merged blocks keyed by address also apply to later objects at that address; merge write carries every part's sync (hides races, never invents). See status/review/gate60-ti54.md.
 
 - gate 61 (pilot-c) minors: 6 in status/review/gate61-pilotC.md (repeated in:F without held threads refused; in:FUNC replaces names with #; cancel of run_until tries=1 no-op; ...). Also: the symbolizer-overflow fix has no regress test (a compact repro did not trigger the hang; gate61 deep.cc is 310 KB); symbolizer has no wall-clock limit.
+
+- gate 62 (TI-43b) minors: see status/review/gate62-ti43b.md (ticket++ after failed fork; a 2nd SIGINT between handoff and discard is dropped; kill(0,SIGSTOP) also stops the waiting process). M1 fix has no regress test (repro gate62 flk3.c needs pid/lock timing).
