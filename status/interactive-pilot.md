@@ -227,3 +227,6 @@ describe-sync, e2e-agent, mcp-client, scene-store, store-verdicts ok. Not re-run
 | WriteThread | hand scene (`in:`) | 1 search | 2.0 s |
 | WriteThread | window leader/follower, exhaustive | 12 | 0.1 s |
 | WriteThread | same + `finish=run` | 12 | 48.7 s |
+
+### Classification policy (user, 2026-12-14)
+C11Tester reports against C++20 only. The WorkStealingQueue slot race is a real bug in brpc with respect to C++20, not "C++20-only/benign". Fix: make pop's store to `_bottom` a release.
