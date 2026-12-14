@@ -67,3 +67,37 @@ Fixes:
 - run.sh in fork mode (CDSPASS lib-next): 1929 passed, 0 failed. The stop-run-* tests passed too.
 - run.sh with `C11TESTER_RESTORE=inproc C11TESTER_RESTORE_CHECK=1`: 1923 passed, 6 failed. All six are inproc-{fds,fork,heap,mmap,signal,threads}.c, failing only because of the hidden summary line (last minor). The check log recorded no mismatches, but given M1 that was an outcome-only comparison.
 - test/hybrid/fork-replay.sh: 58 passed, 0 failed.
+
+# Re-check at 07b0e71 (uffd WP_ASYNC + PAGEMAP_SCAN, soft-dirty fallback)
+
+## M1 and M2: fixed
+- **M2 (EFAULT):** files4.c and fread.c (stat and uname into a large .bss and into the pre-snapshot heap, stdio into .bss) now match fork. That holds with both `C11TESTER_INPROC_TRACK=u` (uffd) and `=s` (soft-dirty): 3 executions, all calls succeed.
+- **M1 (check hash):** with the check on, the check reports 0 mismatches with real hashes.
+- **Suite:** `test/regress/run.sh test/regress/inproc-*.c`: 35 passed, 0 failed.
+- **THP:** new repro thp.c, an 8 MB MADV_HUGEPAGE area (4 MB of THP present, 4 MB absent at the baseline, written in every execution) matches fork in both tracking modes.
+  - Absent-at-baseline pages that are written are scanned as written and zeroed back, which is correct.
+  - Partly written THPs are restored correctly.
+
+## New-design gaps
+**Major-candidate N1: pages swapped out at the baseline are restored as zeros.** No repro yet: `MADV_PAGEOUT` left the pages resident on this host, so this rests on code reading.
+- `copy_baseline` and `wp_present` choose pages with `mincore`. For an anonymous page that is swapped out, mincore reports swap-cache residency only, which is usually 0. Such a page therefore gets no baseline copy and no write protection.
+- uffd: the scan's `anyof = PRESENT|SWAPPED` matches its swap entry. With no uffd-wp bit, the entry counts as WRITTEN, so `restore_page` (no base) zeroes it at the first rewind. That loses the baseline content, even if nothing wrote the page.
+- Soft-dirty: the page is zeroed the first time it is written.
+- This needs memory pressure on the snapshot process. The host has 64 GB of swap and runs many parallel jobs, so it can happen.
+- Fix: select pages with `PAGEMAP_SCAN` (`PAGE_IS_PRESENT|PAGE_IS_SWAPPED`) or with pagemap bits 63/62 instead of mincore. Copy those pages (reading swaps them in) and write-protect them.
+
+**Minors:**
+- Unwrapped `MADV_DONTNEED` on a baseline page (glibc's `shrink_heap` on an arena that existed at the baseline, via the internal `__madvise`):
+  - The page becomes non-present, so the scan skips it and it stays zero.
+  - It is not caught, because statm does not change.
+  - It is unlikely in practice: program threads get new arenas and never exit. A cheap guard would be to also scan for `!PRESENT` pages that have a base copy, and restore them.
+- io_uring/AIO: writes are tracked, because the async WP fault is resolved for kernel-mode faults too. A request still in flight at the rewind (its ring fd is closed, but the I/O completes) can write after the restore. Make a program `io_uring_setup` or `io_submit` mark the worker dirty.
+- Ranges grown during a worker's life: the regions are fixed at the baseline.
+  - brk growth makes the worker dirty, and new mmaps are unmapped.
+  - A grown main stack's new part lies outside every region, and `rewind_maps` munmaps it (harmless).
+  - No gap found.
+- Program fork with uffd registered: the child loses the uffd flags and uffd-wp PTE bits (no `EVENT_FORK`), and the parent is already dirty. No gap.
+- Q3, a hot page that is later unmapped or remapped:
+  - Wrapped munmap/mmap(FIXED)/mremap/mprotect make the worker dirty.
+  - An unwrapped unmap changes statm, which `rewind_maps` turns into dirty.
+  - Only an unwrapped same-size replacement of a baseline mapping escapes. The new VMA is unregistered, so its present pages scan as written and are restored, but its absent pages stay zero. That is the same class as the DONTNEED minor, and rare.

@@ -295,3 +295,5 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - gate 61 (pilot-c) minors: 6 in status/review/gate61-pilotC.md (repeated in:F without held threads refused; in:FUNC replaces names with #; cancel of run_until tries=1 no-op; ...). Also: the symbolizer-overflow fix has no regress test (a compact repro did not trigger the hang; gate61 deep.cc is 310 KB); symbolizer has no wall-clock limit.
 
 - gate 62 (TI-43b) minors: see status/review/gate62-ti43b.md (ticket++ after failed fork; a 2nd SIGINT between handoff and discard is dropped; kill(0,SIGSTOP) also stops the waiting process). M1 fix has no regress test (repro gate62 flk3.c needs pid/lock timing).
+
+- gate 63 (inproc) minors: unwrapped MADV_DONTNEED on a baseline page stays zero; io_uring/AIO in-flight writes at a rewind (raw syscall() is already dirty; inline-asm syscalls are not); an unwrapped same-size replacement of a baseline mapping. N1 (swapped pages) fixed by main via pagemap; no regress test (MADV_PAGEOUT did not swap on this host).
