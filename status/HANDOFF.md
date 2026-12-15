@@ -1,0 +1,92 @@
+# C11Tester: status and TODO (handoff)
+
+Updated 2026-12-15. Read this first. Detail lives in the files it points to.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Runtime + Python/MCP | branch `next` in c11tester (remote bdemsky/c11v2); worktree `~/mc/benchmarks/wt-next` (0f91026) |
+| LLVM pass | `~/mc/c11tester-llvm`, branch `llvm21` (28ad36f) |
+| Current built pair | `~/mc/benchmarks/lib-next/` (libmodel.so + libCDSPass.so). README line 3 records the commit and features. |
+| Benchmarks + status | this repo (`c11benchmarksv2`), `status/` |
+| Tool issues (TI-n) | `status/tool-issues.md`, the canonical list of bugs and features with state |
+| Batched minor findings | `status/minors-backlog.md` |
+| Review reports | `status/review/gateNN-*.md`; external review: `status/review/codex-0f91026.md` |
+| Design notes | `status/design/`; runtime docs in `doc/` of the c11tester repo (genmc-mode.md §3.1 covers in-process restore) |
+| Per-benchmark state | `status/<benchmark>.md` |
+| GenMC parity | `status/genmc-parity.md` |
+| Interactive (agent) pilot | `status/interactive-pilot.md` |
+
+## Goal and phases
+
+C11Tester as a fuzz/model-check hybrid that LLM agents drive. The phases are:
+
+1. Bugs: fixed and reviewed (done, ongoing).
+2. GenMC parity: largely done (see genmc-parity.md).
+3. All benchmarks run: done, except TI-47 Halide performance and TI-48 GLib.
+4. Interactive model checking: pilot rounds 1 and 2 done.
+5. Performance: in progress.
+
+Policies:
+- C++20 memory model only; no C++17 mode. Programs that are wrong under C++20 are reported as buggy.
+- shared_ptr is assumed correct. No false bugs; misuse must still be caught.
+
+## In flight at handoff (Claude agents; may be partially done)
+
+Branches are not merged. Check `git log` on each.
+
+- **`codexfix`** (worktree `wt-codexfix`, from next): codex items 1, 2+4, 5, 6, one commit per item.
+  - 1: a window reports `exhaustive:false` with a reason after a bug cutoff.
+  - 2+4: a checker-owned JSON result file, plus fuzz statuses and the effective seed/epoch.
+  - 5: MCP truncation that stays valid JSON.
+  - 6: MCP `start` timeout forwarding.
+
+  Finish the missing items, then run the full suite.
+- **`wide-atomic`** (worktrees `wt-wide-model` for the runtime, plus one under c11tester-llvm for the pass): codex item 3.
+  - The pass warns (or, opt-in, errors) on atomics wider than 8 bytes, which it leaves unmodeled, with source location.
+  - The runtime reports "unmodeled atomics" in its summary and sessions.
+
+## TODO (priority order)
+
+1. Finish and merge `codexfix` and `wide-atomic` (gate review, full regress, then merge per the process below).
+2. Re-run `test/hybrid/e2e-agent.py` and `test/hybrid/mcp-client.py`; codex's sandbox could not.
+3. Performance (TI-43 / TI-61):
+   - Make `--restore=inproc` the default for `-g` after a soak: the GenMC parity suite and benchmarks with `C11TESTER_RESTORE_CHECK=1`, expecting zero mismatches.
+   - Cut the model's own per-execution cost, 90–450 µs against GenMC's ~4.5 µs. Use `C11TESTER_INPROC_TIMES=1` for the breakdown. perf is blocked (`perf_event_paranoid=4`); ask the user to lower it.
+   - Restore fewer pages: skip hot pages that didn't change.
+   - Phase 2: in-process restore for fuzzing, windows and sessions.
+   - First, measure fixed versus per-event cost across the parity suite.
+4. Open tool issues:
+   - TI-47 Halide performance;
+   - TI-48 GLib;
+   - store-buffering loss in merged mixed-size blocks (minor).
+5. Verify the fix for the brpc WSQ release-sequence bug (pop's `_bottom` store should be release); deferred by the user.
+6. Interactive pilot round 3, or scale up (user's choice pending).
+7. One big final review that works through `minors-backlog.md`.
+8. User items: four leftover `/tmp/c11tester-session-*` dirs (rm was denied; leave them to the user); Looking Glass packages (ask before installing).
+
+## Process (binding)
+
+- One branch per change, from `next`, in a git worktree.
+- Every diff gets one independent gate review, written to `status/review/gateNN-*.md`. Fix majors; append minors to `minors-backlog.md`.
+- Before merging, on a clean build:
+  - `CDSPASS=~/mc/benchmarks/lib-next/libCDSPass.so test/regress/run.sh`, in the foreground: 1935 passed at 0f91026. stop-run-* fail only when run in the background.
+  - `test/hybrid/fork-replay.sh` (58 passed).
+- Merge with `--no-ff` into next, then rebuild and copy libmodel.so into lib-next via a temp file and `mv`.
+  - Update lib-next/README line 3.
+  - Update libmodel and the pass together if both changed.
+- Push `next` and this repo. Remove the worktree.
+- Record new tool issues as TI-n entries in `status/tool-issues.md`.
+
+## Hard rules
+
+- Don't rebuild `~/mc/c11tester` or `~/mc/c11tester-llvm/build` while anything maps them; use worktrees and separate build dirs.
+- Run tests under `ulimit -v 8000000` and `timeout -s KILL`.
+- Never use strace, `pkill -f` (kill by PID), or a bare `git stash`.
+- Harnesses under benchmarks are frozen.
+- libmodel must not call the program's mem*/str* functions.
+- Never allocate in shared memory during an execution anything whose address can become an action's location or value.
+- /tmp is a small-inode tmpfs: cap per-execution recording, clean scratch, and use a short TMPDIR for session tests (AF_UNIX path limit).
+- Don't install packages without asking. Delete only files you created. Don't work around denied deletions.
+- Keep the user's personal details out of anything sent externally.
