@@ -43,9 +43,13 @@ Branches are not merged. Check `git log` on each.
   - 6: MCP `start` timeout forwarding.
 
   Finish the missing items, then run the full suite.
-- **`wide-atomic`** (worktrees `wt-wide-model` for the runtime, plus one under c11tester-llvm for the pass): codex item 3.
-  - The pass warns (or, opt-in, errors) on atomics wider than 8 bytes, which it leaves unmodeled, with source location.
-  - The runtime reports "unmodeled atomics" in its summary and sessions.
+- **`wide-atomic`** is done and awaiting a gate review. Commit both halves together: the runtime and the pass must be updated together.
+  - Runtime: worktree `wt-wide-model`, commit 463cae4.
+  - Pass: worktree `wt-wide-pass`, commit 336d8f3, built at `wt-wide-pass/build-wide/libCDSPass.so`.
+  - What it does: atomics wider than 8 bytes, and libatomic `__atomic_*` calls, get a source-located warning. `-mllvm -cds-unmodeled-atomic-error` makes it an error. A `cds_unmodeled_atomic` hook feeds the runtime summary and the `unmodeled_atomics` session/conflicts field. 64-bit atomics are unchanged.
+  - Full run: 1941 passed, 1 failed. The failure, `window-lazy-forgot.c`, also fails with unchanged next and the old pass. It passed in the pre-merge run of 0f91026, so it is likely flaky or load-dependent. Investigate.
+  - Minor: `cds_asm_note` doesn't create the model first, so an asm in main before any hook is missed.
+  - Modelling i128 for real is estimated at several days, because values are `uint64_t` throughout. Not planned.
 
 ## TODO (priority order)
 
