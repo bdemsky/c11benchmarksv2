@@ -36,13 +36,13 @@ Policies:
 
 Branches are not merged. Check `git log` on each.
 
-- **`codexfix`** (worktree `wt-codexfix`, from next): codex items 1, 2+4, 5, 6, one commit per item.
-  - 1: a window reports `exhaustive:false` with a reason after a bug cutoff.
-  - 2+4: a checker-owned JSON result file, plus fuzz statuses and the effective seed/epoch.
-  - 5: MCP truncation that stays valid JSON.
-  - 6: MCP `start` timeout forwarding.
-
-  Finish the missing items, then run the full suite.
+- **`codexfix`** (worktree `wt-codexfix`, commits ff2ebe8..772f054): done; needs its gate review, then merge.
+  - Item 1: windows, standalone `-g` and `--window` report `exhaustive:false` with `reason:"bug-cutoff"`. The other reasons are budget, not-done, replay-loss and prefix-sc. Old expectations that said "exhaustive" for buggy windows were changed on purpose.
+  - Items 2 and 4: `--result-file=PATH`, a JSON result channel. `c11t.fuzz` and MCP read only that file and report one of these statuses: complete, incomplete, timeout, launch-failed, no-checker-result or malformed. API change: `FuzzResult.status` is now that string, and `.returncode` holds the exit code. An explicit `seed=` that conflicts with options raises ValueError.
+  - Item 5: truncated MCP replies stay valid JSON, with `truncated`, `cut` and `next`, and carry structuredContent for protocol version 2025-06-18 and later.
+  - Item 6: `start` forwards its timeout (default 60 s); a startup timeout raises `StartTimeout`.
+  - Tests: regress 1940 passed, 1 failed. The failure, `stop-run-reaped.c`, is timing-dependent and passes when run alone. fork-replay 58/0; e2e-agent, mcp-client and the new `test/hybrid/codex-review.py` pass.
+  - Merge order: merge codexfix first, then rebase or merge wide-atomic. Both touch session.cc lightly.
 - **`wide-atomic`** is done and awaiting a gate review. Commit both halves together: the runtime and the pass must be updated together.
   - Runtime: worktree `wt-wide-model`, commit 463cae4.
   - Pass: worktree `wt-wide-pass`, commit 336d8f3, built at `wt-wide-pass/build-wide/libCDSPass.so`.
