@@ -6,7 +6,7 @@ Updated 2026-12-18. See the latest section below for current work. Read this fir
 
 | What | Where |
 |---|---|
-| Runtime + Python/MCP | branch `next` in c11tester (remote bdemsky/c11v2); worktree `~/mc/benchmarks/wt-next` (8631e5d) |
+| Runtime + Python/MCP | branch `next` in c11tester (remote bdemsky/c11v2); worktree `~/mc/benchmarks/wt-next` (5b4f645) |
 | LLVM pass | `~/mc/c11tester-llvm`, branch `llvm21` (28ad36f) |
 | Current built pair | `~/mc/benchmarks/lib-next/` (libmodel.so + libCDSPass.so). README line 3 records the commit and features. |
 | Benchmarks + status | this repo (`c11benchmarksv2`), `status/` |
@@ -142,3 +142,11 @@ Independent review pending. No changes to the frozen tool or evaluation.
 - lib-next: libmodel next 8631e5d + libCDSPass llvm21 ce78e0c + headers (README lines 3-4).
 - Branches codexfix and codex-file-proxy are fully merged; their worktrees are kept for now (wt-codexfix has untracked RESEARCH.md, user to decide).
 - Next: vocabulary rename of code/API (random -> randomized execution, old names as aliases; see Claude memory/terminology), gate, then re-freeze eval/tool.lock and update eval prompts.
+
+### Vocabulary rename merged (Claude, 2026-12-18 night)
+
+- `next` 5b4f645 (vocab, gate 67 + fixes 6407920) and pass `llvm21` 63c0311 (vocab-pass). Old names are removed, with no aliases: randomized execution is mode `random`; `--random-sc/-mem/-bound`; scripts `mode random`; result `"mode":"random"`; session command `random N`; Python `c11t.run_random`, `RandomResult`, `c11t.random_tree`, `.run_random()`; MCP `program_random`; `randomsched.cc`/`RandomScheduler`. Scripts recorded before 5b4f645 need their mode line edited.
+- Also: `-h` prints the whole usage text; an unknown command in a session file fails the run.
+- Verified: regress 2208/0, fork-replay 59/0, all check tiers, hybrid scripts. lib-next = next 5b4f645 + llvm21 63c0311.
+- Vocabulary rule for all project text: verification terms only (see the rename table above); no security-flavoured wording. Upstream build identifiers in scripts/clickhouse/build.sh and scripts/v8 stay.
+- Next: re-freeze eval/tool.lock at next 5b4f645 + llvm21 63c0311, update eval prompts/scripts (compliance.py looks for the old API name), recalibrate rare-op mutants with #36 windows and file proxies.
