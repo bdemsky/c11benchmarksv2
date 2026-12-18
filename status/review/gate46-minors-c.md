@@ -56,7 +56,7 @@ Fix options:
 - Or exempt the cursor's ancestor chain.
 
 Bug scripts are safe:
-- fuzz bug scripts are not counted;
+- random bug scripts are not counted;
 - a window's group examples are kept, so `result save` and `bug save` still get their scripts;
 - c11tester-steps prefix files are never removed.
 
@@ -66,7 +66,7 @@ Every refusal says why; nothing fails silently.
 - m1. Saved window groups now hold named `bug`, `bug_id` and `site`, but `verify_bug` compares them with the live,
   raw message (`_bug_id(raw)`). Two cases no longer match: a heap race id `heap(T2:writer#1)` (now
   `heap(main/writer@…:writer#1)`), and a crash "at 0x…" inside a global (now `&sym`, live `ADDR`). Either can turn
-  "present" into "not reproduced" for a lost scene's or a finish's bug. Today this is narrow, because fuzzing never
+  "present" into "not reproduced" for a lost scene's or a finish's bug. Today this is narrow, because randomized execution never
   makes a race a bug, but fix it by naming the live side too.
 - m2. `$C11T_STORE` changed meaning. A store already at `$C11T_STORE/store.json` (the old layout) is silently
   ignored, and new scenes go to `$C11T_STORE/PROG`. There is no fallback and no warning. Suggest using the old layout
@@ -106,7 +106,7 @@ Every refusal says why; nothing fails silently.
   controller reply is now evicted only by a controller job 64 ids later. Before, any job 64 ids later evicted it, so
   this is strictly better. `wait` without an id falls back to the latest non-observed job, so a later script still
   collects a dropped script's job.
-- Merge with minors-a in session.cc: no combined hunks. 78a82de's fuzz `too_long` expect agrees with the reply,
+- Merge with minors-a in session.cc: no combined hunks. 78a82de's random `too_long` expect agrees with the reply,
   which has `too_long` only when it is above 0. `new_state`'s hold filter and `cursor_fields`' `scripts_note` and
   `race_list` are independent of minors-a's edits.
 - `parse_int` is now limited to int. Every caller I checked is an id, count or limit. Seeds, addresses and expects

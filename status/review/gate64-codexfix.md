@@ -138,9 +138,9 @@ Not exercised beyond the suite: 19 and 28 (the flaky tests passed in both full r
 ## Minors (one line each)
 
 - `--record-findings` turns on the per-execution "execution N hash" line. Python captures all of it: 20k runs give 20k lines.
-- `c11t.fuzz` leaves a `c11-witness-*` dir in TMPDIR for every run with findings, and nothing cleans them up. One hybrid pass left 21 (/tmp inode concern).
+- `c11t.run_random` leaves a `c11-witness-*` dir in TMPDIR for every run with findings, and nothing cleans them up. One hybrid pass left 21 (/tmp inode concern).
 - `check-quick` and Session fail opaquely when TMPDIR is long, with "AF_UNIX path too long". test-tiers.md should say to use a short TMPDIR.
 - `ModelAction::history_location()` dereferences `reads_from` for any `is_read()`. A pending read stores its size in that union, so this is safe only if no pending read reaches `sc_add_trace`. Add an assert or check.
 - spin_cycle only recognizes 0/1 lock values, so any lock word that is not 0/1 falls back to the livelock message.
 - spin-cas2 is now 696, versus GenMC's 42 with spin-assume. Document this in genmc-mode.md as a deliberate strict-CAS default.
-- `FuzzResult.verdict` is None, not "nonzero-exit", when the program exits nonzero with no bug. The docs do say "missing = inconclusive".
+- `RandomResult.verdict` is None, not "nonzero-exit", when the program exits nonzero with no bug. The docs do say "missing = inconclusive".

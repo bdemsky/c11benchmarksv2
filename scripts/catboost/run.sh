@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage (host): scripts/catboost/run.sh c11|native EXECS TIMEOUT BINARY [args...]
-# BINARY is relative to src/catboost/build-<kind>.  c11: C11Tester fuzzing mode,
+# BINARY is relative to src/catboost/build-<kind>.  c11: C11Tester randomized execution mode,
 # C11TESTER="-v${V:-1} -x EXECS", libmodel from lib-next (LD_LIBRARY_PATH, checked
 # with ldd).  NOASLR=1: run under setarch -R (Google Benchmark binaries
 # otherwise re-exec themselves, which loses C11Tester's output: T1).  Runs in the container with a 16g memory cap; prints wall time.

@@ -37,7 +37,7 @@ BM_LF_TLockFreeQueue/2/2/8/real_time    2946000 ns      2946000 ns            1 
 Bug report: 1 bug detected
   [BUG] Segmentation fault
 
-******* Fuzzing complete: *******
+******* Randomized execution complete: *******
 Number of complete, bug-free executions: 0
 Number of buggy executions: 1
 Total executions: 1

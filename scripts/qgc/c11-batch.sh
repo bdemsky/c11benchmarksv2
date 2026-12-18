@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run the QGC suites under C11Tester (fuzzing mode) with the DIAGNOSTIC poll shim
+# Run the QGC suites under C11Tester (randomized execution mode) with the DIAGNOSTIC poll shim
 # (scripts/qgc/pollrepro/pollshim.so); see status/qgc.md (tool problem T4).
 #   scripts/qgc/c11-batch.sh <executions> <Suite[:shard]>...
 BENCH=/home/bdemsky/mc/benchmarks

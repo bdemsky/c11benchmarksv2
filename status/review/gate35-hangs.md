@@ -11,7 +11,7 @@ Scratch: `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc
 
 **Verdict: two majors.**
 - **M1:** the cut-off reports legitimate executions of real benchmarks as BUGGY "possible livelock", through both
-  triggers (-B and --fuzz-mem).
+  triggers (-B and --random-mem).
 - **M2:** `_exit` in a raw `clone()` child (no CLONE_THREAD) now runs the model's thread-exit path in the child.
   Base handled this correctly.
 
@@ -27,7 +27,7 @@ behaves correctly for fork, vfork, posix_spawn, system and popen. Everything els
 | window-scripts.sh | 5 passed, 0 failed |
 | Fixed-seed randomized execution determinism, 10 regress programs (`-x20 --seed 7 --record r%d.scr --trace-hash`), new vs base | Scripts identical apart from the build id, epoch and `libmodel+0x…` comment offsets; trace hashes identical |
 | -g counts on the same 10 programs | identical |
-| Session after each new outcome (too-long, `_exit`), through c11t (`c11t.start` persistent session, `attach`, `explain`, `replay`, `restore`, `fuzz`, `step`, `window`, `explore`) | all usable. explain gives `"kind":"livelock"` with thread and site. Replaying the too-long script ends buggy and does not diverge. After `restore 0`, randomized execution goes on. |
+| Session after each new outcome (too-long, `_exit`), through c11t (`c11t.start` persistent session, `attach`, `explain`, `replay`, `restore`, `random`, `step`, `window`, `explore`) | all usable. explain gives `"kind":"livelock"` with thread and site. Replaying the too-long script ends buggy and does not diverge. After `restore 0`, randomized execution goes on. |
 | TI-19 in a model thread (dup2 onto 3..1023, closefrom, close_range; `mix.c`) in randomized execution and a session | fine |
 
 ## Majors
@@ -41,7 +41,7 @@ all of these, bug-free):
 |---|---|---|---|
 | Halide `async_parallel` | **7,112,133** (10 s) | 3/3 complete, "Success!" | **3/3 BUGGY**: "Execution too long: over 5000000 actions (possible livelock)" |
 | Halide `variable_num_threads` | **≥7,173,493** | (status/halide.md: >300 s, then timeout) | **BUGGY** at 5M after 5.7 s |
-| RocksDB `DBFlushTest.StatisticsGarbageBasic` | **2,022,794** (5.5 s) | complete, test OK | **BUGGY** after 2.5 s, cut by **--fuzz-mem** at 773,120 actions ("heap grew past 3460 MB") |
+| RocksDB `DBFlushTest.StatisticsGarbageBasic` | **2,022,794** (5.5 s) | complete, test OK | **BUGGY** after 2.5 s, cut by **--random-mem** at 773,120 actions ("heap grew past 3460 MB") |
 | RocksDB `ConcurrentlyDisabledWAL/0` (reduced) | 632,000 | complete | complete (but 63% of the session bound) |
 | Halide `lost_wakeup100` (reduced) | 572,196 | complete | complete |
 
@@ -51,14 +51,14 @@ LD_LIBRARY_PATH=$S/lib-hangs C11TESTER="-v1 -x3 --seed 1" scripts/halide/bin/asy
 LD_LIBRARY_PATH=lib-next     C11TESTER="-v1 -x3 --seed 1" scripts/halide/bin/async_parallel      # 3 complete
 cd src/rocksdb/build-c11; LD_PRELOAD=scripts/rocksdb/munmap_shim.so TEST_TMPDIR=<tmp> \
   LD_LIBRARY_PATH=$S/lib-hangs C11TESTER="-v1 -x1 --seed 1" ./db_flush_test --gtest_filter=DBFlushTest.StatisticsGarbageBasic
-  # "cut off after 773120 actions: the model's heap grew past 3460 MB"; with --fuzz-mem 0 it completes (2.02M actions)
+  # "cut off after 773120 actions: the model's heap grew past 3460 MB"; with --random-mem 0 it completes (2.02M actions)
 ```
 
 Analysis:
 - **-B 5,000,000 is about 7 s of execution.** Real tests exceed it: two Halide tests out of five tried.
   - The session default of 1,000,000 is lower still. RocksDB's 2.0M-action test is cut in every session, and a
     reduced RocksDB case is already at 0.63M.
-- **--fuzz-mem fires at half the headroom, by design.** The process could still grow twice as far.
+- **--random-mem fires at half the headroom, by design.** The process could still grow twice as far.
   - On RocksDB it fired at 3.46 GB, while base finished the same execution within the same 8 GB limit.
   - Under ulimit -v, "half of what the limit leaves" therefore turns a successful run into a reported bug.
   - Without ulimit, the default is RAM/4 (61 GB here). `sysconf(_SC_PHYS_PAGES)` sees the host's RAM, not a cgroup
@@ -85,21 +85,21 @@ Analysis:
      - or the trace-hash of successive windows repeats;
      - or no thread performed a store that changed a value.
      That gives a real "livelock" kind; otherwise use `too-long`.
-   - In sessions, `fuzz` groups and `explain` should show `outcome:"too-long"`, not `buggy`. The script's `too-long N`
+   - In sessions, `random` groups and `explain` should show `outcome:"too-long"`, not `buggy`. The script's `too-long N`
      line and its replay can stay as they are.
 2. **Defaults:**
    - **-B:** at least 50M in plain randomized execution. Better, 0 (off) unless a memory trigger needs a backstop. Executions of
      7M actions occur in unmodified tests.
    - **-B in sessions:** size the session bound from the shared heap (about 110 B per step) rather than a fixed 1M,
      and report "too-long (session record limit)", not a bug.
-   - **--fuzz-mem:** keep the memory trigger as the main runaway guard, but set it near the real limit, not at half
+   - **--random-mem:** keep the memory trigger as the main runaway guard, but set it near the real limit, not at half
      of it.
      - For example, the headroom minus a fixed reserve (512 MB) for reporting.
      - Also bound it by the cgroup limit (`/sys/fs/cgroup/memory.max` less current use), so the docker-capped harness
        runs (TI-3's setting) actually get the report.
    - **Shared-heap rule:** measure it against the heap's total free space plus what this execution has used, not a
      third of the free room at execution start.
-   - The shared-heap rule and --fuzz-mem then guard against crashes. They do not decide bugs.
+   - The shared-heap rule and --random-mem then guard against crashes. They do not decide bugs.
 
 ### M2: `_exit` in a raw clone() child runs the model in the child (regression)
 
@@ -173,10 +173,10 @@ the process's memory (a CLONE_VM child shares the parent's). Otherwise call exit
   check the exit status lose it.
 - m5: in a session, Halide `lost_wakeup100` (572k actions, fine in plain randomized execution) dies with "out of memory for the
   model's snapshotted heap (16 more bytes)" and the session aborts.
-  - Same on base, but --fuzz-mem (even `--fuzz-mem 1000`) does not catch it: the address space goes outside the
+  - Same on base, but --random-mem (even `--random-mem 1000`) does not catch it: the address space goes outside the
     snapshotted heap.
   - So TI-12's "a report instead of an OOM" does not hold in sessions.
-- m6: the --fuzz-mem default ignores cgroup memory limits (see M1). In the docker-capped harnesses, TI-3's runaway is
+- m6: the --random-mem default ignores cgroup memory limits (see M1). In the docker-capped harnesses, TI-3's runaway is
   still OOM-killed with no report.
 - m7: the report's thread list shows "(no source position)" for live std::thread threads (RocksDB T2/T3). The
   `site` in session groups omits threads that called `_exit` (`T1@- T2@mix.c:10`).

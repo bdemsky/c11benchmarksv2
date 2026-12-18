@@ -37,7 +37,7 @@ Thread 2.1 "log_2_workerxxx" received signal SIGINT, Interrupt.
 [Switching to Thread 0x7fffeec4f2c0 (LWP 22)]
 0x00007fffeeff57cd in random () from /usr/lib/x86_64-linux-gnu/libc.so.6
 #0  0x00007fffeeff57cd in random () from /usr/lib/x86_64-linux-gnu/libc.so.6
-#1  0x00007ffff7f57dc4 in Fuzzer::selectThread (this=<optimized out>, threadlist=0x7fffffffdab0, numthreads=1) at fuzzer.cc:14
+#1  0x00007ffff7f57dc4 in RandomScheduler::selectThread (this=<optimized out>, threadlist=0x7fffffffdab0, numthreads=1) at randomsched.cc:14
 #2  0x00007ffff7f375bf in Scheduler::select_next_thread (this=0x7fffc597d3c0) at schedule.cc:261
 #3  0x00007ffff7f38db8 in ModelChecker::handleChosenThread (this=this@entry=0x7fffde02d3e0, old=old@entry=0x7fffc599e180) at model.cc:592
 #4  0x00007ffff7f3902b in ModelChecker::switch_thread (this=0x7fffde02d3e0, act=0x7ffe0673a700) at model.cc:578

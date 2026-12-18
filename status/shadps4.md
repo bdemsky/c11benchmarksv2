@@ -143,7 +143,7 @@ No exhaustive run got anywhere near the 30-minute limit.
 * audioout: no program finding (about 7000 bug-free executions).
 
 ### Tool problems (repros in `scripts/shadps4/repro/`; tool not modified)
-* **T1 SIGFPE in `Fuzzer::selectWrite` (`random() % 0`) on a mixed plain/atomic spin lock.**
+* **T1 SIGFPE in `RandomScheduler::selectWrite` (`random() % 0`) on a mixed plain/atomic spin lock.**
   `spinlock_mixed2.cpp` (2 threads; `spinlock_mixed.cpp` has 3) crashes on every run in
   execution 1. In the gdb trace (`dbg/g3.gdb`), the plain release store is converted by
   `convertNonAtomicStore` with seq_number 6, *the same seq as the thread's CAS (RMW) before

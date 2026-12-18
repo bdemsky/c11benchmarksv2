@@ -7,7 +7,7 @@ Scratch: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/
 (test programs in t/).
 
 **Verdict: no false bug report found. One major (moderate): the -g-only
-fill breaks the replay of -g scripts under fuzzing.  Mergeable once it is
+fill breaks the replay of -g scripts under randomized execution.  Mergeable once it is
 fixed, or once the lead downgrades it to a documented constraint.**
 
 ## Suite runs (CDSPASS=lib-next/libCDSPass.so, ulimit -v 8000000)
@@ -31,11 +31,11 @@ fixed, or once the lead downgrades it to a documented constraint.**
 
 ## Majors
 
-### M1 (moderate): a -g script whose execution depends on never-written heap bytes no longer replays under fuzzing
+### M1 (moderate): a -g script whose execution depends on never-written heap bytes no longer replays under randomized execution
 
-The 0xa5 fill exists only when `params->trust` is set, so a fuzzing run
+The 0xa5 fill exists only when `params->trust` is set, so a randomized execution run
 that replays a `mode genmc` script (a supported cross-mode path, see
-doc/scripts.md: "fuzzing that follows a -g script") reads different plain
+doc/scripts.md: "randomized execution that follows a -g script") reads different plain
 values from the -g recording.  The script then diverges and the run exits
 with status 3 ("script failed").  On 9ea6695 both modes read the same
 (snapshot-deterministic) malloc leftovers, and the same script replays.
@@ -54,7 +54,7 @@ Two cases:
        pthread_t th; pthread_create(&th, 0, t, 0);
        struct S *s = malloc(sizeof(*s));
        atomic_init(&s->c, 0);
-       if (s->flags & 1) (void)atomic_load(&x);   /* 0xa5 in -g, 0 in fuzzing */
+       if (s->flags & 1) (void)atomic_load(&x);   /* 0xa5 in -g, 0 in randomized execution */
        pthread_join(th, 0);
    }
    ```
@@ -69,18 +69,18 @@ Two cases:
    (hash matches, buggy).  Without -g it gives "diverged at step 12 ... no
    plain store of that value is a candidate (candidates: plain:0 2.3=1)",
    then "script failed" with outcome complete.  So a bug that -g finds
-   cannot be handed to fuzzing, which is the handoff the hybrid design
+   cannot be handed to randomized execution, which is the handoff the hybrid design
    depends on.
 
 The doc (genmc-mode.md §5.4, "Side effect") mentions the changed plain
 values, but not the replay breakage.  Suggested fix: fill whenever the run
 replays a `mode genmc` script, by calling `model_uninit_startup` when
 `replay_script->genmc` and gating `uninit_on` on that rather than on
-`trust_mode()`.  The fuzzing replay should then also mark or report the
+`trust_mode()`.  The randomized execution replay should then also mark or report the
 uninit write, so that `expect-bug` holds.  Otherwise, record the fill in
-the script (a `requires`/directive) and refuse or warn on a fuzzing replay.
+the script (a `requires`/directive) and refuse or warn on a randomized execution replay.
 A cheaper alternative is to document it as a constraint in doc/scripts.md.
-The reverse direction (a fuzz script replayed under -g) already diverges
+The reverse direction (a random script replayed under -g) already diverges
 on base for this program, so it is not a regression.
 
 ## Investigated, no false report (requested checks)
@@ -177,7 +177,7 @@ uninitialized memory" (and none was buggy unless noted):
 
 ## Constraints (documented or by design)
 
-- The uninitialized-read check is -g only: no fuzzing, windows or
+- The uninitialized-read check is -g only: no randomized execution, windows or
   sessions.  A window over the whole program therefore differs from plain
   -g on a program that reads never-written heap (in counts and in the
   bug).

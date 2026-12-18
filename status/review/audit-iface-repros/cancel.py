@@ -4,7 +4,7 @@ p=subprocess.Popen([sys.executable,'-m','c11t.mcp','--lib',S+'/wt'],stdin=subpro
 def send(m): p.stdin.write(json.dumps(m)+'\n'); p.stdin.flush()
 send({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-06-18','capabilities':{},'clientInfo':{'name':'t','version':'1'}}}); print(p.stdout.readline()[:80])
 send({'jsonrpc':'2.0','method':'notifications/initialized'})
-send({'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'program_fuzz','arguments':{'program':S+'/slow','runs':3,'timeout':12}}})
+send({'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'program_random','arguments':{'program':S+'/slow','runs':3,'timeout':12}}})
 time.sleep(2)
 send({'jsonrpc':'2.0','method':'notifications/cancelled','params':{'requestId':2,'reason':'user'}})
 t=time.time(); time.sleep(4)

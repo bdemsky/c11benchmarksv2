@@ -24,7 +24,7 @@ The recorder names a lock that read its chain's initial write (`init_w`, a NONAT
 `valequals(c->get_write_value(), s->rfval, read->get_access_size())`. A lock action's
 `access_size` is 0, so `valequals` reaches its `default:` branch. That branch returns false, or
 calls `ASSERT(0)` in a CONFIG_ASSERT build. In randomized execution the mismatch is hidden: the `!trust_mode()`
-branch sets `dropAll`, and `chain_note_fuzz` ignores the result. In trust mode (`-g --replay`, or
+branch sets `dropAll`, and `chain_note_random` ignores the result. In trust mode (`-g --replay`, or
 a window part being reproduced) the script diverges.
 
 Reproducer (scratch `scr/`; `bug.c` is a 3-thread mutex and atomic program with an assert):

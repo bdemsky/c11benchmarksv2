@@ -9,7 +9,7 @@ L=$B/scripts/arangodb/logs/runs; mkdir -p $L
 log=$L/$kind-$(echo "$filt" | tr '/*:' '___')-x$n${TAG:+-$TAG}.txt
 BD=$B/src/arangodb/build-$kind
 # Each concurrent C11Tester run needs its own cwd: the model keeps program output in
-# ./C11FuzzerTmp<pid>, and PIDs repeat across containers (tool problem T3).
+# ./C11RandomTmp<pid>, and PIDs repeat across containers (tool problem T3).
 RD=${RUNDIR:-$BD}; mkdir -p $RD; cd $RD
 if [ $kind = c11 ]; then
   PRE=(env LD_LIBRARY_PATH=$B/lib-next C11TESTER="${C11ARGS:--v1} -x$n")

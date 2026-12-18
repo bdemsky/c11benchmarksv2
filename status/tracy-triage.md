@@ -25,7 +25,7 @@ A C11Tester scheduler bug. It is not a stack-size or signal-stack problem, and T
    unlocks `mutex2`, the real pthread resumes its saved context, runs glibc's
    `start_thread` exit path (`__libc_thread_freeres`, arena/tcache shutdown) **on that
    thread's stack**, and is joined.
-3. A later `notify_one` on that condvar: `Fuzzer::selectNotify` picks the stale entry.
+3. A later `notify_one` on that condvar: `RandomScheduler::selectNotify` picks the stale entry.
    `ATOMIC_NOTIFY_ONE/ALL` only skipped `state == THREAD_COMPLETED`, and the thread is
    `THREAD_FREED`, so `scheduler->wake()` sets it to READY. `is_complete()` is now false
    and the thread has no pending action, so `getNextThread` schedules it.

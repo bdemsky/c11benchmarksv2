@@ -1,5 +1,5 @@
 #!/bin/bash
-# ClickHouse C11Tester workloads (fuzzing mode) + native baselines, one gtest
+# ClickHouse C11Tester workloads (randomized execution mode) + native baselines, one gtest
 # case per run.  Usage (host): scripts/clickhouse/runs.sh TAG EXECS BINARY CASE...
 # logs: logs/runs/TAG/
 B=/home/bdemsky/mc/benchmarks

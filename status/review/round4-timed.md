@@ -82,7 +82,7 @@ complete in 49 s, GenMC 10654 in 0.3 s; same count and time at 21f8ee0, so not a
   Repro $R/w1.c: `RAW=1 N=400 $R/b.sh w1.c "-x 200"`
   observed: "Data race detected @ address ...071: write in thread 2 / read in thread 1" (a byte of the
   atomic itself, atomic store vs atomic load) and "@ ...078" (data).  `EXTRA=-DSAME SUF=s` (64-bit loads):
-  no race.  expected: no race.  Round-3's own fuzzrt/w1.c ($R/r3/fz_w1.c, atomics only) now prints 3
+  no race.  expected: no race.  Round-3's own randrt/w1.c ($R/r3/fz_w1.c, atomics only) now prints 3
   such races too.
 
 7 randomized execution: a narrow atomic store concurrent with a wider RMW on the same word is lost.
@@ -122,7 +122,7 @@ complete in 49 s, GenMC 10654 in 0.3 s; same count and time at 21f8ee0, so not a
   -> repeated "Segmentation fault at 0x8" after 8 s at the 8 GB limit, exit 139 (`-DSEM`: same in
   add_action_to_lists).  expected: deadlock reported.
 
-11 -g: a timed wait with a "forever" deadline can still time out, so test/regress/fuzz-deadline-forever.c
+11 -g: a timed wait with a "forever" deadline can still time out, so test/regress/random-deadline-forever.c
   (clean under -x) is a bug under -g.  Follows from "-g makes no timing assumptions"; for INT64_MAX it is
   a false bug.  Repro $R/fdf.c (a copy): `$R/b.sh fdf.c "-g"` -> "BUG: cond timed out", buggy 1.
 

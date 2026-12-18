@@ -50,7 +50,7 @@ option is to make every `scFreeWrite` execution uncertified.
 `s->window = -1` on every cursor script. `scFreeWrite()` needs `genmc`, or
 `window >= 0`, so it is always false in a session. This affects `replay` of a
 `mode genmc` script, `continue K` and `pick` of window executions, and restore
-by replay. A state's own script, `sN.scr`, is also written as `mode fuzz` +
+by replay. A state's own script, `sN.scr`, is also written as `mode random` +
 `sc-free`, so a later replay of it gets no relaxation either.
 
 Reproducer: `repro/ti27-session.session` (`replay scro-g14.scr`), with
@@ -129,4 +129,4 @@ new_state test "this command's replay diverged" instead of the flag.
   - Kept-state and forked processes each continue their own snapshot's pointer.
   - Program MAP_FIXED into the zone would clobber it. That is pre-existing for the
     0x6000 heap, and ASan/MSan layouts are irrelevant (not supported).
-- `--fuzz-mem` and session heap sizing are unchanged; the first segment is just placed elsewhere.
+- `--random-mem` and session heap sizing are unchanged; the first segment is just placed elsewhere.

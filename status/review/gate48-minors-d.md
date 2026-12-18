@@ -59,9 +59,9 @@ The check also needs a memory bound that cannot abort the run. Over-budget or gi
 
 ## Wrong refusals: none found
 - The oracles above show no change.
-- I ran a fuzz-prefix sweep over 272 GenMC tests (litmus, synthetic, data-structures, saver, infr, lapor, weard, ipr, sr; variant 0) plus test/trust/window. Grid: seeds 1–2 × --exec 1, 9, 30 × --window 5, 12, 25.
+- I ran a random-prefix sweep over 272 GenMC tests (litmus, synthetic, data-structures, saver, infr, lapor, weard, ipr, sr; variant 0) plus test/trust/window. Grid: seeds 1–2 × --exec 1, 9, 30 × --window 5, 12, 25.
   - minors-d opened 2092 windows. None was refused with the new "SC check" text. The other 2804 runs had no window, because the program was shorter than the cut.
-  - Rerun with `--fuzz-sc=c11`: again 2092 opened and 0 newly refused.
+  - Rerun with `--random-sc=c11`: again 2092 opened and 0 newly refused.
 - The new refusal is reachable only through window-psc-linearization.c, the gate 16 m1 case.
 
 ## Identities, stores and scripts (no major)

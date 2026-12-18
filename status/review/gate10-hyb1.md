@@ -36,7 +36,7 @@ There are seven minor findings and five constraints.
 | `compare.py` on genmc tests/correct/litmus, base and new | Identical: OK 164, SKIP 1 |
 | Same seed in two processes (`--seed 0x77 --epoch 1000000:2000 --trace-hash`) on every randomized execution EXPECT option set (166 sets) | All hashes are equal, except `fd-pipe-full-fork.c`, whose forked native child runs natively; that test is not closed, as expected |
 | `--exec 3` against execution 3 of the full run (152 sets) | All equal |
-| `--exec i` for i = 1..12 on 12 tests whose executions end by deadlock or assertion (`dl-rwlock-fuzz`, `fd-poll-race-deadlock`, `dl-once-barrier-fuzz`, ...) | All equal |
+| `--exec i` for i = 1..12 on 12 tests whose executions end by deadlock or assertion (`dl-rwlock-random`, `fd-poll-race-deadlock`, `dl-once-barrier-random`, ...) | All equal |
 | Main-stack and heap pointers stored in atomics (`th/th2.c`), run from an absolute path, with extra env vars, with a longer argv, with more args, with `--exec 1`, and under `setarch -R` | Same hash in all runs |
 | Native fork child that re-execs itself (`rx/fk.c`) | Inherits ADDR_NO_RANDOMIZE, does no second re-exec, and does not see the guard |
 | Deleted `/proc/self/exe` (fexecve of an unlinked copy, `rx/launch.c`) | Re-exec works |

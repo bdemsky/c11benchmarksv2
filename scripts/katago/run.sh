@@ -1,5 +1,5 @@
 #!/bin/bash
-# KataGo GTP workload under C11Tester (fuzzing mode).  Run on the host; it
+# KataGo GTP workload under C11Tester (randomized execution mode).  Run on the host; it
 # enters the container itself.  Usage:
 #   run.sh batch THREADS NBATCH NEXEC   NBATCH runs of one process with -xNEXEC
 #                                       (only execution 1 of each gets stdin!)

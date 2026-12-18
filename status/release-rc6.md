@@ -2,16 +2,16 @@
 
 December 16, 2026 · Linux x86-64 · Clang 21 · C++20
 
-**Recommendation — retain release-candidate status.** Ordinary fuzzing and the Python and MCP interfaces have a tested distribution. Keep guided exploration opt-in. All 20 application projects contributed runnable tests. In the primary sweep, 397 of 449 selected commands reached their checker budget at least once. This is a bounded compatibility study. Full-engine V8, the full HHVM workload, and some large executions remain unverified. The repository’s independent review before merging is outstanding.
+**Recommendation — retain release-candidate status.** Ordinary randomized execution and the Python and MCP interfaces have a tested distribution. Keep guided exploration opt-in. All 20 application projects contributed runnable tests. In the primary sweep, 397 of 449 selected commands reached their checker budget at least once. This is a bounded compatibility study. Full-engine V8, the full HHVM workload, and some large executions remain unverified. The repository’s independent review before merging is outstanding.
 
 ## What changed during validation
 
 * GoogleTest failures in RocksDB and ClickHouse exposed loss of the status returned by main. The runtime now preserves the last nonzero program status across executions and reports `program_exit` independently of checker findings. On this build all 38 completed commands with assertion failures had nonzero program status.
-* Ordinary fuzzing can report data races while `buggy` stays zero. The result file, Python and MCP now include `race_executions`, `first_race_execution` and `external_write_executions`. These count recorded executions, including potentially partial paths. The first race is one-based, with zero for none. Watch for diagnostic output on interrupted executions that never reached the next checkpoint.
+* Ordinary randomized execution can report data races while `buggy` stays zero. The result file, Python and MCP now include `race_executions`, `first_race_execution` and `external_write_executions`. These count recorded executions, including potentially partial paths. The first race is one-based, with zero for none. Watch for diagnostic output on interrupted executions that never reached the next checkpoint.
 * A reaped helper could briefly have a zero parent PID in Linux procfs. Its signal could stop the checker. Applying the existing missing-sender rule passed 500 consecutive reproductions. A zero session startup timeout now expires before launching a process.
 * The archive includes the runtime and pass sources, a separate debug file, internal checksums, tests, and a quickstart. The rebuilt runtime and pass matched the distributed binaries byte for byte. The final source-only changes made the default Make target tolerate the absent Markdown converter and isolated regression watchdog output.
 
-## Ordinary fuzzing
+## Ordinary randomized execution
 
 We used the repository’s application builds, native counterparts, and lib-next baseline. The release runtime was mounted read-only over legacy RPATH references inside the container. Runtime and pass hashes and checkout revisions are in `provenance.json`. Existing instrumented applications exercise runtime compatibility. The six frozen emulator harnesses were rebuilt with checksum-verified sources. The supplemental application tests and the annotated translation units also exercise the packaged pass. Linked dependencies can retain older instrumentation.
 
@@ -102,7 +102,7 @@ The shadPS4 audio test emitted mixed-size restart warnings. It is outside the su
 * **HHVM.** The pinned runtime cannot be built with the current dependency set. A reduced version of the existing ConcurrentSList stress test used three threads, four items each and batches of two. The standalone build replaced the Folly pause and GoogleTest wrappers with the x86 pause intrinsic and GoogleTest directly. It did not exercise APC, slab allocation, or JIT translation.
 * **Mooncake.** The storage backend’s io_uring filter selected no tests in the available build. No test success is inferred.
 * **Resources.** ArangoDB had 12 memory failures, YugabyteDB five and Halide two. Three QGroundControl tests reached 90 seconds and Halide’s largest lost-wakeup case reached 125 seconds. Separate retries under lower load completed the QGroundControl pipeline shard in about 59 seconds. The recording and sink cases timed out again. Halide exhausted its snapshot heap. The main table retains the first results.
-* **Interpretation.** The 38 completed assertion-failing invocations were in RocksDB and ClickHouse. Two Tracy capture invocations returned 2. Reports are observations to investigate. Application failures, environment failures, incomplete instrumentation and checker limitations are all possible. Fuzzing uses the fixed SC order and requires acyclic program order plus reads-from. Wider or overlapping mixed-width atomic objects are outside this release’s supported model.
+* **Interpretation.** The 38 completed assertion-failing invocations were in RocksDB and ClickHouse. Two Tracy capture invocations returned 2. Reports are observations to investigate. Application failures, environment failures, incomplete instrumentation and checker limitations are all possible. Randomized execution uses the fixed SC order and requires acyclic program order plus reads-from. Wider or overlapping mixed-width atomic objects are outside this release’s supported model.
 * **Distribution.** The public archive is a candidate for local evaluation. The benchmark repository’s independent review and release decision are outstanding. No merge, remote publication, or replacement of the shared baseline was performed.
 
 ## Verification and evidence

@@ -31,7 +31,7 @@ my bm_atomic, against a 3% budget (minor 2).  Plain -g is unchanged.
     execution.  An outcome is, per thread, the sequence of (site, value) its reads returned, plus a
     bug flag.  Only complete and buggy executions are kept.
   * **What is compared.** The outcome set of -g against three randomized runs: new (`-x` per seed,
-    several seeds), baseline (lib-next) and `--fuzz-sc=c11`.
+    several seeds), baseline (lib-next) and `--random-sc=c11`.
 
   * **GenMC `tests/correct/litmus`** (first variant of each, 116 programs, `-x2000` × 3 seeds):
     * new randomized execution never reaches an outcome that baseline randomized execution does not;
@@ -126,7 +126,7 @@ int main(){ /* create the four threads, join them */ int fx = atomic_load_explic
 Results:
 * `-g`: 40 executions, 0 buggy.
 * GenMC `-rc11`: "No errors were detected", 40 executions.
-* Randomized execution `-x2000 --seed 1`: **22 buggy**, with `SC: in 258 executions fuzzing could not keep S`.
+* Randomized execution `-x2000 --seed 1`: **22 buggy**, with `SC: in 258 executions randomized execution could not keep S`.
 * Baseline: 119 buggy, so this is pre-existing.  The branch reduces it but does not remove it.
 * With the assertion replaced by a print (`lit/pscwb2.c`, 3 seeds × 5000), the 5 outcomes that -g
   forbids occur only in give-up executions: 192 of 1,186 give-ups.
@@ -186,7 +186,7 @@ Suggested fix: the recorder writes `sc-free` (or a per-step marker) when the exe
 4. In `process_read`'s sc-free path, when the first (C11-rules) `r_modification_order` succeeded
    but the C11-off one fails, the edges come from the `force` priorset.  That silently drops
    coherence edges that would close a cycle.
-5. `--fuzz-sc=c11` is not in a recorded script's `options` line.  A script recorded with it, and
+5. `--random-sc=c11` is not in a recorded script's `options` line.  A script recorded with it, and
    replayed without it, diverges wherever RC11 refuses.
 6. Docs:
    * mode-switch-design §4 says randomized execution loses outcomes "whose S contradicts hb"; it is porf (see
@@ -206,7 +206,7 @@ Suggested fix: the recorder writes `sc-free` (or a per-step marker) when the exe
      ```
 
      The outcome a=1,b=0,c=1,d=0 is RC11-allowed: -g reaches it and GenMC reports the assertion.
-     Randomized execution `-x20000 --seed 9`: 0 for the new rules, 65 for the baseline, 65 for `--fuzz-sc=c11`.
+     Randomized execution `-x20000 --seed 9`: 0 for the new rules, 65 for the baseline, 65 for `--random-sc=c11`.
    * psc gives b → F3 (rb, then hb into the fence), F3 → d (sb) and d → x=1 (rb).  porf gives
      x=1 → a → b.
    * Rate: 1 of 360 random programs, 0 of 116 GenMC litmus.  Pre-existing porf-vs-S losses

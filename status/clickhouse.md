@@ -12,7 +12,7 @@
   every run.
 * Status 2026-12-09 evening (see the Rerun section first): both targets build native and
   instrumented with lib-next 21f8ee0/5a65185 and run; F1 unchanged; T1, T2 fixed; new T4
-  (ThreadFuzzer mutex interposition, worked around) and T5 (thread names, tool).
+  (ClickHouse's thread-wrapper component mutex interposition, worked around) and T5 (thread names, tool).
 * Earlier status 2026-12-09: narrow gtest target **builds native and instrumented** and runs: 7 workloads,
   1000–3000 executions each. Finding F1 (test assertion fails in 48.5% of executions). Two tool
   problems (T1 memcpy recursion — worked around; T2 libc++abi guard abort — 1.1% of one test).
@@ -24,11 +24,11 @@ Rebuilt from clean (`ninja -t clean` in build-c11, then `build.sh c11 c11_unit_t
 `c11_unit_tests_dbms`, -j6). Changes to the build:
 * `C11TESTER_NATIVE` exclusion for llvm-libc mem*/str* **dropped** (T1 fixed: memcpy_inline repro
   5/5 clean; everything is instrumented now).
-* **New source override**: `src/Common/ThreadFuzzer.cpp` `THREAD_FUZZER_WRAP_PTHREAD` 1 → 0 (idempotent
-  sed in `build.sh`; same setting ClickHouse uses for TSan builds). ThreadFuzzer defines
+* **New source override**: ClickHouse's thread-wrapper source: its pthread-wrapping macro 1 → 0 (exact file and macro in `scripts/clickhouse/build.sh`) (idempotent
+  sed in `build.sh`; same setting ClickHouse uses for TSan builds). ClickHouse's thread-wrapper component defines
   `pthread_mutex_lock`/`pthread_mutex_unlock` in the executable and forwards to glibc's internal
   `__pthread_mutex_lock`, so every mutex in the program skipped libmodel (T4 below). Only the dbms
-  binary links ThreadFuzzer.o; `c11_unit_tests_common` never contained the wrappers (checked with nm),
+  binary links the thread-wrapper object; `c11_unit_tests_common` never contained the wrappers (checked with nm),
   so its results stay valid.
 
 Results (`logs/runs/lib2-r1000/`, `lib2-r3000/`, `dbms2/`):
@@ -55,14 +55,14 @@ What happened to the coordinator's two questions (first chain run, old lib-next,
   the same test **hangs** instead (0 % CPU). gdb (`gdb -batch -ex "set follow-fork-mode child"` under
   `scripts/clickhouse/dkm`, interrupted with SIGINT) shows main at gtest_memory_tracker.cpp:254
   `query_selected.wait()` → `std::__assoc_sub_state::wait` → `std::mutex::lock` →
-  **`ThreadFuzzer.cpp:475 pthread_mutex_lock`** → glibc `pthread_mutex_lock` blocking in the kernel.
+  **the thread-wrapper's `pthread_mutex_lock` (line 475)** → glibc `pthread_mutex_lock` blocking in the kernel.
   The future's mutex/condvar were never modelled, so the abort (old lib) and the hang (new lib) are
   both consequences of T4, not of the program. With the wrappers off: 200/200 pass, 0 reports. (The
   old abort was not reproduced again; its binary was replaced before it could be symbolized.)
 * `MemoryTrackerLargeAllocationTrace*` ran into the 10800 s limit with 0 completed executions and
   ~20 race reports in the first execution (thread 1 vs a new thread 2 right at its start). The
   TraceCollector thread blocks in `read()` on its pipe and synchronizes with main through mutexes
-  that went through the same ThreadFuzzer wrappers (T4); the old lib-next also did not model pipe
+  that went through the same ClickHouse's thread-wrapper component wrappers (T4); the old lib-next also did not model pipe
   `read`. With the new lib and wrappers off it finishes (258 ms/exec) and the race reports are gone;
   what remains is T5.
 
@@ -177,11 +177,11 @@ guard_tid 200/200). T3 (pipe read) not a problem any more (read/write/pipe are m
 (program-side), T5.
 
 * **T4 (program-side interposition, worked around): program-defined `pthread_mutex_lock`.**
-  ClickHouse's ThreadFuzzer (`src/Common/ThreadFuzzer.cpp`) defines `pthread_mutex_lock`/`unlock`
+  ClickHouse's thread-wrapper component defines `pthread_mutex_lock`/`unlock`
   in the executable and calls glibc's `__pthread_mutex_lock` (versioned internal symbol), so the
   executable's definition wins over libmodel's and the model never sees any mutex: hangs (new lib)
   or aborts (old lib). Same class as brpc's `NO_PTHREAD_MUTEX_HOOK`. Worked around by building
-  with `THREAD_FUZZER_WRAP_PTHREAD 0`. A minimal program of the same shape
+  with its pthread-wrapping macro set to 0. A minimal program of the same shape
   (`scripts/clickhouse/repro/mutex_interpose.cc`, std::promise/future + the two wrappers) dies
   silently under C11Tester before the banner (status 139, no output), while natively it prints
   `v=7`:

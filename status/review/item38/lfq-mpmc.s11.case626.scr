@@ -1,7 +1,7 @@
 # C11Tester script (doc/scripts.md): execution 626
 c11tester-script 1
 # libmodel build 8e52c01c3ad29fb9e646c7a784b7ccca27e720ed
-mode fuzz
+mode random
 seed 0xb
 exec 626
 epoch 1797615081026543468:4051384574311758

@@ -102,7 +102,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 37 | uninit-barrier: `--window 0` differs from -g | g14 | FIXED | — | repro (barrier-first): complete 2, blocked 2 in both; the window also has 2 pruned | — | — |
 | 38 | gate 15 fixed minors: session dir removed, at= on inlined call sites, expect OOB, committed .pyc, blocked-spin doc | g15-1,2,3,11,12 | FIXED | — | 7542943; script.cc:1004 matches any chain position; session.md:1396 | — | — |
 | 39 | `pick 1 rf=9.9` on a step with no read accepted | g15-4 | NOT REPRODUCIBLE | — | e510483 (minors-c): every step's annotations are checked; pinned by session-pick-races.c | — | — |
-| 40 | `fuzz N`/`explore N` cast long long to int | g15-5 | FIXED | — | e510483 (minors-c): numbers parsed in int range (64-bit for addresses); session-pick-races.c | — | — |
+| 40 | `random N`/`explore N` cast long long to int | g15-5 | FIXED | — | e510483 (minors-c): numbers parsed in int range (64-bit for addresses); session-pick-races.c | — | — |
 | 41 | replay/record log absolute paths into the temp session dir | g15-6 | UNKNOWN | — | not re-checked | session.md note | 0.1 |
 | 42 | program arguments not saved in the session file | g15-7 | UNKNOWN | — | not re-checked | session.md note or an `args` line | 0.25 |
 | 43 | `--session-file`: a failed command without expect not counted | g15-8 | UNKNOWN | — | not re-checked | count `ok:false` as a failure | 0.25 |
@@ -113,7 +113,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 48 | sc_certified true when the execution order is not a psc linearization | g16-1 | FIXED | — | 1890e9a, 4269408 (minors-d): adoption refuses a prefix with an unordered pair that both orders make backward; otherwise, only when lazy mo left an SC-relevant pair unordered, the validator's check (cap 2000 events, 64 steps, 64 MB; over it the claim notes "not checked"); window-psc-linearization.c, window-psc-cap*.c, window-psc-scale.c | uncertify at adoption when the window's prefix fails the validator's linearization check (as gate 40 M1 did for TI-27) | 2 |
 | 49 | `--window-no-cut` fails on g147_CO/g273_CO; doc says no-cut equals -g | g16-3 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 50 | sc-free path: a forced priorset can drop coherence edges | g16-4 | NOT REPRODUCIBLE | — | minors-a: instrumented ok&&!coh in process_read: 0 hits over full regress (1532), window-scripts.sh, window-oracle.py (204 windows); C11-rules edges include the C11-off ones given sb coherence edges | — | — |
-| 51 | `--fuzz-sc=c11` not written to a script's options line | g16-5 | FIXED | — | 6f11631 (minors-b): recorded, applied, session header too; script-checks.c parser 3 | add it (and accept it in the options line) | 0.25 |
+| 51 | `--random-sc=c11` not written to a script's options line | g16-5 | FIXED | — | 6f11631 (minors-b): recorded, applied, session header too; script-checks.c parser 3 | add it (and accept it in the options line) | 0.25 |
 | 52 | docs: losses from S contradicting porf, not hb; genmc-mode.md overstates | g16-6 | UNKNOWN | — | not re-checked | doc pass | 0.25 |
 | 53 | constraint: S = execution order loses RC11-allowed outcomes (iriw_lost) | g16-C1 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 54 | nesting depth > 1 unreachable; NEST_MAX/multi-level code untested | g17-2 | PRESENT | FIX | snapshot.cc:433 NEST_MAX 3 | drop to depth 1, or a synthetic nest test | 1 |
@@ -165,7 +165,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 95 | fork vs `--window-replay` randomized execution replies differ after a diverged continue | g22-m8 | UNKNOWN | — | not re-run | — | — |
 | 96 | Python `Choices` empty list on an error reply; `branch()` finally hides the first error | g22-m10,m11 | FIXED | — | 55a9f53 (minors-c): choices() raises SessionError; branch() keeps the first error; persist test_client_errors | — | — |
 | 97 | constraints: spin loops make the choice tree infinite; sockets refuse keeping; spawned child waits | g22-C | PRESENT | DOC | design | session.md | 0.1 |
-| 98 | gate 23 fixed minors: stalled choices/fuzz, all-held stall, rwlock/barrier stall reasons, grammar spaces/quotes, -late error text, stall given once; AF_UNIX path; fork-replay C++ | g23-1,2,3,4,6,8,13 | FIXED | — | 632e5a7, 2a25cb5, 7bf95e7 | — | — |
+| 98 | gate 23 fixed minors: stalled choices/random, all-held stall, rwlock/barrier stall reasons, grammar spaces/quotes, -late error text, stall given once; AF_UNIX path; fork-replay C++ | g23-1,2,3,4,6,8,13 | FIXED | — | 632e5a7, 2a25cb5, 7bf95e7 | — | — |
 | 99 | scene asks for more threads of a query than exist | g23-m5 | FIXED | — | 55a9f53 (minors-c): the hint says N parts ask for threads matching Q; session-holds-now.c | — | — |
 | 100 | `hold T at=POINT` replies held:false when POINT holds at the cursor | g23-m7 | FIXED | — | 55a9f53 (minors-c): held at once when the point holds at the cursor; session-holds-now.c | — | — |
 | 101 | `continue K` ends with the window parent's holds | g23-m9 | FIXED | — | 55a9f53 (minors-c): an ended state drops finished threads' holds; session-holds-now.c | — | — |
@@ -226,7 +226,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 151 | constraint C1: re-found counts as a pass | g28-C1 | FIXED | — | e6e6d1b (minors-c): documented | — | — |
 | 152 | store commands are not jobs; heap #K shifts with earlier allocations | after g28 | FIXED | — | 50f971a (minors-c): MCP map check is a job (heap #K: 028d851) | — | — |
 | 153 | U3 finish=run | after g28 | FIXED | — | f068301 (window finish) | — | — |
-| 154 | assessment: fix verification as a command; scheduled fuzz/window switching | g28 | PRESENT | DOC | feature requests | roadmap, not this backlog | — |
+| 154 | assessment: fix verification as a command; scheduled random/window switching | g28 | PRESENT | DOC | feature requests | roadmap, not this backlog | — |
 | 155 | `explore` gives an empty bugs list for deadlocks | g32-m3 | FIXED | — | repro: dl.c window explore lists the deadlock in "bugs" | — | — |
 
 ### Gates 29-35 (timeouts, condvars, hash, futex, replay, asm, hangs)
@@ -267,7 +267,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 187 | runtime: misleading note on instrumented programs; single-thread replay tests | g34-8,10 | FIXED | — | 09753df (note wording, ext-write-own-stale.c) | — | — |
 | 188 | asm-site note stops silently after 64 sites | g34-9 | FIXED | — | 0abdf98 (minors-b): "more sites; only the first 64 are noted", once; asm-note-cap.c | say "and more" once | 0.1 |
 | 189 | t08/t11 spin locks at -O0 stall under -g | g34-obs | UNKNOWN | — | — | — | — |
-| 190 | got_protect page protection; exit status after joins; --fuzz-mem cgroup | g35-m1,m4,m6 | FIXED | — | 6925735 | — | — |
+| 190 | got_protect page protection; exit status after joins; --random-mem cgroup | g35-m1,m4,m6 | FIXED | — | 6925735 | — | — |
 | 191 | strerrordesc_np needs glibc ≥ 2.32 | g35-m2 | FIXED | — | 0b6ba37 (minors-b): README requirements | README requirements | 0.1 |
 | 192 | at_quick_exit handlers registered before the model never run | g35-m3 | PRESENT | DOC | — | with row 22 | 0.1 |
 | 193 | Halide lost_wakeup100 dies of memory in a session | g35-m5 | UNKNOWN | — | 6925735 made a session's record limit follow the heap; not re-run | re-run once | 0.5 |
@@ -323,7 +323,7 @@ new lossy path cannot forget the claim.
 **P2. Replay verdicts and divergence messages.** Rows 11, 17, 18, 19, 20(f), 51, 156, 172, 180, 181, 205, 225, and the
 randomized execution→-g constraints in rows 74 and 165. Fix:
 - one option table in main.cc that drives both parsing and `script_options`, so every option that changes semantics
-  (`--fuzz-sc`, ...) is recorded;
+  (`--random-sc`, ...) is recorded;
 - a `requires` header line listing the directives a script uses (cut-off, timeout, sc-free), so an older libmodel says
   "needs a newer libmodel" instead of "unknown directive";
 - one `divergence_hint()` that, on any divergence, checks the known non-replayable directions (randomized execution→-g with futex,
@@ -379,7 +379,7 @@ c11tester-llvm rows 86 and 185.
 ### Batch C: agent surface (Python, session protocol), ~4-5 h
 Major first: row 144. Then rows 145, 129, 203, 172 (storage side), 146/152 (per-scene budget, map as a job), 149, 39,
 40, 94, 102, 108, 127, 179, and the UNKNOWN session rows 91, 92, 96, 99-101, 124, 125 (check each; fix the cheap ones).
-- Files: python/c11t/storage.py, server.py, mcp.py, session.py, session.cc (pick, fuzz/explore N, race list, session-dir
+- Files: python/c11t/storage.py, server.py, mcp.py, session.py, session.cc (pick, random/explore N, race list, session-dir
   pruning), sessionserver.cc (half-close), scene.cc (row 102's filter wake; A edits scene.cc row 115 only), conflicts.cc
   (row 108), doc/session.md, doc/agent-guide.md (rows 82, 85, 109-113, 151).
 

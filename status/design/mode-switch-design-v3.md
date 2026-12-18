@@ -235,7 +235,7 @@ resolve step instead of the pending action.
     goes into the graph hash (`trust.cc:236-260`).
 * **Timeout** and **spurious wakeup**: a decision point
   `Controller::pickBool(kind, site)`.  Random controller: the virtual
-  clock (`Fuzzer::shouldWake`, `randomizeWaitTime`, `fuzzer.cc:40-70`).
+  clock (`RandomScheduler::shouldWake`, `randomizeWaitTime`, `randomsched.cc:40-70`).
   TruSt: "may time out whenever it would block", bounded by the
   repeated-timeout rule (`timeoutCheck`, `trust.cc:1401-1466`).  The
   `TrustMark` taken on the stack today (`pthread.cc:313`, `epoll.cc:104`)
@@ -353,7 +353,7 @@ set by a notify (`execution.cc:958`, `972`).
 * **Wait morphing.**  The code has none: a notified waiter becomes
   runnable and then blocks on the mutex (a consume, then a lock probe).
   Morphing would skip a scheduling step and change no outcome.
-* **Spurious wakeups.**  Randomized execution: `waitShouldFail` (`fuzzer.cc:45-56`),
+* **Spurious wakeups.**  Randomized execution: `waitShouldFail` (`randomsched.cc:45-56`),
   now a seeded `pickBool(SPURIOUS)`.  `-g`: off by default, as today
   (`execution.cc:890-892`); a flag turns every untimed wait into a timed
   one with no deadline, bounded by the repeated-timeout rule.
@@ -490,7 +490,7 @@ changes the kernel object, which only F5 restores.
 
 ## 4. Seeded PRNG and virtual clock
 
-Today: `random()` from libc, shared with the program (`fuzzer.cc:9-49`),
+Today: `random()` from libc, shared with the program (`randomsched.cc:9-49`),
 seeded from the clock (`model.cc:824-834`); each execution's clock bases
 are the real clocks (`execution.cc:50-55`).
 
@@ -528,7 +528,7 @@ are the real clocks (`execution.cc:50-55`).
 2. *A nested fork caches it*: every window execution, `restore` and
    `continue` forks from the window parent W (v2 §6), never replaying.
 3. *Replay is the oracle* for the fork, and the first implementation of
-   windows (§7 step 3): each execution re-fuzzes the prefix.
+   windows (§7 step 3): each execution re-runs randomly the prefix.
 4. A run that is not closed can still be forked (v2 F5-F7), but its
    script is not a regression test; the divergence check says so.
 
@@ -564,7 +564,7 @@ step of delay, `model.cc:792-806`).
    spin-assume blocks through `AWAIT`.
 6. **SC.**  The prefix's SC order is frozen (§5.3).
 7. **Snapshot**: the window parent forks here (v2 §6 F1-F4), or the
-   replay variant re-fuzzes the prefix (§4).
+   replay variant re-runs randomly the prefix (§4).
 8. Refused: `-m` collection was used (`main.cc:285`; step 14 lifts this);
    an escaped channel has a live peer; the prefix is not SC-certified.
 
@@ -648,13 +648,13 @@ loops of §0 plus three benchmarks) within 3%.
    regress still pass.
 2. **Mode flag and Controller** (Random, Trust, and a Script controller
    that follows a file of forced (thread, rf) choices; v2 §7).  The
-   heuristics and all `Fuzzer` calls move behind it.  *Accept*: regress,
+   heuristics and all `RandomScheduler` calls move behind it.  *Accept*: regress,
    GenMC counts and step-1 hashes identical.
 3. **Atomics-only window by seed replay.**  `adoptPrefix`, ctid = cid,
    clocks, stop conditions (N events, finish, `file:line`), unified spin
    records, `AWAIT` for spin-assume, `SCCheck` on the prefix.  A window is
    refused if the prefix touched a primitive or an fd.  Each window
-   execution re-fuzzes the prefix from the initial snapshot.  *Accept*:
+   execution re-runs randomly the prefix from the initial snapshot.  *Accept*:
    * (i) a window at N=0 gives plain `-g` counts on the atomics part of
      the corpus;
    * (ii) **oracle on `-g`-shaped prefixes.**  A randomly executed prefix can hold
@@ -679,7 +679,7 @@ loops of §0 plus three benchmarks) within 3%.
      and a `continue` with T blocked at a backedge: the loop exits on the
      next write in both.  Regress spin lines unchanged in both modes.
 4. **window -> randomized execution and the script interface.**  Record end-state graphs;
-   `continue(k)`; line protocol and Python client with `fuzz`,
+   `continue(k)`; line protocol and Python client with `random`,
    `run_until`, `state`, `window`, `explore`, `outcomes`, `continue`.
    *Accept*: a scripted randomized execution -> window -> randomized execution -> window session on a
    lock-free queue gives the same output twice; a bug that needs one

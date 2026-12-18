@@ -14,7 +14,7 @@ server's commands answering while a job runs all held under every test I ran.
 The majors are at the edges:
 - **M1, M2:** the socket's permissions, and a stale registry entry that makes c11t signal an unrelated process.
 - **M3:** a path with a space, or a non-socket path, deletes the user's files.
-- **M4:** the MCP `program_fuzz` tool can hang forever and leave an orphan.
+- **M4:** the MCP `program_random` tool can hang forever and leave an orphan.
 - **M5:** the idle timeout kills a running job that has no client waiting. The design (§11.1) and the guide's own
   "Jobs" bullet both promise that this cannot happen.
 
@@ -62,7 +62,7 @@ trial I counted processes by `/proc/*/exe`, the session's files, its registry en
 
 | what the program does | result |
 |---|---|
-| SIGSEGV, abort() | reported as bugs (`Segmentation fault`, `Abort`), exhaustive; `fuzz` the same |
+| SIGSEGV, abort() | reported as bugs (`Segmentation fault`, `Abort`), exhaustive; `random` the same |
 | exit(0) | a complete execution, not a bug (as before) |
 | `_exit(5)`, SIGKILL itself | the whole session ends ("execution process … run aborted"). Predates E2: c6166a4's one-shot session does the same. The persistent server reports it to the waiting client and cleans up, keeping the log. |
 | spins forever without atomics | the job never ends. `JobTimeout` in Python, `busy` for others. `stop` kills it cleanly. |
@@ -97,7 +97,7 @@ trial I counted processes by `/proc/*/exe`, the session's files, its registry en
    without a path is not found by dlopen (m6).
 2. `c11t.start('./prog', …)` then fails: "the socket path is too long (115 bytes)". The default directory is next to
    the program, and an agent's scratchpad is deep (m1).
-3. With `dir=` added to `start` (not to `fuzz`, which rejects it), it works. The bug is found exhaustively in 3
+3. With `dir=` added to `start` (not to `random`, which rejects it), it works. The bug is found exhaustively in 3
    executions; `p-bug.session` replays with "5 commands, 5 expects, 0 failed".
 
 ## Majors
@@ -181,22 +181,22 @@ well. Meanwhile `start()` waits out its 60 s timeout and reports "did not start"
 - Derive `.json`/`.pid`/`.log` only when the path ends in `.sock`.
 - In Python, refuse (or quote, if the option parser supports it) a socket path with whitespace.
 
-### M4. MCP `program_fuzz`/`program_conflicts` can block forever, and killing the MCP server orphans the run
+### M4. MCP `program_random`/`program_conflicts` can block forever, and killing the MCP server orphans the run
 
 **What happens.**
-- `t_fuzz` calls `c11t.program.fuzz` with no timeout. The tool schema has no timeout argument either.
+- `t_random` calls `c11t.program.run_random` with no timeout. The tool schema has no timeout argument either.
 - A program whose thread spins without atomics (a common bug shape) or a large `runs` blocks the single-threaded
   MCP server indefinitely: it answers nothing, not even `ping`.
 - When the client gives up and kills the server, the randomized execution process survives. It is in its own session
   (`start_new_session`) and keeps spinning at 100% CPU.
 
 **Reproducer** (`scratch/t/p/mcphang.py`):
-1. Call `tools/call program_fuzz {program: crash, args: ["6"], runs: 10}`, then `ping`.
+1. Call `tools/call program_random {program: crash, args: ["6"], runs: 10}`, then `ping`.
 2. No reply arrives within 20 s.
 3. Kill the MCP server: `crash 6` is left running with ppid 1, state R. I killed it by pid.
 
 **Fix.**
-- Give program tools a default time bound: `timeout` in the schema, default 60–120 s. `fuzz(timeout=)` already
+- Give program tools a default time bound: `timeout` in the schema, default 60–120 s. `random(timeout=)` already
   returns partial results.
 - Kill the process group on any exception or exit, and on SIGTERM to the MCP server (atexit plus a signal handler).
 - Better still, run program tools in a session-like job, so that the tool returns `{"job": …}`.
@@ -299,9 +299,9 @@ resets every session's idle clock, so whether a job survives depends on unrelate
   will hit these before anything else.
 - **`strict=False` by default returns `{"ok": false}` dicts that agents forget to check.** I would make
   `strict=True` the default for persistent sessions, with `SessionError.reply` holding the dict.
-- **`s.fuzz()` returns a dict but `w.explore()` a Result.** Fine, but `Result.bugs` vs the randomized execution reply's `groups`
+- **`s.run_random()` returns a dict but `w.explore()` a Result.** Fine, but `Result.bugs` vs the randomized execution reply's `groups`
   means two ways to find bugs. A uniform `.bugs` on randomized execution replies would help.
-- **`c11t.fuzz` and `start` take different keyword sets** (`dir=` only on `start`). An agent that copies one into
+- **`c11t.run_random` and `start` take different keyword sets** (`dir=` only on `start`). An agent that copies one into
   the other gets a TypeError.
 
 **MCP tools.**

@@ -21,7 +21,7 @@ volatile load and store. It does this even with a single thread, and even
 when no other thread can run. There is no pass option to turn it off; it is
 emitted even with `-cds-instrument-plain=false`. Three effects follow:
 
-1. **False bug (fuzzing).** `note_progress` counts a yield as no progress.
+1. **False bug (randomized execution).** `note_progress` counts a yield as no progress.
    A loop that reads a volatile 65536 times with no plain store in between
    is reported as `[BUG] Livelock suspected`. This happens even in a
    single-threaded program.
@@ -78,13 +78,13 @@ threads.cc and by free.
 
 | Probe | What it tests | Branch | Baseline |
 |---|---|---|---|
-| dr1 | plain constructor write, atomic store by the same thread, relaxed publication, atomic_ref load | race (fuzz 138/300, -g) | missed |
+| dr1 | plain constructor write, atomic store by the same thread, relaxed publication, atomic_ref load | race (random 138/300, -g) | missed |
 | dr7 | plain init, then a synchronized atomic store by T2, then an unordered atomic load by T3 | race | missed |
 | dr3 | unordered plain read, then atomic RMW | race | missed |
 | dr5 | unordered plain write, then failed CAS | race | missed |
 | dr8 | atomic store, plain read, unordered atomic store | race | missed |
-| dr2 | release/acquire publication, then atomic_ref store/RMW/CAS chains across 3 threads | no race (fuzz 300, -g 250 complete) | same |
-| dr4 | plain reads released to an RMW thread, failed CAS after acquire | no race (fuzz 300, -g 30 complete) | same |
+| dr2 | release/acquire publication, then atomic_ref store/RMW/CAS chains across 3 threads | no race (random 300, -g 250 complete) | same |
+| dr4 | plain reads released to an RMW thread, failed CAS after acquire | no race (random 300, -g 30 complete) | same |
 
 All the new reports are real C++20 races: a conflicting pair, one access
 plain, with no happens-before.
@@ -105,7 +105,7 @@ Shadow cost for mixed bytes (`drperf.cc`): about the same as the baseline
   outright.
   - `dr9.cc`: T1 does an `atomic_ref` load, T2 does `x = 5`.
   - `-g`: 1 complete execution, no race, on both the branch and the baseline.
-  - Fuzzing finds it (300/300).
+  - Randomized execution finds it (300/300).
   - GenMC-style exhaustive mode should report it.
   - Fix: record atomic reads as reads for the plain-write check (a reader epoch with an atomic flag).
 

@@ -39,7 +39,7 @@ What it adds to the author's bulk.sh:
 
 - The only signature differences are deadlock wordings: -g says "(every thread is blocked, and ...)", randomized execution doesn't.
 - g->randomized execution replays that end in a race -g did not report all diverged first, or follow a pruned or blocked -g execution. All of them are ERR.
-- Races in window prefixes stay non-bugs: window scripts say `mode fuzz` and `window S`, and `race_is_bug` is false there. Races inside a window replay as the same `[BUG]`: 26 win replays carry races, all OK.
+- Races in window prefixes stay non-bugs: window scripts say `mode random` and `window S`, and `race_is_bug` is false there. Races inside a window replay as the same `[BUG]`: 26 win replays carry races, all OK.
 - A session `continue` into a racy window execution reports `"race"` with `ended:false`.
 
 ## Major
@@ -108,7 +108,7 @@ Options: hash heap objects by allocation ordinal per thread, or reword the doc. 
 
 1. **race_is_bug semantics.**
    - It is true only in -g, and in the first execution of a non-quiet ScriptController following `mode genmc`.
-   - Window scripts (`mode fuzz` plus `window S`), sessions (quiet cursor), later executions of -x, and plain randomized execution are unchanged. This is confirmed by identical seeded randomized execution hashes and race reports, the session `fuzz` race counts, and the passing fork-replay, window-scripts, scene-store and store-verdicts tests.
+   - Window scripts (`mode random` plus `window S`), sessions (quiet cursor), later executions of -x, and plain randomized execution are unchanged. This is confirmed by identical seeded randomized execution hashes and race reports, the session `random` race counts, and the passing fork-replay, window-scripts, scene-store and store-verdicts tests.
    - No double or missed reports were seen; see m3 for the first-race-only limit.
    - The store does not carry `race` (m2). A racy window execution's map identity includes the race message, with its raw address (m6).
 2. **No-delete of cv objects.**

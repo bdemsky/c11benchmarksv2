@@ -67,7 +67,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - sc_certified can be true when the execution order isn't a psc linearization (about 50 of 3000 on joined psc-wb-fixpoint); the window then prunes everything and says "modulo prefix-first". **FIXED (minors-d 1890e9a: refused at adoption)**
 - window-oracle `--window-no-cut` fails on g147_CO and g273_CO (fence edges fix the prefix's mo). **DOCUMENTED (minors-a 4af9a7c)**
 - sc-free path: a forced priorset can drop coherence edges. **NOT REPRODUCIBLE (minors-a: 0 hits instrumented)**
-- `--fuzz-sc=c11` isn't written to a script's options line. **FIXED (minors-b 6f11631)**
+- `--random-sc=c11` isn't written to a script's options line. **FIXED (minors-b 6f11631)**
 - Doc wording: the losses come from S contradicting porf, not hb; genmc-mode.md overstates.
 - Constraint: S = execution order loses some RC11-allowed outcomes (lit/iriw_lost.c; 1 of 360 random programs). **DOCUMENTED (minors-a 4af9a7c)**
 
@@ -231,7 +231,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Batch B (branch minors-b from next 7ee410a; c11tester-llvm minors-b-pass from llvm21 e0dc773; review/minors-triage.md rows)
 - FIXED: rows 13 and 14 (P3: one checked number parser, exit status 1 on every option error, 7178a15; empty script
-  e3861c0), 51 (--fuzz-sc in scripts, 6f11631), 17 and 20(f) and 172 (script messages, 90a024a), 18 (`end stop`,
+  e3861c0), 51 (--random-sc in scripts, 6f11631), 17 and 20(f) and 172 (script messages, 90a024a), 18 (`end stop`,
   94f48b1), 57 and 188 (raised-signal address, asm note cap, 0abdf98), 25 (exit status & 0xff, 4ecdf06), 56
   (6e105fe), 207 (TI29_CHECK, 4e8db6f), 2 and 3 (env guard slot, e467b5f), 141 (CDSPASS defaults, 304a70c), 79
   (truncated names, 3d2b2c7), README rows 10, 87, 186, 191 (0b6ba37); pass rows 86 (06e28cc) and 185 (6924a09).

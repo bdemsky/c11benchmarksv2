@@ -138,7 +138,7 @@ names and simple globs (`*HashMap::resize*`).
     release T         T can be scheduled again
     holds             list the holds
 
-Randomized execution (`step`, `run_until`, `fuzz`) never schedules a held thread. When
+Randomized execution (`step`, `run_until`, `random`) never schedules a held thread. When
 every unheld thread is blocked or finished, the reply says **stalled**, with
 the reason ("T3 is waiting for mutex m, held by held thread T1"). It is
 not reported as a deadlock. Holds are part of a state: `restore` brings
@@ -289,8 +289,8 @@ import c11t
 
 prog = c11t.Program("./hashtable", args=["--ops", "1000"])
 
-# 1. fuzz with conflicts
-rep = prog.fuzz(runs=2000, conflicts=True)          # one-shot, no session
+# 1. random with conflicts
+rep = prog.run_random(runs=2000, conflicts=True)          # one-shot, no session
 for c in rep.conflicts(top=10, one_order=True):
     print(c)                                         # sites, orders seen, locks
 

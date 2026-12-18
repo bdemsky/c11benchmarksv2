@@ -21,7 +21,7 @@ Scope: pipe.cc, epoll.cc, sysfutex.cc, pthread.cc, mutex.cc, conditionvariable.c
 
 2 randomized execution: poll/select/epoll with no timeout on a channel that left the model, which nothing will
   ever write, is not reported and allocates until memory runs out (round-3 #9 again, on the
-  escaped path). epoll.cc:226-231 / :252-257 / :362-368 / :395-399: fuzz_fd_wait is used only
+  escaped path). epoll.cc:226-231 / :252-257 / :362-368 / :395-399: random_fd_wait is used only
   while `only` (every fd modelled); an escaped channel goes to wait_ready(probe, -1) (epoll.cc:97
   loop), whose model_nanosleep slices take no time when no other thread can run.
   Repro: $R/f4.c (pipe; dprintf to it [escape]; read the byte; poll(&pf,1,-1)).

@@ -227,7 +227,7 @@ The pieces are all there:
 - MCP;
 - and now a store and regress.
 
-An LLM can find a bug, explain it in a paragraph with a "Fix:" line, and save it. What still stands between this and the goal of an LLM-driven fuzz/model-check hybrid:
+An LLM can find a bug, explain it in a paragraph with a "Fix:" line, and save it. What still stands between this and the goal of an LLM-driven random/model-check hybrid:
 
 1. **Trustworthy verdicts after edits** (M1–M3). The loop "fix → map check → bug gone" is the payoff of F, and today it is either `lost` (U1, U2) or sometimes falsely `same`/`re-found`. This is the top priority.
 2. **Bugs found by randomized execution are not first-class regression tests.** A bug script should be storable as "this outcome is reachable", and checked after an edit by a targeted search (run_until bug, steered by the saved reads), not by exact replay.

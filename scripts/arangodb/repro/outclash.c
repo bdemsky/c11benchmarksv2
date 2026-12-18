@@ -1,6 +1,6 @@
 /* Two C11Tester runs started in the same directory from separate containers
    (bin/dk: each gets PID 1-ish numbering, so the same getpid()) share the
-   program-output file ./C11FuzzerTmp<pid> (common.cc redirect_output): each run's
+   program-output file ./C11RandomTmp<pid> (common.cc redirect_output): each run's
    "Program output from execution N" shows the other run's output. */
 #include <pthread.h>
 #include <stdio.h>

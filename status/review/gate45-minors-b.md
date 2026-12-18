@@ -17,7 +17,7 @@ Verdict: **no majors.**  Seven minors and three constraints, listed below.  Logs
 
 - **Sources checked.** I collected every `C11TESTER=` string, 161 distinct ones, from scripts/*/, harness/,
   status/, logs/, docs and the runtime's own test/doc/python trees.  I also checked
-  c11concurrency-benchmarks/test.sh and the strings that python/c11t builds: program.fuzz, session.py,
+  c11concurrency-benchmarks/test.sh and the strings that python/c11t builds: program.run_random, session.py,
   server.py (`--seed=0x..`, `--epoch=A:B`, `--keep-states=%d`, `--session-idle=%d`,
   `--conflicts=PATH,sample:N`), choice-check.py and window-oracle.py.
 - **Old vs new on 111 strings.** I ran each string on a small program with lib-next and with wt-minors-b, using
@@ -44,12 +44,12 @@ Verdict: **no majors.**  Seven minors and three constraints, listed below.  Logs
     `10^n` forms in doc/windows.md are prose.
 - **Saved scripts' options lines.** Every distinct `options` line in the 72k `.scr`/`.session` files on disk
   (`-G --prim=event`, `--prim=event`, `... --cond-sync`, `-G`, `-M genmc`, `-w N`, `-B N`, `-m/-f`, `-r`, `-b N`)
-  replays with the same status and messages on old and new libmodel, in fuzzing and in -g (a recorded script
+  replays with the same status and messages on old and new libmodel, in randomized execution and in -g (a recorded script
   with the line spliced in).  The ones that differ are:
   - `-W -1`, `-b 0` and `-S -5`: the old recorder could have written these only after a user gave the same
     nonsense values (constraint C1);
   - `-w 3 extra`: the stray word is now refused;
-  - `--fuzz-sc=c11`: newly accepted.
+  - `--random-sc=c11`: newly accepted.
 - **Session files' options lines** go through the same parser with script=false.  The only lines on disk are
   `-w 2` and `--prim=event`, and both are fine.
 
@@ -108,7 +108,7 @@ fork-replay (52) and window-scripts (53) are clean, and the regress script tests
 ## 5. Semantics
 
 - **Corpus plus regress sample (465 programs).** The `-g` counts are the same for every program that finishes
-  (359), and so are fixed-seed fuzzing's trace hashes and counts, with and without `-m 2 -f 1` (391 each).
+  (359), and so are fixed-seed randomized execution's trace hashes and counts, with and without `-m 2 -f 1` (391 each).
 - **The one DIFF is not a regression.** It is test/regress/virtual-clock-hb.c.  That program stores
   `clock_gettime` values with no `--epoch`, so its trace hash changes from run to run *on the same libmodel*:
   two runs on lib-next gave 5aca3856... and de96124c...  The action counts (500008/500013) are the same on
@@ -144,5 +144,5 @@ None.
 - C2: under the ASLR re-exec (the default), the program and its children see one extra environment variable,
   `_C11T=___...`; with `--keep-aslr` or with ASLR already off they do not.  A program that dumps or compares
   its environment differs from its native run.
-- C3: scripts recorded with `--fuzz-sc=c11` now carry it in their options line, and older libmodels (next
+- C3: scripts recorded with `--random-sc=c11` now carry it in their options line, and older libmodels (next
   7ee410a and earlier) refuse such a script ("cannot be in its options line").

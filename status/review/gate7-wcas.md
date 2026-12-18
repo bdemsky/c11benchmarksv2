@@ -10,8 +10,8 @@ Scratch: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/
 
 - `test/regress/run.sh` with the new plugin: **453 passed, 0 failed**. The
   weak-cas-* and cas-* subset: 33/33.
-- **Independent -g oracle on random programs** (`gate7/rand/fuzz.py`,
-  `fuzz2.py`). Each program is loop-free, with 2-3 threads, 1-2 locations,
+- **Independent -g oracle on random programs** (`gate7/rand/random.py`,
+  `gen2.py`). Each program is loop-free, with 2-3 threads, 1-2 locations,
   and a mix of stores, loads, FAIs, and strong and weak CASes with random
   success/failure orders. Some CASes have success-dependent stores and
   `if (!ok) assert(load(..) != v)`. For k weak CASes, GenMC runs on all 2^k
@@ -20,9 +20,9 @@ Scratch: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/
   union of the GenMC rf+CAS-success classes over those variants (and for the
   verdict: bug iff some variant has a bug). This avoids GenMC v0.20's
   lost-execution issue.
-  - fuzz.py (counts): **343/343 programs match exactly**, with no
+  - random.py (counts): **343/343 programs match exactly**, with no
     duplicates. The largest had 7696 executions.
-  - fuzz2.py (counts plus assert verdicts): **258/258 match**, 78 of them
+  - gen2.py (counts plus assert verdicts): **258/258 match**, 78 of them
     buggy.
   - Together these cover backward revisits that delete, keep or change weak
     CASes, success-dependent continuations, and mixed failure orders. I found

@@ -117,8 +117,8 @@ Make the doc match whichever is chosen.
 - m10. The doc says threads with an id over 256 are "folded"; the code drops them, and they are not counted in `dropped`.
 - m11. The agent guide cites `test/hybrid/hashtable.cc`, which is not on this branch (it is A2's).
 - m12. `sites_json` is O(sites × rfs) at the end of the run (up to 16k × 64k).
-- m13. Python `fuzz()`: on `timeout=` it raises `TimeoutExpired` and the map is lost; there is no partial file and no periodic flush. No orphan processes were left (checked).
-- m14. Python `fuzz()` does not report the seed used when `seed=None`, and returns no bug scripts.
+- m13. Python `run_random()`: on `timeout=` it raises `TimeoutExpired` and the map is lost; there is no partial file and no periodic flush. No orphan processes were left (checked).
+- m14. Python `run_random()` does not report the seed used when `seed=None`, and returns no bug scripts.
 - m15. `HELD_MAX` 8: a ninth held lock sets a mask bit that the next unlock clears.
 - m16. Address-keyed shadow: heap reuse can make pairs between unrelated objects (no case reproduced; c11tester's malloc did not reuse in `$G/c/reuse.c`).
 - m17. Off: ms-queue is +2.1%, inside the budget but near it (see Throughput).
@@ -194,4 +194,4 @@ Off is within 3%, which matches the author. On matches on these three, but not o
 
   Until A2 and B merge, the reply should carry a `"needs":["A2 hold","B window threads="]` field and a `"now"` list of runnable commands, or say plainly that no runnable scene exists yet.
 - **`suggest` on a program-forced order** (conflicts-basic rank 1: t2 spins on f, which t1 sets after x) proposes a scene that can never be reached. A2's stall report would catch it, but `suggest` could flag "B's thread waited on a read of A's thread before B" cheaply.
-- **Paging** (m9), and `fuzz()` losing everything on timeout (m13), will cost agents round trips.
+- **Paging** (m9), and `run_random()` losing everything on timeout (m13), will cost agents round trips.

@@ -2,7 +2,7 @@
 Reproducers: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/review2/runtime/
 (b.sh file.c "<opts>" builds+runs; gm.sh runs GenMC). Paths below are relative to it.
 
-Assignment: T = fix2-timed, P = fix2-prim, F = fix2-fuzz.
+Assignment: T = fix2-timed, P = fix2-prim, F = fix2-random.
 
 ## Major
 1 [T] -g false deadlock on polling loop around a timed wait: repeated-timeout block
@@ -25,9 +25,9 @@ Assignment: T = fix2-timed, P = fix2-prim, F = fix2-fuzz.
 9 [T] -g replay nondeterministic for C++ timed waits reading the real clock
   (clock_gettime not virtualised). futex/f2.cc -DSEMT.
 10 [F] randomized execution: first atomic access to plain-initialised object walks the action trace
-  backwards (quadratic): get_thread_action_at from convertNonAtomicStore. fuzz/p1.c p2.c.
+  backwards (quadratic): get_thread_action_at from convertNonAtomicStore. random/p1.c p2.c.
 11 [F] randomized execution -m: false assertions after collectActions removes the storing thread's
-  action; converted plain store gets a cv without the thread's syncs. fuzz/m3.c (rep.sh).
+  action; converted plain store gets a cv without the thread's syncs. random/m3.c (rep.sh).
 
 ## Minor
 12 [T] missed non-termination when two writes to the spun-on location are mo-unordered
@@ -40,10 +40,10 @@ Assignment: T = fix2-timed, P = fix2-prim, F = fix2-fuzz.
 18 [P] sem_trywait retry loops never block (futex/t21.c); futex wakes no-ops hide lost wakeups
   (futex/t11.c); semaphores allow SB in -g not randomized execution (futex/t16.c); getname_np(main) from
   another thread (futex/t28.c).
-19 [F] CAS reads carry no access size (cmodelint.cc:31-42). fuzz/t3.c.
-20 [F] forget_range keeps mutex/condvar state for ranges over 64 KB (stacks). fuzz/s1.c.
+19 [F] CAS reads carry no access size (cmodelint.cc:31-42). random/t3.c.
+20 [F] forget_range keeps mutex/condvar state for ranges over 64 KB (stacks). random/s1.c.
 21 [F] collectActions effectively runs only in execution 1 (checkfree never reset; also master). model.cc:398-401.
-22 [F] -r with RMWs crashes (execution.cc:2093-2105 / process_rmw). fuzz/m2.c -x 300 -m 5 -f 3 -r.
+22 [F] -r with RMWs crashes (execution.cc:2093-2105 / process_rmw). random/m2.c -x 300 -m 5 -f 3 -r.
 Not reproduced: sem_wait_until tests trust before model exists (sysfutex.cc:377) [P];
 zneMayPass passes in replay when the access that let it pass was deleted [T].
 

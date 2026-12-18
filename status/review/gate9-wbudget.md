@@ -1,7 +1,7 @@
 # Gate 9: -W as a per-execution weak-CAS budget (606c02e, branch fix9-wbudget)
 
 Reviewed: `git diff 0a8b59a 606c02e` in /home/bdemsky/mc/benchmarks/wt-fix9-wbudget
-(trust.cc/h, execution.cc, fuzzer.cc/h, threads-model.h, main.cc, params.h,
+(trust.cc/h, execution.cc, randomsched.cc/h, threads-model.h, main.cc, params.h,
 doc/genmc-mode.md §4.6, five regress tests).
 Build: the worktree's libmodel.so (up to date, `make` had nothing to do) and the
 lib-next libCDSPass.so. Parent build for comparison: `git archive 0a8b59a` into
@@ -69,11 +69,11 @@ programs by hand, and all matched:
   - The revisiting write depends on a spurious failure.
   - Expected 1 / 4 / 6 / 6. Got the same.
 
-### Randomized execution state (`Fuzzer::weakCasFailed`)
+### Randomized execution state (`RandomScheduler::weakCasFailed`)
 
 - It gives the same policy and the same RNG use as before: an early return happens before
   `random()`, just as the old `&&` short-circuit did.
-- `Fuzzer` is SNAPSHOTALLOC and its `SnapVector` is snapshot memory, so rollback resets it.
+- `RandomScheduler` is SNAPSHOTALLOC and its `SnapVector` is snapshot memory, so rollback resets it.
 - Thread ids are never reused within an execution (`next_thread_id++`), so a new thread starts
   with no state.
 - Forked children inherit a copy of the process state, the same as for the old `Thread` field.
@@ -84,9 +84,9 @@ programs by hand, and all matched:
     spurious failure, which shows the state is reset per execution.
   - Result: 200/200 executions bug-free.
 
-### -g/fuzzing split
+### -g/randomized execution split
 
-- `set_cas_spurious(fuzzer->weakCasShouldFail())` runs only when `!trust`.
+- `set_cas_spurious(random scheduler->weakCasShouldFail())` runs only when `!trust`.
 - In -g, `beginAction` sets the flag from the graph.
 - `weakCasDone` and `Thread::cas_spurious` run in both modes. That is harmless: there is no
   in-situ mode switch in this tree, since `trust` is created once in model.cc.

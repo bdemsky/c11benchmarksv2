@@ -30,7 +30,7 @@ Repro: $S/cx/sp2.cc (main makes a shared_ptr; a thread gets a copy; both threads
 concurrently; native: "OUT ok").
 ```
 $ SUF=x $S/b.sh $S/cx/sp2.cc "-x 20" "-g"
-== [-x 20]  Number of buggy executions: 0 (but "Data race detected" printed in fuzzing for sp.cc V=1)
+== [-x 20]  Number of buggy executions: 0 (but "Data race detected" printed in randomized execution for sp.cc V=1)
 == [-g]
 Data race detected @ address 00005AAB9CF34029:
   [BUG] Data race @ address 0x5aab9cf34029 (write in thread 1 / read in thread 2)

@@ -8,10 +8,10 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 
 ## Results and witnesses (highest priority)
 
-1. **Races are invisible in `FuzzResult`.** Its repr omits `race_executions`, so `buggy=0` looks clean. Show race counts in the repr, and add a top-level `verdict` field (clean, buggy, racy) that counts races as findings.
-2. **No witness per bug from one-shot randomized execution.** For each bug group, record and expose the first failing execution number, the seed or epoch, and a saved replay script path, in the result file, `FuzzResult` and MCP. Agents had to re-run the binary by hand to get a witness.
-3. **Race reports are raw PIE offsets.** Symbolize them (file:line:function), and expose races as structured records (access pairs, threads, source locations) in the result file, `FuzzResult` and MCP, not only as text in `.output`.
-4. **`FuzzResult` isn't subscriptable**, though the guide names its fields as if it were. Make it subscriptable, or fix the docs, so field access matches what the guide shows.
+1. **Races are invisible in `RandomResult`.** Its repr omits `race_executions`, so `buggy=0` looks clean. Show race counts in the repr, and add a top-level `verdict` field (clean, buggy, racy) that counts races as findings.
+2. **No witness per bug from one-shot randomized execution.** For each bug group, record and expose the first failing execution number, the seed or epoch, and a saved replay script path, in the result file, `RandomResult` and MCP. Agents had to re-run the binary by hand to get a witness.
+3. **Race reports are raw PIE offsets.** Symbolize them (file:line:function), and expose races as structured records (access pairs, threads, source locations) in the result file, `RandomResult` and MCP, not only as text in `.output`.
+4. **`RandomResult` isn't subscriptable**, though the guide names its fields as if it were. Make it subscriptable, or fix the docs, so field access matches what the guide shows.
 5. **Exit status is 0 when bugs are found.** Return a nonzero status (documented) when a run finds a bug or a race. A flag can restore the old behaviour if needed.
 
 ## Silent failures and environment
@@ -46,8 +46,8 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 21. **(minor; was major) A program's writes can reach libmodel's internal fds.** The read/write/writev wrappers don't block them. Scope is ordinary programs, so forging a convincing reply is out of scope. What stays relevant is an accidental stale-fd write (a use-after-close bug) that desyncs the session, plus fidelity: natively that fd would not exist. Fix: return EBADF for internal fds in the I/O wrappers, as the program would see natively, and add reply sequence numbers so a desync fails loudly.
 22. **(major) inproc doesn't rewind affinity, nice, scheduler policy or personality.** This leaks state into the next execution and yields false bugs or replay loss. Fix: mark the worker dirty for these calls (including via `syscall()`), or save and restore them.
 23. **A result file with a non-ASCII bug message turns malformed.** The bug message is cut mid-UTF-8 at 159 bytes and escaped raw, so all counts are lost.
-24. **MCP `program_fuzz` returns at most 10 bugs** with no remainder count.
-25. **A space in TMPDIR breaks `c11t.fuzz` and one-shot Session**, which then report a misleading no-checker-result.
+24. **MCP `program_random` returns at most 10 bugs** with no remainder count.
+25. **A space in TMPDIR breaks `c11t.run_random` and one-shot Session**, which then report a misleading no-checker-result.
 26. **MCP ignores `notifications/cancelled`.**
 27. **agent-guide.md:121 quick start crashes** when `conflicts` is None.
 28. **Flaky test `stop-run-grace.c`** (timing-dependent).

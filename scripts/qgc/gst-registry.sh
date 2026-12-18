@@ -3,7 +3,7 @@
 # (deps/gst-c11/c11/registry.bin).  Run on the host, after gst-build.sh native and c11:
 #   scripts/qgc/gst-registry.sh
 # Why: under C11Tester, scanning the instrumented plugins inside the model (in-process,
-# GST_REGISTRY_FORK=no) crashes libmodel (SIGFPE in Fuzzer::selectWrite, see status/qgc.md
+# GST_REGISTRY_FORK=no) crashes libmodel (SIGFPE in RandomScheduler::selectWrite, see status/qgc.md
 # T10), and the forked scanner cannot load them without starting a model run of its own.
 # So the registry is written natively: the native build of the same plugins (same source,
 # same options, same plugin list) is bind-mounted read-only over the instrumented plugin

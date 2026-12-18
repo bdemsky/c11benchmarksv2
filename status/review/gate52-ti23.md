@@ -1,9 +1,9 @@
 # Gate 52: TI-23 / TI-38 / TI-39, branch ti23 (272337c..ti23: 5efc425, c22b02c, 74753a4, merge f608c42)
 
 Verdict: **pass, no majors.**
-- TI-39: `trylock_fuzz_stale` accepts exactly -g's chain candidates. Every illegal stale read
+- TI-39: `trylock_random_stale` accepts exactly -g's chain candidates. Every illegal stale read
   I hand-wrote into a -g script (hb, CoRR in the same thread, CoRR through another thread) is
-  refused, in fuzzing as in -g.
+  refused, in randomized execution as in -g.
 - TI-38: only changes the DUPLICATE diagnostic. Duplicates are still counted and reported as
   bugs.
 - TI-23: the bound is -g only, and every cut is reported (INCOMPLETE line, LOSS_BOUND,
@@ -46,12 +46,12 @@ logs/gate52/.
   - `--seed 7 -x 15 --trace-hash` (all execution hashes plus the summary, run twice per
     library): 40/40 SAME.
 
-## TI-39: fuzzing follows a -g script's stale trylock. Sound; no major.
-**What `trylock_fuzz_stale` checks.** It only acts when the run follows a script whose steps
-name reads-from (SCRIPT controller with `stepNamesRF`). Plain fuzzing and recording do not
+## TI-39: randomized execution follows a -g script's stale trylock. Sound; no major.
+**What `trylock_random_stale` checks.** It only acts when the run follows a script whose steps
+name reads-from (SCRIPT controller with `stepNamesRF`). Plain randomized execution and recording do not
 change, as the identity hashes confirm. When it acts:
 1. If the step names the chain end (`last_lock` if held, else the last unlock or init), it
-   returns NULL. The trylock then behaves as in fuzzing.
+   returns NULL. The trylock then behaves as in randomized execution.
 2. Otherwise it walks back through action_trace over this mutex's lock, trylock and unlock
    actions:
    - Held writes (successful locks and trylocks) after the end are candidates.
@@ -61,8 +61,8 @@ change, as the identity hashes confirm. When it acts:
 3. `quietRF` must find the named write among the candidates, or the step diverges as before.
 
 This is `chainCandidates` restricted to held writes. One difference: -g's CoRR floor uses
-every chain read (the TR lists), and fuzzing's uses only failed trylocks. The other chain
-reads in fuzzing (lock read parts) belong to chain writes, which the hb stop already covers.
+every chain read (the TR lists), and randomized execution's uses only failed trylocks. The other chain
+reads in randomized execution (lock read parts) belong to chain writes, which the hb stop already covers.
 Wait releases are not in the walk, but a release that happens before the trylock implies its
 acquirer's lock also does, so the stop is no earlier.
 
@@ -72,16 +72,16 @@ held write:
   `assert(trylock(m) == 0)`. Naming main's lock (before the hb unlock) **diverges:
   "1.3 is not a candidate (candidates: 1.4)"**. There is no false assertion.
 - p2.c: the same thread's first trylock reads 1.6, and the second names the older 1.3 (CoRR):
-  **diverges** in fuzzing and in -g.
+  **diverges** in randomized execution and in -g.
 - p3.c: thread a's failed trylock reads 1.6, then a releases f; b acquires f and its trylock
-  names 1.4 (CoRR through hb): **diverges** in fuzzing and in -g.
+  names 1.4 (CoRR through hb): **diverges** in randomized execution and in -g.
 - Legal stale scripts (p3 g4: two threads read 1.4 after 1.5 and 1.6) replay with the trace
   hash matching.
 
 **adoptChain.**
 - The kept rf is used only when it is a held write of the same mutex that is already in the
   graph (`giOfWrite >= 0`) and not the end. Otherwise it is reset to the end as before.
-- Plain fuzzing's note is `last_lock`, which equals the end whenever the trylock fails, so
+- Plain randomized execution's note is `last_lock`, which equals the end whenever the trylock fails, so
   nothing changes outside scripts.
 - `-m` chain collection nulls `last_lock` and resets rf to init, so it is not kept.
 - The adopted event is a chain read (chainR), as -g's own failed trylocks are. So the park
@@ -100,8 +100,8 @@ held write:
   There is one weakness, minor m1.
 
 ## TI-23: -L. No major; one design constraint.
-- **-g only.** The check is `trust_mode() && !state.sem` in `mutex::try_lock`. Fuzzing and
-  sem_trywait are not affected, and the fuzz hashes are identical.
+- **-g only.** The check is `trust_mode() && !state.sem` in `mutex::try_lock`. Randomized execution and
+  sem_trywait are not affected, and the random hashes are identical.
 - **Counts.** There is no change on the 20 identity programs. The author's lcmp shows no
   change at -L 4 on the trylock/timedlock regress tests. But terminating programs can
   change; see C1.
@@ -115,7 +115,7 @@ held write:
     deadlock (model.cc:1274). That is correct.
 - **Scripts.** A blocked execution recorded with `-L 2` holds `options -L 2` and `cut-off`.
   - It replays with the hash matching under -g, under -g with `-L 4` (message "recorded with
-    -L 2; the command line's 4 wins") and in fuzzing ("its options -L are for runs with -g;
+    -L 2; the command line's 4 wins") and in randomized execution ("its options -L are for runs with -g;
     skipped").
   - Window and session option handling is shared with -T (SCRIPT_OPT, script_options).
 - **sem_trywait and rwlock trylocks** are not under -L.
@@ -173,6 +173,6 @@ None.
 - m4 (TI-23, doc) The -L section does not say that sem_trywait loops (repeated-failure rule)
   and rwlock try loops (spin-assume or -b/10) are outside -L, or that windows count from the
   window's start (C2).
-- m5 (TI-39) Fuzzing's divergence message lists only the end as a candidate ("candidates:
+- m5 (TI-39) Randomized execution's divergence message lists only the end as a candidate ("candidates:
   1.8"), while -g lists every chain candidate ("1.8 1.6"). It is cosmetic, but a user
-  reading a fuzz divergence cannot see the stale candidates.
+  reading a random divergence cannot see the stale candidates.

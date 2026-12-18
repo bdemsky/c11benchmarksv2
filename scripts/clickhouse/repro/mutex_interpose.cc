@@ -1,4 +1,4 @@
-// T4 reproducer (ClickHouse ThreadFuzzer shape): the program defines
+// T4 reproducer (ClickHouse ClickHouse's thread-wrapper component shape): the program defines
 // pthread_mutex_lock/unlock itself and forwards to glibc's internal
 // __pthread_mutex_lock/__pthread_mutex_unlock.  The executable's definitions
 // win over libmodel's, so the model never sees the mutex: a std::future wait

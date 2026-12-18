@@ -387,7 +387,7 @@ Builds: `bin/dk env CDSPASS_PLUGIN=... C11TESTER_DIR=... [CDS_EXTRA_FLAGS=...] s
     slices, and the main thread never sampled (`scripts/qgc/logs/glib/bt/`).
   * Fix direction: treat a write to an fd as a release and a poll/read that observes it as an
     acquire (per fd), or model eventfd/pipe contents.
-* **T10 (fixed in lib-next 21f8ee0; cause: mixed-width atomics): libmodel (wt-fix-prim) dies with SIGFPE in `Fuzzer::selectWrite`**:
+* **T10 (fixed in lib-next 21f8ee0; cause: mixed-width atomics): libmodel (wt-fix-prim) dies with SIGFPE in `RandomScheduler::selectWrite`**:
   `random() % rf_set->size()` with an empty set, after `process_read` removed every candidate
   write as violating modification order. It hits every GStreamer-suite run within about 2 s
   (RecordingTest 13/24, PipelineTest 1/30, with instrumented GLib and also with the image's GLib),

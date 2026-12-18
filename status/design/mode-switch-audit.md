@@ -50,8 +50,8 @@ repeat.  Driven over a line protocol by a Python client.
 
    **Replay of the prefix** (decisions recorded) is the safe first
    implementation and an oracle for the snapshot version.
-5. **The controller hook already half-exists.**  `Fuzzer` has virtual
-   `selectThread`/`selectWrite` (`fuzzer.h`), and TruSt skips it in two
+5. **The controller hook already half-exists.**  `RandomScheduler` has virtual
+   `selectThread`/`selectWrite` (`randomsched.h`), and TruSt skips it in two
    places (`model.cc:271`, `execution.cc:738`).  A `Controller` interface
    with roughly five methods covers random, TruSt and interactive control
    (§5).  Prefix adoption (randomized execution to window) is a new `TrustDriver` entry
@@ -104,7 +104,7 @@ return.
 | spinlock `pthread.cc:252-283` | snapmutex, model lock action | word = the `pthread_spinlock_t` (`pthread.cc:259`) | yes | **(a)** as mutex |
 | timed lock `pthread.cc:293-325` | `try_lock` loop + `model_retry_pause` on vclock | timeout decided by `trust_timeout`, `timePasses` | encoding yes, *timeout policy* no | **(a)** encoding; timeout = controller policy (§5) |
 | rwlock `pthread.cc:409-760` | same 12-word encoding, but stores are exchanges and loads are `fetch_add(0)` (`pthread.cc:510-523`) so that randomized execution reads the latest; waits via `prim_wait` | plain stores/loads, assume | yes once `AWAIT` handles stale reads (it re-runs only when a newer write exists) | **(a)** -g variants; init stores `pthread.cc:664` become unconditional |
-| condvar `conditionvariable.cc:80-219`, `pthread.cc:739` | `ATOMIC_WAIT`/`NOTIFY_*` actions; waiter list `condvar_waiters_map`; random spurious wakeup `fuzzer->waitShouldFail` (`execution.cc:892`); timed wait `randomizeWaitTime` (`execution.cc:904`); notify victim `fuzzer->selectNotify` (`execution.cc:966`) | one 64-bit word with glibc-style groups in the program's `pthread_cond_t`, CAS loops, assume | yes with `AWAIT`; spurious wakeups become an `AWAIT` that returns early and leaves the group (the timeout path, `conditionvariable.cc:194-197`) | **(a)** -g word.  **BLOCKER today**: a thread parked in `ATOMIC_WAIT` has no group count in the word, so a later -g notify loses it |
+| condvar `conditionvariable.cc:80-219`, `pthread.cc:739` | `ATOMIC_WAIT`/`NOTIFY_*` actions; waiter list `condvar_waiters_map`; random spurious wakeup `random scheduler->waitShouldFail` (`execution.cc:892`); timed wait `randomizeWaitTime` (`execution.cc:904`); notify victim `random scheduler->selectNotify` (`execution.cc:966`) | one 64-bit word with glibc-style groups in the program's `pthread_cond_t`, CAS loops, assume | yes with `AWAIT`; spurious wakeups become an `AWAIT` that returns early and leaves the group (the timeout path, `conditionvariable.cc:194-197`) | **(a)** -g word.  **BLOCKER today**: a thread parked in `ATOMIC_WAIT` has no group count in the word, so a later -g notify loses it |
 | futex `sysfutex.cc:200-372` | `waitq` per address (`model_calloc`, **model heap**) holding a pthread mutex and cond (which recurse into the model mutex and condvar); counts `waiters/signals` | wake word table `futex_seq` (process memory) + per-canonical-thread `futex_wakes`; wait = 2 loads + assume | yes with `AWAIT`; `futex_wakes` index needs a thread id, for which the runtime id works in randomized execution (§1.7) | **(a)** -g.  **BLOCKER for a snapshot**: `waitq` lives in non-snapshotted memory (`sysfutex.cc:75-77`), so its counters are not restored per window execution |
 | semaphore `sysfutex.cc:429-580` | plain `*sem_count` under the `waitq` mutex, not model atomics | seq_cst load+CAS on the count, `fetch_add` post, init store | yes with `AWAIT` | **(a)** -g.  Conversion if not unified: a randomized execution-written count has no write history; the first -g access materializes it (`convertForAccess`, `execution.cc:709`), which is acceptable |
 | barrier `pthread.cc:386-404` | same words; `prim_wait` | same; assume | yes | **(a)** (already shared, only `prim_wait` differs) |
@@ -132,7 +132,7 @@ return.
 
 | item | randomized execution | -g | rec. |
 |---|---|---|---|
-| rf choice `process_read` `execution.cc:722-822` | random candidate `fuzzer->selectWrite`, lazily filtered by `r_modification_order` | all candidates filtered (+`scFeasible`), `trust->chooseRF` | **(c)** state; the choice moves behind the controller (§5) |
+| rf choice `process_read` `execution.cc:722-822` | random candidate `random scheduler->selectWrite`, lazily filtered by `r_modification_order` | all candidates filtered (+`scFeasible`), `trust->chooseRF` | **(c)** state; the choice moves behind the controller (§5) |
 | first access to a location w/o history `convertForAccess` `execution.cc:699-712` | `convertLatestContents` (current contents, hb-before everything) | `convertNonAtomicStore` (a TK_NAWRITE by the plain writer) | **(c)** at the switch (both leave a write action in the lists); keep per-mode |
 | mixed width `check_access_width` `execution.cc:605-690`, called `execution.cc:1311` | overlapping widths: forget the locations, take the current contents | not handled (locations keyed by address; no width check found in `trust.cc`) | **unclear**: -g on mixed-width programs looks unsound independently of switching; windows inherit it.  Forgotten prefix writes drop out of the rf candidates (incomplete, not unsound) |
 | RMW atomicity `execution.cc:2014-2026` vs `execution.cc:1280-1291` | "second RMW" candidates filtered | allowed, then pruned (`noteAtomicityViolation`) | **(c)** policy |
@@ -441,15 +441,15 @@ Where choices happen today:
 
 | choice | randomized execution | -g |
 |---|---|---|
-| next thread | `handleChosenThread` (`model.cc:786-818`): `chosen_thread` from `take_step`→`action_select_next_thread` (RMW continuation, CREATE→child, `execution.cc:2249-2265`) or the writes-first heuristic (`model.cc:531-547`); else `get_next_thread` → `Scheduler::select_next_thread` (`schedule.cc:212-255`) → `Fuzzer::selectThread`; sleepers by earliest deadline | `get_next_thread` → `TrustDriver::selectThread` (`model.cc:271-272`, `trust.cc:412-523`): replay order, then structural `next_P`; sleepers only when nothing runs; `resumable_timeout` |
-| rf | `Fuzzer::selectWrite` in a filter loop (`execution.cc:786-821`) | `scFeasible` filter + `chooseRF` (`execution.cc:738-768`, `trust.cc:947-1040`) |
-| notify victim | `Fuzzer::selectNotify` (`execution.cc:966`) | n/a (the word encoding) |
+| next thread | `handleChosenThread` (`model.cc:786-818`): `chosen_thread` from `take_step`→`action_select_next_thread` (RMW continuation, CREATE→child, `execution.cc:2249-2265`) or the writes-first heuristic (`model.cc:531-547`); else `get_next_thread` → `Scheduler::select_next_thread` (`schedule.cc:212-255`) → `RandomScheduler::selectThread`; sleepers by earliest deadline | `get_next_thread` → `TrustDriver::selectThread` (`model.cc:271-272`, `trust.cc:412-523`): replay order, then structural `next_P`; sleepers only when nothing runs; `resumable_timeout` |
+| rf | `RandomScheduler::selectWrite` in a filter loop (`execution.cc:786-821`) | `scFeasible` filter + `chooseRF` (`execution.cc:738-768`, `trust.cc:947-1040`) |
+| notify victim | `RandomScheduler::selectNotify` (`execution.cc:966`) | n/a (the word encoding) |
 | spurious cond wakeup / timed-wait expiry / sleep | `waitShouldFail`, `randomizeWaitTime`, `shouldSleep`/`shouldWake` (`execution.cc:272-277,892,904,1254`) | sleep set + `selectThread` |
 | weak-CAS failure | `weakCasShouldFail` (`execution.cc:1335`) | replayed `TEvent::spurious` / `TW_WEAKFAIL` |
 | timeout of a timed primitive | vclock deadline (in the primitive) | `trust_timeout` (in the primitive) |
 | end of execution | `finish_execution(execution_number < -x)` (`model.cc:592`) | `trust->endExecution` (`model.cc:583`) |
 
-Smallest pluggable interface (a generalization of `Fuzzer`, `fuzzer.h`).
+Smallest pluggable interface (a generalization of `RandomScheduler`, `randomsched.h`).
 It lives in the model heap so that it survives rollbacks:
 
 ```
@@ -468,7 +468,7 @@ class Controller {
   virtual bool onExecutionEnd(ExecStatus s) = 0;      // more executions?
 };
 ```
-* `RandomController` = today's `Fuzzer` plus the writes-first and
+* `RandomController` = today's `RandomScheduler` plus the writes-first and
   CREATE→child heuristics, now moved out of `model.cc`/`execution.cc`.
   Lazy rf filtering stays as a fast path: `pickRF` may be called with the
   unfiltered set and a "validate" callback.
@@ -549,7 +549,7 @@ the GenMC comparison (`test/trust/compare.py`) unchanged unless stated.
    identical results with replay and with the snapshot; a stress test with
    threads created and finished inside windows, a non-empty pipe at window
    start, and output printed in the prefix.
-9. **Line protocol + Python client**: `fuzz`, `run_until`, `state`,
+9. **Line protocol + Python client**: `random`, `run_until`, `state`,
    `candidates`, `choose`, `window(stops)`, `explore(budget)`,
    `continue(end_state)`, `checkpoint/restore`.  *Accept*: a scripted
    session (randomized execution → window → randomized execution → window) on a queue example reproduces

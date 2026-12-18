@@ -161,7 +161,7 @@ Findings, recorded exactly as reported (none classified):
 
 **T3: concurrent runs in one working directory share the program-output file.**
 
-* The model writes program output to `./C11FuzzerTmp<pid>` (`common.cc` `redirect_output`).
+* The model writes program output to `./C11RandomTmp<pid>` (`common.cc` `redirect_output`).
   PIDs inside separate containers repeat.
 * Two `arangodbtests` runs started together in `build-c11` showed each other's
   "Program output from execution 1". The logs are kept in `logs/runs/void/`.
@@ -193,4 +193,4 @@ Findings, recorded exactly as reported (none classified):
 
 ## Tool recheck on lib-next 6919b54 (2026-12-13)
 Repros rebuilt natively with `bin/cc`/`bin/c++` against lib-next (C11TESTER_DIR/CDSPASS_PLUGIN = lib-next), `ulimit -v 8000000`.
-* T3 (`C11FuzzerTmp<pid>` output clash): **FIXED (6919b54)**: two concurrent `outclash` runs (`-x10`) in one directory: no cross-lines, no capture file left (O_TMPFILE). T4 was fixed as TI-3 (77abe03); F1 as TI-4.
+* T3 (`C11RandomTmp<pid>` output clash): **FIXED (6919b54)**: two concurrent `outclash` runs (`-x10`) in one directory: no cross-lines, no capture file left (O_TMPFILE). T4 was fixed as TI-3 (77abe03); F1 as TI-4.

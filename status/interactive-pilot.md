@@ -90,7 +90,7 @@ and 4 writer pool threads (`ConcurrentWriteStep` -> `InsertConcurrently`), all
 TI-51 (`diff` JSON truncated -> invalid JSON), TI-52 (`scene save` crash in anchor parser),
 TI-53 (func-event points refused at step 0 when the first action is in a TU without func
 events), TI-54 (windows refused after any `std::shared_ptr` release), TI-55 (one-shot
-`c11t.fuzz` map names threads differently from sessions), TI-56 (map `func` wrong for a
+`c11t.run_random` map names threads differently from sessions), TI-56 (map `func` wrong for a
 header function instantiated in a DSO too). See tool-issues.md.
 
 ## Time / executions

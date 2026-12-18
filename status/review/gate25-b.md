@@ -84,7 +84,7 @@ normalised the transcripts first: libmodel offsets removed, and the new
   - state-script line numbers in "diverged at line N" (+1, because scripts now carry
     `options --prim=event`);
   - the trace `hash` in `state` replies (word vs event, and libmodel addresses).
-- **Fuzz/explore counts:** the same everywhere.
+- **Random/explore counts:** the same everywhere.
 - **Baseline-saved session:** a session file saved by the baseline (word mode implied) for a program
   with mutexes in the window replays on B with every expect passing. -g counts under word and event
   are identical on mutex-three.c, a mutex counter and a condvar+trylock program. Only windows that
@@ -101,7 +101,7 @@ normalised the transcripts first: libmodel offsets removed, and the new
 - **Script replay:** all 42 `w*.scr` from a window with `window-threads 2,3` and
   `window-end 2:read(loopr.c:7)==1` replay with `--replay`, with no divergence.
 - **-g:** `-g --replay w.scr` refuses with a clear message.
-- **Session continue:** `continue 1` → `release all` → `fuzz 5` / `run_until end` works from a
+- **Session continue:** `continue 1` → `release all` → `random 5` / `run_until end` works from a
   threads-window execution, both forked and with `--window-replay`. Frozen threads run again, and a
   new plain window from there has no stale threads.
 

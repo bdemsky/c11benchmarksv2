@@ -18,7 +18,7 @@ Reviewed `git diff ae50773..hyb6-fork` (affeb80, 94d988c, f3df535, 20f487d, 0508
 **Verdict: 3 majors.**
 1. Program files that are open across the window cut share their offset among window executions,
    which gives false bugs.
-2. After `fuzz` or `explore`, a session's cursor resumes with the offsets its children moved
+2. After `random` or `explore`, a session's cursor resumes with the offsets its children moved
    (stdin and others), which gives false bugs at the cursor.
 3. The 1 GB model heap reservation makes plain randomized execution hang, or crash silently, where the baseline
    worked or gave a clear error.
@@ -70,7 +70,7 @@ In all of these, fork and replay gave byte-identical output.
   * **stdin within one window** (`p7-stdin.c`): reads of stdin and of an `O_RDONLY` file opened in
     the prefix are identical.
   * **Sessions** (`scmp.sh`, `s1.session`, 25 commands):
-    * mixes step, randomized execution, window and explore (twice, resumed), continue, restore, `fuzz stop` and
+    * mixes step, randomized execution, window and explore (twice, resumed), continue, restore, `random stop` and
       error paths;
     * run on `p1`, `p4b` and `p2m0` (abort);
     * transcripts and session directories (124 and 125 scripts) are identical.
@@ -131,7 +131,7 @@ snapshot with the offsets restored.
 Reproducer: `p8-stdin.c` and `s2.session`, with stdin from `in.txt` (`seq 1000 2000`).
 * main reads 2 bytes after the first `pthread_create`.
 * t1 reads 4 bytes and asserts that they are `"00\n1"`.
-* The session runs `step 3; fuzz 3; run_until end`.
+* The session runs `step 3; random 3; run_until end`.
 
 ```
 fork:   {"cmd":"run_until","state":2,"step":15,"ended":true,"outcome":"buggy","bug":"Program has hit assertion in file p8-stdin.c at line 13"}
@@ -195,7 +195,7 @@ bug.  The new library keeps running.
    whose process was killed by signal 9: c11tester-window-298.scr", which is a window child's
    script, not W's.  It also leaves `c11tester-window-N.scr` in the cwd without `--record`.
 2. **The levels above 1 cannot be reached.**  `window_before_pick` forks only at depth 0, and a
-   session's cursor is always at depth 0 when it serves `fuzz` or `explore`.  So `NEST_MAX` 3,
+   session's cursor is always at depth 0 when it serves `random` or `explore`.  So `NEST_MAX` 3,
    `OUT_LEVELS` 8, the `mReported` chain and multi-level `child_ended` rollbacks are never executed.
    Either test them with a synthetic nest, or drop them to depth 1.
 3. **`out_size` and `out_off` are sized `OUT_LEVELS` 8, while snapshot.cc's levels are 4**
@@ -222,7 +222,7 @@ bug.  The new library keeps running.
    I found no observable case in the tests above.
 2. **Windows cannot be nested in practice** (minor 2): "nested to depth 3 in a session" is not
    reachable, so I tested depth 1 only.
-3. **A disconnected session client does not stop a running `explore` or `fuzz`.**  With no budget,
+3. **A disconnected session client does not stop a running `explore` or `random`.**  With no budget,
    an explore after the client left ran on, writing about 34 000 scripts into
    `/tmp/c11tester-session-*` in a minute.  After a kill -9, the directory is left behind.  This
    matches replay mode and predates this branch.

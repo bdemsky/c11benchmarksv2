@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage (host): scripts/clickhouse/run.sh c11|native EXECS TIMEOUT BINARY [args...]
-# BINARY is relative to src/clickhouse/build-<kind>.  c11: C11Tester fuzzing mode,
+# BINARY is relative to src/clickhouse/build-<kind>.  c11: C11Tester randomized execution mode,
 # C11TESTER="-v${V:-1} -x EXECS", libmodel from lib-next (LD_LIBRARY_PATH, checked
 # with ldd).  Runs in the container with a 16g memory cap; prints wall time.
 B=/home/bdemsky/mc/benchmarks

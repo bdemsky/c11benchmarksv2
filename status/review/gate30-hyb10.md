@@ -138,7 +138,7 @@ Each program prints which waiters woke (flushed in the thread, so deadlocked exe
 Windows: `$G/w/ses.sh` on `$G/w/p3.c`.
 - **A timed waiter whose deadline randomized execution passed but which has not resumed (P3a):** the window gives exactly the full program's three outcomes (complete `to`; deadlock `r1=0`; deadlock `r1=110`), claimed exhaustive.
 - **P3b's cut:** the window finds the lost-signal deadlock.
-- **`continue` of blocked executions, then `fuzz 100`, then a new window and explore:** no divergence, and the claims are consistent.
+- **`continue` of blocked executions, then `random 100`, then a new window and explore:** no divergence, and the claims are consistent.
 - **A waiter randomized execution chose a spurious wake-up for, still asleep at the cut:** the spurious wake-up is forgotten, and the window gives the two deadlocks of lit `a`.
 
 ## Minors (one line each)

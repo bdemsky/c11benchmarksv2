@@ -14,7 +14,7 @@ However, `explain` states false causes with confidence in four classes of progra
 
 In two of these the false sentence also pushes the real cause out of the summary. Trace building is also quadratic: 43 s for 100k events and 210 s for 200k, so a 1M-event trace would take about 90 minutes and blocks the session.
 
-Six majors (M1 to M6) are below, each with a reproducer. Every reproducer was found with `fuzz 1000 stop`, `explain bug format=text` and `trace bug format=text` at seed 1, epoch 1000000000000:1000000000000, with the lib-next plugin. The sources are inlined below and are also in scratchpad/gate27/m/.
+Six majors (M1 to M6) are below, each with a reproducer. Every reproducer was found with `random 1000 stop`, `explain bug format=text` and `trace bug format=text` at seed 1, epoch 1000000000000:1000000000000, with the lib-next plugin. The sources are inlined below and are also in scratchpad/gate27/m/.
 
 ## Test results (all runs finished; none of my processes are left)
 

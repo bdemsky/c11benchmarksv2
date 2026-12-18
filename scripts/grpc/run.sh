@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run one gRPC gtest case natively or under C11Tester (fuzzing mode).
+# Run one gRPC gtest case natively or under C11Tester (randomized execution mode).
 #   run.sh native|c11 BINARY 'Suite.Case' EXECS TIMEOUT [extra C11TESTER flags]
 # Runs in a memory-capped container (scripts/grpc/dkm, DK_MEM, default 16g)
 # with a fresh TEST_TMPDIR.  c11 uses the lib-next runtime (LD_LIBRARY_PATH)

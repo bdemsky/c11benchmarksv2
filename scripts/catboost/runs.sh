@@ -1,5 +1,5 @@
 #!/bin/bash
-# All CatBoost C11Tester workloads (fuzzing mode) + native baselines.
+# All CatBoost C11Tester workloads (randomized execution mode) + native baselines.
 # Usage (host): scripts/catboost/runs.sh TAG [EXECS]   logs: logs/runs/TAG/
 B=/home/bdemsky/mc/benchmarks
 tag=$1 n=${2:-1000}

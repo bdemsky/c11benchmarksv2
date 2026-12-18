@@ -56,7 +56,7 @@ CHOICES CHANGED FILE 'nA' -> 'nAA' 2
 final 'nAAAB'      (the execution itself wrote 'nAB')
 ```
 A non-O_APPEND file keeps whatever the probe wrote past the point where W later writes. The probe is
-gated only by `fdm_window_refusal`, the same gate as `fuzz` (which warns once). But `choices` is a
+gated only by `fdm_window_refusal`, the same gate as `random` (which warns once). But `choices` is a
 query: the Python client calls it with the default probe on by default, and an LLM or DFS calls it
 at every node. `choices nodefault` (the `default=False` client argument) avoids the problem.
 
@@ -107,13 +107,13 @@ Fix:
 ## Minor (one line each)
 
 - m1. `--prim=event`: a lock's step carries an rf (`3 rf=plain:0`) but `choices` lists `3`. The reply says `"warning":"the default step is not among the options (please report)"`, and choice-check `--options=--prim=event` FAILS on choice/mutex.c and check/condvar.c. `pick` accepts both forms.
-- m2. At a deadlock, `choices` returns `count:0` plus a note with `ended:false`; the end needs one more `step`. choice-check flags this as "the run ended (buggy), the session did not" on dl-barrier, dl-pipe-full, fd-poll-lost-wakeup, dl-rwlock-fuzz and spdelay. Suggest `"deadlock":true` or an `end` option.
-- m3. If the client is killed during a long `explore`/`fuzz`, the whole tree (P0, W, 64 keepers: 66 processes) runs on until the command ends. The baseline leaves 2 processes; this predates the diff, but keepers amplify it 33x.
+- m2. At a deadlock, `choices` returns `count:0` plus a note with `ended:false`; the end needs one more `step`. choice-check flags this as "the run ended (buggy), the session did not" on dl-barrier, dl-pipe-full, fd-poll-lost-wakeup, dl-rwlock-random and spdelay. Suggest `"deadlock":true` or an `end` option.
+- m3. If the client is killed during a long `explore`/`random`, the whole tree (P0, W, 64 keepers: 66 processes) runs on until the command ends. The baseline leaves 2 processes; this predates the diff, but keepers amplify it 33x.
 - m4. `pick` accepts annotations that do not apply: `3 notify=4` and `2 spurious=0` on a plain load reply `ok:true`. `pick 2` on a read takes a random rf, and the reply does not say which. That is risky for an LLM that hallucinates labels.
-- m5. `choices` consumes a command number, so a query changes the seeds of the next `step`/`fuzz`. (Picks with explicit labels are unaffected: with and without interleaved `choices`, the hashes match on msqueue, condvar and session-fd.)
+- m5. `choices` consumes a command number, so a query changes the seeds of the next `step`/`random`. (Picks with explicit labels are unaffected: with and without interleaved `choices`, the hashes match on msqueue, condvar and session-fd.)
 - m6. A kept restore never calls `nest_check_writes`, so file writes across kept states produce no warning (the warning exists for windows).
 - m7. The session dir grows by one script per state, without bound: choice-dfs on sc-giveup-assert.c (565k nodes) passed 1.2 GB. My first run of it died of ENOSPC because my own 34 GB scratch output filled /tmp at the time, not because of the diff. The rerun passed.
-- m8. `fuzz` replies differ between fork and `--window-replay` after a diverged `continue` (condvar.c, rand seed 2, line 106): fork mode carries `"warning":"diverged at step 4 ... [1.4] lock"` and replay does not. This involves the window/lock divergence and forked randomized execution, not keepers (keep=0 matches keep=64), so it probably predates the diff.
+- m8. `random` replies differ between fork and `--window-replay` after a diverged `continue` (condvar.c, rand seed 2, line 106): fork mode carries `"warning":"diverged at step 4 ... [1.4] lock"` and replay does not. This involves the window/lock divergence and forked randomized execution, not keepers (keep=0 matches keep=64), so it probably predates the diff.
 - m9. `step` and `run_until` replies have no `"ms"`, so the keeping cost is invisible to the agent.
 - m10. `Choices` returns an empty list on an error reply (e.g. ended) unless strict. An LLM can read that as "no options"; give it `.error` or raise.
 - m11. The `branch()` finally clause calls `restore`. If the session died, that raises a second error that hides the first.
@@ -155,7 +155,7 @@ choice-check `-n 300`:
 | result | programs |
 |---|---|
 | ok | sc-giveup-assert (5065 steps), seqcst, iriw-sc, weakcas default, `-w 1` and `-w 0`, cas2, rwlock-trylock-spurious, fd-eventfd-wakeup, fd-select-eventfd, timeout-bounded-retry, condvar |
-| only the m2 deadlock-end artifact | dl-barrier, dl-pipe-full, fd-poll-lost-wakeup, dl-rwlock-fuzz |
+| only the m2 deadlock-end artifact | dl-barrier, dl-pipe-full, fd-poll-lost-wakeup, dl-rwlock-random |
 | m1 | mutex.c and condvar.c under `--prim=event` |
 | hides M1 | spdelay |
 
@@ -182,7 +182,7 @@ choice-check `-n 300`:
 | client SIGKILL while idle | 0 |
 | P0 SIGKILL (idle and mid-explore) | 0 within 5 s |
 | runner SIGKILL (idle and mid-explore) | 0 within 5 s |
-| client SIGKILL during explore/fuzz | 66 stay until the command ends (m3) |
+| client SIGKILL during explore/random | 66 stay until the command ends (m3) |
 
 - **Memory.** M4.
 - **Restore across windows and explores.** Covered by the random transcripts (window, explore, outcomes and continue interleaved with restores to older states), all equal.

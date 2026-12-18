@@ -81,7 +81,7 @@ Under those builds:
 
 **Weak-CAS draw and snapshot layout.**
 - The weak-CAS rule is unchanged: `pickBool(CK_WEAKCAS_FAIL)` performs the same draw in the same place.
-- `ChoiceState` (no vptr, plus 8 bytes of script state) has the size of the old `Fuzzer` (vptr + vector + rng), so the
+- `ChoiceState` (no vptr, plus 8 bytes of script state) has the size of the old `RandomScheduler` (vptr + vector + rng), so the
   snapshot heap layout is unchanged. The identical hashes confirm it.
 - New allocations during an execution go only to the model heap: `StepNames` PVecs and `Recorder` text. Nothing
   whose address can become a location or value is allocated during an execution.

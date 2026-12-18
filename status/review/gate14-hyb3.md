@@ -47,7 +47,7 @@ Apart from these, the window machinery held up under everything I threw at it.
   is found in every window whose prefix leaves it reachable.  Where it was not found
   (treiber_bug at N≥15), both poppers had already finished in the prefix: there was
   nothing to find.
-* **Matching on re-fuzz.** The trace hash at the cut covers each action's type, thread,
+* **Matching on re-run randomly.** The trace hash at the cut covers each action's type, thread,
   location and value (what was read or written).  So a prefix that repeats by (thread,
   index, kind, rf) with a different value is caught.  The plain-memory contents are not
   hashed (same exposure as -g).  "DID NOT REPEAT" never fired in any of my runs.
@@ -190,7 +190,7 @@ value equals the value read as no effect.  Keeping `eff_writes` unchanged for -g
    * GenMC treiber-stack (2 of 24).
 
    None gave a bug on a correct program.
-2. With no fork snapshots, each window execution re-fuzzes the prefix; long prefixes
+2. With no fork snapshots, each window execution re-runs randomly the prefix; long prefixes
    multiply the cost (documented).
 3. Trace hashes are not comparable across libmodel builds (they hash libmodel addresses):
    do not compare `expect-hash` across builds.

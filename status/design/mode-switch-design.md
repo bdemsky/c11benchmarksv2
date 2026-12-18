@@ -9,7 +9,7 @@ User decisions this design follows:
 1. Randomized execution stays fast: it keeps its own encodings, changed only where
    needed.  A switch **converts state in both directions** (option b).
 2. **Fork snapshots** at the window start are the mechanism, from the
-   start.  Randomized execution is not replayable (unseeded `random()` in `fuzzer.cc`,
+   start.  Randomized execution is not replayable (unseeded `random()` in `randomsched.cc`,
    kernel timing, no decision log).  Replay is an oracle for small
    deterministic tests only.
 3. Randomized execution should follow **RC11 SC**, if that breaks nothing.
@@ -54,10 +54,10 @@ User decisions this design follows:
 
 ```
 P0 (initial snapshot, fork loop)
- └ E  fuzz execution ── window open at a scheduling point ──┐
+ └ E  random execution ── window open at a scheduling point ──┐
                                                             W (fork loop, frozen at window start)
                                                              ├ C1 .. Cn  TruSt window executions
-                                                             └ C' replay end state k, flip to fuzz
+                                                             └ C' replay end state k, flip to random
                                                                 └ W2 (next window) ...
 ```
 
@@ -556,7 +556,7 @@ class Controller {            // model heap; survives rollbacks
 };
 ```
 
-* **Random** = today's `Fuzzer` plus the writes-first and CREATE→child
+* **Random** = today's `RandomScheduler` plus the writes-first and CREATE→child
   heuristics (`model.cc:531-547`, `execution.cc:2253-2265`).  It keeps the
   lazy rf filter as a fast path.  The RNG is seedable; this gives no
   determinism promise, because kernel timing remains.

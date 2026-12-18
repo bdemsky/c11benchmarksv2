@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage (host): scripts/brpc/run.sh c11|native BINARY GTEST_FILTER [EXECS] [TIMEOUT]
-# Runs one gtest case of a brpc test binary under C11Tester fuzzing mode (c11)
+# Runs one gtest case of a brpc test binary under C11Tester randomized execution mode (c11)
 # or natively, in the container with a 16g memory cap.
 B=/home/bdemsky/mc/benchmarks
 kind=$1 bin=$2 filt=$3 n=${4:-10} to=${5:-600}

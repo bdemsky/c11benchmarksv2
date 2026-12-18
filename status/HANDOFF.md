@@ -20,7 +20,7 @@ Updated 2026-12-18. See the latest section below for current work. Read this fir
 
 ## Goal and phases
 
-C11Tester as a fuzz/model-check hybrid that LLM agents drive. The phases are:
+C11Tester as a random/model-check hybrid that LLM agents drive. The phases are:
 
 1. Bugs: fixed and reviewed (done, ongoing).
 2. GenMC parity: largely done (see genmc-parity.md).
@@ -38,7 +38,7 @@ Branches are not merged. Check `git log` on each.
 
 - **`codexfix`** (worktree `wt-codexfix`, commits ff2ebe8..772f054): done; needs its gate review, then merge.
   - Item 1: windows, standalone `-g` and `--window` report `exhaustive:false` with `reason:"bug-cutoff"`. The other reasons are budget, not-done, replay-loss and prefix-sc. Old expectations that said "exhaustive" for buggy windows were changed on purpose.
-  - Items 2 and 4: `--result-file=PATH`, a JSON result channel. `c11t.fuzz` and MCP read only that file and report one of these statuses: complete, incomplete, timeout, launch-failed, no-checker-result or malformed. API change: `FuzzResult.status` is now that string, and `.returncode` holds the exit code. An explicit `seed=` that conflicts with options raises ValueError.
+  - Items 2 and 4: `--result-file=PATH`, a JSON result channel. `c11t.run_random` and MCP read only that file and report one of these statuses: complete, incomplete, timeout, launch-failed, no-checker-result or malformed. API change: `RandomResult.status` is now that string, and `.returncode` holds the exit code. An explicit `seed=` that conflicts with options raises ValueError.
   - Item 5: truncated MCP replies stay valid JSON, with `truncated`, `cut` and `next`, and carry structuredContent for protocol version 2025-06-18 and later.
   - Item 6: `start` forwards its timeout (default 60 s); a startup timeout raises `StartTimeout`.
   - Tests: regress 1940 passed, 1 failed. The failure, `stop-run-reaped.c`, is timing-dependent and passes when run alone. fork-replay 58/0; e2e-agent, mcp-client and the new `test/hybrid/codex-review.py` pass.
@@ -141,4 +141,4 @@ Independent review pending. No changes to the frozen tool or evaluation.
 - `next` 8631e5d = codex-file-proxy (gate 66; majors fixed in 37ad219, 02344b7, 3c2bf53, minors 502e65b, 0ba03ff, 93db4d5, 34f949d), regress 2204/0, fork-replay 59/0, all check tiers, persist.py, agent-interface.py.
 - lib-next: libmodel next 8631e5d + libCDSPass llvm21 ce78e0c + headers (README lines 3-4).
 - Branches codexfix and codex-file-proxy are fully merged; their worktrees are kept for now (wt-codexfix has untracked RESEARCH.md, user to decide).
-- Next: vocabulary rename of code/API (fuzz -> randomized execution, old names as aliases; see Claude memory/terminology), gate, then re-freeze eval/tool.lock and update eval prompts.
+- Next: vocabulary rename of code/API (random -> randomized execution, old names as aliases; see Claude memory/terminology), gate, then re-freeze eval/tool.lock and update eval prompts.

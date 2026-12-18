@@ -107,7 +107,7 @@ Not classified (benign vs. bug) — left for the experiment arms.
    "Segmentation fault ... get_parent_action" and a hang (rc 124). Natively prints `x=2`.
    In blink it showed as gdb traces in `scripts/blink/out/gdb-free.txt`.
 3. (Minor, observability) When blink's process dies inside the model, no C11Tester
-   summary is printed and the exit code is 0, and `C11FuzzerTmp*` files are left in the
+   summary is printed and the exit code is 0, and `C11RandomTmp*` files are left in the
    cwd.
 
 ## What remains

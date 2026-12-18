@@ -59,12 +59,12 @@ randomized execution or -g.  An LLM can use this to find bugs.
   * A client that closes while the session waits for a command: the runtime exits
     (status 0) at once.
   * A client that closes in the middle of a line: the runtime also exits at once.
-  * A client that closes during `fuzz 20000`: the runtime finishes the command first (it
+  * A client that closes during `random 20000`: the runtime finishes the command first (it
     notices at the reply), so a client that times out leaves a busy process until the
     command ends.  This is minor 9.
 * **A program that crashes or exits.** crashy.c segfaults or calls `exit(7)` depending on
   what it reads.
-  * `fuzz`, `run_until bug`, `run_until end`, `window` + `explore` and `continue` into
+  * `random`, `run_until bug`, `run_until end`, `window` + `explore` and `continue` into
     buggy and complete ends all behave.
   * Randomized execution from an ended state is refused cleanly.
 * **Long sessions and memory.** The per-window driver leak is not a problem in practice.
@@ -88,14 +88,14 @@ state.  The `explore` reply nevertheless says `"state":S,"ended":false`.  Then:
 * `explore N` again (the resume that the doc describes as "`explore 100` twice explores
   200") fails with a message that contradicts itself: `the cursor is not at window 1's
   state (state 1): restore 1 first`.
-* `fuzz`, `step` and `window` fail with `the execution has ended here (restore an earlier
+* `random`, `step` and `window` fail with `the execution has ended here (restore an earlier
   state)`.
 
 Whether this happens depends on how the last window execution ended.  On treiber at the
 same state:
 
-* `events=1`, `events=2` and the window with no stops: `fuzz` works.
-* `events=3`, `events=4`, `events=6` and `at=treiber.c:42`: `fuzz` fails.
+* `events=1`, `events=2` and the window with no stops: `random` works.
+* `events=3`, `events=4`, `events=6` and `at=treiber.c:42`: `random` fails.
 
 `restore S` always recovers, and the failed commands are not logged, so saved sessions are
 not affected.  Still, the protocol misreports its own cursor, and the documented resume
@@ -109,12 +109,12 @@ window events=4
 explore 10      -> ok, exhausted=false, "state":1,"ended":false
 explore 10      -> error: the cursor is not at window 1's state (state 1): restore 1 first
 state           -> "state":1 ... "mode":"window", thread 2 "stopped"
-fuzz 5          -> error: the execution has ended here (restore an earlier state)
+random 5          -> error: the execution has ended here (restore an earlier state)
 restore 1
 explore 10      -> ok, executions 20 (the resume works only after restore)
 ```
 
-Fix: after the explore reply, re-run the cursor (as `fuzz` does), or serve with
+Fix: after the explore reply, re-run the cursor (as `random` does), or serve with
 `atEnd=false` at the window's state.
 
 ### 2. `continue K` to a pruned window execution lands elsewhere, and saved sessions cannot tell
@@ -135,7 +135,7 @@ way to check that a key is absent.  So the saved session replays as "0 failed" w
 Reproducer (b_msqueue/pr.session):
 
 ```
-run_until at=msqueue.c:35 ; window events=4 ; explore ; continue 7 ; fuzz 20 ; save pr.session
+run_until at=msqueue.c:35 ; window events=4 ; explore ; continue 7 ; random 20 ; save pr.session
 continue 7  -> {"ok":true,...,"from_execution":7,"warning":"diverged at step 21 (line 32): 3.2 is not a candidate ..."}
 C11TESTER=--session-file=pr.session ./msqueue  -> session: 5 commands, 5 expects, 0 failed
 ```
@@ -186,7 +186,7 @@ They never pin the bug message.  You cannot add it by hand either, for these rea
   reply").
 * The `continue` reply has no `bug` field, only `outcome`.  `expect` finds the first
   `"key":` anywhere in the reply, nested ones included, so `expect outcome=...` after a
-  `fuzz` matches `groups[0].outcome`.
+  `random` matches `groups[0].outcome`.
 * Interactive `expect` commands are not saved.  Only a hand edit with `state` +
   `expect bug=OneWord` works.
 
@@ -220,7 +220,7 @@ check the last logged command's reply as documented.
 3. `expect` with no arguments passes.  `expect foo` (no operator) prints garbage from past
    the argument's terminator (`want /passwd`): an out-of-bounds read in cmd_expect.
 4. `pick 1 rf=9.9` on a step with no read is accepted silently.
-5. `fuzz N` and `explore N` cast `long long` to `int`, so huge values wrap.
+5. `random N` and `explore N` cast `long long` to `int`, so huge values wrap.
 6. `replay`/`record` log absolute paths, often into the temporary session dir.  A saved
    session that uses them stops working once that dir is gone.  It fails loudly; the doc
    does not mention it.
@@ -229,7 +229,7 @@ check the last logged command's reply as documented.
 8. In `--session-file`, a command that fails (`"ok":false`) without an expect line after
    it (`record`, `save`) is not counted as a failure.
 9. A client that disconnects is noticed only when the current command replies, so a
-   `fuzz 1000000` keeps running.
+   `random 1000000` keeps running.
 10. c11session.py: `close()` does not close `rfile`, so the socket stays open after a
     client error.  `p.kill()` kills only the top process, not the forked execution
     process.
@@ -263,26 +263,26 @@ check the last logged command's reply as documented.
 **Transcript** (abridged: treiber, seed 5):
 
 ```
-> fuzz 300                                  < runs 300 complete 300 buggy 0
+> random 300                                  < runs 300 complete 300 buggy 0
 > run_until at=treiber.c:27 thread=2        < state 1 step 22 reached true   (T1 about to CAS in pop)
 > state 30                                  < T2(thr 2) next "cas-read acq_rel ... treiber.c:27", T3 next rmw at :41; recent shows T3 already popped node 0
-> fuzz 200                                  < 200 complete, 0 buggy          (fuzzing from right there still misses it)
+> random 200                                  < 200 complete, 0 buggy          (randomized execution from right there still misses it)
 > window                                    < window 1, prefix_events 32, threads 3
 > explore                                   < ran 4: complete 0 blocked 2 pruned 1 buggy 1;
                                               bugs[0]: "Abort", reads "T2: treiber.c:27=0; T3: ... :27=1 :15=2 :17=2"
                                               -> T1's CAS read 0 written by T3's push: the ABA, found in 4 executions
 > continue 3                                < state 2 step 42 ended true outcome buggy
 > state                                     < bug "Abort", recent = main walking the corrupted stack
-> fuzz 5                                    < error: the execution has ended here (restore an earlier state)
-> restore 1 ; continue 1 ; fuzz 50          < 50 complete
+> random 5                                    < error: the execution has ended here (restore an earlier state)
+> restore 1 ; continue 1 ; random 50          < 50 complete
 > save t1.session                           < commands 8
 $ C11TESTER=--session-file=t1.session ./treiber  -> 8 commands, 8 expects, 0 failed (twice, identical)
 ```
 
 For stack.c (u2/hunt.py, seed 21), I did the same thing through the Python library:
 
-* `fuzz 100`: 0 bugs.
-* `run_until at=stack.c:27 thread=5`, then `fuzz 100`: 0 bugs.
+* `random 100`: 0 bugs.
+* `run_until at=stack.c:27 thread=5`, then `random 100`: 0 bugs.
 * `window`, then `explore`: 6 executions, 1 buggy.
 * `outcomes match Abort`, then `continue 6`: ended, buggy, `state` shows `bug: Abort`.
 * `save`: wrote the regression session.
@@ -299,7 +299,7 @@ The mutation results are in the table under major 4.
    call site (minor 2).  I had to target the callee's line plus `thread=`.
 4. Mutants built from another file name (m_same.c) fail every `at=`, because the file name
    is part of the match.  Mutants must keep the file name.
-5. After `explore`, `fuzz`/`window` sometimes fail while the reply says I am at state 1
+5. After `explore`, `random`/`window` sometimes fail while the reply says I am at state 1
    (major 1).  `restore 1` fixes it, but nothing tells you that.
 6. Half the window outcomes were "blocked", with `T2:blocked@treiber.c:23`.  It took
    knowledge of GenMC's spin-assume to see these are not deadlocks (minor 12).
@@ -309,7 +309,7 @@ The mutation results are in the table under major 4.
    not express that.  `expect bug=...` works only for one-word messages and only after a
    `state` that I add by hand.  Adding a second expect after a saved one fails with "no
    such field" (major 4).
-9. `continue K` onto a buggy end is a dead end (`fuzz` there is refused).  That is
+9. `continue K` onto a buggy end is a dead end (`random` there is refused).  That is
    reasonable, but the tutorial's "continue then randomized execution" pattern only makes sense for
    non-ended executions, and the doc doesn't say so.
 

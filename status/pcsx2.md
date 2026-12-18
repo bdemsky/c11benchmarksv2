@@ -90,7 +90,7 @@ After that, sem_t support in libmodel.
 Harnesses: `harness/pcsx2/{mtgs,threadedfilereader,mtvu}` (written by a separate
 session, README there). `sha256sum -c` on the 16 files in `FROZEN.sha256`: all OK,
 before and after the runs. No harness file was modified.
-Script: `scripts/pcsx2/harness_runs.sh build|fuzz|tfrloop|exhaustive`; outputs in
+Script: `scripts/pcsx2/harness_runs.sh build|random|tfrloop|exhaustive`; outputs in
 `scripts/pcsx2/hbuild/`.
 
 ### Build
@@ -193,7 +193,7 @@ Frozen sources unchanged (`sha256sum -c` FROZEN.sha256 all OK before the build).
 `LIB=<lib dir>` (forwards `C11TESTER_DIR`/`CDSPASS_PLUGIN` into the container), `GTMO=<-g cap>` and runs under
 `ulimit -v 8000000`. Build: `HB=$PWD/scripts/pcsx2/hbuild-next LIB=$PWD/lib-next scripts/pcsx2/harness_runs.sh build`
 (all three build, RUNPATH lib-next, no pass warnings); outputs in `scripts/pcsx2/hbuild-next/` (the 12-09 binaries in
-`hbuild/` are kept for comparison). Runs: `... fuzz`, `... tfrloop`, `GTMO=600 ... exhaustive`.
+`hbuild/` are kept for comparison). Runs: `... random`, `... tfrloop`, `GTMO=600 ... exhaustive`.
 
 | harness | `-x1000` | per exec (was) | `-g`, 600 s cap |
 |---|---|---|---|
@@ -213,5 +213,5 @@ Triage:
 * threadedfilereader: F2 unchanged (288/1000 vs 294); `-g` cannot reach it past H1 (harness note, not changed).
 * mtvu: the old TI-49 report is gone with the rebuilt binary, as predicted.
 * Executions are 10-20x faster than with the 12-09 binaries (old pass + old library).
-* New tool issue: **TI-50** (time-capped `-g`/fuzz run killed by `timeout -s INT` prints no summary, exit 137; repro
+* New tool issue: **TI-50** (time-capped `-g`/random run killed by `timeout -s INT` prints no summary, exit 137; repro
   `scripts/pcsx2/repro/sigint_g.c`). Minor; does not affect bug detection.

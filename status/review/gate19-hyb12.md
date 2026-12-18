@@ -100,13 +100,13 @@ Reproducers (`C11TESTER='-x 100'`; baseline result first, new result second):
 
 **A related degradation, worse than before:** a blocking read on a modelled pipe whose writer flushes stdio *after* the reader has parked (`stdo3.c`) gives 53/100 deadlocks in the baseline and 100/100 in the new lib. Writes the model does not see never write the word. Consider a bounded re-check of the kernel before an AWAIT on a channel can be reported as a deadlock. If not, document "stdio onto a modelled pipe" as unsupported.
 
-### M2. A session's `fuzz` from a cursor silently shares the kernel objects when no copy can be made: false deadlocks, and the cursor's own state is corrupted
+### M2. A session's `random` from a cursor silently shares the kernel objects when no copy can be made: false deadlocks, and the cursor's own state is corrupted
 
 `fdm_nest_mark` sets `nest_copy = false` whenever `fdm_window_refusal` would refuse. Examples: a socket made after the model started, a live peer, an untracked pipe.
 
 Then `fdm_nest_child` does nothing, and the session's randomized runs forked from the cursor share W's pipe. Nothing refuses this and nothing warns. Afterwards W carries on as the cursor with the pipe already drained.
 
-Reproducer: `repro/m2-session-socket.c` is window-fd-pipe.c plus a `socketpair` made before `pthread_create`. Run it with `repro/m2-session.txt` (`step 5; fuzz 4; step 100`):
+Reproducer: `repro/m2-session-socket.c` is window-fd-pipe.c plus a `socketpair` made before `pthread_create`. Run it with `repro/m2-session.txt` (`step 5; random 4; step 100`):
 - The randomized execution gives `complete 1, buggy 3 (Deadlock detected)`.
 - The continuation in W ends `buggy` too.
 - Without the socket, both are clean.
@@ -117,7 +117,7 @@ The baseline behaves the same way (it shared every pipe), so the bug is old. But
 
 ### M3. Speed: a timed poll re-probes after every write by any thread (about 22% slower)
 
-`fuzz_timed_pause` sleeps with `retry_pause`, so any write by any thread ends the pause, and `fd_wait` then runs a full probe (a real poll plus a `chan_load` per fd) and `pickBool` again. The old code slept in 1 ms slices.
+`random_timed_pause` sleeps with `retry_pause`, so any write by any thread ends the pause, and `fd_wait` then runs a full probe (a real poll plus a `chan_load` per fd) and `pickBool` again. The old code slept in 1 ms slices.
 
 Reproducer: `repro/m3-timed-poll-spinner.c` with WRITES=1. Main runs `poll(pipe, 100 ms)`; another thread spins on a flag and does a `fetch_add` each iteration. With `-x 200`:
 - baseline 9.49, 9.51 and 9.47 s;

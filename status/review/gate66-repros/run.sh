@@ -21,6 +21,6 @@ for o in "-G" "-G --reduce-locks"; do echo "== $o"
   C11TESTER="$o" timeout -s KILL 60 ../lockred2 2>&1 | grep -E "^OUT|buggy exec|representative|coverage"; done
 echo "### m1 mkstemp leaves a host file before the proxy stops"
 printf AB > data; C11TESTER='--file-proxy -x1' timeout -s KILL 20 ../streams k 2>&1 | grep -E "proxy stopped"; ls tmp* 2>/dev/null
-echo "### m2 keep-helpers: sequential threads exhaust address space under fuzz inproc (fork is fine)"
+echo "### m2 keep-helpers: sequential threads exhaust address space under random inproc (fork is fine)"
 for r in fork inproc; do echo "== $r"
   MALLOC_TOP_PAD_=1048576 C11TESTER="-x3 --seed 1 --restore=$r" timeout -s KILL 60 ../helpers 100 2>&1 | grep -E "done|cannot create" | sort | uniq -c; done

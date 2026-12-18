@@ -3,7 +3,7 @@ S='/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratc
 before=set(glob.glob('/tmp/c11tester-session-*'))
 s=c11t.start(S+'/slow', seed=1, lib=S+'/wt', env=dict(os.environ, SLOWN='3000000'))
 print('hello', {k:s.hello.get(k) for k in ('pid','server_pid','dir')})
-r=s.cmd('async fuzz 100000'); print(r)
+r=s.cmd('async random 100000'); print(r)
 time.sleep(2)
 pg=s.meta['pgid']
 print('procs before', subprocess.run(['pgrep','-g',str(pg)],capture_output=True,text=True).stdout.split())

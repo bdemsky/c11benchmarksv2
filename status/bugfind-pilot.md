@@ -18,7 +18,7 @@
 - The two race-only bugs (S06, S10; 0 assertion failures) were found because the subjects checked race_executions.
 
 **Interface friction (fix before the main experiment)**
-1. The FuzzResult repr omits race counts, so buggy=0 looks clean. It isn't subscriptable, though the guide names its fields.
+1. The RandomResult repr omits race counts, so buggy=0 looks clean. It isn't subscriptable, though the guide names its fields.
 2. Randomized execution results give no failing execution number or replay script for a bug (S01, S06, S11 had to rerun the binary).
 3. Race reports give raw PIE offsets; agents have to run addr2line themselves.
 4. `--session-file` given a replay script prints "unknown command" per line and does not fail. `--replay` is only in scripts.md.

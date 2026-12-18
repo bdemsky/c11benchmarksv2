@@ -153,7 +153,7 @@ variable's waiter when main has returned", so nothing tells the user the check w
 V=0 (empty spin) finish:  the bug is in the finish ... [BUG] ... pollA.c at line 32
 V=1 (usleep)     finish:  the bug is in the finish ... [BUG] ... pollA.c at line 32
 V=2 (sched_yield) finish: finish=run: 1 finish (complete 0, buggy 0, blocked 1, ...)   <- no bug
-V=2 fuzzing (-x 3):       [BUG] ... pollA.c at line 32  (every execution)
+V=2 randomized execution (-x 3):       [BUG] ... pollA.c at line 32  (every execution)
 ```
 
 - Options for the finish runs: `--seed=1 --window-at=pollA.c:14 --window-threads=w --window-finish`.
@@ -197,7 +197,7 @@ or a warning in the claim and the groups).
   That case is visible (`too long N`), not silent. Suggest a wall-clock bound, or a lower default when SC events
   exist.
 - **C2.** With finish=run, `continue K` puts the cursor at the execution's end, so there is no mode switch back at
-  the window end. `step` and `fuzz` then fail with "the execution has ended here"; seen in session-twophase.c and
+  the window end. `step` and `random` then fail with "the execution has ended here"; seen in session-twophase.c and
   session-path.c with finish added. This is documented, but agents must reopen the window without the finish to
   continue from a window end.
 - **C3.** A window that stalls never runs a finish (a window thread waits for a frozen one, e.g. a frozen thread holds
