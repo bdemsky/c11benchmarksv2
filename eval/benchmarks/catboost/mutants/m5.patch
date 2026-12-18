@@ -1,0 +1,21 @@
+diff --git a/library/cpp/threading/future/core/future-inl.h b/library/cpp/threading/future/core/future-inl.h
+index d94ef0b6..63bd259c 100644
+--- a/library/cpp/threading/future/core/future-inl.h
++++ b/library/cpp/threading/future/core/future-inl.h
+@@ -405,12 +405,12 @@ namespace NThreading {
+ 
+             template <typename F>
+             bool Subscribe(F&& func) {
+-                with_lock (StateLock) {
+-                    EFutureState state = State.load(std::memory_order::acquire);
+-                    if (state == EFutureState::NotReady) {
++                EFutureState state = State.load(std::memory_order::acquire);
++                if (state == EFutureState::NotReady) {
++                    with_lock (StateLock) {
+                         Callbacks.emplace_back(std::forward<F>(func));
+-                        return true;
+                     }
++                    return true;
+                 }
+                 return false;
+             }

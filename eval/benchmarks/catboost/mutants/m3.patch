@@ -1,0 +1,13 @@
+diff --git a/util/thread/lfstack.h b/util/thread/lfstack.h
+index b81c6403..31320649 100644
+--- a/util/thread/lfstack.h
++++ b/util/thread/lfstack.h
+@@ -111,7 +111,7 @@ public:
+                 // delete current; // ABA problem
+                 // even more complex node deletion
+                 TryToFreeMemory();
+-                if (--DequeueCount == 0) {
++                if (--DequeueCount <= 1) {
+                     // no other Dequeue()s, can safely reclaim memory
+                     delete current;
+                 } else {

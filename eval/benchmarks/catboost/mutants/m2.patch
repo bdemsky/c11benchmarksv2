@@ -1,0 +1,14 @@
+diff --git a/util/thread/lfqueue.h b/util/thread/lfqueue.h
+index 089f2347..fab03781 100644
+--- a/util/thread/lfqueue.h
++++ b/util/thread/lfqueue.h
+@@ -97,8 +97,8 @@ class TLockFreeQueue: public TNonCopyable {
+         ++FreememCounter;
+     }
+     void AsyncUnref() {
+-        TryToFreeAsyncMemory();
+         --FreememCounter;
++        TryToFreeAsyncMemory();
+     }
+     void AsyncDel(TRootNode* toDelete, TListNode* lst) {
+         toDelete->ToDelete.store(lst, std::memory_order_release);

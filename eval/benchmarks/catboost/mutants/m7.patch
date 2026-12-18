@@ -1,0 +1,17 @@
+diff --git a/util/thread/pool.cpp b/util/thread/pool.cpp
+index a6b0f4c9..d52ec166 100644
+--- a/util/thread/pool.cpp
++++ b/util/thread/pool.cpp
+@@ -125,10 +125,10 @@ public:
+             if (ShouldTerminate.load()) {
+                 return false;
+             }
+-
+-            Queue.Push(obj);
+         }
+ 
++        Queue.Push(obj);
++
+         QueuePushCond.Signal();
+ 
+         return true;
