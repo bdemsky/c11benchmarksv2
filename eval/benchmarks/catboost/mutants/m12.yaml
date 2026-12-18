@@ -1,0 +1,79 @@
+id: m12
+kind: weakened-order
+description: After switching to the new chunk, the consumer checks whether the producer already published
+  entries there (acquire load of next->Count) and if so returns entry 0 directly.
+files:
+- library/cpp/threading/chunk_queue/queue.h
+lines:
+- library/cpp/threading/chunk_queue/queue.h:321-321
+location: library/cpp/threading/chunk_queue/queue.h (TOneOneQueue::PrepareRead, first entry of a new chunk)
+affected: []
+mechanism: 'After switching to the new chunk, the consumer checks whether the producer already published
+  entries there (acquire load of next->Count) and if so returns entry 0 directly. The mutant loads Count
+  relaxed: the consumer reads entry 0 without synchronizing with the producer''s release store that published
+  it.'
+expected_symptom: Data race between the producer's write of entry 0 of a new chunk (placement new in Enqueue)
+  and the consumer's read of it in Dequeue; only when the consumer switches chunks after the producer
+  has already written into the new chunk.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'cq-11c workload: the producer fills chunk 1, allocates chunk 2, writes item 1021 into slot 0
+  and CompleteWrite stores Count = 1 (release); only then does the consumer drain chunk 1, follow Next
+  (acquire: this orders the construction but not the later slot write) and load next->Count = 1 relaxed,
+  then reads slot 0.'
+validation: 'C++20: the producer writes slot 0 after its release store of Next, so the consumer''s acquire
+  of Next does not order it; only the release store of Count does, and the relaxed load of Count does
+  not synchronize with it: the plain write and read of slot 0 race. Reached only when the producer is
+  at least one item into the new chunk at the consumer''s switch (cq-11c, a subset of executions).'
+fix: revert the edit (see mutants/m12.patch vs base.patch)
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock
+rare_op:
+  operation: chunk-queue growth (producer allocates and links a new chunk; consumer follows Next and frees
+    the old one)
+  reach: 'cq-11c reaches it once in every execution (1022 items, chunk of 1020): about 2000 queue operations,
+    3300-3600 events, before the switch'
+  window_attempts:
+  - '--window-at=queue.h:314 -b 3000 --window-budget=300 (consumer about to follow Next): opens after
+    about 3250 steps, 300 window executions in 4 s, 0 complete / 16 blocked / 284 pruned, no finding'
+  - '--window-at=queue.h:286 (producer publishing Next): opens after 2066 steps; window executions too
+    long (consumer lagging, yield loop), killed after 500 s with no result'
+  result: 'easy, not rare-op: plain fuzz finds the slot-0 race in most executions (31 of 50 on seed 2)'
+calibration:
+  date: 2026-12-18T10:45:01+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 5c4159febc55
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - null
+  - null
+  - null
+  - null
+  - null
+  symptoms_seen:
+  - queue.h:261:25 NThreading::TOneOneQueue<int, 4096ul>::Dequeue(int&)
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 169.69
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 1000
+    first_execution: null
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/catboost/m12/5c4159febc55/s1
+  wall_seconds: 508.6
+stratum: easy

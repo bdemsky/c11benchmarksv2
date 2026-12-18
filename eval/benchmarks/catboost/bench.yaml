@@ -31,7 +31,7 @@ run:
   env: {TMO: "400"}
   exec_seconds: 0.03                # per execution and workload; 7 workloads
 # real pre-existing findings in the unmodified workloads: none seen (see mutants/c00.yaml)
-baseline_findings: []
+baseline_findings: ['Segmentation fault.*\[lfq-mpmc\]']    # control: TLockFreeQueue::Dequeue segv, see mutants/c00.yaml
 calibrate:
   seeds: 5
   executions: 1000                  # per workload: about 3 min per seed

@@ -25,3 +25,57 @@ validation: 'C++20: acquire load reading a relaxed store gives no synchronises-w
 fix: publish Count+1 with memory_order_release in CompleteWrite.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T10:10:52+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: b2ab820be3e5
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - null
+  - null
+  - null
+  - null
+  - null
+  symptoms_seen:
+  - c11.h:81:10 long std::__y1::__cxx_atomic_load[abi:ne210000]<long>(std::__y1::__cxx_atomic_base_impl<long>
+    const*, std::__y1::memory_order)
+  - queue.h:261:25 NThreading::TOneOneQueue<int, 4096ul>::Dequeue(int&)
+  - queue.h:387:25 NThreading::TManyOneQueue<int, 4ul, 4096ul>::Dequeue(int&)
+  - queue.h:439:29 NThreading::TManyOneQueue<int, 4ul, 4096ul>::PrepareRead(unsigned long&)
+  - queue.h:451:33 NThreading::TManyOneQueue<int, 4ul, 4096ul>::PrepareRead(unsigned long&)
+  - queue_benchmark.cpp:63:39 (anonymous namespace)::CheckItem(TBasicString<char, std::__y1::char_traits<char>>
+    const&)
+  - queue_benchmark.cpp:63:54 (anonymous namespace)::CheckItem(TBasicString<char, std::__y1::char_traits<char>>
+    const&)
+  - string:2111:23 std::__y1::basic_string<char, std::__y1::char_traits<char>, std::__y1::allocator<char>>::__is_long[abi:ne210000]()
+    const
+  - string:2203:23 std::__y1::basic_string<char, std::__y1::char_traits<char>, std::__y1::allocator<char>>::__get_long_size[abi:ne210000]()
+    const
+  - string:2235:12 std::__y1::basic_string<char, std::__y1::char_traits<char>, std::__y1::allocator<char>>::__get_long_pointer[abi:ne210000]()
+    const
+  - utility.h:98:15 NSwapCheck::TSwapSelector<TStdString<std::__y1::basic_string<char, std::__y1::char_traits<char>,
+    std::__y1::allocator<char>>>*, void>::Swap(TStdString<std::__y1::basic_string<char, std::__y1::char_traits<char>,
+    std::__y1::allocator<char>>>*&, TStdString<std::__y1::basic_string<char, std::__y1::char_traits<char>,
+    std::__y1::allocator<char>>>*&)
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 267.98
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 1000
+    first_execution: null
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/catboost/m08/b2ab820be3e5/s1
+  wall_seconds: 804.0
+stratum: easy

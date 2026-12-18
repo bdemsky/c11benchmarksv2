@@ -25,3 +25,23 @@ validation: 'C++20: an acquire load that reads a relaxed store does not synchron
 fix: publish ValueSet with memory_order::release.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T09:47:41+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: b4375c6d52a7
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 170.9
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 512.6
+stratum: unfound

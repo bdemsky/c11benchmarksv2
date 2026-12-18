@@ -30,6 +30,7 @@ the other. Under C11Tester every execution reruns the workload from the start, a
 | `cq-mm` | `c11-chunk_queue-bench '--benchmark_filter=^BM_CQ_TManyManyQueue/2/2/8/' --benchmark_min_time=1x` | 2 producers × 8 ints, 2 consumers on `TManyManyQueue`. After the round: item count, checksum and an empty queue (aborts with `queue check failed: ...` otherwise). |
 | `cq-11s` | `c11-chunk_queue-bench '--benchmark_filter=^BM_CQ_TOneOneQueue_String/1/1/8/' --benchmark_min_time=1x` | 1 producer, 1 consumer, 8 heap-allocated strings on `TOneOneQueue`; payload and count checked. |
 | `lfq-mpmc` | `c11-chunk_queue-bench '--benchmark_filter=^BM_LF_TLockFreeQueue/2/2/8/' --benchmark_min_time=1x` | 2 producers × 8 ints, 2 consumers on `TLockFreeQueue` (`Enqueue`/`Dequeue`); count and checksum checked. |
+| `cq-11c` | `c11-chunk_queue-bench '--benchmark_filter=^BM_CQ_TOneOneQueue/1/1/1022/' --benchmark_min_time=1x` | 1 producer, 1 consumer, 1022 ints on `TOneOneQueue`. A chunk holds 1020 ints, so the queue grows by one chunk near the end of the round (and the consumer moves to it); count and checksum checked. This size was added for the benchmark (the project registers only 8 and 16); an execution is about 2000 queue operations. |
 
 All workloads pass natively. A unit-test failure prints the failing
 `UNIT_ASSERT`; the benchmark aborts with a `queue check failed:` message.

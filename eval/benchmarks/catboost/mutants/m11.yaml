@@ -1,0 +1,62 @@
+id: m11
+kind: weakened-order
+description: At a chunk switch the consumer loads the exhausted chunk's Next pointer, deletes the old
+  chunk and reads the new one.
+files:
+- library/cpp/threading/chunk_queue/queue.h
+lines:
+- library/cpp/threading/chunk_queue/queue.h:314-314
+location: library/cpp/threading/chunk_queue/queue.h (TOneOneQueue::PrepareRead, chunk switch)
+affected: []
+mechanism: At a chunk switch the consumer loads the exhausted chunk's Next pointer, deletes the old chunk
+  and reads the new one. The load must be acquire to synchronize with the producer's release store of
+  Next. The mutant makes it relaxed, so the consumer's reads of the new chunk (Count, then entries) and
+  its delete of the old chunk are not ordered after the producer's construction of the new chunk.
+expected_symptom: Data race between the new chunk's constructor writes and the consumer's read of next->Count
+  (or of an entry) at a chunk switch.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'cq-11c workload: the producer fills chunk 1 (1020 items), allocates chunk 2 and publishes Next
+  (release); the consumer drains chunk 1, loads Next relaxed (sees chunk 2) and loads next->Count, reading
+  the constructor''s Count = 0 with no happens-before.'
+validation: 'C++20: an acquire load reading a release store synchronizes-with it; a relaxed load does
+  not, so no happens-before from the producer''s plain constructor writes to the consumer''s access of
+  the same memory location: data race. Reached only at a chunk switch (cq-11c, once per execution, after
+  about 2000 queue operations).'
+fix: revert the edit (see mutants/m11.patch vs base.patch)
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock
+rare_op:
+  operation: chunk-queue growth (producer allocates and links a new chunk; consumer follows Next and frees
+    the old one)
+  reach: 'cq-11c reaches it once in every execution (1022 items, chunk of 1020): about 2000 queue operations,
+    3300-3600 events, before the switch'
+  window_attempts:
+  - '--window-at=queue.h:314 -b 3000 --window-budget=300 (consumer about to follow Next): opens after
+    about 3250 steps, 300 window executions in 4 s, 0 complete / 16 blocked / 284 pruned, no finding'
+  - '--window-at=queue.h:286 (producer publishing Next): opens after 2066 steps; window executions too
+    long (consumer lagging, yield loop), killed after 500 s with no result'
+  result: 'as m10: not found by fuzz or the windows tried'
+calibration:
+  date: 2026-12-18T10:36:32+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: d932b48655b1
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 170.15
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 510.4
+stratum: unfound

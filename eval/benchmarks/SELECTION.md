@@ -26,15 +26,21 @@ hundreds of milliseconds.
 
 ## Common conventions
 
-* Source = `git archive <sha>` of `src/<bench>` + `base.patch` (benchmark definition:
-  size reductions, extra test targets, oracle strengthening) + `mutants/<mid>.patch`.
-  Mutant patches are relative to pinned+base. `c0.patch` is empty.
-* `build.sh SRC BUILD c11|native` (run under bin/dk) and `run.sh BUILD WORKLOAD`
-  (inside bin/dk; C11TESTER options from the environment) are the benchmark's own
-  scripts; `workloads.sh` lists the campaign workloads (and, for brpc, the detection rule).
-* Calibration (hand-run until eval/scripts/calibrate.py exists): K=5 seeds; one campaign =
-  every workload with N executions, one seed; a seed detects the mutant if the campaign
-  shows the mutant's symptom. Campaigns stop at the first detecting workload (detection
-  rate only). Strata as in DESIGN.md.
-* Tool: lib-next (libmodel 0f91026, CDSPass 28ad36f) via bin/cc, bin/c++, because
-  eval/tool.lock did not exist yet. Recalibrate against tool.lock.
+* Format: the eval scripts' (HOWTO.md): `bench.yaml`, `harness/` (build.sh, build-in.sh,
+  dk, run.sh, runw.py, workloads.tsv), `README.subject.md`, `README.howto.md`,
+  `mutants/<mid>.{patch,yaml}`, built with `scripts/build_mutant.py` and calibrated with
+  `scripts/calibrate.py` against eval/tool.lock (the first hand screening used lib-next).
+* The scripts apply one patch to the pinned source, so every mutant patch is
+  `base.patch` + the mutation (both against pinned), and `c00.patch` = `base.patch`
+  (not empty). `base.patch` is the benchmark definition: size reductions, build glue,
+  oracle strengthening, workload knobs. The mutation is the part in `scope` files.
+* Builds and runs use the container (`harness/dk`, image c11bench) at fixed mount points
+  (/w/src, /w/cmake, /w/out) with -ffile-prefix-map, so binaries do not name the build
+  cache path (which contains the mutant id). Remaining `/w/...` strings carry no mutant id.
+* `harness/run.sh <build> [workload...]` runs every workload of workloads.tsv; with a
+  `--result-file` it merges the per-workload results (bugs tagged `[workload]`).
+* rare-op stratum (DESIGN.md, 2026-12-18 update): mutants in an expensive or rarely
+  reached operation (catboost: chunk-queue growth; brpc: execution-queue shutdown/join;
+  rocksdb: write-thread leader handoff). Their yamls carry `rare_op:` (reach rate, cost,
+  window recipe). catboost needed a workload knob (cq-11c, 1022 items so one chunk
+  switch happens per execution), identical for all mutants and documented.

@@ -28,3 +28,56 @@ validation: 'C++20: the load and the store are separate atomic operations; nothi
 fix: restore the compare_exchange_weak loop (or use JobQueue.exchange(newRoot)).
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T09:03:17+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: ead5855ce088
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 0.4
+  seeds_detected:
+  - 2
+  - 3
+  first_executions:
+  - 1
+  - 1
+  symptoms_seen:
+  - Abort [lfqueue]
+  - Bus error [lfqueue]
+  - Segmentation fault [lfqueue]
+  - Segmentation fault at 0x100000003 [lfqueue]
+  - Segmentation fault at 0x200000000 [lfqueue]
+  - Segmentation fault at 0x200000001 [lfqueue]
+  - Segmentation fault at 0x200000002 [lfqueue]
+  - Segmentation fault at 0x200000003 [lfqueue]
+  - Segmentation fault at 0x300000001 [lfqueue]
+  - Segmentation fault at 0x300000002 [lfqueue]
+  - Segmentation fault at 0x7ff867f98c60 [lfqueue]
+  - Segmentation fault at 0x7ff867f98c90 [lfqueue]
+  - Segmentation fault at 0x7ff867fa08d0 [lfqueue]
+  - Segmentation fault at 0x7ff867fa0cb0 [lfqueue]
+  - Segmentation fault at 0x7ff867fa0ce0 [lfqueue]
+  - Segmentation fault at 0x7fff98000 [lfqueue]
+  - Segmentation fault at 0x7fffa0000 [lfqueue]
+  - c11.h:68:3 void std::__y1::__cxx_atomic_store[abi:ne210000]<TLockFreeQueue<int, TDefaultLFCounter>::TRootNode*>(std::__y1::__cxx_atomic_base_impl<TLockFreeQueue<int,
+    TDefaultLFCounter>::TRootNode*>*, TLockFreeQueue<int, TDefaultLFCounter>::TRootNode*, std::__y1::memory_order)
+  - c11.h:81:10 TLockFreeQueue<int, TDefaultLFCounter>::TListNode* std::__y1::__cxx_atomic_load[abi:ne210000]<TLockFreeQueue<int,
+    TDefaultLFCounter>::TListNode*>(std::__y1::__cxx_atomic_base_impl<TLockFreeQueue<int, TDefaultLFCounter>::TListNode*>
+    const*, std::__y1::memory_order)
+  - c11.h:81:10 TLockFreeQueue<int, TDefaultLFCounter>::TRootNode* std::__y1::__cxx_atomic_load[abi:ne210000]<TLockFreeQueue<int,
+    TDefaultLFCounter>::TRootNode*>(std::__y1::__cxx_atomic_base_impl<TLockFreeQueue<int, TDefaultLFCounter>::TRootNode*>
+    const*, std::__y1::memory_order)
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 544.27
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 2
+    executions: 1000
+    first_execution: 1
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/catboost/m01/ead5855ce088/s2
+  wall_seconds: 1633.3
+stratum: medium

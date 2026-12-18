@@ -18,3 +18,23 @@ equivalence: 'Equivalence argument: a successful compare_exchange_weak is an RMW
   Memory orders: the successful CAS is seq_cst, the exchange is seq_cst.'
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T08:36:04+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: c0b4f8880f0f
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 174.96
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 524.5
+stratum: control

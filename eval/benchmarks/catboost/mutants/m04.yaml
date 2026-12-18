@@ -28,3 +28,40 @@ validation: 'C++20: the unlocked read of ReadyEvent is a plain read concurrent w
 fix: read ReadyEvent under StateLock in TrySetValue.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T09:29:52+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: e89b1af8437b
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  symptoms_seen:
+  - 'Deadlock detected (livelock: the only thread that can run spins without effect) [future]'
+  - ptr.h:329:16 THolder<TSystemEvent, TDelete>::Reset(TSystemEvent*)
+  - ptr.h:346:16 THolder<TSystemEvent, TDelete>::Get() const
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 177.89
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 1000
+    first_execution: 1
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/catboost/m04/e89b1af8437b/s1
+  wall_seconds: 533.8
+stratum: easy

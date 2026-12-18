@@ -89,7 +89,7 @@ index e915eccd..d1cf74a9 100644
          return;
      }
 diff --git a/library/cpp/threading/chunk_queue/benchmark/queue_benchmark.cpp b/library/cpp/threading/chunk_queue/benchmark/queue_benchmark.cpp
-index 2a38cb39..c87e5ca2 100644
+index 2a38cb39..72731906 100644
 --- a/library/cpp/threading/chunk_queue/benchmark/queue_benchmark.cpp
 +++ b/library/cpp/threading/chunk_queue/benchmark/queue_benchmark.cpp
 @@ -9,6 +9,8 @@
@@ -197,7 +197,7 @@ index 2a38cb39..c87e5ca2 100644
          }
  
          stop.store(true, std::memory_order_relaxed);
-@@ -209,46 +267,46 @@ namespace {
+@@ -209,46 +267,48 @@ namespace {
  
      // ----- int, 4096 elements -----
  
@@ -210,6 +210,8 @@ index 2a38cb39..c87e5ca2 100644
 -    BENCHMARK(BM_CQ_TRelaxedManyManyQueue)->Args({4, 1, 4096})->Args({16, 1, 4096})->Args({4, 4, 4096})->Args({8, 8, 4096})->UseRealTime();
 -    BENCHMARK(BM_LF_TLockFreeQueue)->Args({4, 1, 4096})->Args({16, 1, 4096})->Args({4, 4, 4096})->Args({8, 8, 4096})->UseRealTime();
 +    BENCHMARK(BM_CQ_TOneOneQueue)->Args({1, 1, 8})->UseRealTime();
++    // 1022 items: the producer fills a whole chunk (1020 ints) and moves on to a new one
++    BENCHMARK(BM_CQ_TOneOneQueue)->Args({1, 1, 1022})->UseRealTime();
 +    BENCHMARK(BM_CQ_TManyOneQueue_4)->Args({2, 1, 8})->Args({2, 1, 8})->UseRealTime();
 +    BENCHMARK(BM_CQ_TManyOneQueue_8)->Args({2, 1, 8})->Args({2, 1, 8})->UseRealTime();
 +    BENCHMARK(BM_CQ_TManyOneQueue_16)->Args({2, 1, 8})->Args({2, 1, 8})->UseRealTime();

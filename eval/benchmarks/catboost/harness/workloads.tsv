@@ -6,3 +6,4 @@ cq-mm	.	c11-chunk_queue-bench	'--benchmark_filter=^BM_CQ_TManyManyQueue/2/2/8/' 
 cq-11s	.	c11-chunk_queue-bench	'--benchmark_filter=^BM_CQ_TOneOneQueue_String/1/1/8/' --benchmark_min_time=1x
 cq-m1	.	c11-chunk_queue-bench	'--benchmark_filter=^BM_CQ_TManyOneQueue_4/2/1/8/' --benchmark_min_time=1x
 lfq-mpmc	.	c11-chunk_queue-bench	'--benchmark_filter=^BM_LF_TLockFreeQueue/2/2/8/' --benchmark_min_time=1x
+cq-11c	.	c11-chunk_queue-bench	'--benchmark_filter=^BM_CQ_TOneOneQueue/1/1/1022/' --benchmark_min_time=1x

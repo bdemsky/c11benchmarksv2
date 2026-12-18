@@ -26,3 +26,48 @@ validation: 'C++20: the push writes the queue''s plain fields without holding Qu
 fix: push the job while holding QueueMutex.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T09:57:28+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 83a5f2958b8c
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  symptoms_seen:
+  - fastqueue.h:45:16 TFastQueue<IObjectInQueue*>::Size() const
+  - intrlist.h:125:15 TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper, TIntrusiveListDefaultTag>::ResetItem()
+  - intrlist.h:126:15 TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper, TIntrusiveListDefaultTag>::ResetItem()
+  - intrlist.h:31:17 TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper, TIntrusiveListDefaultTag>::Empty()
+    const
+  - intrlist.h:39:24 TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper, TIntrusiveListDefaultTag>::Unlink()
+  - intrlist.h:74:16 TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper, TIntrusiveListDefaultTag>::Prev()
+  - intrlist.h:91:15 TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper, TIntrusiveListDefaultTag>::SetNext(TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper,
+    TIntrusiveListDefaultTag>*)
+  - intrlist.h:95:15 TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper, TIntrusiveListDefaultTag>::SetPrev(TIntrusiveListItem<TFastQueue<IObjectInQueue*>::THelper,
+    TIntrusiveListDefaultTag>*)
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 195.92
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 1000
+    first_execution: 1
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/catboost/m07/83a5f2958b8c/s1
+  wall_seconds: 587.5
+stratum: easy

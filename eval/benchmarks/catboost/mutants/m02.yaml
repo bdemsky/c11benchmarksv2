@@ -29,3 +29,23 @@ validation: 'C++20: nothing orders B''s later reads of curRoot after A''s delete
 fix: call TryToFreeAsyncMemory() before decrementing FreememCounter in AsyncUnref().
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T09:12:08+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 0f8561cbd0fb
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 176.96
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 530.5
+stratum: unfound

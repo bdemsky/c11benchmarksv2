@@ -30,7 +30,7 @@ sets the parallelism.
 
 ## Run
 
-`harness/run.sh <build dir> [workload...]` runs the named workloads (all seven by
+`harness/run.sh <build dir> [workload...]` runs the named workloads (all eight by
 default), each writing `<workload>.out` in the current directory, and exits nonzero
 if any workload failed. `TMO=<sec>` bounds each workload (default 1200).
 

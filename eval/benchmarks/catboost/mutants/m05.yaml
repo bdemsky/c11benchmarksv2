@@ -29,3 +29,43 @@ validation: 'C++20: the state load and the locked append are separate critical s
 fix: check the state and append the callback in the same StateLock critical section.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T09:39:08+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: b3240ba177e2
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  symptoms_seen:
+  - 'Deadlock detected (livelock: the only thread that can run spins without effect) [future]'
+  - Deadlock detected [lfqueue]
+  - swap.h:44:7 std::__y1::enable_if<is_move_constructible<std::__y1::function<void (NThreading::TFuture<void>
+    const&)>*>::value && is_move_assignable<std::__y1::function<void (NThreading::TFuture<void> const&)>*>::value,
+    void>::type std::__y1::swap[abi:ne210000]<std::__y1::function<void (NThreading::TFuture<void> const&)>*>(std::__y1::function<void
+    (NThreading::TFuture<void> const&)>*&, std::__y1::function<void (NThreading::TFuture<void> const&)>*&)
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 185.67
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 1000
+    first_execution: 1
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/catboost/m05/b3240ba177e2/s1
+  wall_seconds: 556.4
+stratum: easy

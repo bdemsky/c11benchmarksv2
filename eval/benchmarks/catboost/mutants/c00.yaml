@@ -7,6 +7,38 @@ location: '-'
 affected: []
 mechanism: No change.
 expected_symptom: none expected
-preexisting: []
+preexisting:
+- id: catboost-lfq-dequeue-segv
+  location: util/thread/lfqueue.h (TLockFreeQueue::Dequeue), lfq-mpmc workload (2 producers, 2 consumers)
+  kind: crash (segmentation fault) in a consumer; unconfirmed whether a real reclamation bug or a tool
+    artifact
+  mechanism: 'Found by the control calibration (frozen tool 1aa3882): seeds 11 and 13 of 20, execution
+    297 of 1000 each, segfault in TLockFreeQueue<int>::Dequeue called from the benchmark consumer. Not
+    analysed further; the same workload''s hand screening with lib-next (about 34k executions) was clean.
+    Witness: calib/catboost/c00/6f7afae11918/s11/lfq-mpmc.case297.scr (replay with C11TESTER=--replay=<file>
+    on the lfq-mpmc workload).'
+  fix: unknown (needs analysis)
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T11:13:16+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 6f7afae11918
+  budget:
+    seeds: 20
+    executions: 1000
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings:
+  - Segmentation fault [lfq-mpmc]
+  - Segmentation fault at 0x7ff863f98938 [lfq-mpmc]
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 169.46
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 1694.7
+stratum: control

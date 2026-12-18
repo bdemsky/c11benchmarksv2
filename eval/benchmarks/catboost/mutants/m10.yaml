@@ -1,0 +1,67 @@
+id: m10
+kind: weakened-order
+description: When the current chunk is full, the producer allocates a new chunk and publishes it through
+  the old chunk's Next pointer; the consumer follows Next (acquire) and then reads the new chunk's Count
+  and entries.
+files:
+- library/cpp/threading/chunk_queue/queue.h
+lines:
+- library/cpp/threading/chunk_queue/queue.h:286-286
+location: library/cpp/threading/chunk_queue/queue.h (TOneOneQueue::PrepareWrite, chunk switch)
+affected: []
+mechanism: 'When the current chunk is full, the producer allocates a new chunk and publishes it through
+  the old chunk''s Next pointer; the consumer follows Next (acquire) and then reads the new chunk''s Count
+  and entries. The mutant publishes Next with a relaxed store, so the consumer''s acquire load of Next
+  no longer synchronizes with the producer: the new chunk''s construction (Count = 0, Next = nullptr)
+  is not ordered before the consumer''s reads of it.'
+expected_symptom: Data race between the new chunk's constructor (plain writes of Count/Next) and the consumer's
+  atomic_ref reads of next->Count / next->Next in PrepareRead; only at a chunk switch.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'cq-11c workload (1 producer, 1 consumer, 1022 ints, chunk of 1020): the producer fills chunk
+  1 and on item 1021 runs new TChunk() and the relaxed Next store; the consumer has drained chunk 1, loads
+  Next (sees the new chunk), and loads next->Count before the producer''s release store of Count for the
+  first entry is read: it reads the constructor''s plain write of Count with no happens-before.'
+validation: 'C++20 [intro.races]: the constructor''s non-atomic writes and the consumer''s atomic_ref
+  load of the same object are conflicting, not both atomic, and unordered by happens-before once the Next
+  store is relaxed (a relaxed store heads no release sequence that the acquire load could synchronize
+  with) = data race, undefined behaviour. Reached only when a chunk fills: in the workloads only cq-11c
+  (1022 items) crosses a chunk boundary, once per execution, after about 2000 queue operations.'
+fix: revert the edit (see mutants/m10.patch vs base.patch)
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock
+rare_op:
+  operation: chunk-queue growth (producer allocates and links a new chunk; consumer follows Next and frees
+    the old one)
+  reach: 'cq-11c reaches it once in every execution (1022 items, chunk of 1020): about 2000 queue operations,
+    3300-3600 events, before the switch'
+  window_attempts:
+  - '--window-at=queue.h:314 -b 3000 --window-budget=300 (consumer about to follow Next): opens after
+    about 3250 steps, 300 window executions in 4 s, 0 complete / 16 blocked / 284 pruned, no finding'
+  - '--window-at=queue.h:286 (producer publishing Next): opens after 2066 steps; window executions too
+    long (consumer lagging, yield loop), killed after 500 s with no result'
+  result: not found by plain fuzz (0/5 seeds x 1000) nor by the windows tried; the race (constructor plain
+    write vs atomic_ref load) may not be reported by the tool at all; candidate tool gap
+calibration:
+  date: 2026-12-18T10:28:02+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: f1444e27e74c
+  budget:
+    seeds: 5
+    executions: 1000
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 169.91
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 509.6
+stratum: unfound
