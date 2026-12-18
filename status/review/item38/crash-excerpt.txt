@@ -1,0 +1,56 @@
+CPU Caches:
+  L1 Data 48 KiB (x24)
+  L1 Instruction 64 KiB (x24)
+  L2 Unified 3072 KiB (x24)
+  L3 Unified 36864 KiB (x1)
+Load Average: 2.16, 1.37, 0.78
+***WARNING*** CPU scaling is enabled, the benchmark real time measurements may be noisy and will incur extra overhead.
+C11Tester: execution 625 hash b282f93910238c97 (5322 actions)
+2026-12-18T17:31:21+00:00
+Running /home/bdemsky/mc/benchmarks/src/catboost/build-c11/c11-chunk_queue-bench
+Run on (24 X 4000 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x24)
+  L1 Instruction 64 KiB (x24)
+  L2 Unified 3072 KiB (x24)
+  L3 Unified 36864 KiB (x1)
+Load Average: 2.16, 1.37, 0.78
+***WARNING*** CPU scaling is enabled, the benchmark real time measurements may be noisy and will incur extra overhead.
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : ()+0x62980
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : model_fault_handler(int, siginfo_t*, void*)+0x241
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : cds_atomic_load64()+0x24
+  /home/bdemsky/mc/benchmarks/src/catboost/build-c11/c11-chunk_queue-bench : TLockFreeQueue<int, TDefaultLFCounter>::Dequeue(int*)+0x105
+  /home/bdemsky/mc/benchmarks/src/catboost/build-c11/c11-chunk_queue-bench : ()+0x212dc7
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : thread_startup()+0x14d
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : helper_thread(void*)+0xf5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3eda
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13770c
+C11Tester: execution 626 hash 0c0567b871f9a6b6 (4644 actions)
+C11Tester: execution 626's script (it repeats the execution): /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/r38/s11.case626.scr
+C11Tester:   replay it with C11TESTER='--replay /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/r38/s11.case626.scr'
+Program output from execution 626:
+---- BEGIN PROGRAM OUTPUT ----
+-----------------------------------------------------------------------------------------------
+Benchmark                                     Time             CPU   Iterations UserCounters...
+-----------------------------------------------------------------------------------------------
+BM_LF_TLockFreeQueue/2/2/8/real_time    2946000 ns      2946000 ns            1 items_per_second=5.43109k/s
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 1 bug detected
+  [BUG] Segmentation fault
+
+2026-12-18T17:31:21+00:00
+Running /home/bdemsky/mc/benchmarks/src/catboost/build-c11/c11-chunk_queue-bench
+Run on (24 X 4000 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x24)
+  L1 Instruction 64 KiB (x24)
+  L2 Unified 3072 KiB (x24)
+  L3 Unified 36864 KiB (x1)
+Load Average: 2.16, 1.37, 0.78
+***WARNING*** CPU scaling is enabled, the benchmark real time measurements may be noisy and will incur extra overhead.
+C11Tester: execution 627 hash 58fe93c464ab346f (5516 actions)
+2026-12-18T17:31:21+00:00

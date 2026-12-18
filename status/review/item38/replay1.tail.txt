@@ -1,0 +1,44 @@
+xb --epoch 1797615081026543468:4051384574311758
+2026-12-18T17:31:21+00:00
+Running /home/bdemsky/mc/benchmarks/src/catboost/build-c11/c11-chunk_queue-bench
+Run on (24 X 4000 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x24)
+  L1 Instruction 64 KiB (x24)
+  L2 Unified 3072 KiB (x24)
+  L3 Unified 36864 KiB (x1)
+Load Average: 2.64, 1.60, 0.88
+***WARNING*** CPU scaling is enabled, the benchmark real time measurements may be noisy and will incur extra overhead.
+C11Tester: script /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/r38/s11.case626.scr diverged at step 4120 (line 4140): no plain store of that value is a candidate (candidates: plain:0x2bb32494a8f3ee55); the action: [9.288] load acquire 0x7fff90000888 at c11.h:81:10 @[ atomic.h:70:12 @[ lfqueue.h:278:49 ] ]; the controller chooses from here
+C11Tester: script failed: diverged at step 4120 (line 4140)
+Segmentation fault
+stack trace:
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : ()+0x62980
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : model_fault_handler(int, siginfo_t*, void*)+0x241
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x45cb0
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : cds_atomic_load64()+0x24
+  /home/bdemsky/mc/benchmarks/src/catboost/build-c11/c11-chunk_queue-bench : TLockFreeQueue<int, TDefaultLFCounter>::Dequeue(int*)+0x105
+  /home/bdemsky/mc/benchmarks/src/catboost/build-c11/c11-chunk_queue-bench : ()+0x212dc7
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : thread_startup()+0x14d
+  /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645/libmodel.so : helper_thread(void*)+0xf5
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0xa3eda
+  /usr/lib/x86_64-linux-gnu/libc.so.6 : ()+0x13770c
+C11Tester: execution 626 hash 477934c76fc0b11e (4644 actions)
+C11Tester: script /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/r38/s11.case626.scr: not followed to its end; trace hash not checked
+C11Tester: script execution: buggy (the script failed: 1 failure above)
+Program output from execution 626:
+---- BEGIN PROGRAM OUTPUT ----
+-----------------------------------------------------------------------------------------------
+Benchmark                                     Time             CPU   Iterations UserCounters...
+-----------------------------------------------------------------------------------------------
+BM_LF_TLockFreeQueue/2/2/8/real_time    2946000 ns      2946000 ns            1 items_per_second=5.43109k/s
+---- END PROGRAM OUTPUT   ----
+
+Bug report: 1 bug detected
+  [BUG] Segmentation fault
+
+******* Fuzzing complete: *******
+Number of complete, bug-free executions: 0
+Number of buggy executions: 1
+Total executions: 1
+C11Tester: execution process 1081562 exited with status 3; run aborted
