@@ -62,3 +62,19 @@ even when the current load did not synchronize with the atomic store.
 A fix should preserve the plain write through atomic updates until it
 is safe to discard, handle expanded records and address reuse, and
 compare both publication orders. No detector change made here.
+
+## Replaying the brpc scripts
+
+Use codexfix 2552b00 or later. Set the following for both recording
+and replaying brpc on this glibc build.
+
+```bash
+export MALLOC_ARENA_MAX=1 MALLOC_MMAP_THRESHOLD_=16777216
+```
+
+Without these, pointer values in ObjectPool stores changed with
+allocator layout. The recorded steps executed but hashes differed.
+With those settings, fork and --window-replay each reached three
+completions at attempts 1, 4 and 6, with identical hashes across
+modes and successful individual replays. This workaround is specific
+to the driver and allocator. It does not guarantee stable addresses.
