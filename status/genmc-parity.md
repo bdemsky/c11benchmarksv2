@@ -91,9 +91,9 @@ Classification of every non-OK line:
 | GenMC timeout (120 s) | big1 x5, big2 x5, coarse-htable x2, barrier2 N=5, weak-cas-treiber, spin-cas-res-invalid, spin-fai-fail, lamport-deadlock(-safe), weard active-parent/cas-retry-cut/relaxed-reader-cut | not compared |
 | GenMC failed | 76: wrong/fs 26, wrong/lkmm 7, wrong/saver help-annot 2 (GenMC-only API), 34 GenMC errors compare.py does not parse (see "Hidden verdicts"), correct 7 (lapor lb-induces-wb, time_var_mutex, litmus psc-base-notin-ar: GenMC "unknown external function __VERIFIER_assume"; qrcu, commits: compile errors; pgsql, join-chain-cut: GenMC bad_alloc) | not compared by compare.py |
 
-Random programs (step 3): generators from earlier rounds exist (not in the
-repo: `~/mc/scratchpad-backup/review3/runtime/gen/gen.py` atomic and sync modes,
-`~/mc/scratchpad-backup/review/trust/genspin.py`); copies in `logs/parity/gen/`.
+Random programs (step 3): generators from earlier rounds exist (deleted;
+`review3/runtime/gen/gen.py` atomic and sync modes,
+`review/trust/genspin.py`); copies in `logs/parity/gen/`.
 400 programs (200 atomics/RMW/CAS, 100 mutex/trylock, 100 spin loops and
 mutexes): **399 OK, 1 DIFF** (g702_004, P3).
 
