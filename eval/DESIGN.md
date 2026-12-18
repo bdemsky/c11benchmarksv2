@@ -130,3 +130,25 @@ Launching subjects: `make_run.py` writes PROMPT.md and a manifest row. The main 
 5. **Known gaps:**
    - tracy needs medium and hard mutants;
    - tracy's server side is rarely exercised at 30 ms per execution. Consider a workload that forces connections.
+
+## Thesis focus: rare, expensive operations (2026-12-18)
+
+**The claim to test.** In big programs, reaching an operation of interest (resize, rehash, compaction, pool growth, reclamation advance, shutdown) is expensive and rare:
+- random fuzzing gets little coverage of it;
+- whole-program model checking only covers it if someone writes a dedicated unit test;
+- C11Tester can drive a real execution to the operation, draw a box (window) around it, model-check the box against concurrent operations, and try several boxes (resize×put, resize×get, …).
+
+**Implications for the evaluation:**
+- **A new stratum, rare-op:** the mutant sits in such an operation; plain-fuzz detection is under 5% at the A1 budget; a window around the operation finds it. Each benchmark gets at least 3.
+- **The mutant yaml records:**
+  - the operation's reach rate (the fraction of executions that reach it);
+  - the cost to reach it (wall time and events);
+  - the window recipe that found the bug.
+- **A new arm, A3-unit:** the agent may write its own standalone unit test of the extracted component and run -g/-G on it, but may not use windows or sessions. This is the "model checking with a hand-written unit test" competitor. A3 remains the full tool, windows included.
+- **New metrics:**
+  - whether the subject reached the operation;
+  - how many boxes it tried;
+  - the cost of each box;
+  - whether the finding came from a box, from fuzzing, or from a unit test.
+
+  compliance.py should extract these from the transcript.
