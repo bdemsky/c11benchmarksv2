@@ -1,0 +1,65 @@
+id: m08
+kind: weakened-order
+description: 'Leader handoff: a departing batch-group leader loads newest_writer_ (acquire); if writers
+  arrived while it was writing, it walks their link_older chain (CreateMissingNewerLinks) and hands leadership
+  to the oldest of them.'
+files:
+- db/write_thread.cc
+lines:
+- db/write_thread.cc:848-848
+location: db/write_thread.cc (ExitAsBatchGroupLeader, non-pipelined leader handoff)
+affected: []
+mechanism: 'Leader handoff: a departing batch-group leader loads newest_writer_ (acquire); if writers
+  arrived while it was writing, it walks their link_older chain (CreateMissingNewerLinks) and hands leadership
+  to the oldest of them. The acquire pairs with the release CAS by which each new writer pushed itself.
+  The mutant loads newest_writer_ relaxed; when the loaded head is not last_writer the CAS is skipped,
+  so nothing orders the new writers'' initialization before the walk.'
+expected_symptom: Data race between a joining writer's writes of its Writer fields (link_older, ...) in
+  LinkOne and the departing leader's reads in CreateMissingNewerLinks / the handoff to the new leader.
+symptom:
+  races:
+  - write_thread
+  - WriteThread
+  - CreateMissingNewerLinks
+  - LinkOne
+  bugs:
+  - .
+witness: 'wthread workload (non-pipelined DBWriteTest follower case): writer A is leader and writes its
+  group; writer B pushes itself (writes B->link_older = A then release-CAS newest_writer_ = B); A exits,
+  loads newest_writer_ relaxed = B (!= last_writer, so no CAS), and reads B->link_older in CreateMissingNewerLinks:
+  no happens-before from B''s write.'
+validation: 'C++20: an acquire operation synchronizes with the release CAS in LinkOne that pushed a writer
+  (whose link_older and fields were written before the CAS); a relaxed load (or a CAS whose failure order
+  is relaxed) does not, so the leader''s plain reads of w->link_older (CreateMissingNewerLinks) and its
+  writes of link_newer conflict with the pushing writer''s plain writes without happens-before: data race.
+  Reached only when a writer joins while a group is being written and the leader hands off (a fraction
+  of executions of the wthread workload).'
+fix: load newest_writer_ with std::memory_order_acquire.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock
+needs_fs: true
+rare_op:
+  operation: write-thread leader handoff (db_write_test, wthread workload)
+  window_note: 'provisional: a window around the handoff contains WAL/memtable file I/O by the group leader,
+    which windows do not restore yet (doc/windows.md); recalibrate the window side when the overlay-FS
+    support lands'
+calibration:
+  date: 2026-12-18T13:28:17+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 17faec967476
+  budget:
+    seeds: 5
+    executions: 500
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 180.37
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 539.9
+stratum: unfound

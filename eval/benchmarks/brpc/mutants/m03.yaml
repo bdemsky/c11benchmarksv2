@@ -13,7 +13,8 @@ mechanism: steal() reads _buffer[t] before claiming index t with the CAS on _top
 expected_symptom: 'Stealer returns a newer value instead of the claimed one: one value duplicated and
   one lost -> ASSERT failure in WSQTest.sanity.'
 symptom:
-  races: []
+  races:
+  - 'work_stealing_queue\.h:1(2[89]|3\d):'
   bugs:
   - .
 witness: 'wsq workload: stealer CASes _top t->t+1, pusher sees free space (b < t+1+capacity), writes slot
@@ -24,3 +25,32 @@ validation: 'C++20: after the CAS the pusher''s acquire load of _top synchronise
 fix: read *val = _buffer[t & (_capacity - 1)] before the CAS (inside the loop), as before.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T13:56:55+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 82337986a25f
+  budget:
+    seeds: 5
+    executions: 300
+    extra_options: ''
+  detection_rate: 0.4
+  seeds_detected:
+  - 2
+  - 5
+  first_executions:
+  - null
+  - null
+  symptoms_seen:
+  - work_stealing_queue.h:130:16 bthread::WorkStealingQueue<unsigned long>::steal(unsigned long*)
+  other_new_findings: []
+  baseline_seen_in_seeds: 5
+  mean_wall_per_seed: 228.64
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 2
+    executions: 300
+    first_execution: null
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/brpc/m03/82337986a25f/s2
+  wall_seconds: 685.1
+stratum: medium

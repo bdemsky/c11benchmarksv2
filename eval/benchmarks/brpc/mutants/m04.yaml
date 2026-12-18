@@ -28,3 +28,46 @@ validation: 'C++20: pop_back and the vector reads by the other thread are unsync
 fix: keep pop_back() and the counter update inside the _free_chunks_mutex critical section.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T10:47:17+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: a6ef80aa8ab7
+  budget:
+    seeds: 5
+    executions: 300
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - null
+  - null
+  - null
+  - null
+  - null
+  symptoms_seen:
+  - resource_pool_inl.h:530:26 butil::ResourcePool<(anonymous namespace)::D>::pop_free_chunk(butil::ResourcePoolFreeChunk<(anonymous
+    namespace)::D, 256ul>&)
+  - resource_pool_inl.h:536:22 butil::ResourcePool<(anonymous namespace)::D>::pop_free_chunk(butil::ResourcePoolFreeChunk<(anonymous
+    namespace)::D, 256ul>&)
+  - resource_pool_inl.h:553:22 butil::ResourcePool<(anonymous namespace)::D>::push_free_chunk(butil::ResourcePoolFreeChunk<(anonymous
+    namespace)::D, 256ul> const&)
+  other_new_findings:
+  - task_control.cpp:129:5 bthread::TaskControl::worker_thread(void*)
+  - work_stealing_queue.h:127:20 bthread::WorkStealingQueue<unsigned long>::steal(unsigned long*)
+  - work_stealing_queue.h:75:38 bthread::WorkStealingQueue<unsigned long>::push(unsigned long const&)
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 229.16
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 300
+    first_execution: null
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/brpc/m04/a6ef80aa8ab7/s1
+  wall_seconds: 686.2
+stratum: easy

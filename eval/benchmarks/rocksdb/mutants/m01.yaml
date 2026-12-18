@@ -27,3 +27,48 @@ validation: 'C++20: a relaxed load reading a release store does not synchronise;
 fix: 'Next(): load with acquire ((&next_[0] - n)->Load()).'
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T12:26:39+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: d60efa5a255b
+  budget:
+    seeds: 5
+    executions: 500
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - 5
+  - 19
+  - 28
+  - 18
+  - 66
+  symptoms_seen:
+  - Abort [wthread]
+  - Segmentation fault [wthread]
+  - Segmentation fault at 0x2 [wthread]
+  - Segmentation fault at 0x28 [wthread]
+  - Segmentation fault at 0x555500000002 [wthread]
+  - Segmentation fault at 0x6500000002 [wthread]
+  - Segmentation fault at 0x7fff00000002 [wthread]
+  - Segmentation fault at 0xb [wthread]
+  - Segmentation fault at 0xd [wthread]
+  - Segmentation fault at 0xfffffffefffffffa [wthread]
+  - coding.h:112:23 rocksdb::GetVarint32Ptr(char const*, char const*, unsigned int*)
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 157.89
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 500
+    first_execution: 5
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/rocksdb/m01/d60efa5a255b/s1
+  wall_seconds: 472.4
+stratum: easy

@@ -29,3 +29,26 @@ validation: 'C++20: S''s exchange reads the value written by E1''s CAS; with the
 fix: success order butil::memory_order_acq_rel for the _head CAS in _more_tasks.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T11:20:25+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 7125cb725d54
+  budget:
+    seeds: 5
+    executions: 300
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings:
+  - task_control.cpp:129:5 bthread::TaskControl::worker_thread(void*)
+  - work_stealing_queue.h:127:20 bthread::WorkStealingQueue<unsigned long>::steal(unsigned long*)
+  - work_stealing_queue.h:75:38 bthread::WorkStealingQueue<unsigned long>::push(unsigned long const&)
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 230.27
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 690.0
+stratum: unfound

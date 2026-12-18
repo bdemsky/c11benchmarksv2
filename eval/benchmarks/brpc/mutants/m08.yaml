@@ -32,3 +32,43 @@ validation: 'C++20: as in m7, the exchange reading a value written by a non-rele
 fix: success order butil::memory_order_acq_rel for the _write_head CAS in IsWriteComplete.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T11:31:59+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: bb7790aebe12
+  budget:
+    seeds: 5
+    executions: 300
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - null
+  - null
+  - null
+  - null
+  - null
+  symptoms_seen:
+  - socket.cpp:1767:9 brpc::Socket::StartWrite(brpc::Socket::WriteRequest*, brpc::Socket::WriteOptions
+    const&)
+  - socket.cpp:1770:24 brpc::Socket::StartWrite(brpc::Socket::WriteRequest*, brpc::Socket::WriteOptions
+    const&)
+  other_new_findings:
+  - brpc_socket_unittest.cpp:1666:32 HandoffMessage::AppendAndDestroySelf(butil::IOBuf*, brpc::Socket*)
+  - brpc_socket_unittest.cpp:1667:13 HandoffMessage::AppendAndDestroySelf(butil::IOBuf*, brpc::Socket*)
+  baseline_seen_in_seeds: 5
+  mean_wall_per_seed: 231.43
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 300
+    first_execution: null
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/brpc/m08/bb7790aebe12/s1
+  wall_seconds: 693.8
+stratum: easy

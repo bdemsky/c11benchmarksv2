@@ -1,0 +1,64 @@
+id: m10
+kind: weakened-order
+description: 'Shutdown handoff: when the consumer has executed the stop task it publishes the queue''s
+  destruction by adding 2 to _join_butex, with release so that a joiner''s acquire load orders all task
+  executions before join returns.'
+files:
+- src/bthread/execution_queue.cpp
+lines:
+- src/bthread/execution_queue.cpp:205-205
+location: src/bthread/execution_queue.cpp (_execute_tasks, destroy path)
+affected: []
+mechanism: 'Shutdown handoff: when the consumer has executed the stop task it publishes the queue''s destruction
+  by adding 2 to _join_butex, with release so that a joiner''s acquire load orders all task executions
+  before join returns. The mutant makes the fetch_add relaxed.'
+expected_symptom: 'Data race after join() returns: the test thread reads state written by the execute
+  function (result, stopped) with no happens-before from the consumer.'
+symptom:
+  races:
+  - bthread_execution_queue_unittest\.cpp
+  - test_single_thread
+  - check_execution_handoff
+  bugs:
+  - .
+witness: 'execq workload, test_single_thread: as for the join-side mutant, the consumer finishes the stop
+  task and fetch_adds _join_butex (now relaxed) before main''s join loads it (acquire); main reads the
+  new value without sleeping and returns, then reads result/stopped written by add() in the consumer.'
+validation: 'C++20: an acquire load synchronizes only with a release operation (or the head of a release
+  sequence); a relaxed RMW is neither, so no happens-before from the consumer''s writes in add() to main''s
+  reads after join: data race. Reached once per execution at shutdown, only when the consumer finishes
+  before main reaches join''s load.'
+fix: fetch_add(2, butil::memory_order_release) on _join_butex in the destroy path.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock
+calibration:
+  date: 2026-12-18T11:54:48+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 8b100af1a65c
+  budget:
+    seeds: 5
+    executions: 300
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 5
+  mean_wall_per_seed: 228.43
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 684.4
+stratum: unfound
+rare_op:
+  operation: execution-queue shutdown (stop, stop task, destroy, join)
+  reach: 'execq workload reaches it in every execution, at the end of each test (test_single_thread: after
+    100 tasks, twice; idle_owner_handoff: after 2x1000 rounds); the window at join opened after 5430 steps
+    (7419 events, 12 threads)'
+  window_attempts:
+  - '--window-at=execution_queue.cpp:268 -b 2000 --window-budget=500 (seed 1, execq): 1 window execution,
+    pruned: "a read with no feasible write at futex wait" (the bthread butex wait is a raw futex); NOT
+    exhaustive, no finding'
+  result: not found by plain fuzz (0/5 x 300 per workload) nor by the window tried; the window is blocked
+    by the tool's futex handling

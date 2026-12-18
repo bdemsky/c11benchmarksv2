@@ -1,0 +1,64 @@
+id: m10
+kind: weakened-order
+description: 'Pipelined leader exit: the leader inserts a dummy writer, completes its group, then reloads
+  newest_writer_ (acquire) to unlink the dummy; if writers arrived meanwhile it walks their link_older
+  chain and makes the oldest the new leader (link_older = nullptr, SetState GROUP_LEADER).'
+files:
+- db/write_thread.cc
+lines:
+- db/write_thread.cc:833-833
+location: 'db/write_thread.cc (ExitAsBatchGroupLeader, pipelined path: unlinking the dummy writer)'
+affected: []
+mechanism: 'Pipelined leader exit: the leader inserts a dummy writer, completes its group, then reloads
+  newest_writer_ (acquire) to unlink the dummy; if writers arrived meanwhile it walks their link_older
+  chain and makes the oldest the new leader (link_older = nullptr, SetState GROUP_LEADER). The mutant
+  loads newest_writer_ relaxed, which skips the CAS when the head is not the dummy, so nothing orders
+  the arriving writers'' initialization before the walk.'
+expected_symptom: Data race between an arriving writer's writes of its Writer fields in LinkOne and the
+  leader's reads/writes of them in CreateMissingNewerLinks and the handoff (new_leader->link_older = nullptr).
+symptom:
+  races:
+  - write_thread
+  - WriteThread
+  - CreateMissingNewerLinks
+  - LinkOne
+  bugs:
+  - .
+witness: 'wthread workload (PipelinedWriteRace): leader A has pushed the dummy; writer B pushes itself
+  (B->link_older = dummy, release CAS); A reloads newest_writer_ relaxed = B (!= dummy, CAS skipped),
+  walks B->link_older and writes B->link_older = nullptr: both conflict with B''s write with no happens-before.'
+validation: 'C++20: an acquire operation synchronizes with the release CAS in LinkOne that pushed a writer
+  (whose link_older and fields were written before the CAS); a relaxed load (or a CAS whose failure order
+  is relaxed) does not, so the leader''s plain reads of w->link_older (CreateMissingNewerLinks) and its
+  writes of link_newer conflict with the pushing writer''s plain writes without happens-before: data race.
+  Reached only when a writer arrives during the pipelined leader''s exit window (between the dummy push
+  and the reload), a fraction of executions.'
+fix: load newest_writer_ with std::memory_order_acquire.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock
+needs_fs: true
+rare_op:
+  operation: write-thread leader handoff (db_write_test, wthread workload)
+  window_note: 'provisional: a window around the handoff contains WAL/memtable file I/O by the group leader,
+    which windows do not restore yet (doc/windows.md); recalibrate the window side when the overlay-FS
+    support lands'
+calibration:
+  date: 2026-12-18T13:45:27+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 957ed72cc06a
+  budget:
+    seeds: 5
+    executions: 500
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 180.38
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 540.0
+stratum: unfound

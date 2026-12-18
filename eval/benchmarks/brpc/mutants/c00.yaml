@@ -7,6 +7,49 @@ location: '-'
 affected: []
 mechanism: No change.
 expected_symptom: none expected (pre-existing findings listed under known_real_bugs / noise)
-preexisting: []
+preexisting:
+- id: brpc-wsq-slot-race
+  location: src/bthread/work_stealing_queue.h:75 (push) vs :127 (steal)
+  kind: data race (plain buffer slot)
+  mechanism: 'Chase-Lev deque with plain (non-atomic) _buffer slots: a stealer reads _buffer[t] before
+    its CAS on _top while the owner may overwrite that slot in push() after the queue wrapped (the stealer
+    then fails its CAS and discards the value). The read and write conflict without happens-before: a
+    C++ data race (benign in practice, UB formally). Reported by C11Tester in the wsq workload of the
+    control.'
+  fix: make the slots relaxed atomics (std::atomic<T> loads/stores with memory_order_relaxed).
+- id: brpc-worker-thread-race
+  location: src/bthread/task_control.cpp:129 (TaskControl::worker_thread)
+  kind: data race
+  mechanism: Race reported in the execq workload of the control (bthread worker start-up); not analysed.
+  fix: unknown
+- id: brpc-vlog-site-race
+  location: src/butil/logging.cc:1875 (add_vlog_site)
+  kind: data race
+  mechanism: Race reported in the execq workload of the control (VLOG site registration); not analysed.
+  fix: unknown
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T09:50:15+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 05b6a8f00179
+  budget:
+    seeds: 10
+    executions: 300
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings:
+  - logging.cc:1875:8 logging::add_vlog_site(int const**, char const*, int, int)
+  - task_control.cpp:129:5 bthread::TaskControl::worker_thread(void*)
+  - work_stealing_queue.h:127:20 bthread::WorkStealingQueue<unsigned long>::steal(unsigned long*)
+  - work_stealing_queue.h:75:38 bthread::WorkStealingQueue<unsigned long>::push(unsigned long const&)
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 230.75
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 1153.8
+stratum: control

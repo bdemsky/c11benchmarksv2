@@ -1,0 +1,85 @@
+id: m09
+kind: weakened-order
+description: 'Pipelined writes: a memtable-writer leader that finishes tries to clear newest_memtable_writer_
+  with a CAS; if it fails, newer memtable writers were linked meanwhile and it walks their link_older
+  chain and hands leadership to the next group.'
+files:
+- db/write_thread.cc
+lines:
+- db/write_thread.cc:640-641
+location: db/write_thread.cc (ExitAsMemTableWriter, pipelined memtable-writer handoff)
+affected: []
+mechanism: 'Pipelined writes: a memtable-writer leader that finishes tries to clear newest_memtable_writer_
+  with a CAS; if it fails, newer memtable writers were linked meanwhile and it walks their link_older
+  chain and hands leadership to the next group. The failure path relies on the CAS''s (seq_cst) load to
+  synchronize with the release CAS in LinkGroup that published them. The mutant makes the CAS relaxed
+  (both orders), so the failed CAS''s read does not synchronize.'
+expected_symptom: Data race between LinkGroup's writes of the newer writers' link_older and the departing
+  memtable leader's reads of them in CreateMissingNewerLinks.
+symptom:
+  races:
+  - write_thread
+  - WriteThread
+  - CreateMissingNewerLinks
+  - LinkGroup
+  bugs:
+  - .
+witness: 'wthread workload (PipelinedWriteRace): memtable leader A writes its group to the memtable; the
+  WAL leader of a newer group links it with LinkGroup (writes link_older, release CAS on newest_memtable_writer_);
+  A''s relaxed CAS fails, returns the newer writer, and A reads its link_older: no happens-before.'
+validation: 'C++20: an acquire operation synchronizes with the release CAS in LinkOne that pushed a writer
+  (whose link_older and fields were written before the CAS); a relaxed load (or a CAS whose failure order
+  is relaxed) does not, so the leader''s plain reads of w->link_older (CreateMissingNewerLinks) and its
+  writes of link_newer conflict with the pushing writer''s plain writes without happens-before: data race.
+  Reached only when a newer group is linked to the memtable-writer list while the current memtable leader
+  is writing (pipelined handoff; a fraction of executions of PipelinedWriteRace).'
+fix: use the default (seq_cst) orders for the newest_memtable_writer_ CAS, or at least acquire on failure.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock
+needs_fs: true
+rare_op:
+  operation: write-thread leader handoff (db_write_test, wthread workload)
+  window_note: 'provisional: a window around the handoff contains WAL/memtable file I/O by the group leader,
+    which windows do not restore yet (doc/windows.md); recalibrate the window side when the overlay-FS
+    support lands'
+calibration:
+  date: 2026-12-18T13:36:27+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 41137bc68a93
+  budget:
+    seeds: 5
+    executions: 500
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - 3
+  - 3
+  - 8
+  - 4
+  - 1
+  symptoms_seen:
+  - Abort [wthread]
+  other_new_findings:
+  - column_family.cc:2125:14 rocksdb::ColumnFamilyMemTablesImpl::Seek(unsigned int)
+  - column_family.h:221:55 rocksdb::ColumnFamilyHandleInternal::SetCFD(rocksdb::ColumnFamilyData*)
+  - inlineskiplist.h:1058:15 bool rocksdb::InlineSkipList<rocksdb::MemTableRep::KeyComparator const&>::Insert<false>(char
+    const*, rocksdb::InlineSkipList<rocksdb::MemTableRep::KeyComparator const&>::Splice*, bool)
+  - inlineskiplist.h:1064:21 bool rocksdb::InlineSkipList<rocksdb::MemTableRep::KeyComparator const&>::Insert<false>(char
+    const*, rocksdb::InlineSkipList<rocksdb::MemTableRep::KeyComparator const&>::Splice*, bool)
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 164.37
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 500
+    first_execution: 3
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/rocksdb/m09/41137bc68a93/s1
+  wall_seconds: 490.0
+stratum: easy

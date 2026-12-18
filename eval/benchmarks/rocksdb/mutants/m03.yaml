@@ -25,3 +25,51 @@ validation: 'C++20: nothing orders other threads'' loads of x->next after the la
 fix: set x->next[i] (NoBarrier_SetNext) before the CAS that publishes x.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T12:43:20+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 351a68ab3104
+  budget:
+    seeds: 5
+    executions: 500
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - 5
+  - 15
+  - 19
+  - 9
+  - 2
+  symptoms_seen:
+  - Abort [wthread]
+  - Segmentation fault [wthread]
+  - Segmentation fault at 0x108 [wthread]
+  - Segmentation fault at 0x2 [wthread]
+  - Segmentation fault at 0x208 [wthread]
+  - Segmentation fault at 0x28 [wthread]
+  - Segmentation fault at 0x348 [wthread]
+  - Segmentation fault at 0x550000000002 [wthread]
+  - Segmentation fault at 0x555500000002 [wthread]
+  - Segmentation fault at 0x5f5f6565 [wthread]
+  - Segmentation fault at 0x7fff00000002 [wthread]
+  - Segmentation fault at 0xd [wthread]
+  - Segmentation fault at 0xf [wthread]
+  - Segmentation fault at 0xfffffffffffffffc [wthread]
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 167.78
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 500
+    first_execution: 5
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/rocksdb/m03/351a68ab3104/s1
+  wall_seconds: 501.9
+stratum: easy

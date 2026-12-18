@@ -30,7 +30,7 @@ run:
   prog: "{build}/{kind}"
   env: {TMO: "600"}
   exec_seconds: 0.15
-baseline_findings: []               # filled from the control campaign (mutants/c00.yaml preexisting)
+baseline_findings: ['work_stealing_queue\.h:(127|75):', 'add_vlog_site', 'TaskControl::worker_thread']   # control races, mutants/c00.yaml
 calibrate:
   seeds: 5
   executions: 300                   # per workload: about 4 min per seed

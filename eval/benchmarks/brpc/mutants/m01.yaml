@@ -28,3 +28,24 @@ fix: restore butil::atomic_thread_fence(butil::memory_order_seq_cst) between _bo
   reload of _top in pop().
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T10:12:54+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: cb777ecc382e
+  budget:
+    seeds: 5
+    executions: 300
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings:
+  - task_control.cpp:129:5 bthread::TaskControl::worker_thread(void*)
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 223.87
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 670.6
+stratum: unfound

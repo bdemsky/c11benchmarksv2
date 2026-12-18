@@ -26,3 +26,38 @@ validation: 'C++20: the unlocked read-modify-write of a plain int concurrent wit
 fix: decrement and test callbacks_in_progress under callbacks_mu.
 tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
   with tool.lock
+calibration:
+  date: 2026-12-18T13:10:17+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: eb7a8b651e9f
+  budget:
+    seeds: 5
+    executions: 500
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  first_executions:
+  - null
+  - null
+  - null
+  - null
+  - null
+  symptoms_seen:
+  - write_buffer_manager.cc:93:9 rocksdb::FlushInitiator::RegistrationState::Unpin()
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 180.16
+  targeted: {}
+  native_stress: null
+  witness_run:
+    seed: 1
+    executions: 500
+    first_execution: null
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/rocksdb/m06/eb7a8b651e9f/s1
+  wall_seconds: 539.5
+stratum: easy

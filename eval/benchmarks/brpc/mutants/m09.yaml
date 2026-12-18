@@ -1,0 +1,67 @@
+id: m09
+kind: weakened-order
+description: 'Shutdown handoff: after stop(), the consumer executes the remaining tasks and the stop task,
+  then (destroy path of _execute_tasks) bumps _join_butex with a release fetch_add and wakes joiners.'
+files:
+- src/bthread/execution_queue.cpp
+lines:
+- src/bthread/execution_queue.cpp:268-268
+location: src/bthread/execution_queue.cpp (ExecutionQueueBase::join)
+affected: []
+mechanism: 'Shutdown handoff: after stop(), the consumer executes the remaining tasks and the stop task,
+  then (destroy path of _execute_tasks) bumps _join_butex with a release fetch_add and wakes joiners.
+  join() spins on an acquire load of _join_butex so that, once it sees the new version, everything the
+  consumer did (the last task executions) happens before join returns. The mutant loads _join_butex relaxed:
+  a joiner that sees the bumped version without sleeping returns with no happens-before from the consumer.'
+expected_symptom: 'Data race after join() returns: the test thread reads state written by the queue''s
+  execute function (result, stopped in test_single_thread; the handoff state) with no happens-before from
+  the consumer.'
+symptom:
+  races:
+  - bthread_execution_queue_unittest\.cpp
+  - test_single_thread
+  - check_execution_handoff
+  bugs:
+  - .
+witness: 'execq workload, test_single_thread: main pushes 100 tasks, calls execution_queue_stop and execution_queue_join;
+  the consumer executes the tasks and the stop task (add() writes *result and stopped) and fetch_adds
+  _join_butex by 2 (release) before main''s join loads it; main''s relaxed load reads the new value, the
+  loop exits without butex_wait, and main reads result/stopped: they race with the consumer''s writes.'
+validation: 'C++20: a relaxed load that reads a release RMW does not synchronize with it, so the consumer''s
+  plain writes in add() do not happen before main''s reads after join: data race (UB). Reached once per
+  execution, at queue shutdown after all 100 tasks (and only when the consumer finished before main reaches
+  the load: if main sleeps in butex_wait, the butex''s mutex gives the order).'
+fix: load _join_butex with butil::memory_order_acquire in join().
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock
+calibration:
+  date: 2026-12-18T11:43:23+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 9b7df9e05b12
+  budget:
+    seeds: 5
+    executions: 300
+    extra_options: ''
+  detection_rate: 0.0
+  seeds_detected: []
+  first_executions: []
+  symptoms_seen: []
+  other_new_findings: []
+  baseline_seen_in_seeds: 5
+  mean_wall_per_seed: 228.24
+  targeted: {}
+  native_stress: null
+  witness_run: null
+  wall_seconds: 684.1
+stratum: unfound
+rare_op:
+  operation: execution-queue shutdown (stop, stop task, destroy, join)
+  reach: 'execq workload reaches it in every execution, at the end of each test (test_single_thread: after
+    100 tasks, twice; idle_owner_handoff: after 2x1000 rounds); the window at join opened after 5430 steps
+    (7419 events, 12 threads)'
+  window_attempts:
+  - '--window-at=execution_queue.cpp:268 -b 2000 --window-budget=500 (seed 1, execq): 1 window execution,
+    pruned: "a read with no feasible write at futex wait" (the bthread butex wait is a raw futex); NOT
+    exhaustive, no finding'
+  result: not found by plain fuzz (0/5 x 300 per workload) nor by the window tried; the window is blocked
+    by the tool's futex handling
