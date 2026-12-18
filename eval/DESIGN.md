@@ -120,3 +120,13 @@ At least 3 reps per (mutant, arm, model) for the main run. Models: Opus, Sonnet,
 5. Analysis.
 
 Launching subjects: `make_run.py` writes PROMPT.md and a manifest row. The main Claude session launches the subagent with that prompt, saves its JSON report to `eval/runs/<run-id>/report.json`, and records the transcript path, after which `compliance.py` and `score.py` run.
+
+## Decisions after the dry run (2026-12-18)
+
+1. **A1** may replay campaign executions (`--replay` of the campaign's scripts, or `-s/-e` of a campaign execution). Running new seeds or ranges is exploration and is not allowed.
+2. **A0** forbids TSan and other dynamic detectors. A separate optional baseline arm, **AT** (native build plus TSan and stress runs, no C11Tester), is worth adding as a non-C11Tester tool comparison.
+3. **The tool is re-frozen** at the merge tag of codexfix (gate 64), with the pass built from llvm21 at its recorded commit. tool.lock must record the pass commit, not only its hash.
+4. **Dry-run run dirs** may be deleted; the results stay in `eval/results/dryrun-2026-12-18/`.
+5. **Known gaps:**
+   - tracy needs medium and hard mutants;
+   - tracy's server side is rarely exercised at 30 ms per execution. Consider a workload that forces connections.
