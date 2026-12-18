@@ -6,7 +6,7 @@ Updated 2026-12-18. See the latest section below for current work. Read this fir
 
 | What | Where |
 |---|---|
-| Runtime + Python/MCP | branch `next` in c11tester (remote bdemsky/c11v2); worktree `~/mc/benchmarks/wt-next` (5b4f645) |
+| Runtime + Python/MCP | branch `next` in c11tester (remote bdemsky/c11v2), checked out in the main checkout `~/mc/c11tester` (56eaad4); feature branches in `~/mc/benchmarks/wt-*` worktrees |
 | LLVM pass | `~/mc/c11tester-llvm`, branch `llvm21` (28ad36f) |
 | Current built pair | `~/mc/benchmarks/lib-next/` (libmodel.so + libCDSPass.so). README line 3 records the commit and features. |
 | Benchmarks + status | this repo (`c11benchmarksv2`), `status/` |
