@@ -100,3 +100,12 @@ Branches are not merged. Check `git log` on each.
 Codex must not run or score evaluations of the tool: no bug-finding experiments, corpora, subjects or scoring. Claude agents run them; the pilot is in `status/bugfind-pilot.md`. Codex may fix the interface problems in `status/codex-fixlist.md`.
 
 See also `status/codex-architecture.md`: maintainability suggestions.
+
+## Gate 64 follow-up on codexfix and llvm21
+
+Independent review pending. No changes to the frozen tool or evaluation.
+- #31 52d3791 transfers the exact owned path to the server. The stop/SIGTERM test passed three runs.
+- #32 8b18e17 keeps race diagnostics on session cursors. session-pick-races matched 27 replies and five scripts.
+- #33 49f4822 pairs with llvm21 ce78e0c. Native volatile yields without synchronization. Gate vspin reported races in fuzz, -g and -G. All 23 pass IR checks passed.
+- #34 ae531d1 recognizes linked queue predecessors and repeated polls with one observed external writer. The cycle remains a suspicion. Both new fixtures passed.
+- #35 a85cc9e includes quiet finding capture, a content-addressed witness cache, pending-read protection, short TMPDIR guidance, strict CAS counts and nonzero-exit. model-results and all 24 script-checks expectations passed.
