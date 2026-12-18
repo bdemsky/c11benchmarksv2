@@ -109,3 +109,10 @@ Independent review pending. No changes to the frozen tool or evaluation.
 - #33 49f4822 pairs with llvm21 ce78e0c. Native volatile yields without synchronization. Gate vspin reported races in fuzz, -g and -G. All 23 pass IR checks passed.
 - #34 ae531d1 recognizes linked queue predecessors and repeated polls with one observed external writer. The cycle remains a suspicion. Both new fixtures passed.
 - #35 a85cc9e includes quiet finding capture, a content-addressed witness cache, pending-read protection, short TMPDIR guidance, strict CAS counts and nonzero-exit. model-results and all 24 script-checks expectations passed.
+
+## Window and file follow-up
+
+- #36 codexfix 33d7311. SC no longer treats a composite's triggering read as its predecessor. Window attempts retain their original widths on replay. Use -v for numbered prune reasons. [Controls and exact options](review/codex-window-repros/README.md). CatBoost queue.h:314 completed 4/8, brpc execution_queue.cpp:268 and butex each 3/8 including wait/wake. Budgeted, not exhaustive. No evaluation builds used.
+- Separate file gate on codex-file-proxy a196501 includes #36. Experimental bounded Linux file proxies with a single conservative order and no remounts. The AutoRollLogger adapter test reached 111 complete and 147 pruned with matching fork and prefix-replay outcomes and hashes. All 111 completed scripts replayed. Both open/rename orders occurred. Whole-program fuzz cost 3.665 ms/fork vs 2.415 ms/inproc with MALLOC_TOP_PAD_=1048576, 199/199 fresh comparisons matched in the separate check. Default allocator settings moved brk and forced fallback in the initial run. Windows themselves use fork or replay. This is a one-roll fixture, not full filesystem support.
+- #37 confirmed a missed constructor race in a standalone publication example. See the same controls for the reproducer and diagnosis. Report only, detector unchanged.
+- #38 unresolved. The supplied witness belongs to the frozen evaluation and was not accessed. No classification of the queue crash.
