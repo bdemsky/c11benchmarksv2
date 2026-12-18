@@ -1,0 +1,15 @@
+part0.log regress: 513 passed, 0 failed
+part1.log regress: 551 passed, 0 failed
+part2.log regress: 502 passed, 0 failed
+part3.log regress: 467 passed, 0 failed
+foreground.log regress: 21 passed, 0 failed
+fork.log fork-replay: 58 passed, 0 failed, 0 skipped (their plugin feature missing)
+codex-review.log codex-review: 0 failed
+e2e-agent.log e2e-agent: ok
+guided.log guided: automatic sites, triples, nodes, rendezvous, multi-object transfer, TruSt oracles, replay and MCP passed
+mcp-client.log mcp-client: ok
+sender.log Total executions: 500
+focus.log regress: 29 passed, 0 failed
+libmodel.so rebuilt SHA-256 b239143efed301c46c3f19d6aeb107d7cce8800e14932bb5418dc0c754450fa3
+libCDSPass.so rebuilt SHA-256 038860c7f0902f4ea7f25c03ae2d445128226f93d16b3c7e7a8fafe66049036b
+Helper terminations handled: 500

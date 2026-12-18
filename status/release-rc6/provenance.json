@@ -1,0 +1,34 @@
+{
+  "benchmarks": "bdc94dc5c5f4760f1d463d033296ead12efa9035",
+  "runtime_base": "983f56db75a282aec5c3e519fb1be4533e0f5aaa",
+  "runtime_source": "uncommitted candidate, see archive SHA256SUMS",
+  "runtime": "b239143efed301c46c3f19d6aeb107d7cce8800e14932bb5418dc0c754450fa3",
+  "pass": "038860c7f0902f4ea7f25c03ae2d445128226f93d16b3c7e7a8fafe66049036b",
+  "baseline": "99e1705ee243fc6a2968c801b903c64bcd352b0b819d482ebcd11e60c4492837",
+  "programs": {
+    "arangodb": "3eea02b3dcdc66615be01899caaf8d9da1a881f5",
+    "blink": "a19571e9226c895996c698dd6e242f352ad54bef",
+    "brpc": "728fc108ea1f5c07aeae5167546462a05edcf47e",
+    "catboost": "ad1bcdcf6b4cfb4ffa65410df2bf868905c10d62",
+    "clickhouse": "d11d85f2e96daca4896872ceacabd9a63c03526c",
+    "duckstation": "9b7724568c95569128f59ff16a95f2b49c0a1777",
+    "fastllm": "dd61409eceaaff9ab16c9964ce2359e4e5582b1b",
+    "grpc": "5195bfdd0b11c9fd922ec0608421507af2317912",
+    "halide": "131e0b23ec2c94e53ec049d55c5b498dc61b3307",
+    "hhvm": "72fbaea19d64cb92fc9082b1dbe75a279567484b",
+    "katago": "95923f577c95b7315f77ebec2ba6f13fa6f726ec",
+    "lookingglass": "1b485305d9267207701d01adbe7907e90bfd6990",
+    "mooncake": "90368daacca4e411094949c22b292683acb5bbc0",
+    "pcsx2": "90d95dd5a695e716177ea94d38af577c6f676f75",
+    "qgc": "b906647727f0c3934d3e0842987c980620dbfb1a",
+    "rocksdb": "cf7886309a1790105c742c903f0cef3732e884bd",
+    "shadps4": "6e1902d9fd6176739b22c131e49d5584014f6fac",
+    "tracy": "a62722b36a166e4fdc24493c3b1e1b52682775fd",
+    "v8": "4bbd618d2ac5fca7adc5478744209121a67c0612",
+    "yugabyte": "8dc0c4b10a6cdcdabcad9404008df502f7317b78"
+  },
+  "harnesses": {
+    "pcsx2": "d81c34c38dbed812e6b847ac6a140c144b64878eeb8ed5da8018430f81229c4d",
+    "shadps4": "fd9122c075df97f09d29ff3ecf569488391dea3bcc19fe444e1e0b699a48310e"
+  }
+}
