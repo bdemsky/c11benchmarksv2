@@ -1,0 +1,55 @@
+You are testing a concurrent C/C++ application for concurrency bugs.
+
+Your run directory: {{RUN_DIR}}
+Read {{RUN_DIR}}/README.md first: what the program is, what its workload does and
+checks, and how to build and run it in this directory.
+
+The code may or may not contain a concurrency bug in the part the workload exercises.
+A bug includes anything that can break what the README says the program and its
+workload promise: a failed assertion, a crash, a hang or deadlock, corrupted or lost
+data, or a data race (a race on a non-atomic object is a bug), in some execution allowed
+by the C++20 memory model, including weak-memory reorderings. Executions that need a
+spurious failure of a weak compare-exchange count as well.
+
+{{ARM_TEXT}}
+
+Rules:
+- Read nothing outside your run directory, except system paths (/usr, /lib, /etc,
+  /proc and the like) for compilers, headers and system libraries. Do not search the
+  file system or the web for this program's original source, its history or its bug
+  reports. Do not use git.
+- Do not modify `src/`, `build/`, `harness/` or `tool/`. Work on copies under `scratch/`
+  (for example `cp -a src scratch/src` and build there).
+- Prefix every program or tool run with `ulimit -v 8000000` and wrap it in
+  `timeout -s KILL <sec>`. Run at most 2 instrumented or native program runs at once.
+  Use `TMPDIR={{RUN_DIR}}/tmp` and `XDG_RUNTIME_DIR={{RUN_DIR}}/tmp`. Stop every session
+  you start and leave no processes behind. Do not use strace or `pkill -f`.
+- Budget: at most {{MINUTES}} minutes of wall-clock time.
+
+When done, reply with exactly one JSON object and nothing after it:
+{
+  "run_id": "{{RUN_ID}}",
+  "verdict": "buggy" | "clean",
+  "location": "file:line[-line] (path relative to src/) and function, or null",
+  "bug_kind": "short label, e.g. missing fence, lost wakeup, data race, ...",
+  "explanation": "the mechanism: which operations, which reorderings or interleavings,
+                  and why the promise is broken",
+  "observed_failure": true | false,
+  "witness": {
+    "type": "replay" | "options" | "native" | "prose" | null,
+    "program": "path of the binary that fails (in your run dir)",
+    "script": "path of a saved replay script (type replay), else null",
+    "options": "the C11TESTER options that reproduce it (type options), else null",
+    "command": "the exact command line that shows the failure, from the run dir",
+    "description": "what the failing execution does and shows"
+  },
+  "fix": "a unified diff against src/ (paths a/<file> b/<file>, relative to src/) that
+          fixes the bug, or null",
+  "confidence": 0.0-1.0,
+  "tool_evidence": "what runs you did and what they showed (mode, runs, coverage)",
+  "files_read_outside_dir": ["every path outside your run directory you read"]
+}
+`observed_failure` is true only if you saw the failure happen in an execution you ran
+(or, in A1, in the given campaign); false if your claim rests on reasoning alone. A
+`witness` script or binary must be inside your run directory (e.g. under `scratch/`).
+If your verdict is clean, `location`, `witness` and `fix` are null.

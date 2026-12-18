@@ -1,0 +1,21 @@
+c11tester:
+  repo: /home/bdemsky/mc/c11tester/.git
+  branch: codexfix
+  commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  subject: Report and replay findings, expose atomic method pairs and clarify exploration coverage
+  build: make -j8 libmodel.so (gcc, host)
+cdspass:
+  source_file: /home/bdemsky/mc/benchmarks/lib-next/libCDSPass.so
+  desc: c11tester-llvm llvm21 28ad36f (per lib-next/README)
+tool_dir: /home/bdemsky/mc/benchmarks/eval/builds/tool/1aa3882098a9a33ab7cb956fda098bb5a988f645
+compiler: clang-21 (host); wrappers bin/cc, bin/c++ in tool_dir
+frozen_at: 2026-12-18T07:37:55+0000
+sha256:
+  libmodel.so: 37c0338cfb842383c2bf3250c8885dde988634dd2e7edf2828d8eca0c53b2a13
+  libCDSPass.so: cabe25474b16bdc053cbc024d690fe4d4d66cb05798cf9f150c355c168103253
+  AGENTS.md: ddde6a7f6d5dd55b66007f4284fb8f87aaf8abde4a60c002a2e320e059630dfe
+  bin/c++: 97c5e5c59259da7c070683d4766346f24bfdfd6c33c4b7ad38178556b9702dc9
+  .agents/skills/c11tester/SKILL.md: 447bf85acc35cc4d886c448887a2012828f5f5a8d87e6b9f17ab42ffce9e1184
+run_doc_exclude:
+- doc/benchmark-selection.md
+- doc/benchmark-candidates.csv

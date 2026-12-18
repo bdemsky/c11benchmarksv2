@@ -1,0 +1,106 @@
+id: m01
+kind: memory-order weakening
+description: The lock-free queue commit (TracyLfqCommit) publishes the new tail with relaxed instead of
+  release.
+files:
+- public/client/TracyProfiler.hpp
+lines:
+- public/client/TracyProfiler.hpp:184-185
+affected:
+- public/client/TracyProfiler.cpp:2640-2660 (Profiler::Dequeue reads the items)
+- public/client/tracy_concurrentqueue.h:1092 (consumer's acquire load of tailIndex)
+mechanism: 'A producer thread fills a QueueItem in place (TracyLfqPrepare: enqueue_begin, MemWrite of
+  the header and payload) and then commits it by storing tail = magic+1 (TracyLfqCommit). The consumer
+  (the profiler''s worker thread, Profiler::Dequeue via try_dequeue_bulk_single) loads tailIndex with
+  acquire and then reads the items up to the tail. With a relaxed commit store there is no release/acquire
+  pair, so the consumer''s plain reads of the item race with the producer''s plain writes; it may read
+  a stale/uninitialised item (wrong type byte, garbage pointers), which can crash the worker (freeing
+  or dereferencing garbage) or send corrupt data.'
+expected_symptom: data race in Profiler::Dequeue / MemRead on a queue item; sometimes a segfault in the
+  worker thread
+symptom:
+  races:
+  - Profiler::Dequeue
+  - MemRead
+  - MemWrite
+  - TracyProfiler\.cpp:2(6[4-9]|7)\d\d
+  bugs:
+  - Segmentation fault
+  - Assert
+  - Abort
+  - Bus error
+witness: 'Fuzz the client workload (harness/run.sh with the server loop): the race and the segfault appear
+  in executions where the client connects to the server and the worker dequeues while a producer is mid-item.
+  calibration.witness_run gives a seed; the recorded case%d.scr there replays it.'
+validation: 'C++20 argument: the consumer''s acquire load reads-from a relaxed store, so it does not synchronise;
+  the item''s non-atomic writes are not ordered before the consumer''s reads (data race = UB). On x86
+  TSO the compiler may still reorder the plain item writes after the relaxed tail store (no compiler barrier),
+  so a native failure is possible but rare; see calibration.native_stress. The base (release) version
+  shows no such race.'
+fix: restore std::memory_order_release in TracyLfqCommit.
+calibration:
+  date: 2026-12-18T07:40:54+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 02c58556450a
+  budget:
+    seeds: 10
+    executions: 200
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  first_executions:
+  - 13
+  - 71
+  - 60
+  - 22
+  - 10
+  - 58
+  - 1
+  - 2
+  - 4
+  - 4
+  symptoms_seen:
+  - Segmentation fault
+  - TracyAlign.hpp:23:5 long tracy::MemRead<long>(long const*)
+  - TracyAlign.hpp:23:5 unsigned char tracy::MemRead<unsigned char>(unsigned char const*)
+  - TracyAlign.hpp:23:5 unsigned long tracy::MemRead<unsigned long>(unsigned long const*)
+  - TracyAlign.hpp:31:5 void tracy::MemWrite<long, long>(long*, long)
+  - TracyAlign.hpp:31:5 void tracy::MemWrite<unsigned char, unsigned char>(unsigned char*, unsigned char)
+  - TracyAlign.hpp:31:5 void tracy::MemWrite<unsigned int, unsigned int>(unsigned int*, unsigned int)
+  - TracyAlign.hpp:31:5 void tracy::MemWrite<unsigned long, unsigned long>(unsigned long*, unsigned long)
+  - TracyProfiler.cpp:2653:33 tracy::Profiler::Dequeue(tracy::moodycamel::ConsumerToken&)::$_0::operator()(unsigned
+    int const&) const
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 6.11
+  targeted:
+    g:
+      options: -g --time-limit=60
+      detected: false
+      matched: []
+      status: incomplete
+      executions: 245
+      dir: /home/bdemsky/mc/benchmarks/eval/calib/tracy/m01/02c58556450a/g
+  native_stress:
+    runs: 30
+    exit_codes:
+      '0': 30
+    detected: false
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/tracy/m01/02c58556450a/native
+  witness_run:
+    seed: 1
+    executions: 200
+    first_execution: 13
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/tracy/m01/02c58556450a/s1
+  wall_seconds: 110.0
+stratum: easy

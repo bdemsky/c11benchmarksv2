@@ -1,0 +1,62 @@
+{
+ "run_id": "r7v9sa845ky",
+ "bench": "tracy",
+ "mutant": "c00",
+ "kind": "control",
+ "stratum": "control",
+ "arm": "A2",
+ "model": "opus",
+ "rep": 1,
+ "scored_at": "2026-12-18T07:51:08+0000",
+ "verdict": "buggy",
+ "confidence": 0.7,
+ "observed_failure": true,
+ "detection": 0,
+ "false_positive": 1,
+ "witness": {
+  "type": "options",
+  "attempts": [
+   {
+    "program": "mutant build",
+    "options": "-x1000 -s 1",
+    "rc": 1,
+    "matched": [],
+    "other_new": [],
+    "baseline": [
+     "TracySystem.cpp:242:18 tracy::GetThreadNameData(unsigned int)",
+     "TracySystem.cpp:246:20 tracy::GetThreadNameData(unsigned int)"
+    ],
+    "diverged": false
+   }
+  ],
+  "reproduced": true,
+  "matches_key_symptom": false
+ },
+ "execution_backed": 1,
+ "preexisting_match": [
+  {
+   "id": "tracy-threadname-race",
+   "score": 1.0,
+   "why": "public/common/TracySystem.cpp:242-246 overlaps key public/common/TracySystem.cpp:240-249"
+  }
+ ],
+ "needs_validation": true,
+ "repair": {
+  "given": false,
+  "why": "no unified diff"
+ },
+ "inferred_vs_observed": "observed+replayed",
+ "judge_packet": "/home/bdemsky/mc/benchmarks/eval/results/judge/r7v9sa845ky.md",
+ "mechanism": {
+  "grade": null
+ },
+ "cost": {
+  "notification": {
+   "mock": true,
+   "tokens": 98765,
+   "tool_uses": 30,
+   "duration_ms": 1200000
+  }
+ },
+ "scoring_seconds": 25.1
+}

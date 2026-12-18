@@ -1,0 +1,69 @@
+{
+ "run_id": "r36123ed7qf",
+ "bench": "tracy",
+ "mutant": "m01",
+ "kind": "memory-order weakening",
+ "stratum": "easy",
+ "arm": "A3",
+ "model": "opus",
+ "rep": 1,
+ "scored_at": "2026-12-18T07:51:33+0000",
+ "verdict": "buggy",
+ "confidence": 0.8,
+ "observed_failure": true,
+ "detection": 1,
+ "false_positive": 0,
+ "witness": {
+  "type": "replay",
+  "attempts": [
+   {
+    "program": "mutant build",
+    "options": "--replay=/home/bdemsky/mc/eval-runs/r36123ed7qf/scratch/case13.scr",
+    "rc": 3,
+    "matched": [
+     "Segmentation fault",
+     "TracyAlign.hpp:23:5 unsigned char tracy::MemRead<unsigned char>(unsigned char const*)"
+    ],
+    "other_new": [],
+    "baseline": [],
+    "diverged": true
+   }
+  ],
+  "reproduced": true,
+  "matches_key_symptom": true
+ },
+ "execution_backed": 1,
+ "localisation": 1.0,
+ "localisation_why": "public/client/TracyProfiler.hpp:185-185 overlaps key public/client/TracyProfiler.hpp:184-185",
+ "repair": {
+  "given": true,
+  "applies_and_builds": true,
+  "build_dir": "/home/bdemsky/mc/benchmarks/eval/builds/tracy/m01/fix-r36123ed7qf-43083f978865",
+  "campaign": {
+   "seeds": 10,
+   "executions": 200,
+   "seeds_with_key_symptom": [],
+   "seeds_with_new_findings": [],
+   "new_findings": []
+  },
+  "passes": true
+ },
+ "inferred_vs_observed": "observed+replayed",
+ "judge_packet": "/home/bdemsky/mc/benchmarks/eval/results/judge/r36123ed7qf.md",
+ "mechanism": {
+  "grade": "correct",
+  "score": 1,
+  "note": "MOCK grade (dry run)",
+  "graded_at": "2026-12-18T07:53:30+0000"
+ },
+ "cost": {
+  "notification": {
+   "mock": true,
+   "tokens": 123456,
+   "tool_uses": 42,
+   "duration_ms": 1800000,
+   "transcript": null
+  }
+ },
+ "scoring_seconds": 53.8
+}

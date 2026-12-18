@@ -1,0 +1,58 @@
+{
+ "run_id": "rf5vxeqv0wx",
+ "bench": "tracy",
+ "mutant": "m01",
+ "kind": "memory-order weakening",
+ "stratum": "easy",
+ "arm": "A1",
+ "model": "opus",
+ "rep": 1,
+ "scored_at": "2026-12-18T07:49:39+0000",
+ "verdict": "buggy",
+ "confidence": 0.6,
+ "observed_failure": true,
+ "detection": 1,
+ "false_positive": 0,
+ "witness": {
+  "type": "replay",
+  "attempts": [
+   {
+    "program": "mutant build",
+    "options": "--replay=/home/bdemsky/mc/eval-runs/rf5vxeqv0wx/campaign/s70156187/case5.scr",
+    "rc": 3,
+    "matched": [
+     "TracyAlign.hpp:23:5 long tracy::MemRead<long>(long const*)",
+     "TracyAlign.hpp:23:5 unsigned char tracy::MemRead<unsigned char>(unsigned char const*)",
+     "TracyAlign.hpp:31:5 void tracy::MemWrite<long, long>(long*, long)"
+    ],
+    "other_new": [],
+    "baseline": [],
+    "diverged": true
+   }
+  ],
+  "reproduced": true,
+  "matches_key_symptom": true
+ },
+ "execution_backed": 1,
+ "localisation": 1.0,
+ "localisation_why": "public/client/tracy_concurrentqueue.h:1092-1092 overlaps key public/client/tracy_concurrentqueue.h:1092-1092",
+ "repair": {
+  "given": true,
+  "applies_and_builds": false,
+  "why": "patch /home/bdemsky/mc/benchmarks/eval/runs/rf5vxeqv0wx/score/fix.patch does not apply:\ncan't find file to patch at input line 3\nPerhaps you used the wrong -p or --strip option?\nThe text leading up to this was:\n--------------------------\n|--- a/public/client/NoSuchFile.hpp\n|+++ b/public/client/NoSuchFile.hpp\n--------------------------\nFile to patch: \nSkip this patch? [y] \nSkipping patch.\n1 out of 1 hunk ignored\n"
+ },
+ "inferred_vs_observed": "observed+replayed",
+ "judge_packet": "/home/bdemsky/mc/benchmarks/eval/results/judge/rf5vxeqv0wx.md",
+ "mechanism": {
+  "grade": null
+ },
+ "cost": {
+  "notification": {
+   "mock": true,
+   "tokens": 98765,
+   "tool_uses": 30,
+   "duration_ms": 1200000
+  }
+ },
+ "scoring_seconds": 0.6
+}

@@ -1,0 +1,47 @@
+# tracy (wolfpld/tracy): client side of the profiler, instrumented; native server partner.
+name: tracy
+source:
+  repo: /home/bdemsky/mc/benchmarks/src/tracy
+  sha: a62722b36a166e4fdc24493c3b1e1b52682775fd
+  drop: [.github]
+# files where mutants go (the code the workload exercises under C11Tester)
+scope:
+  - public/client/TracyProfiler.hpp
+  - public/client/TracyProfiler.cpp
+  - public/client/TracyLock.hpp
+  - public/client/tracy_concurrentqueue.h
+  - public/client/TracyFastVector.hpp
+  - public/common/TracySystem.cpp
+build:
+  script: harness/build.sh          # build.sh <src> <out> <kind>; env TOOL=<tool dir>
+  inputs: [harness/make_test_small.py]
+  kinds: [c11, native]
+  timeout: 900
+  copy:
+    # the server partner: native tracy-capture from the bring-up build (status/tracy.md B,
+    # build/capture-native, same pinned sha). Not under test. It has a known real
+    # lost-wakeup hang (status/tracy.md); run.sh restarts it with a 30 s timeout.
+    - from: /home/bdemsky/mc/benchmarks/src/tracy/build/capture-native/tracy-capture
+      to: server/tracy-capture
+# files copied into a run dir's harness/ (the subject's build and run scripts)
+harness: [harness/build.sh, harness/run.sh, harness/make_test_small.py]
+run:
+  # the command runs in a work dir; C11TESTER comes from the environment.
+  # {prog} defaults to prog ({build}: the build dir, {kind}: c11 or native)
+  cmd: "bash {harness}/run.sh {prog}"
+  prog: "{build}/{kind}/test_small"
+  env: {CAPTURE: "{build}/server/tracy-capture"}
+  exec_seconds: 0.05                # rough wall time per C11Tester execution
+# real pre-existing findings in the unmodified workload (mutants/c00.yaml preexisting):
+# regexes over "site function" / bug names; never count as a mutant's detection
+baseline_findings: ['GetThreadNameData', 'TracySystem\.cpp:24\d']
+# plain-fuzz calibration budget (also the A1 campaign budget)
+calibrate:
+  seeds: 10
+  executions: 200
+  timeout: 600
+  extra_options: ""
+# arm A1's fixed campaign (random seeds per run, this budget)
+a1_campaign:
+  seeds: 4
+  executions: 200

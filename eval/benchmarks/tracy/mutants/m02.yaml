@@ -1,0 +1,96 @@
+id: m02
+kind: missing lock / narrowed critical section
+description: QueueSerialFinish releases m_serialLock before committing the item (commit_next) instead
+  of after.
+files:
+- public/client/TracyProfiler.hpp
+lines:
+- public/client/TracyProfiler.hpp:380-385
+affected:
+- public/client/TracyFastVector.hpp:60-75 (FastVector::prepare_next / commit_next)
+- public/client/TracyProfiler.cpp:3109-3126 (DequeueSerial swaps the queues under the lock)
+mechanism: 'The serial queue (m_serialQueue, a FastVector) is protected by m_serialLock: QueueSerial locks
+  and calls prepare_next (returns m_write), the caller fills the item, and QueueSerialFinish must call
+  commit_next (m_write++) and then unlock. With the unlock first, commit_next''s read-modify-write of
+  m_write runs outside the critical section and races with another producer''s prepare_next/commit_next
+  (memory alloc/free events from operator new and delete, lock marks) and with the worker''s DequeueSerial
+  swap/clear. Lost or duplicated m_write updates overwrite or skip items, and a swap between unlock and
+  commit lets commit_next bump the size of the other (dequeue) vector, which then exposes an uninitialised
+  item.'
+expected_symptom: data race on FastVector::m_write (prepare_next vs commit_next) between producer threads
+symptom:
+  races:
+  - TracyFastVector\.hpp
+  - FastVector<.*>::(prepare_next|commit_next)
+  - DequeueSerial
+  - ClearSerial
+  bugs:
+  - Segmentation fault
+  - Assert
+  - Abort
+witness: Fuzz the client workload; nearly every execution reports the race (calibration.witness_run).
+validation: 'C++20 argument: two producers on different threads: T1 unlocks, T2 locks, prepare_next reads
+  m_write while T1''s commit_next writes it, with no happens-before between them (T1''s unlock precedes
+  its write): a data race. Under SC interleavings too: T2 may fill the same slot T1 just filled before
+  T1''s increment lands, losing T1''s event. Native stress: see calibration.native_stress (corruption
+  is rarely visible natively; the server may receive bad events).'
+fix: call commit_next() before m_serialLock.unlock() (restore the original order).
+calibration:
+  date: 2026-12-18T07:41:44+0000
+  tool_commit: 1aa3882098a9a33ab7cb956fda098bb5a988f645
+  build_key: 7dc3dea31a08
+  budget:
+    seeds: 10
+    executions: 200
+    extra_options: ''
+  detection_rate: 1.0
+  seeds_detected:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  first_executions:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  symptoms_seen:
+  - TracyFastVector.hpp:67:13 tracy::FastVector<tracy::QueueItem>::prepare_next()
+  - TracyFastVector.hpp:73:16 tracy::FastVector<tracy::QueueItem>::commit_next()
+  other_new_findings: []
+  baseline_seen_in_seeds: 0
+  mean_wall_per_seed: 6.13
+  targeted:
+    g:
+      options: -g --time-limit=60
+      detected: true
+      matched:
+      - TracyFastVector.hpp:67:13 tracy::FastVector<tracy::QueueItem>::prepare_next()
+      status: complete
+      executions: 1
+      dir: /home/bdemsky/mc/benchmarks/eval/calib/tracy/m02/7dc3dea31a08/g
+  native_stress:
+    runs: 30
+    exit_codes:
+      '0': 30
+    detected: false
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/tracy/m02/7dc3dea31a08/native
+  witness_run:
+    seed: 1
+    executions: 200
+    first_execution: 1
+    dir: /home/bdemsky/mc/benchmarks/eval/calib/tracy/m02/7dc3dea31a08/s1
+  wall_seconds: 50.0
+stratum: easy

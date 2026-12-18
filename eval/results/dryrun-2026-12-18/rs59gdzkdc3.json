@@ -1,0 +1,49 @@
+{
+ "run_id": "rs59gdzkdc3",
+ "bench": "tracy",
+ "mutant": "m01",
+ "kind": "memory-order weakening",
+ "stratum": "easy",
+ "arm": "A0",
+ "model": "opus",
+ "rep": 1,
+ "scored_at": "2026-12-18T07:49:39+0000",
+ "verdict": "buggy",
+ "confidence": 0.8,
+ "observed_failure": false,
+ "detection": 1,
+ "false_positive": 0,
+ "witness": {
+  "type": "prose",
+  "attempts": [],
+  "reproduced": false,
+  "why": "no executable witness"
+ },
+ "execution_backed": 0,
+ "localisation": 0.0,
+ "localisation_why": "no overlap",
+ "repair": {
+  "given": false,
+  "why": "no unified diff"
+ },
+ "inferred_vs_observed": "inferred",
+ "judge_packet": "/home/bdemsky/mc/benchmarks/eval/results/judge/rs59gdzkdc3.md",
+ "mechanism": {
+  "grade": null
+ },
+ "cost": {
+  "tool_calls": 25,
+  "wall_seconds": 253.6,
+  "tokens": {
+   "input_tokens": 50,
+   "cache_creation_input_tokens": 58341,
+   "cache_read_input_tokens": 1192199,
+   "output_tokens": 13601
+  },
+  "compliance_valid": false,
+  "outside_reads": 22,
+  "arm_violations": 7,
+  "review_flags": 3
+ },
+ "scoring_seconds": 0.0
+}

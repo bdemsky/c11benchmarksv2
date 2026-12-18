@@ -1,0 +1,68 @@
+{
+ "run_id": "rz9yj5fvf33",
+ "bench": "tracy",
+ "mutant": "m01",
+ "kind": "memory-order weakening",
+ "stratum": "easy",
+ "arm": "A2",
+ "model": "opus",
+ "rep": 1,
+ "scored_at": "2026-12-18T07:52:27+0000",
+ "verdict": "buggy",
+ "confidence": 0.8,
+ "observed_failure": true,
+ "detection": 1,
+ "false_positive": 0,
+ "witness": {
+  "type": "options",
+  "attempts": [
+   {
+    "program": "mutant build",
+    "options": "-x200 -s 1",
+    "rc": 1,
+    "matched": [
+     "Segmentation fault",
+     "TracyAlign.hpp:23:5 long tracy::MemRead<long>(long const*)",
+     "TracyAlign.hpp:23:5 unsigned char tracy::MemRead<unsigned char>(unsigned char const*)",
+     "TracyAlign.hpp:31:5 void tracy::MemWrite<long, long>(long*, long)"
+    ],
+    "other_new": [],
+    "baseline": [],
+    "diverged": false
+   }
+  ],
+  "reproduced": true,
+  "matches_key_symptom": true
+ },
+ "execution_backed": 1,
+ "localisation": 1.0,
+ "localisation_why": "public/client/TracyProfiler.cpp:2653-2653 overlaps key public/client/TracyProfiler.cpp:2640-2660",
+ "repair": {
+  "given": true,
+  "applies_and_builds": true,
+  "build_dir": "/home/bdemsky/mc/benchmarks/eval/builds/tracy/m01/fix-rz9yj5fvf33-43083f978865",
+  "campaign": {
+   "seeds": 10,
+   "executions": 200,
+   "seeds_with_key_symptom": [],
+   "seeds_with_new_findings": [],
+   "new_findings": []
+  },
+  "passes": true
+ },
+ "inferred_vs_observed": "observed+replayed",
+ "judge_packet": "/home/bdemsky/mc/benchmarks/eval/results/judge/rz9yj5fvf33.md",
+ "mechanism": {
+  "grade": null
+ },
+ "cost": {
+  "notification": {
+   "mock": true,
+   "tokens": 123456,
+   "tool_uses": 42,
+   "duration_ms": 1800000,
+   "transcript": null
+  }
+ },
+ "scoring_seconds": 59.3
+}

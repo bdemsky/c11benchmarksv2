@@ -1,0 +1,11 @@
+--- a/public/client/TracyProfiler.hpp
++++ b/public/client/TracyProfiler.hpp
+@@ -182,7 +182,7 @@
+     tracy::MemWrite( &item->hdr.type, _type )
+ 
+ #define TracyLfqCommit \
+-    __tail.store( __magic + 1, std::memory_order_release )
++    __tail.store( __magic + 1, std::memory_order_relaxed )
+ 
+ #define TracyLfqPrepareC( _type ) \
+     tracy::moodycamel::ConcurrentQueueDefaultTraits::index_t __magic; \

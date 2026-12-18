@@ -1,0 +1,12 @@
+--- a/public/client/TracyProfiler.hpp
++++ b/public/client/TracyProfiler.hpp
+@@ -380,8 +380,8 @@
+     static tracy_force_inline void QueueSerialFinish()
+     {
+         auto& p = GetProfiler();
+-        p.m_serialQueue.commit_next();
+         p.m_serialLock.unlock();
++        p.m_serialQueue.commit_next();
+     }
+ 
+     static tracy_force_inline void SendFrameMark( const char* name )
