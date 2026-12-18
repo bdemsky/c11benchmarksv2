@@ -1,6 +1,6 @@
 # C11Tester: status and TODO (handoff)
 
-Updated 2026-12-15. Read this first. Detail lives in the files it points to.
+Updated 2026-12-18. See the latest section below for current work. Read this first. Detail lives in the files it points to.
 
 ## Where things are
 
@@ -114,7 +114,7 @@ Independent review pending. No changes to the frozen tool or evaluation.
 
 - #36 codexfix 33d7311. SC no longer treats a composite's triggering read as its predecessor. Window attempts retain their original widths on replay. Use -v for numbered prune reasons. [Controls and exact options](review/codex-window-repros/README.md). CatBoost queue.h:314 completed 4/8, brpc execution_queue.cpp:268 and butex each 3/8 including wait/wake. Budgeted, not exhaustive. No evaluation builds used.
 - Separate file gate on codex-file-proxy a196501 includes #36. Experimental bounded Linux file proxies with a single conservative order and no remounts. The AutoRollLogger adapter test reached 111 complete and 147 pruned with matching fork and prefix-replay outcomes and hashes. All 111 completed scripts replayed. Both open/rename orders occurred. Whole-program fuzz cost 3.665 ms/fork vs 2.415 ms/inproc with MALLOC_TOP_PAD_=1048576, 199/199 fresh comparisons matched in the separate check. Default allocator settings moved brk and forced fallback in the initial run. Windows themselves use fork or replay. This is a one-roll fixture, not full filesystem support.
-- #37 confirmed a missed constructor race in a standalone publication example. See the same controls for the reproducer and diagnosis. Report only, detector unchanged.
+- #37 confirmed a missed constructor race in a standalone publication example. See the same controls for the reproducer and diagnosis. Detector changed in 5b447dd and e449904. Plain write epochs survive atomic stores and CAS outcomes get race checks. Reporting and regression validation in progress.
 - #38 unresolved. The supplied witness belongs to the frozen evaluation and was not accessed. No classification of the queue crash.
 
 ### Re-check revisions
@@ -123,3 +123,14 @@ Independent review pending. No changes to the frozen tool or evaluation.
 - Separate file branch bcfef0c repeated the proxy checks and all 111 completed log-roll replays. Latest 200-run means were 3.813 ms fork, 2.376 ms inproc, 4.293 ms with fresh validation enabled. See test/hybrid/rocksdb-roll.py.
 - P3 already covered by 375f260 and 1aa3882. Rechecked quick, restore, matrix and timing tiers (39 timing expectations), agent-interface.py and persist.py during this round. All passed. Timing tests still depend on host scheduling.
 - Independent clean-build gate and merge remain with Claude. No evaluation data accessed, no tag or freeze changed.
+
+### State after codex stopped (Claude, 2026-12-18 evening)
+
+- Codex stopped mid-task; Claude finished and pushed its uncommitted work. Branch tips:
+  - `codexfix` 03c586d: 5b447dd **#37 detector change** (plain write epochs retained across atomic publication, CAS outcomes checked; tests atomic-ref-*.cc), 1b09077 (race reporting in model mode so pthread_once is not a scheduling point; window-demo expects bug-cutoff), 03c586d (agent guidance in AGENTS.md/SKILL.md).
+  - `codex-file-proxy` f27b0ae: 9098614 (native fuzz trials/replay on independent working trees), e449904 (#37 cherry-pick), f27b0ae (keep-helpers + the same race-reporting fix).
+  - Pass `llvm21` ce78e0c (volatile scheduling points, #33).
+- Verified with pass ce78e0c on both branches: regress 2133/0 (codexfix) and 2136/0 (file-proxy); fork-replay 59/0; check-quick, check-restore, check-matrix, check-timing; persist.py, agent-interface.py (needs TMPDIR=/tmp: a long TMPDIR falls back to /tmp/c11t-UID), window-demo.py. Codex's earlier fd-close-all.c failure was its environment (inherited fd).
+- Untracked in wt-codexfix, for the user to decide: RESEARCH.md (paper plan), doc/file-state.md.
+- #38 resolved: real catboost bug (status/review/item38/README.md). New TI-66.
+- Next: Claude's gate review of codexfix ee588e9..03c586d + llvm21 2e83767..ce78e0c, and separately codex-file-proxy.
