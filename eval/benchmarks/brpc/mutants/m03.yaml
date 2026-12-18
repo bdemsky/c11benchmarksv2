@@ -1,0 +1,26 @@
+id: m03
+kind: reordered-publish (read after claim)
+description: steal() reads _buffer[t] before claiming index t with the CAS on _top.
+files:
+- src/bthread/work_stealing_queue.h
+lines:
+- src/bthread/work_stealing_queue.h:127-130
+location: src/bthread/work_stealing_queue.h (WorkStealingQueue::steal)
+affected: []
+mechanism: steal() reads _buffer[t] before claiming index t with the CAS on _top. The mutant reads the
+  slot after a successful CAS. Once _top has advanced, the owner may push and wrap around the ring (capacity
+  4) and overwrite that slot before the stealer reads it.
+expected_symptom: 'Stealer returns a newer value instead of the claimed one: one value duplicated and
+  one lost -> ASSERT failure in WSQTest.sanity.'
+symptom:
+  races: []
+  bugs:
+  - .
+witness: 'wsq workload: stealer CASes _top t->t+1, pusher sees free space (b < t+1+capacity), writes slot
+  t&3 with a new value, stealer then reads the new value.'
+validation: 'C++20: after the CAS the pusher''s acquire load of _top synchronises with it, so the pusher''s
+  later write is ordered after the CAS but not after the stealer''s subsequent read: the stealer can read
+  the overwritten value (and the accesses race). Reachable: 16 values through a ring of 4 with 2 stealers.'
+fix: read *val = _buffer[t & (_capacity - 1)] before the CAS (inside the loop), as before.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

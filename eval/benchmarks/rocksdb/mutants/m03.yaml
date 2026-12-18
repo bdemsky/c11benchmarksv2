@@ -1,0 +1,27 @@
+id: m03
+kind: init-after-publish
+description: x->next[i] must be set before x is published by the CAS on prev->next[i].
+files:
+- memtable/inlineskiplist.h
+lines:
+- memtable/inlineskiplist.h:1162-1164
+location: memtable/inlineskiplist.h (InlineSkipList::Insert, UseCAS branch)
+affected: []
+mechanism: x->next[i] must be set before x is published by the CAS on prev->next[i]. The mutant publishes
+  x first and sets x->next[i] afterwards. In between, readers reach x and see a null/garbage next pointer
+  (the list appears to end at x), and another inserter can link a node after x (CAS on x->next) which
+  the late store then overwrites.
+expected_symptom: Missing keys for readers (ReadStep ASSERT) or lost inserts (verification after ConcurrentInsert);
+  data race report on x->next is not expected (atomic) but the reads see the stale value.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'skip-ins/skip-read workloads: inserter CASes prev->next = x; reader or second inserter loads
+  x->next before the late store.'
+validation: 'C++20: nothing orders other threads'' loads of x->next after the late relaxed store; they
+  may read the value from node construction. Reachable in both concurrent workloads.'
+fix: set x->next[i] (NoBarrier_SetNext) before the CAS that publishes x.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

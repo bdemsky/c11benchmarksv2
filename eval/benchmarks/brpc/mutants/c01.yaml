@@ -1,0 +1,20 @@
+id: c01
+kind: control
+description: Inside the _free_chunks_mutex critical section, the relaxed increment of the _nfree_chunks
+  hint is moved before push_back instead of after it.
+files:
+- src/butil/resource_pool_inl.h
+lines:
+- src/butil/resource_pool_inl.h:553-554
+location: src/butil/resource_pool_inl.h (ResourcePool::push_free_chunk)
+affected: []
+mechanism: Inside the _free_chunks_mutex critical section, the relaxed increment of the _nfree_chunks
+  hint is moved before push_back instead of after it. Both happen under the same mutex; the counter is
+  only a hint read relaxed outside the lock, and pop_free_chunk re-checks the vector under the lock.
+expected_symptom: none expected
+preexisting: []
+equivalence: 'Equivalence argument: every reader of _free_chunks holds the mutex; the unlocked relaxed
+  read of _nfree_chunks in pop_free_chunk is a hint whose stale values are already tolerated (empty check
+  under the lock). The order of two writes inside one critical section is not observable by lock holders.'
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

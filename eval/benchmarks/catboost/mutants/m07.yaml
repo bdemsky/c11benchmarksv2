@@ -1,0 +1,28 @@
+id: m07
+kind: missing-lock (narrowed critical section)
+description: Add() checks the queue bound and ShouldTerminate under QueueMutex but pushes the job onto
+  the (non-thread-safe) TFastQueue after releasing the lock.
+files:
+- util/thread/pool.cpp
+lines:
+- util/thread/pool.cpp:128-131
+location: util/thread/pool.cpp:128-131 (TThreadPool::TImpl::Add)
+affected: []
+mechanism: Add() checks the queue bound and ShouldTerminate under QueueMutex but pushes the job onto the
+  (non-thread-safe) TFastQueue after releasing the lock. Workers pop under the lock, so a push can run
+  concurrently with a pop or another push.
+expected_symptom: Data race on the job queue (TFastQueue/TIntrusiveSList internals); lost or duplicated
+  jobs -> hang (futures never set) or crash.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'lfqueue/future workloads: two SafeAddFunc calls from main overlapping a worker''s Pop, or a
+  push racing the worker''s Queue.Empty() check.'
+validation: 'C++20: the push writes the queue''s plain fields without holding QueueMutex while workers
+  read/write them holding it: unordered conflicting accesses = data race. Reachable: every multi-threaded
+  test adds jobs to a running TThreadPool.'
+fix: push the job while holding QueueMutex.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

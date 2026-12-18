@@ -1,0 +1,29 @@
+id: m01
+kind: memory-order-weakening
+description: Next() is the acquire load through which readers and inserters observe a newly linked node
+  (paired with the release store/CAS that links it).
+files:
+- memtable/inlineskiplist.h
+lines:
+- memtable/inlineskiplist.h:391-391
+location: memtable/inlineskiplist.h (InlineSkipList::Node::Next)
+affected: []
+mechanism: Next() is the acquire load through which readers and inserters observe a newly linked node
+  (paired with the release store/CAS that links it). Made relaxed, a thread that reaches a new node does
+  not synchronise with its initialisation (key bytes written before linking, next pointers set with relaxed
+  stores).
+expected_symptom: 'Data race on the node key / stale next pointers: reader sees an uninitialised key (wrong
+  order or missing key -> ASSERT in ConcurrentTest::ReadStep), or race reports on the key memory.'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'skip-read workload: writer allocates node, writes key, links it (release); reader traverses
+  with relaxed Next() and compares the key.'
+validation: 'C++20: a relaxed load reading a release store does not synchronise; the key writes and the
+  reader''s key reads are unordered = data race, and the stale value is allowed. Reachable: ConcurrentRead
+  runs a reader concurrently with an inserting writer.'
+fix: 'Next(): load with acquire ((&next_[0] - n)->Load()).'
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

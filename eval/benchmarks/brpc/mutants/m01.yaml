@@ -1,0 +1,30 @@
+id: m01
+kind: missing-fence
+description: pop() lowers _bottom and then reads _top; steal() reads _top then _bottom.
+files:
+- src/bthread/work_stealing_queue.h
+lines:
+- src/bthread/work_stealing_queue.h:94-94
+location: src/bthread/work_stealing_queue.h (WorkStealingQueue::pop, the seq_cst fence after _bottom.store(newb))
+affected: []
+mechanism: 'pop() lowers _bottom and then reads _top; steal() reads _top then _bottom. The seq_cst fence
+  between the owner''s store to _bottom and its load of _top (paired with the fence in steal) forbids
+  the store-buffering outcome. Without it, pop can read an old _top while a stealer reads the old _bottom:
+  both take the same element when more than one element is left (the t != newb fast path skips the CAS).'
+expected_symptom: 'A value is returned twice (popped and stolen): ASSERT_EQ(N, values.size()) fails in
+  WSQTest.sanity (the added duplicate check); possibly a value lost.'
+symptom:
+  races: []
+  bugs:
+  - .
+witness: 'wsq workload, two elements in slots t, t+1 (bottom = t+2): the popper stores _bottom = t+1 and,
+  with no fence, its load of _top may still return t; meanwhile stealer A CASes _top t -> t+1 (slot t)
+  and stealer B reads _top = t+1 and the old _bottom = t+2 and CASes t+1 -> t+2 (slot t+1). The popper
+  saw t != newb, so it returns slot t+1 without a CAS: value in slot t+1 is returned twice.'
+validation: 'C++20: with only relaxed accesses and the stealer''s fence, the owner''s store and load can
+  be reordered (no seq_cst fence on the owner side, so the fence-fence SC rule does not apply): the store-buffering
+  outcome is allowed. Reachable: pop and steal run concurrently on a queue of capacity 4.'
+fix: restore butil::atomic_thread_fence(butil::memory_order_seq_cst) between _bottom.store(newb) and the
+  reload of _top in pop().
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

@@ -1,0 +1,31 @@
+id: m05
+kind: state-machine-race (check-then-act)
+description: Subscribe checks State == NotReady before taking StateLock and only appends the callback
+  under the lock.
+files:
+- library/cpp/threading/future/core/future-inl.h
+lines:
+- library/cpp/threading/future/core/future-inl.h:408-413
+location: library/cpp/threading/future/core/future-inl.h:408-414 (TFutureState<void>::Subscribe)
+affected: []
+mechanism: 'Subscribe checks State == NotReady before taking StateLock and only appends the callback under
+  the lock. A concurrent TrySetValue can set ValueSet and run RunCallbacks (which moves Callbacks out
+  without the lock) between the check and the append: the callback is appended to an already-drained list
+  and never runs, and Subscribe returns true so the caller does not run it inline either.'
+expected_symptom: 'Lost callback: a WaitAll/WaitAny/WaitExceptionOrAll future never completes -> hang/deadlock
+  report in future (and lfqueue) workloads; also a data race on Callbacks (RunCallbacks moves it without
+  the lock).'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'future workload: subscriber thread sees NotReady, setter thread sets ValueSet and drains Callbacks,
+  subscriber appends; WaitAll result never set.'
+validation: 'C++20: the state load and the locked append are separate critical sections; the setter''s
+  whole set+drain can be ordered between them. RunCallbacks reading Callbacks unlocked races with the
+  locked emplace_back. Reachable: TFutureMultiThreadedTest subscribes WaitAll/WaitAny to promises set
+  concurrently by pool threads.'
+fix: check the state and append the callback in the same StateLock critical section.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

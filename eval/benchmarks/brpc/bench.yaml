@@ -1,0 +1,41 @@
+# brpc (an RPC framework with its own M:N threads): work-stealing deque, resource/object pools,
+# execution queue, socket write queue. The project's own gtest cases as workloads.
+name: brpc
+source:
+  repo: /home/bdemsky/mc/benchmarks/src/brpc
+  sha: 728fc108ea1f5c07aeae5167546462a05edcf47e
+  drop: [.github]
+# Benchmark definition = base.patch (= mutants/c00.patch; contained in every mutant patch):
+# size reductions (scripts/brpc/reduce_sizes.diff: pool tests 16+16 threads -> 2+2,
+# N 100000 -> 300; socket multi_threaded_write 20000 -> 20 reps, 8 -> 2 threads) and the
+# work-stealing test reduced (8 -> 2 stealers, 512K -> 16 values, capacity 8 -> 4) with an
+# added check that no value comes out twice (the test deduplicated before comparing).
+# Workloads run with --gtest_break_on_failure so a failed ASSERT traps (a C11Tester bug).
+scope:
+  - src/bthread/work_stealing_queue.h
+  - src/butil/resource_pool_inl.h
+  - src/butil/object_pool_inl.h
+  - src/bthread/execution_queue.cpp
+  - src/bthread/execution_queue_inl.h
+  - src/brpc/socket.cpp
+build:
+  script: harness/build.sh
+  inputs: [harness/build-in.sh, harness/dk]
+  kinds: [c11, native]
+  timeout: 2400
+  vmem_kb: 16000000
+harness: [harness/build.sh, harness/build-in.sh, harness/dk, harness/run.sh, harness/runw.py, harness/workloads.tsv]
+run:
+  cmd: "bash {harness}/run.sh {prog}"
+  prog: "{build}/{kind}"
+  env: {TMO: "600"}
+  exec_seconds: 0.15
+baseline_findings: []               # filled from the control campaign (mutants/c00.yaml preexisting)
+calibrate:
+  seeds: 5
+  executions: 300                   # per workload: about 4 min per seed
+  timeout: 3000
+  extra_options: ""
+a1_campaign:
+  seeds: 4
+  executions: 300

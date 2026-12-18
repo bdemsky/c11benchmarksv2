@@ -1,0 +1,29 @@
+id: m04
+kind: lost-wakeup (missing lock around notify)
+description: A waiter in BlockingAwaitState CASes its state to STATE_LOCKED_WAITING, takes StateMutex
+  and waits on StateCV until the state changes.
+files:
+- db/write_thread.cc
+lines:
+- db/write_thread.cc:219-219
+location: db/write_thread.cc (WriteThread::SetState)
+affected: []
+mechanism: 'A waiter in BlockingAwaitState CASes its state to STATE_LOCKED_WAITING, takes StateMutex and
+  waits on StateCV until the state changes. SetState, seeing LOCKED_WAITING, must change the state and
+  notify while holding StateMutex. Without the lock, the store and notify_one can fall between the waiter''s
+  predicate check and its block in wait(): the notification is lost and the waiter sleeps forever.'
+expected_symptom: 'Deadlock/hang: a follower writer never wakes (C11Tester deadlock report) in the wthread
+  workload; data race on the lazily created mutex/condvar is possible too.'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'wthread workload: follower blocks in BlockingAwaitState (predicate checked, not yet waiting);
+  leader calls SetState: store + notify_one without the mutex; follower then waits.'
+validation: 'C++20/[thread.condition]: a notify that happens before the waiter blocks is not remembered;
+  the predicate check and the store are not ordered by any lock. Reachable when a follower blocks (after
+  the 200-try spin) waiting for the leader.'
+fix: take StateMutex (lock_guard) around the state store and notify_one in SetState.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

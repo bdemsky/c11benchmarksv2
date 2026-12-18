@@ -64,6 +64,30 @@ index 00000000..8ac355a8
 +vcs_info(c11-future-ut)
 +vcs_info(c11-chunk_queue-ut)
 +vcs_info(c11-chunk_queue-bench)
+diff --git a/library/cpp/testing/unittest/registar.cpp b/library/cpp/testing/unittest/registar.cpp
+index e915eccd..d1cf74a9 100644
+--- a/library/cpp/testing/unittest/registar.cpp
++++ b/library/cpp/testing/unittest/registar.cpp
+@@ -1,5 +1,8 @@
+ #include "registar.h"
+ 
++#include <cstdio>
++#include <cstdlib>
++
+ #include <library/cpp/diff/diff.h>
+ #include <library/cpp/colorizer/colors.h>
+ 
+@@ -45,6 +48,10 @@ void ::NUnitTest::NPrivate::RaiseError(const char* what, const TString& msg, boo
+     TBackTrace bt;
+     bt.Capture();
+     GetCurrentTest()->AddError(msg.data(), bt.PrintToString());
++    // Benchmark harness: a failed check aborts the test binary, so that the failure is
++    // visible to the tools running it (and not only in the printed report).
++    fprintf(stderr, "unit test check failed: %s: %s\n", what, msg.data());
++    abort();
+     if (!fatalFailure) {
+         return;
+     }
 diff --git a/library/cpp/threading/chunk_queue/benchmark/queue_benchmark.cpp b/library/cpp/threading/chunk_queue/benchmark/queue_benchmark.cpp
 index 2a38cb39..c87e5ca2 100644
 --- a/library/cpp/threading/chunk_queue/benchmark/queue_benchmark.cpp

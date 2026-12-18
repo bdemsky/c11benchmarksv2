@@ -1,0 +1,30 @@
+id: m04
+kind: missing-lock (narrowed critical section)
+description: pop_free_chunk reads _free_chunks.back() under _free_chunks_mutex but releases the mutex
+  before pop_back() and the counter update.
+files:
+- src/butil/resource_pool_inl.h
+lines:
+- src/butil/resource_pool_inl.h:535-538
+location: src/butil/resource_pool_inl.h (ResourcePool::pop_free_chunk)
+affected: []
+mechanism: 'pop_free_chunk reads _free_chunks.back() under _free_chunks_mutex but releases the mutex before
+  pop_back() and the counter update. Two threads can take the same chunk pointer: both copy its ids and
+  both free() it, and pop_back removes a different chunk.'
+expected_symptom: 'The same resource ids handed out twice / a chunk lost, double free of the DynamicFreeChunk:
+  data race on the vector, crash (double free, heap corruption) or test assertion on ids.'
+symptom:
+  races:
+  - pop_free_chunk
+  - push_free_chunk
+  - resource_pool
+  bugs:
+  - .
+witness: 'rpool workload: two getter threads both see a non-empty global free list; thread A reads back()
+  and unlocks, thread B locks, reads the same back(), unlocks; both pop_back.'
+validation: 'C++20: pop_back and the vector reads by the other thread are unsynchronised conflicting accesses
+  (data race, UB). Reachable: the test returns more than 256 items per thread so full free chunks reach
+  the global list while other threads get.'
+fix: keep pop_back() and the counter update inside the _free_chunks_mutex critical section.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

@@ -1,0 +1,29 @@
+id: m02
+kind: rmw-split
+description: 'The concurrent insert links x after prev with CASNext(prev->next: next -> x), retrying with
+  a recomputed splice if another inserter changed prev->next.'
+files:
+- memtable/inlineskiplist.h
+lines:
+- memtable/inlineskiplist.h:1163-1164
+location: memtable/inlineskiplist.h (InlineSkipList::Insert, UseCAS branch)
+affected: []
+mechanism: 'The concurrent insert links x after prev with CASNext(prev->next: next -> x), retrying with
+  a recomputed splice if another inserter changed prev->next. The mutant checks prev->Next(i) == next
+  and then does a plain release store: two inserters that both pass the check between the same pair of
+  nodes both store, and one insert is lost at that level.'
+expected_symptom: 'Lost key: after the concurrent inserts a key is missing at level 0 (ConcurrentTest
+  checks / ASSERT in ConcurrentInsert verification), or a corrupted upper level.'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'skip-ins workload: threads A and B insert adjacent keys into the same gap; both read prev->next
+  == next, A stores prev->next = a, B stores prev->next = b; a is unreachable.'
+validation: 'C++20: the load and the store are separate atomic operations; both threads'' loads can read
+  the same value before either store (allowed interleaving even under SC). Reachable: two threads insert
+  concurrently (ConcurrentInsert2, ConcurrentInsertWithHint2).'
+fix: restore the CASNext loop (retry with a recomputed splice on failure).
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

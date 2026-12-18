@@ -1,0 +1,34 @@
+id: m06
+kind: memory-order-weakening
+description: A submitter links its node to the previous head with a release store of node->next after
+  the exchange on _head; the executor waits for next != UNCONNECTED (acquire) and then reads the task.
+files:
+- src/bthread/execution_queue.cpp
+lines:
+- src/bthread/execution_queue.cpp:84-84
+location: src/bthread/execution_queue.cpp (ExecutionQueueBase::start_execute, node->next.store(prev_head))
+affected: []
+mechanism: A submitter links its node to the previous head with a release store of node->next after the
+  exchange on _head; the executor waits for next != UNCONNECTED (acquire) and then reads the task. Relaxed,
+  the executor does not synchronise with the submitter's initialisation of the node (task payload, status,
+  iterated, ...).
+expected_symptom: Data race on the TaskNode fields / task payload read by the executor; possibly a stale
+  task value (wrong order or value check in single_thread).
+symptom:
+  races:
+  - execution_queue
+  - ExecutionQueue
+  - TaskNode
+  - execq
+  bugs:
+  - .
+witness: 'execq workload: submitter thread exchanges _head, stores next relaxed; executor bthread (in
+  _more_tasks) reads next and then the node''s task.'
+validation: 'C++20: the executor''s acquire load reads a relaxed store: no synchronises-with, so the node
+  initialisation and the executor''s reads are unordered (data race). The exchange on _head (acq_rel)
+  does not help: the executor may read the head via an earlier _head value... it reaches the node through
+  the next chain, not through its own RMW on _head. Reachable: concurrent submissions while the executor
+  runs.'
+fix: node->next.store(prev_head, butil::memory_order_release).
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

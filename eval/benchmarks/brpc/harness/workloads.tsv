@@ -1,0 +1,6 @@
+# name<TAB>cwd (relative to the build dir)<TAB>program<TAB>arguments
+wsq	.	bthread_work_stealing_queue_unittest	--gtest_break_on_failure --gtest_filter=WSQTest.sanity
+rpool	.	test_butil	--gtest_break_on_failure --gtest_filter=ResourcePoolTest.get_and_return_int_multiple_threads
+opool	.	test_butil	--gtest_break_on_failure --gtest_filter=ObjectPoolTest.get_and_return_int_multiple_threads:ObjectPoolIdleTest.concurrent_borrow_return_and_process
+execq	.	bthread_execution_queue_unittest	--gtest_break_on_failure --gtest_filter=ExecutionQueueTest.single_thread:ExecutionQueueTest.idle_owner_handoff
+sockwq	.	brpc_socket_unittest	--gtest_break_on_failure --gtest_filter=SocketTest.idle_writer_handoff

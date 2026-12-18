@@ -1,0 +1,34 @@
+id: m08
+kind: memory-order-weakening
+description: 'Same hand-off as the execution queue, for the socket write queue: the writer that drained
+  the queue CASes _write_head to nullptr with acq_rel so the next Socket::Write caller (exchange acq_rel)
+  inherits the writer''s state.'
+files:
+- src/brpc/socket.cpp
+lines:
+- src/brpc/socket.cpp:1219-1219
+location: src/brpc/socket.cpp (Socket::IsWriteComplete, _write_head CAS success order)
+affected: []
+mechanism: 'Same hand-off as the execution queue, for the socket write queue: the writer that drained
+  the queue CASes _write_head to nullptr with acq_rel so the next Socket::Write caller (exchange acq_rel)
+  inherits the writer''s state. Weakened to acquire, the next writer does not see the previous writer''s
+  effects.'
+expected_symptom: Data race on socket write state (e.g. the WriteRequest / IOBuf data or fields written
+  by the previous writer) or a failed check in idle_writer_handoff.
+symptom:
+  races:
+  - socket\.cpp
+  - 'Socket::'
+  - WriteRequest
+  - idle_writer
+  - iobuf
+  bugs:
+  - .
+witness: 'sockwq workload: writer W1 finishes, CASes _write_head to null (acquire only); writer W2 exchanges
+  _write_head and starts writing, reading state W1 wrote.'
+validation: 'C++20: as in m7, the exchange reading a value written by a non-release RMW does not synchronise
+  with it; W1''s writes and W2''s reads are unordered. Reachable: SocketTest.idle_writer_handoff exercises
+  exactly this hand-off.'
+fix: success order butil::memory_order_acq_rel for the _write_head CAS in IsWriteComplete.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

@@ -1,0 +1,29 @@
+id: m05
+kind: missing-lock (narrowed critical section)
+description: push_free_chunk appends the chunk to the global _free_chunks vector before taking _free_chunks_mutex
+  (only the count publication stays under the lock).
+files:
+- src/butil/object_pool_inl.h
+lines:
+- src/butil/object_pool_inl.h:631-633
+location: src/butil/object_pool_inl.h (ObjectPool::push_free_chunk)
+affected: []
+mechanism: push_free_chunk appends the chunk to the global _free_chunks vector before taking _free_chunks_mutex
+  (only the count publication stays under the lock). A concurrent push or pop (under the lock) can see
+  the vector mid-reallocation.
+expected_symptom: Data race on the std::vector; lost chunk or crash on reallocation; objects lost/duplicated.
+symptom:
+  races:
+  - push_free_chunk
+  - pop_free_chunk
+  - object_pool
+  bugs:
+  - .
+witness: 'opool workload: two threads returning objects push full chunks at the same time, or a push races
+  a getter''s pop_free_chunk.'
+validation: 'C++20: unsynchronised push_back concurrent with locked vector accesses = data race (UB).
+  Reachable: the pool tests return enough objects to push chunks to the global list concurrently, and
+  LocalPool destructors push at thread exit.'
+fix: push_back under _free_chunks_mutex (and the timestamp), as before.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

@@ -1,0 +1,18 @@
+id: c01
+kind: control
+description: The relaxed load of prev->next is hoisted into a named local before the relaxed store into
+  this->next; same operations, same order, same memory orders.
+files:
+- memtable/inlineskiplist.h
+lines:
+- memtable/inlineskiplist.h:421-422
+location: memtable/inlineskiplist.h (InlineSkipList::Node::InsertAfter)
+affected: []
+mechanism: The relaxed load of prev->next is hoisted into a named local before the relaxed store into
+  this->next; same operations, same order, same memory orders.
+expected_symptom: none expected
+preexisting: []
+equivalence: 'Equivalence: pure renaming of a temporary; the generated loads/stores and their order are
+  unchanged.'
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

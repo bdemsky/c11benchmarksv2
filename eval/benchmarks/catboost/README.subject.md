@@ -17,8 +17,10 @@ queue benchmark has been given result checks.
 
 ## Workloads
 
-Each workload is one test binary with fixed arguments. Under C11Tester every
-execution reruns the workload from the start.
+Each workload is one test binary with fixed arguments (`harness/workloads.tsv`).
+`harness/run.sh <build dir> [workload...]` runs them (all by default) one after
+the other. Under C11Tester every execution reruns the workload from the start, and
+`-x N` applies to each workload.
 
 | Name | Binary and arguments | What it checks |
 |---|---|---|
@@ -32,19 +34,5 @@ execution reruns the workload from the start.
 All workloads pass natively. A unit-test failure prints the failing
 `UNIT_ASSERT`; the benchmark aborts with a `queue check failed:` message.
 
-## Build and run
-
-The prebuilt instrumented binaries are under `build/` (paths as in the table,
-relative to the build directory); `run.sh BUILD WORKLOAD` runs one workload by
-name. To rebuild after changing the source (incremental, about a minute):
-
-    ./build.sh src build c11       # instrumented (C11Tester) build
-    ./build.sh src build-native native
-
-Run a workload under C11Tester fuzzing, for example 1000 executions with seed 1:
-
-    C11TESTER='-x1000 --seed 1' ./run.sh build lfqueue
-
-Every workload's executions end normally, so the summary line
-`Number of buggy executions` is meaningful; the exit status is nonzero when a
-bug or data race is reported.
+Every workload's executions end normally (no background threads outlive the
+test), so C11Tester's per-execution verdicts are meaningful.

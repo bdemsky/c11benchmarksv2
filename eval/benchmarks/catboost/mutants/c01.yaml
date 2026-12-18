@@ -1,0 +1,20 @@
+id: c01
+kind: control
+description: The CAS loop that swaps in the empty root (load acquire + compare_exchange_weak seq_cst retried
+  until it succeeds) is replaced by one JobQueue.exchange(newRoot) (seq_cst).
+files:
+- util/thread/lfqueue.h
+lines:
+- util/thread/lfqueue.h:327-327
+location: util/thread/lfqueue.h:324-330 (DequeueAll)
+affected: []
+mechanism: The CAS loop that swaps in the empty root (load acquire + compare_exchange_weak seq_cst retried
+  until it succeeds) is replaced by one JobQueue.exchange(newRoot) (seq_cst). Both are a single seq_cst
+  RMW that installs newRoot and returns the root it replaced; the exchange is equivalent and cannot fail.
+expected_symptom: none expected
+preexisting: []
+equivalence: 'Equivalence argument: a successful compare_exchange_weak is an RMW reading the latest value
+  in modification order, exactly like exchange; failed attempts have no effect besides reloading curRoot.
+  Memory orders: the successful CAS is seq_cst, the exchange is seq_cst.'
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

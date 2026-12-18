@@ -1,0 +1,27 @@
+id: m08
+kind: memory-order-weakening
+description: The producer publishes a written entry by storing Count+1 with relaxed instead of release.
+files:
+- library/cpp/threading/chunk_queue/queue.h
+lines:
+- library/cpp/threading/chunk_queue/queue.h:301-301
+location: library/cpp/threading/chunk_queue/queue.h:301 (TOneOneQueue::CompleteWrite)
+affected: []
+mechanism: The producer publishes a written entry by storing Count+1 with relaxed instead of release.
+  The consumer's acquire load of Count no longer synchronises with it, so the entry (constructed by placement
+  new in Enqueue) may be read before its construction is visible.
+expected_symptom: 'Data race on the queue entry (and on TString internals for string payloads); corrupt
+  payload -> "queue check failed: corrupt string item" or checksum mismatch.'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'cq-11s / cq-mm workloads: consumer reads Count==k+1 from the relaxed store and moves from entry
+  k.'
+validation: 'C++20: acquire load reading a relaxed store gives no synchronises-with, so the entry construction
+  and the consumer''s read are unordered = data race. Reachable: every TOneOneQueue enqueue/dequeue pair
+  in the benchmark (SPSC and inside TManyManyQueue).'
+fix: publish Count+1 with memory_order_release in CompleteWrite.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

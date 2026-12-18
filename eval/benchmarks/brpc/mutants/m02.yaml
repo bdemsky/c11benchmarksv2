@@ -1,0 +1,26 @@
+id: m02
+kind: memory-order-weakening
+description: push() writes the element into _buffer and publishes it by storing _bottom with release.
+files:
+- src/bthread/work_stealing_queue.h
+lines:
+- src/bthread/work_stealing_queue.h:76-76
+location: src/bthread/work_stealing_queue.h (WorkStealingQueue::push, _bottom.store)
+affected: []
+mechanism: push() writes the element into _buffer and publishes it by storing _bottom with release. Weakened
+  to relaxed, a stealer that sees the new _bottom (acquire load) does not synchronise with the push, so
+  its read of _buffer[t] can see the old slot content.
+expected_symptom: 'Stealer returns a stale value (a value from the previous lap of the ring): duplicate/missing
+  value -> ASSERT failure in WSQTest.sanity; data race on _buffer slot.'
+symptom:
+  races: []
+  bugs:
+  - .
+witness: 'wsq workload: pusher writes slot k then stores _bottom (relaxed); stealer loads the new _bottom,
+  reads slot k before the element write is visible.'
+validation: 'C++20: an acquire load reading a relaxed store does not synchronise; the element write and
+  the stealer''s read are unordered (data race) and the read may return the older value. Reachable: concurrent
+  push and steal in WSQTest.sanity.'
+fix: publish with _bottom.store(b + 1, butil::memory_order_release).
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

@@ -1,0 +1,29 @@
+id: m07
+kind: memory-order-weakening
+description: A writer publishes itself on the newest_writer list with a seq_cst CAS after filling in its
+  Writer (batch, options, link_older).
+files:
+- db/write_thread.cc
+lines:
+- db/write_thread.cc:255-256
+location: db/write_thread.cc (WriteThread::LinkOne, CAS on newest_writer)
+affected: []
+mechanism: A writer publishes itself on the newest_writer list with a seq_cst CAS after filling in its
+  Writer (batch, options, link_older). Relaxed, the leader that later reads newest_writer and walks the
+  list does not synchronise with the writer's initialisation.
+expected_symptom: Data race on Writer fields (batch pointer, sync/disable_wal flags, link_older) read
+  by the leader building the write group.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'wthread workload: follower fills its Writer and CASes newest_writer (relaxed); leader loads
+  newest_writer (acquire) and reads the follower''s fields.'
+validation: 'C++20: the leader''s acquire load reads a value written by a relaxed RMW; unless a release
+  sequence from an earlier release store covers it (it does not for the first writer after the leader''s
+  own exchange), there is no synchronises-with, so the field accesses race. Reachable: PipelinedWriteRace
+  and the IOError test run concurrent writers.'
+fix: use the default (seq_cst) or at least release ordering for the LinkOne CAS.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

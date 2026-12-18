@@ -1,0 +1,30 @@
+id: m01
+kind: rmw-split
+description: DequeueAll detaches the whole queue by swapping JobQueue to a fresh empty root.
+files:
+- util/thread/lfqueue.h
+lines:
+- util/thread/lfqueue.h:328-328
+location: util/thread/lfqueue.h:325-328 (TLockFreeQueue::DequeueAll)
+affected: []
+mechanism: 'DequeueAll detaches the whole queue by swapping JobQueue to a fresh empty root. The mutant
+  replaces the CAS loop by a load followed by a separate store. An Enqueue (or another DequeueAll/Dequeue)
+  whose CAS on JobQueue lands between the load and the store installs a root that the store then overwrites:
+  its items are neither returned by this DequeueAll nor left in the queue.'
+expected_symptom: 'Lost items: TLockFreeQueueTests::TestDequeueAll{SingleConsumer,MultipleConsumers} fail
+  UNIT_ASSERT_EQUAL(data.size(), threadsNum*enqueuesPerThread) (lfqueue_ut.cpp:252), or the consumer loop
+  never ends because elementsLeft never reaches 0 (hang/deadlock report).'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'lfqueue workload: producer thread enqueues (CAS JobQueue A->B) between the consumer''s load
+  of JobQueue (A) and its store (empty root C).'
+validation: 'C++20: the load and the store are separate atomic operations; nothing forbids another thread''s
+  RMW on JobQueue from being ordered between them in its modification order (the store simply comes later
+  in mo). Reachable: the test has 2 producer jobs and 1-2 DequeueAll consumers running concurrently on
+  a TThreadPool.'
+fix: restore the compare_exchange_weak loop (or use JobQueue.exchange(newRoot)).
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

@@ -1,0 +1,11 @@
+#!/bin/bash
+# Run a command in the c11bench container (Ubuntu 26.04, clang-21, the build dependencies):
+# /home/bdemsky/mc mounted at the same path, current directory kept, running as the caller,
+# memory capped (DK_MEM, default 16g), extra docker options in DK_OPTS (e.g. mounts).
+# Forwards C11TESTER*, TOOL, TMO, JOBS.
+exec docker run --rm -i --init --memory="${DK_MEM:-16g}" --memory-swap="${DK_MEM:-16g}" \
+	-u "$(id -u):$(id -g)" -e HOME="$HOME" -e C11TESTER -e C11TESTER_PLAIN_SKIP -e C11TESTER_NATIVE \
+	-e TOOL -e TMO -e JOBS -e PATH="/usr/local/bin:/usr/bin:/bin" \
+	-v /home/bdemsky/mc:/home/bdemsky/mc $DK_OPTS -w "$PWD" \
+	--cap-add SYS_PTRACE --security-opt seccomp=unconfined --ulimit core=0 \
+	c11bench "$@"

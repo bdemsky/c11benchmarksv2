@@ -1,0 +1,30 @@
+id: m04
+kind: lost-wakeup
+description: The setter reads the lazily created ReadyEvent pointer before taking StateLock instead of
+  inside it.
+files:
+- library/cpp/threading/future/core/future-inl.h
+lines:
+- library/cpp/threading/future/core/future-inl.h:337-345
+location: library/cpp/threading/future/core/future-inl.h:337 (TFutureState<void>::TrySetValue)
+affected: []
+mechanism: The setter reads the lazily created ReadyEvent pointer before taking StateLock instead of inside
+  it. A waiter that enters Wait() after that read but before the setter takes the lock creates the event
+  and blocks on it; the setter then publishes ValueSet but signals nothing (it saw a null event).
+expected_symptom: 'Waiter blocks forever on the TSystemEvent: deadlock/hang report (e.g. GetValueSync
+  on WaitAll/WaitExceptionOrAll in the future or lfqueue workloads); also a data race on ReadyEvent (THolder
+  written under the lock in Wait, read without it in TrySetValue).'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'future workload: pool thread calls promise.SetValue() and reads ReadyEvent==null; main thread
+  calls Wait(), creates the event under the lock and waits; setter stores ValueSet and skips Signal().'
+validation: 'C++20: the unlocked read of ReadyEvent is a plain read concurrent with the plain write in
+  Wait() (data race, UB); the interleaving read-null / create / wait / set-without-signal is a valid sequentially
+  consistent interleaving of the two threads. Reachable: void futures are waited on by main while pool
+  threads set them (WaitAll in future_mt_ut, GetValueSync in DequeueAllRunner).'
+fix: read ReadyEvent under StateLock in TrySetValue.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

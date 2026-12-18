@@ -1,0 +1,5 @@
+# name<TAB>cwd (relative to the build dir)<TAB>program<TAB>arguments
+skip-read	.	inlineskiplist_test	--gtest_break_on_failure --gtest_filter=InlineSkipTest.ConcurrentRead1:InlineSkipTest.ConcurrentRead2
+skip-ins	.	inlineskiplist_test	--gtest_break_on_failure --gtest_filter=InlineSkipTest.ConcurrentInsert2:InlineSkipTest.ConcurrentInsertWithHint2
+wbm	.	write_buffer_manager_test	--gtest_break_on_failure --gtest_filter=WriteBufferManagerTest.DeregistrationWaitsForCachedCandidateReader:BackgroundFlushCycleTest.PolicyChangeDoesNotWaitForBlockedHandoff:WriteBufferManagerTest.FlushPolicyRetiresAndRestartsHandoffWorkers
+wthread	.	db_write_test	--gtest_break_on_failure --gtest_filter=DBWriteTestUnparameterized.PipelinedWriteRace:DBWriteTestInstance/DBWriteTest.IOErrorOnWALWritePropagateToWriteThreadFollower/1

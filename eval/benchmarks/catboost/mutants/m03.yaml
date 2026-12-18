@@ -1,0 +1,30 @@
+id: m03
+kind: uaf-reclamation (ABA)
+description: Dequeue frees the popped node immediately when it believes no other Dequeue is in flight.
+files:
+- util/thread/lfstack.h
+lines:
+- util/thread/lfstack.h:114-114
+location: util/thread/lfstack.h:114 (TLockFreeStack::Dequeue)
+affected: []
+mechanism: Dequeue frees the popped node immediately when it believes no other Dequeue is in flight. The
+  mutant tests --DequeueCount <= 1 instead of == 0, so the node is deleted while one other Dequeue/DequeueAll
+  may still hold a pointer to it (it read Head == node and will read node->Next and CAS on Head). With
+  the node freed (and its address possibly reused by a new Enqueue), the other thread reads freed memory
+  or wins an ABA CAS with a stale Next.
+expected_symptom: 'Use after free / ABA in the lock-free stack: garbage or null THolder values (UNIT_ASSERT(value)
+  in TMoveTest), lost or duplicated items (TestDequeueAll LeftToDequeue != 0 or hang), crash, or loads
+  from freed memory.'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'lfstack workload, TestFreeList / TMoveTest multi-thread tester: thread 1 pops node X and deletes
+  it while thread 2 is between Head.load()==X and its CAS (reads X->Next).'
+validation: 'C++20: no synchronisation orders thread 2''s read of X->Next after thread 1''s delete; DequeueCount
+  == 2 when both are in flight, so the mutated test (1 <= 1) frees. Reachable: TMultiThreadTester runs
+  2 workers mixing Dequeue/DequeueAll with Enqueue.'
+fix: free immediately only when --DequeueCount == 0.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

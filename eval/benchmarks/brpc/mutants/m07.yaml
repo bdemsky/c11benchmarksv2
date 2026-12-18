@@ -1,0 +1,31 @@
+id: m07
+kind: memory-order-weakening
+description: When the executor finds no more tasks it CASes _head to nullptr to give up the executor role.
+files:
+- src/bthread/execution_queue_inl.h
+lines:
+- src/bthread/execution_queue_inl.h:501-501
+location: src/bthread/execution_queue_inl.h (ExecutionQueueBase::_more_tasks, _head CAS success order)
+affected: []
+mechanism: 'When the executor finds no more tasks it CASes _head to nullptr to give up the executor role.
+  The success order acq_rel releases the executor''s effects (state written by the executed tasks) to
+  the next submitter, who acquires them with its exchange and becomes the new executor. Weakened to acquire,
+  the hand-off has no release: the next executor runs tasks without seeing the previous executor''s writes.'
+expected_symptom: Data race between tasks run by consecutive executors (state in the test's task function,
+  e.g. the idle_owner_handoff counters), or a failed value check in idle_owner_handoff.
+symptom:
+  races:
+  - execution_queue
+  - ExecutionQueue
+  - TaskNode
+  - idle_owner
+  bugs:
+  - .
+witness: 'execq workload, ExecutionQueueTest.idle_owner_handoff: executor E1 runs a task writing X, CASes
+  _head to null; submitter S exchanges _head (acq_rel) reading null and executes in place, reading X.'
+validation: 'C++20: S''s exchange reads the value written by E1''s CAS; with the CAS only acquire there
+  is no release sequence head, so no synchronises-with: E1''s write of X and S''s read are unordered (data
+  race). Reachable: the test is designed around this idle hand-off.'
+fix: success order butil::memory_order_acq_rel for the _head CAS in _more_tasks.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

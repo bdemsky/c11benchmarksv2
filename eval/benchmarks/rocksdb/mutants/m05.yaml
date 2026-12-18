@@ -1,0 +1,29 @@
+id: m05
+kind: rmw-split
+description: The waiter installs STATE_LOCKED_WAITING with a CAS from the state it just read, so a concurrent
+  SetState (CAS from the same state to the goal state) and the waiter cannot both succeed.
+files:
+- db/write_thread.cc
+lines:
+- db/write_thread.cc:46-47
+location: db/write_thread.cc (WriteThread::BlockingAwaitState)
+affected: []
+mechanism: 'The waiter installs STATE_LOCKED_WAITING with a CAS from the state it just read, so a concurrent
+  SetState (CAS from the same state to the goal state) and the waiter cannot both succeed. The mutant
+  checks the goal and then stores LOCKED_WAITING unconditionally: if SetState''s CAS lands between the
+  load and the store, the goal state is overwritten and SetState has already returned without notifying.'
+expected_symptom: 'Deadlock/hang: the writer waits forever for a state change that already happened (wthread
+  workload).'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'wthread workload: follower loads state=INIT (goal not met); leader CASes INIT->COMPLETED (sees
+  no waiter, no notify); follower stores LOCKED_WAITING and waits.'
+validation: 'C++20: load and store are separate operations; the leader''s CAS may be ordered between them
+  in the modification order of w->state. Reachable whenever a follower blocks while the leader completes
+  it.'
+fix: install STATE_LOCKED_WAITING with compare_exchange_strong from the observed state.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

@@ -1,0 +1,12 @@
+id: c00
+kind: control
+description: The benchmark source unchanged (c00.patch = base.patch, no mutation).
+files: []
+lines: []
+location: '-'
+affected: []
+mechanism: No change.
+expected_symptom: none expected
+preexisting: []
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

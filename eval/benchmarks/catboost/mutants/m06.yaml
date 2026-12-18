@@ -1,0 +1,27 @@
+id: m06
+kind: memory-order-weakening
+description: The value-carrying future publishes State = ValueSet with a relaxed store instead of release.
+files:
+- library/cpp/threading/future/core/future-inl.h
+lines:
+- library/cpp/threading/future/core/future-inl.h:162-162
+location: library/cpp/threading/future/core/future-inl.h:162 (TFutureState<T>::TrySetValue)
+affected: []
+mechanism: 'The value-carrying future publishes State = ValueSet with a relaxed store instead of release.
+  A reader on the fast path (GetValue/HasValue: State.load(acquire) == ValueSet, no lock) gets no happens-before
+  edge to the placement-new of Value, so reading Value races with its construction.'
+expected_symptom: Data race on TFutureState<T>::Value (and possibly a stale value), e.g. in Async tests
+  reading GetValue() of a value set by a pool thread.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'future workload, Async tests: pool thread constructs Value and stores ValueSet (relaxed); main
+  thread loads ValueSet (acquire, reads-from the relaxed store, no synchronises-with) and reads Value.'
+validation: 'C++20: an acquire load that reads a relaxed store does not synchronise with it; the construction
+  of Value and the read are unordered plain accesses = data race. The lock is not taken on the reader
+  fast path. Reachable when the reader observes ValueSet without blocking (fast path).'
+fix: publish ValueSet with memory_order::release.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

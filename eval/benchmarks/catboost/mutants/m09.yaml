@@ -1,0 +1,29 @@
+id: m09
+kind: init-after-publish
+description: A TManyOneQueue entry carries the value and a Tag (a global sequence number); the single
+  consumer polls every sub-queue and picks the entry with the smallest Tag.
+files:
+- library/cpp/threading/chunk_queue/queue.h
+lines:
+- library/cpp/threading/chunk_queue/queue.h:426-427
+location: library/cpp/threading/chunk_queue/queue.h (TManyOneQueue::TryEnqueue)
+affected: []
+mechanism: 'A TManyOneQueue entry carries the value and a Tag (a global sequence number); the single consumer
+  polls every sub-queue and picks the entry with the smallest Tag. The producer must write the Tag before
+  CompleteWrite() publishes the entry (release store of Count). The mutant writes the Tag after publishing:
+  the consumer can read the entry''s Tag before it is written.'
+expected_symptom: Data race on TEntry::Tag between the producer's late write and the consumer's read in
+  PrepareRead; the consumer may order entries by a stale/garbage tag.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'cq-m1 workload: producer constructs the value, CompleteWrite (Count+1, release), consumer''s
+  PrepareRead loads Count (acquire) and reads e->Tag, producer writes Tag.'
+validation: 'C++20: the Tag write is sequenced after the release store, so the consumer''s acquire load
+  does not order it; the plain write and the plain read conflict without happens-before = data race. Reachable:
+  2 producers and 1 consumer on TManyOneQueue<int,4>.'
+fix: write entry->Tag before queue.CompleteWrite().
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

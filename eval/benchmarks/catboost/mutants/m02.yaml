@@ -1,0 +1,31 @@
+id: m02
+kind: uaf-reclamation
+description: Retired roots go to a free list that is reclaimed only by the last in-flight operation (FreememCounter
+  == 1 seen inside TryToFreeAsyncMemory, before the caller decrements).
+files:
+- util/thread/lfqueue.h
+lines:
+- util/thread/lfqueue.h:100-101
+location: util/thread/lfqueue.h:97-100 (TLockFreeQueue::AsyncUnref())
+affected: []
+mechanism: 'Retired roots go to a free list that is reclaimed only by the last in-flight operation (FreememCounter
+  == 1 seen inside TryToFreeAsyncMemory, before the caller decrements). The mutant decrements FreememCounter
+  first and then runs TryToFreeAsyncMemory: a thread can now see the count 1 that belongs to ANOTHER in-flight
+  operation and free roots/nodes that operation is still reading (e.g. curRoot->PopQueue in Dequeue).'
+expected_symptom: 'Use after free of a TRootNode/TListNode: reads of freed atomics (uninitialised/garbage
+  loads), wrong items, crash or checksum/count failure in the MPMC queue check (lfq-mpmc), or data race
+  on freed memory.'
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'lfq-mpmc workload: consumer A finishes an empty Dequeue (decrements count to 1) while consumer
+  B is inside Dequeue holding curRoot from the free list; A frees the free list; B dereferences curRoot.'
+validation: 'C++20: nothing orders B''s later reads of curRoot after A''s delete; the count read by A
+  is a valid seq_cst value. Reachable: the lfq-mpmc workload runs 2 producers and 2 consumers calling
+  Dequeue on TLockFreeQueue; Enqueue retires roots onto the free list whenever another operation is in
+  flight.'
+fix: call TryToFreeAsyncMemory() before decrementing FreememCounter in AsyncUnref().
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

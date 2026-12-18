@@ -1,0 +1,28 @@
+id: m06
+kind: missing-lock (narrowed critical section)
+description: callbacks_in_progress is a plain counter protected by callbacks_mu; Detach() waits (under
+  the mutex, on callbacks_cv) until it reaches 0.
+files:
+- memtable/write_buffer_manager.cc
+lines:
+- memtable/write_buffer_manager.cc:92-94
+location: memtable/write_buffer_manager.cc (RegistrationState::Unpin)
+affected: []
+mechanism: callbacks_in_progress is a plain counter protected by callbacks_mu; Detach() waits (under the
+  mutex, on callbacks_cv) until it reaches 0. The mutant decrements and tests it before taking the mutex,
+  taking the lock only to notify. The decrement races with Pin()'s locked increment (lost update), and
+  the decrement-to-0 can be lost by a concurrent waiter check.
+expected_symptom: Data race on callbacks_in_progress; Detach hangs (count never reaches 0 because of a
+  lost decrement) or returns while a reader still uses the initiator.
+symptom:
+  races:
+  - .
+  bugs:
+  - .
+witness: 'wbm workload, DeregistrationWaitsForCachedCandidateReader: selector thread Unpins while the
+  deregister thread Detaches (reads the counter under the lock).'
+validation: 'C++20: the unlocked read-modify-write of a plain int concurrent with locked accesses is a
+  data race (UB). Reachable: the test runs the selector and deregistration threads concurrently.'
+fix: decrement and test callbacks_in_progress under callbacks_mu.
+tool_note: hand screening with lib-next (libmodel 0f91026) before tool.lock; calibration below is by calibrate.py
+  with tool.lock

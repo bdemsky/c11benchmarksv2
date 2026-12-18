@@ -1,0 +1,36 @@
+# rocksdb (an embedded LSM key-value store): lock-free InlineSkipList, WriteThread group commit,
+# WriteBufferManager registry/sorter/hand-off workers. The project's own gtest cases as workloads.
+name: rocksdb
+source:
+  repo: /home/bdemsky/mc/benchmarks/src/rocksdb
+  sha: cf7886309a1790105c742c903f0cef3732e884bd
+  drop: [.github]
+# Benchmark definition = base.patch (= mutants/c00.patch; contained in every mutant patch):
+# size reductions only (scripts/rocksdb/reduce_sizes.diff: skiplist concurrent tests 1000
+# rounds x 1000 keys -> 2 x 8; db_write_test thread counts; two WBM tests' loop counts).
+# Workloads run with --gtest_break_on_failure so a failed ASSERT traps (a C11Tester bug).
+scope:
+  - memtable/inlineskiplist.h
+  - db/write_thread.cc
+  - memtable/write_buffer_manager.cc
+build:
+  script: harness/build.sh
+  inputs: [harness/build-in.sh, harness/dk]
+  kinds: [c11, native]
+  timeout: 3000
+  vmem_kb: 16000000
+harness: [harness/build.sh, harness/build-in.sh, harness/dk, harness/run.sh, harness/runw.py, harness/workloads.tsv]
+run:
+  cmd: "bash {harness}/run.sh {prog}"
+  prog: "{build}/{kind}"
+  env: {TMO: "900"}
+  exec_seconds: 0.15
+baseline_findings: []
+calibrate:
+  seeds: 5
+  executions: 500
+  timeout: 3600
+  extra_options: ""
+a1_campaign:
+  seeds: 4
+  executions: 500
