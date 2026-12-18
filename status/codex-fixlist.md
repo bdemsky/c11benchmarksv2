@@ -1,0 +1,40 @@
+# Fix list for codex (from the bugfind pilot, 2026-12-18)
+
+These are tool and interface fixes only. Don't build test corpora or run evaluations; Claude does those (see HANDOFF.md).
+
+Branch: `codexfix`. Add a regress or hybrid test for each fix.
+
+## Results and witnesses (highest priority)
+
+1. **Races are invisible in `FuzzResult`.** Its repr omits `race_executions`, so `buggy=0` looks clean. Show race counts in the repr, and add a top-level `verdict` field (clean, buggy, racy) that counts races as findings.
+2. **No witness per bug from one-shot fuzz.** For each bug group, record and expose the first failing execution number, the seed or epoch, and a saved replay script path, in the result file, `FuzzResult` and MCP. Agents had to re-run the binary by hand to get a witness.
+3. **Race reports are raw PIE offsets.** Symbolize them (file:line:function), and expose races as structured records (access pairs, threads, source locations) in the result file, `FuzzResult` and MCP, not only as text in `.output`.
+4. **`FuzzResult` isn't subscriptable**, though the guide names its fields as if it were. Make it subscriptable, or fix the docs, so field access matches what the guide shows.
+5. **Exit status is 0 when bugs are found.** Return a nonzero status (documented) when a run finds a bug or a race. A flag can restore the old behaviour if needed.
+
+## Silent failures and environment
+
+6. **`--session-file` given a replay script** prints "unknown command" per line and carries on. Fail, and suggest `--replay`.
+7. **Session scripts ignore TMPDIR** and land in `/tmp/c11tester-session-*`. Honour TMPDIR, or a `--session-dir` default, everywhere. /tmp here is a small-inode tmpfs.
+
+## Reporting accuracy
+
+8. **Spin-lock deadlocks are reported as Livelock.** When the threads are all spinning on values that only another spinning thread can change, report the cyclic wait as a deadlock, with the wait-for cycle. Also mark spin-wait starvation livelocks under the fuzzer as possible scheduler starvation rather than definite hangs.
+9. **`-g` misses the spin-lock lock-order deadlock.** It reports incomplete, with an `event_bound` loss and no bug, but fuzz finds it. At minimum, an `event_bound` loss must make the summary say "not exhaustive; may hide bugs (spin/livelock)" and point to fuzz. Ideally, `-g` should detect it.
+10. **The fuzz-mode summary prints "Model-checking complete".** Use mode-correct wording.
+11. **The `-G`/`-g` summary has no explicit coverage line.** Print `exhaustive: yes/no (reason)`, as windows now do.
+12. **`-g` `first_execution` counts pruned executions**, so it can be larger than the reported execution total. Report a number consistent with the totals, or label it clearly.
+
+## Docs and help
+
+13. **Whole-program checking is buried.** Put "whole program, exhaustive: `-g` (stop at first bug) / `-G` (explore past bugs)" in the quick start of AGENTS.md, SKILL.md and agent-guide.md, next to one-shot fuzz.
+14. **Explain blocked, pruned, loss and bound** in the agent guide, not only in genmc-mode.md.
+15. **Show the replay workflow (`--replay`) in the quick start.**
+16. **State whether `-g` explores spurious weak-CAS failures** (and how `-w` relates to it).
+17. **Help formatting:** `-h` runs the `-M` and `-w` text together.
+
+## Carried over (from HANDOFF.md)
+
+18. Gate review and merge of `codexfix` and `wide-atomic`.
+19. Flaky tests: `window-lazy-forgot.c`, `stop-run-reaped.c`.
+20. `cds_asm_note` doesn't create the model first, so an asm in main before any other hook is missed.

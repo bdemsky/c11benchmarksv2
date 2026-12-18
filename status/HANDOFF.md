@@ -97,4 +97,4 @@ Branches are not merged. Check `git log` on each.
 
 ## Evaluation (Claude only)
 
-Codex must not run or score evaluations of the tool: no bug-finding experiments, corpora, subjects or scoring. Claude agents run them; the pilot is in `status/bugfind-pilot.md`. Codex may fix the interface problems that list records.
+Codex must not run or score evaluations of the tool: no bug-finding experiments, corpora, subjects or scoring. Claude agents run them; the pilot is in `status/bugfind-pilot.md`. Codex may fix the interface problems in `status/codex-fixlist.md`.
