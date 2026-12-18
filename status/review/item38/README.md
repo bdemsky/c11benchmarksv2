@@ -4,7 +4,7 @@ Binary: `src/catboost/build-c11/c11-chunk_queue-bench` (the standalone pre-eval 
 libmodel: c11tester codexfix 1aa3882 (the frozen tool). The default RUNPATH points at lib-next, which is too old
 (no --record-findings); any codexfix build of libmodel.so should do, via LD_LIBRARY_PATH.
 
-## Fuzz (reproduces: seed 11 crashes at execution 626 of 1000; seed 13 is clean on this binary)
+## Randomized execution (reproduces: seed 11 crashes at execution 626 of 1000; seed 13 is clean on this binary)
     export TMPDIR=<short dir>; ulimit -v 8000000
     LD_LIBRARY_PATH=<codexfix libmodel dir> \
     C11TESTER="-x1000 -s 11 --record-findings=$PWD/s11.case%d.scr --result-file=$PWD/s11.json" \
@@ -57,7 +57,7 @@ root X, which C is deleting: `curRoot->PopQueue.load()` (lfqueue.h:278) reads fr
 see A's CAS or later: fixed.
 
 On x86 (and ARMv8 LDADDAL + LDAR) the hardware orders R's load after its locked increment, so this cannot show
-natively; it is a violation of the C++20 model that compilers/hardware currently don't exploit. For the evaluation:
+natively; it is a violation of the C++20 model that compilers/hardware currently don't use. For the evaluation:
 the catboost control's `baseline_findings` entry stands as a real pre-existing bug (a subject reporting it is right).
 
 **Why the replay drifts (not fixed by keep-helpers).** With keep-helpers the replay diverges deterministically at

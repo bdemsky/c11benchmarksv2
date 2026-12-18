@@ -40,7 +40,7 @@ verdict risk in its gate report, except rows 50 and 103 (see the plan).
    `at=` gives the deadlock. This is a missed bug under an exhaustive claim. The gate 15 report called it a constraint.
 2. **g37-m3: `sem_getvalue` and a failed `sem_trywait` are seq_cst chain RMWs (`sysfutex.cc:570`), so they synchronize
    with `sem_post`.** glibc reads the count relaxed, and POSIX lists neither as synchronizing. Repro `sg.c` (T1: `d=1;
-   sem_post`; T2: `sem_getvalue`, then reads `d` if the value is 1): `-g` gives 2 complete and no race; 200 fuzzing
+   sem_post`; T2: `sem_getvalue`, then reads `d` if the value is 1): `-g` gives 2 complete and no race; 200 randomized execution
    executions give no race (the failed-trywait case is by reading). The data race is real, and it is missed in every execution, not only in one order as the
    gate said.
 3. **g11c-C5: a bad option prints the usage and exits 0 without running the program.** Repro: `C11TESTER=--bogus` and
@@ -138,17 +138,17 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 68 | an unreadable /proc entry counts as "no peer" (and no /proc: no refusal) | g19-m4 | FIXED | — | 9731ee6 (minors-a): no /proc: the claim notes a loss (LOSS_SHARED); not testable here (no way to hide /proc unprivileged) | — | — |
 | 69 | pipe copy packs data into fewer buffers | g19-m5 | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 70 | chan_replace keeps only O_NONBLOCK | g19-m6 | FIXED | — | f218c10 (minors-a): O_APPEND, O_ASYNC (owner, signal) kept; window-fd-flags.c | — | — |
-| 71 | epoll_wait with small maxevents returns the first entries | g19-m7 | PRESENT | DOC | old behaviour | doc (fuzzing can starve a descriptor); rotate if it matters | 0.1 |
+| 71 | epoll_wait with small maxevents returns the first entries | g19-m7 | PRESENT | DOC | old behaviour | doc (randomized execution can starve a descriptor); rotate if it matters | 0.1 |
 | 72 | "compare.py 184 OK" is a subset; say so in reports | g19 | PRESENT | DOC | process | step-report template | 0.1 |
 | 73 | failed-trylock word/event multiplicities | g20-m1 | OBSOLETE | — | word encoding removed (step 13) | — | — |
-| 74 | fuzzing can't follow -g executions where a trylock reads a stale held write | g20-m2 | FIXED | — | 9761aa7 (minors-d): divergence hint for a -g trylock script in fuzzing; 89fb3d2 scripts.md §5 | scripts.md §5: "such -g bugs do not replay in fuzzing" | 0.1 |
+| 74 | randomized execution can't follow -g executions where a trylock reads a stale held write | g20-m2 | FIXED | — | 9761aa7 (minors-d): divergence hint for a -g trylock script in randomized execution; 89fb3d2 scripts.md §5 | scripts.md §5: "such -g bugs do not replay in randomized execution" | 0.1 |
 | 75 | chainCandidates quadratic in a thread's failed trylocks | g20-m3 | FIXED | — | 73dc635 O(threads) bounds | — | — |
 | 76 | gate 21 fixed minors: t1 ids, `thread #1`, `thread /`, Python anchoring, reply shapes, run_until thread= typos; at:"-" for create/join (gate 23 M4) | g21-1,2,3,4,18,19 | FIXED | — | 30e3a00, 632e5a7 | — | — |
 | 77 | `mem SYM+OFF:SIZE` over part of an atomic drops `atomic` | g21-5 | UNKNOWN | — | not re-checked | — | 0.5 |
 | 78 | `mem 0xffffffffffffffff:8` says "no symbol" | g21-6 | UNKNOWN | — | not re-checked | parse error for > 2^63 | 0.25 |
 | 79 | long demangled names truncated (1024) without saying so; 17 KB frames in `threads` | g21-7,8 | FIXED | — | 3d2b2c7 (minors-b): cut names end with "...(truncated)"; sym-truncated.cc. Frame size in `threads` (session.cc) not capped | mark "truncated"; cap frame names | 0.5 |
 | 80 | 256 MB mapping failure degrades names silently | g21-9 | UNKNOWN | — | not re-checked | note in the reply's `stacks` | 0.25 |
-| 81 | `__memcpy_chk` bypasses WRAPPED | g21-10 | FIXED | — | libc-internal.c:243 wraps `__memcpy_chk` | — | — |
+| 81 | `__memcpy_chk` skips WRAPPED | g21-10 | FIXED | — | libc-internal.c:243 wraps `__memcpy_chk` | — | — |
 | 82 | `=user` without -g instruments every function | g21-11 | FIXED | — | e6e6d1b (minors-c): documented | — | — |
 | 83 | isSystemFile is `/usr/` only | g21-12 | PRESENT | DOC | CDSPass.cpp:3327 | doc: programs under /usr/src get no user events | 0.1 |
 | 84 | lost-frame counters pop unmatched; name depth > 64; names > 1000 chars | g21-13,14 | UNKNOWN | — | not re-checked | — | — |
@@ -162,7 +162,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 92 | `choices` consumes a command number (changes later seeds) | g22-m5 | NOT REPRODUCIBLE | — | minors-c: `choices` leaves later seeds unchanged (same trace hashes with and without it) | — | — |
 | 93 | a kept restore never checks file writes | g22-m6 | FIXED | — | 9731ee6 (minors-a): kept restore checks file writes, loss LOSS_FILE; kept-restore-file.c, window-fork-file.c | — | — |
 | 94 | session dir grows one script per state | g22-m7 | FIXED | — | d8fec05 (minors-c): C11TESTER_SESSION_SCRIPTS cap (default 100000) drops the oldest state scripts and non-example window scripts, with a note; persist test_scripts_cap; gate 46 M2: the cursor's ancestors are never trimmed, abandoned branches newest first (003ac49, persist test_scripts_cap_dfs) | — | — |
-| 95 | fork vs `--window-replay` fuzz replies differ after a diverged continue | g22-m8 | UNKNOWN | — | not re-run | — | — |
+| 95 | fork vs `--window-replay` randomized execution replies differ after a diverged continue | g22-m8 | UNKNOWN | — | not re-run | — | — |
 | 96 | Python `Choices` empty list on an error reply; `branch()` finally hides the first error | g22-m10,m11 | FIXED | — | 55a9f53 (minors-c): choices() raises SessionError; branch() keeps the first error; persist test_client_errors | — | — |
 | 97 | constraints: spin loops make the choice tree infinite; sockets refuse keeping; spawned child waits | g22-C | PRESENT | DOC | design | session.md | 0.1 |
 | 98 | gate 23 fixed minors: stalled choices/fuzz, all-held stall, rwlock/barrier stall reasons, grammar spaces/quotes, -late error text, stall given once; AF_UNIX path; fork-replay C++ | g23-1,2,3,4,6,8,13 | FIXED | — | 632e5a7, 2a25cb5, 7bf95e7 | — | — |
@@ -174,7 +174,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 104 | scene failure hint picks the worst-reached part over a stall | g23-m12 | UNKNOWN | — | not re-checked | — | 0.25 |
 | 105 | sched_filter through the GOT | g23-m14 | PRESENT | PERF | not measurable | — | — |
 | 106 | author's batch: duplicate hold entries; replay inherits holds; func-event log misses/keeps 16 functions; probes via run_started; nested serve; point leaks; store() vs RMW; JSON "n" | g23-auth | UNKNOWN | — | not re-checked | one review pass of scene.cc | 2 |
-| 107 | gate 24 fixed minors: rf-only pairs, file-table crash, plain read_from, default top, paging (skip=), >256 threads counted, sites_json linear, fuzz() timeout/seed, HELD_MAX; runnable suggest commands; guide's hashtable.cc exists | g24-1,3,7,8,9,10,11,12,13,14,15 | FIXED | — | 6ec7922, f5fcd15, f32054f | — | — |
+| 107 | gate 24 fixed minors: rf-only pairs, file-table crash, plain read_from, default top, paging (skip=), >256 threads counted, sites_json linear, randomized execution() timeout/seed, HELD_MAX; runnable suggest commands; guide's hashtable.cc exists | g24-1,3,7,8,9,10,11,12,13,14,15 | FIXED | — | 6ec7922, f5fcd15, f32054f | — | — |
 | 108 | full shadow ignores later locations; surviving pairs show unprotected:0 | g24-m2 | FIXED | — | 835112a (minors-c): pairs seen in executions with a full shadow carry `partial`/`partial_why`; conflicts-shadow-full.c | — | — |
 | 109 | compressed debug sections give no lines (undocumented) | g24-m4 | FIXED | — | 835112a (minors-c): documented | — | — |
 | 110 | `func:""` for inlined/header lines; non-inlined wrappers collapse | g24-m5,m6 | FIXED | — | 835112a (minors-c): documented | — | — |
@@ -233,16 +233,16 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 
 | # | Item | Gate | Status | Class | Evidence | Suggested fix | Effort |
 |---|---|---|---|---|---|---|---|
-| 156 | Recorder writes `timeout` on every fuzzing timeout; older builds can't parse | g29-m1 | FIXED | — | 89fb3d2 (minors-d): documented; `requires timeout` now lets old builds refuse clearly (9761aa7) | scripts.md | 0.1 |
+| 156 | Recorder writes `timeout` on every randomized execution timeout; older builds can't parse | g29-m1 | FIXED | — | 89fb3d2 (minors-d): documented; `requires timeout` now lets old builds refuse clearly (9761aa7) | scripts.md | 0.1 |
 | 157 | TimedWait built on the fast path | g29-m2 | PRESENT | PERF | — | — | — |
 | 158 | futex deadline 1-2 µs earlier; timed_join with cid ≥ 4096 takes a mark | g29-m3,m4 | PRESENT | DOC | — | — | — |
 | 159 | -g TIMEOUT_WAIT grant script does not replay under -g | g29-m5 | UNKNOWN | — | not re-run | a step naming a TIMEOUT_WAIT thread grants it | 1 |
 | 160 | nested -g take() overwrites the outer block region | g29-m6 | UNKNOWN | — | not re-checked | save/restore the region | 0.5 |
 | 161 | C1: resumed TIMEOUT_WAIT in a window diverges on continue | g29-C1 | PRESENT | DOC | clear error | — | — |
-| 162 | fuzzing timed-lock micro-benchmarks +2.4-3.7%, msqueue -g +2.8% | g29 | PRESENT | PERF | deferred by the user | perf backlog | — |
-| 163 | P7 destroy/reinit: -g scripts fail in fuzzing | g30 | FIXED | — | 715cd64 m1: cond_destroy frees the cv, -g forgets the location (script-cv-reuse.c) | — | — |
-| 164 | parked cv waiter shown `ready`; condsync test; doc of fuzzing's waiter list | g30 | FIXED | — | 1bf86eb minors | — | — |
-| 165 | constraints: counting retry loop never trips -T; fuzz scripts under -g fail for condvar/mutex | g30-C | FIXED | — | 4af9a7c (minors-a): documented | — | — |
+| 162 | randomized execution timed-lock micro-benchmarks +2.4-3.7%, msqueue -g +2.8% | g29 | PRESENT | PERF | deferred by the user | perf backlog | — |
+| 163 | P7 destroy/reinit: -g scripts fail in randomized execution | g30 | FIXED | — | 715cd64 m1: cond_destroy frees the cv, -g forgets the location (script-cv-reuse.c) | — | — |
+| 164 | parked cv waiter shown `ready`; condsync test; doc of randomized execution's waiter list | g30 | FIXED | — | 1bf86eb minors | — | — |
+| 165 | constraints: counting retry loop never trips -T; randomized execution scripts under -g fail for condvar/mutex | g30-C | FIXED | — | 4af9a7c (minors-a): documented | — | — |
 | 166 | `set_thread_operand` unconditional on notify_one | after g30 | OBSOLETE | — | word encoding removed | — | — |
 | 167 | C2: zone raises minimum ulimit -v | g31-C2 | FIXED | — | scripts.md:276: zones not reserved under ulimit -v < 2 GB | — | — |
 | 168 | C3/C4/C5: MAP_FIXED_NOREPLACE in the zone; ulimit -s unlimited; 16 KB less stack | g31-C | FIXED | — | 89fb3d2 (minors-d): documented, scripts.md 3.2.1 | scripts.md 3.2.1 | 0.25 |
@@ -273,7 +273,7 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 193 | Halide lost_wakeup100 dies of memory in a session | g35-m5 | UNKNOWN | — | 6925735 made a session's record limit follow the heap; not re-run | re-run once | 0.5 |
 | 194 | std::thread threads show "(no source position)" in cut-off reports | g35-m7 | UNKNOWN | — | — | use the thread's site | 0.5 |
 | 195 | replaying a 7.1M-action script diverges | g35-m8 | UNKNOWN | — | TI-24..30 fixed since; not re-run | — | — |
-| 196 | writer.c relaxed spin vs endless writer quadratic in fuzzing | g35-C | UNKNOWN | — | TI-14's floor (9526322) may cover it; not re-measured | re-measure | 0.25 |
+| 196 | writer.c relaxed spin vs endless writer quadratic in randomized execution | g35-C | UNKNOWN | — | TI-14's floor (9526322) may cover it; not re-measured | re-measure | 0.25 |
 | 197 | constraint: ArangoDB/V8 under ulimit -v 8 GB; V8 RPATH | g35-C | PRESENT | DOC | — | benchmark notes | — |
 
 ### Gates 36-42 (finish, step 13, scale, symtab, replay TIs, prefix, robust TIs)
@@ -287,10 +287,10 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 202 | sem_getvalue and failed trywait synchronize | g37-m3 | FIXED | — | d94f8ae (minors-a): peeks and failed trywaits synchronize nothing (sem_sync); sem-getvalue-race.c, sem-trywait-fail-race.c, sem-peek-relseq.c | — | — |
 | 203 | stored sem/futex window results come back `changed` through blocked/pruned/stalled groups | g37-m5 | FIXED | — | b45d761 (minors-c): only blocked/pruned/stalled groups differ, same bugs, another libmodel: "tool changed", not changed; store-verdicts tool; gate 46 M1: only when the program is the same build (e34dafc, store-verdicts tool_edit) | — | — |
 | 204 | gate 37 fixed minors: word-encoded scripts hint, `--prim=word` names the script, `-x` usage | g37-m2,m4,m7 | FIXED | — | c091532 | — | — |
-| 205 | fixed-seed fuzzing changes after a >64 drop; "draws are what they were" comment | g38-m1 | FIXED | — | 3a8beae (minors-d): comment fixed; 89fb3d2 documented | fix the comment; scripts.md: seeds don't reproduce across builds, scripts with rf= do | 0.25 |
+| 205 | fixed-seed randomized execution changes after a >64 drop; "draws are what they were" comment | g38-m1 | FIXED | — | 3a8beae (minors-d): comment fixed; 89fb3d2 documented | fix the comment; scripts.md: seeds don't reproduce across builds, scripts with rf= do | 0.25 |
 | 206 | glued pre-merge scripts can pick differently | g38-m2 | FIXED | — | 89fb3d2 (minors-d): documented with 205 | with 205 | (205) |
 | 207 | TI29_CHECK `_Exit(98)` also when SCCheck gave up | g38-m3 | FIXED | — | 4e8db6f (minors-b): no _Exit(98) when gave up (check build only, compiled) | `&& !sc->gaveUp()` (check build only) | 0.1 |
-| 208 | floor off whenever any fence exists; fuzzing with SC fences super-quadratic | g38-m4, g41 | PRESENT | PERF | — | floor with SC fences only | — |
+| 208 | floor off whenever any fence exists; randomized execution with SC fences super-quadratic | g38-m4, g41 | PRESENT | PERF | — | floor with SC fences only | — |
 | 209 | symbol names depend on free heap (half/quarter thresholds) | g39 | PRESENT | FIX | symbols.cc:443 `room/2`, :524 `room/4` | decide before the snapshot from the binary (count pass; SymEnt array in its own mapping) | 3 |
 | 210 | partial table after a killed probe | g39 | FIXED | — | 1be4b88 | — | — |
 | 211 | uncached demangle: every lookup demangles every symbol; 1024 vs 4096 buffer; doubling needs 3/4 of the room | g39 | PRESENT | PERF | symbols.cc:221 tmp[1024] | one buffer size; perf backlog | 0.25 |
@@ -300,14 +300,14 @@ Gate ids: gN-mK is minor K of gate N's report; g11c-CK is gate 11c's minor CK; "
 | 215 | `cursor_fields`/`until_reply` drop the race message on divergence | g40-m4 | UNKNOWN | — | 6373378 reworked divergence per command | — | — |
 | 216 | lazy adoption opens windows eager refuses | g41-m1 | FIXED | — | 735ef80 walk-time refusal | — | — |
 | 217 | exhaustive printed with PREFIX DID NOT REPEAT; "never opened" after too-long | g41-m2,m3 | FIXED | — | trust.cc:2598 NOT verified; window.cc:480 | — | — |
-| 218 | `-m` changes fuzzing schedules; explain labels shift under -m | g41-m4,m7 | PRESENT | DOC | pre-existing | doc: -m runs are not comparable by seed | 0.1 |
+| 218 | `-m` changes randomized execution schedules; explain labels shift under -m | g41-m4,m7 | PRESENT | DOC | pre-existing | doc: -m runs are not comparable by seed | 0.1 |
 | 219 | ensureFullPrefix adopts everything when any SC fence exists | g41-m5 | PRESENT | PERF | — | after scale-spill | — |
 | 220 | prefixActBySeq MCHECK does not stop; callers don't handle NULL | g41-m6 | UNKNOWN | — | 735ef80 fixed M2's NULL; others not re-checked | — | 0.25 |
 | 221 | -m keeps every chain action; windows over lock-heavy prefixes super-quadratic | g41-C | PRESENT | PERF | scale-spill is changing -m chain collection | after scale-spill | — |
 | 222 | allocator checks missing on timedlock/clocklock and rwlocks (destroy returns 0) | g42-m4 | FIXED | — | 754d311 (minors-a): ALLOC_PASS on destroy, timed/clock locks, rwlocks; preload-allocator-rw.c | — | — |
 | 223 | a program's mutex wrapper defeats TI-16 | g42-m5 | PRESENT | DOC | — | TI-16 note | 0.1 |
 | 224 | TI-8 may leave libgcc's object_mutex held (-G) | g42-m7 | PRESENT | DOC | rare | — | 0.1 |
-| 225 | fuzz-recorded futex scripts never replay under -g | g42-m8 | FIXED | — | 9761aa7 (minors-d): divergence hint (futex case has no regress test; generic hint checked by hand); 89fb3d2 scripts.md §5 | scripts.md §5 and the divergence hint (P2) | 0.25 |
+| 225 | randomized execution-recorded futex scripts never replay under -g | g42-m8 | FIXED | — | 9761aa7 (minors-d): divergence hint (futex case has no regress test; generic hint checked by hand); 89fb3d2 scripts.md §5 | scripts.md §5 and the divergence hint (P2) | 0.25 |
 | 226 | a futex syscall before the model exists goes to the kernel | g42-m9 | PRESENT | DOC | — | — | 0.1 |
 | 227 | gate 42 fixed minors: willWrite, qmove_idx, allocator note, print_trace faults | g42-m1,m2,m3,m6 | FIXED | — | a1a36ee, 2a67fce, 2579f76 | — | — |
 
@@ -321,12 +321,12 @@ the prefix, a kept restore after a file write). `cutSummary`, `claim` and the ex
 new lossy path cannot forget the claim.
 
 **P2. Replay verdicts and divergence messages.** Rows 11, 17, 18, 19, 20(f), 51, 156, 172, 180, 181, 205, 225, and the
-fuzz→-g constraints in rows 74 and 165. Fix:
+randomized execution→-g constraints in rows 74 and 165. Fix:
 - one option table in main.cc that drives both parsing and `script_options`, so every option that changes semantics
   (`--fuzz-sc`, ...) is recorded;
 - a `requires` header line listing the directives a script uses (cut-off, timeout, sc-free), so an older libmodel says
   "needs a newer libmodel" instead of "unknown directive";
-- one `divergence_hint()` that, on any divergence, checks the known non-replayable directions (fuzz→-g with futex,
+- one `divergence_hint()` that, on any divergence, checks the known non-replayable directions (randomized execution→-g with futex,
   condvar or trylock steps; a -G recording; a build change; an option mismatch) and appends one sentence;
 - `expect-bug`, and `end stop` recorded faithfully.
 

@@ -27,10 +27,10 @@ findings below are minors and constraints.
 
 ## Exit semantics (TI-18): tested cases
 
-Every case below was run with -x (fuzzing) and -g. Each one finished: no hang, no crash, no false
+Every case below was run with -x (randomized execution) and -g. Each one finished: no hang, no crash, no false
 deadlock and no false bug. The baseline (lib-next) hangs on m_two (two threads exit).
 
-| Case (reproducer) | Fuzzing | -g |
+| Case (reproducer) | Randomized execution | -g |
 |---|---|---|
 | exit while 2 threads wait on a condvar (a_condvar) | 20/20 complete | 4 complete, 2 blocked (spin), 0 bugs |
 | exit holding a rdlock or a wrlock, another thread wrlocks (b_rwlock, `WR=1`) | complete | complete or blocked, no deadlock |
@@ -68,7 +68,7 @@ deadlock and no false bug. The baseline (lib-next) hangs on m_two (two threads e
      static destructors run only in this one interleaving, and in the wrong thread for the race detector.
    - Suggestion: stop `__cxa_finalize` at the model's boundary, for example with a sentinel handler, or a
      flag set by the first `modelexit` call.
-3. **Two concurrent exits, fuzzing.**
+3. **Two concurrent exits, randomized execution.**
    - The second exiter reaches its `modelexit` (the first one's handlers freed its entry) and ends the
      execution while the first exiter is still inside a handler (m_two exec 4-6: `h` printed, `h2` not).
    - With glibc ≥ 2.41 natively, the second exit blocks and the first one's handlers finish. The reported
@@ -110,7 +110,7 @@ deadlock and no false bug. The baseline (lib-next) hangs on m_two (two threads e
   thread" case is only exercised for handlers registered after the start (function-local statics, atexit
   called later). f_static (a global object) shows no destructor; f2_static (a function-local static) does.
 - `_exit`, `_Exit` and `quick_exit` end the run.
-- Raw `syscall(SYS_close/SYS_dup2, ...)` bypasses the fd wrappers.
+- Raw `syscall(SYS_close/SYS_dup2, ...)` skips the fd wrappers.
 
 ## fd protection: what works
 

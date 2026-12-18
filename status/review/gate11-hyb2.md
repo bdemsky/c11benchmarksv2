@@ -20,7 +20,7 @@ lib-next/libCDSPass.so. The base is `git archive next`, built in scratch `base/`
 
 ## Verdict
 
-**There are two major findings, both on the same code path.** In fuzzing, `rf=plain:V` makes a read read a
+**There are two major findings, both on the same code path.** In randomized execution, `rf=plain:V` makes a read read a
 *fabricated* write instead of diverging:
 - when the location has no plain write of value V among the read's candidates; or
 - after the step has diverged.
@@ -32,10 +32,10 @@ unaffected. Hand-written scripts are the intended LLM use, though, and they hit 
 Everything else on the bar holds:
 - **Regress:** 592/592.
 - **-g counts:** identical on all 228 -g option sets. compare.py gives identical results.
-- **Fuzzing traces:** identical to base under the same seed on all 179 closed option sets, plus 16 extra
+- **Randomized execution traces:** identical to base under the same seed on all 179 closed option sets, plus 16 extra
   seed/-w/-T runs.
 - **Throughput:** within noise.
-- **Fuzz record → replay:** reproduces every closed regress execution sampled (499/499 that are closed).
+- **Randomized execution record → replay:** reproduces every closed regress execution sampled (499/499 that are closed).
 - **-g → -g replay:** reproduces 771 of 800 samples. The rest are reported, not silent. Three of the causes are worth
   fixing (minors 10-12).
 
@@ -49,15 +49,15 @@ There are 18 minor findings and 3 constraints.
 | Remaining raw `trust` mode tests | None. `git grep` leaves only `trust = new TrustDriver()`, the forked child's `trust = NULL`, and the declaration. Every other use is `trust->` behind `trust_mode()` |
 | -g counts, base vs new, on every -g/-G EXPECT option set (228) | All `TruSt: ... executions` lines and exit codes identical. The 6 differences are `time in executions` lines |
 | compare.py on genmc `tests/correct/litmus` + `data-structures`, base vs new | Identical: OK 184, OK* 1, SKIP 5, FAIL 3. The 3 FAILs are compile failures, in both |
-| Fuzzing trace hashes, base vs new, same seed, on every fuzzing EXPECT option set (185) | See below: 179 identical; the 6 that differ are not closed |
+| Randomized execution trace hashes, base vs new, same seed, on every randomized execution EXPECT option set (185) | See below: 179 identical; the 6 that differ are not closed |
 | Extra RNG-order runs (`-x200 -w2 --seed 0xabc`, `-x200 -T 3 --seed 0x5151`) on cas-fail-order, weak-cas-spurious, cond-no-steal, cond-condattr-clock, sem-sb, dl-barrier, atomic-wait-lost-wakeup, cxa-guard-throw | 16/16 identical, 200 executions each |
 | `--record` does not perturb hashes (8 tests, -x30) or -g counts (6 tests) | Identical |
-| Fuzz record → replay → re-record (every fuzzing option set; per outcome the first 2 and the last script) | 499 OK out of 520. See "Sweep failures" |
+| Randomized execution record → replay → re-record (every randomized execution option set; per outcome the first 2 and the last script) | 499 OK out of 520. See "Sweep failures" |
 | -g record → -g replay → re-record (every -g option set, same sampling) | 771 OK out of 800 |
-| -g record → fuzz replay (complete/buggy scripts, 481) | 198 match. The other divergences are primitives, mixed-size accesses, SC, pthread_exit and -G past-bug (all known out of scope or listed in doc §5), except minor 17 |
+| -g record → randomized execution replay (complete/buggy scripts, 481) | 198 match. The other divergences are primitives, mixed-size accesses, SC, pthread_exit and -G past-bug (all known out of scope or listed in doc §5), except minor 17 |
 | Throughput (CPU time, base vs new) | No regression. Details below |
 | Parser: missing file, directory, 30 malformed lines, binary data, CRLF, a 104 MB / 1M-step script | Errors are clear, with exit code 1, except minor 9. The 1M-step script parses and replays in 0.5 s |
-| Hand-written scripts: same-value writes, T.k/val/plain naming, RMW, weak CAS (fuzz and -g), notify/spurious edits, misaligned steps, end stop, --exec/--seed interplay | Majors 1-2 and minors 1-7 |
+| Hand-written scripts: same-value writes, T.k/val/plain naming, RMW, weak CAS (randomized execution and -g), notify/spurious edits, misaligned steps, end stop, --exec/--seed interplay | Majors 1-2 and minors 1-7 |
 
 **How the hashes were compared.** Raw hashes differ between any two builds of libmodel. With ASLR off, every mapping
 after libmodel (libc, the snapshot heap, thread stacks) moves with libmodel's size. Locations inside libmodel
@@ -129,7 +129,7 @@ c11tester-script 1
   "diverged" line.
 - The same program gives 0 buggy executions under `-x2000` and under `-g` (2 executions).
 - With `-g` the same script correctly diverges ("not a candidate (candidates: plain:0 2.3)"), because `dropAll` is
-  fuzzing-only.
+  randomized execution-only.
 - With `rf=2.3` the bug disappears.
 
 The doc defines `plain:V` as "the location's plain contents, value V (its initial value, or a non-atomic store)". An
@@ -189,7 +189,7 @@ After a divergence the user is told the controller decides. Bugs found from ther
    line. The check runs in `parse_options`, before `controller_init` applies the script's seed.
 6. **`exec N` silently overrides `-x`.**
    - Every recorded script has an `exec` line.
-   - The §6 workflow ("delete the steps after the interesting point and add `end random` to fuzz from there") with
+   - The §6 workflow ("delete the steps after the interesting point and add `end random` to randomly explore from there") with
      `-x100` runs one execution, with no message (`hand/pre.scr`).
    - Either say so, or let an explicit `-x` win and use the script's seed for its executions.
 7. **A `cas-fail` on a weak CAS that reads a non-expected value is accepted and consumed with no effect.** The CAS
@@ -238,7 +238,7 @@ After a divergence the user is told the controller decides. Bugs found from ther
     pass-alloca-init*, pass-sameptr-alloca, cond-local-twice. Print them the way the hash sees them.
 16. **A -g `end stop` execution is counted as blocked** ("TruSt: blocked executions: 1").
 17. **Doc §5 (-g script without -g) omits two cases.**
-    - seq_cst: fuzzing's SC read filter rejects writes -g allows, so `trust-sc-search-limit.c` diverges with
+    - seq_cst: randomized execution's SC read filter rejects writes -g allows, so `trust-sc-search-limit.c` diverges with
       "candidates: 3.3".
     - Heap addresses from per-thread malloc arenas: `trust-many-threads.c` and `trust-na-write-moves.c` r1 follow
       every step but have a different hash.
@@ -257,7 +257,7 @@ After a divergence the user is told the controller decides. Bugs found from ther
 
 ## Sweep failures, classified
 
-**Fuzz record → replay: 21 of 520 failed.**
+**Randomized execution record → replay: 21 of 520 failed.**
 
 | Count | Test | Cause |
 |---|---|---|
@@ -298,7 +298,7 @@ result for the script's.
 | Check | Result |
 |---|---|
 | `test/regress/run.sh` (CDSPASS = lib-next) | **604 passed, 0 failed** |
-| Fuzz record → replay → re-record, every fuzzing option set | 515 OK out of 520. The rest are not closed (aslr-reexec, seed-determinism, script-replay; constraint 2) or harness artifacts (seed-options carries `--seed`/`--exec`). collect-every-execution and pass-alloca-init* now pass (minors 14 and 15) |
+| Randomized execution record → replay → re-record, every randomized execution option set | 515 OK out of 520. The rest are not closed (aslr-reexec, seed-determinism, script-replay; constraint 2) or harness artifacts (seed-options carries `--seed`/`--exec`). collect-every-execution and pass-alloca-init* now pass (minors 14 and 15) |
 | -g record → -g replay → re-record | 785 OK out of 800. All 14 NOMATCH are the cases doc §4 lists: pruned (6), `-b` cut-off (3), canonical ids (2), timeout grant (1), SC limit (2). Each now exits 3. One NOREC is the refused `-g -m1` option set |
 | Script continuation under `-x` | `-x5 --trace-hash --replay pre.scr` (`exec 3`): executions 4-7 have the hashes of the original session's 4-7 |
 | `--record` memory (collect-every-execution `-x3 -m 1000 -f 10000`) | Max RSS 50 MB, down from failing at 200 MB. The replay of the 115 MB script: 247 MB, hash matches |
@@ -335,7 +335,7 @@ The Recorder now holds the script open on fd ≥ 900 for the whole execution, an
 - The loop in the test is `for (i = 10; i < 1024; i++) close(i)`, after its first atomic.
 - The script ends after 2 steps, with no `expect-outcome` and no `expect-hash`.
 - The record run prints nothing and exits 0.
-- Replaying it prints "its 2 steps ran out; the controller chooses from here" only under `-v`, exits 0, and fuzzes the
+- Replaying it prints "its 2 steps ran out; the controller chooses from here" only under `-v`, exits 0, and explores randomly the
   rest.
 
 Reproducer (`fd/cf3.c`):
@@ -404,10 +404,10 @@ Before ed5947d every execution followed the script.
      exit 3. This is reported, not silent.
    - Fix: dup to the highest free fd below `RLIMIT_NOFILE`.
 3. **B5. The options line is applied regardless of mode.**
-   - A fuzz script recorded with `-m` (`options -w 40 -m 50`) replayed with `-g` fails: "-g/-G cannot be combined with
+   - A randomized execution script recorded with `-m` (`options -w 40 -m 50`) replayed with `-g` fails: "-g/-G cannot be combined with
      -m". The user gave no `-m`, and the message does not say it came from the script (`u/o1.scr`).
-   - `-r` from a fuzz script is applied silently under `-g`.
-   - Apply fuzz options only without `-g` and -g options only with it (as is already done for `-G`).
+   - `-r` from a randomized execution script is applied silently under `-g`.
+   - Apply randomized execution options only without `-g` and -g options only with it (as is already done for `-G`).
    - Smaller: the command line's `--seed` / `--epoch` override the script's silently. The banner shows the seed, but
      the options line warns for the same situation.
 4. **B6. Hand-writing pitfalls in doc/scripts.md (from 10 scripts written from the doc alone: `u/sb1-3`, `mp1-2`,
@@ -497,7 +497,7 @@ with the plugin lib-next/libCDSPass.so. For comparisons, ed5947d was built from 
 - A thread that ends the process with status 0 (`exit(0)` or `_exit(0)`) loses up to 64 KB of the script, without
   a marker.
 - A small program loses the whole script.
-- The replay follows what is left of the script and then fuzzes, saying nothing unless `-v` is given.
+- The replay follows what is left of the script and then explores randomly, saying nothing unless `-v` is given.
 - ed5947d wrote every line. doc §2 promises this exact case (`_exit` in a thread).
 
 The memcpy avoidance is incomplete (C2). The regression suite passes 612/612.
@@ -578,7 +578,7 @@ and rc 0, with or without `--record`, on both libraries. The remaining execution
      TextBuf::addbuf ← Recorder::flushLine`, and also `SnapVector::resize` and `TrustDriver::beginAction`
      (pre-existing).
    - `mc/own2.c` defines a plain byte-loop `memcpy`:
-     - every record → replay fails with "trace hash differs", rc 3, in both fuzzing and `-g`;
+     - every record → replay fails with "trace hash differs", rc 3, in both randomized execution and `-g`;
      - the recorded hash differs from the same seed and epoch run without `--record` (9391... vs 5ea0...), so
        recording perturbs the execution.
    - `mc/own.c` has a memcpy with a side effect (a counter in a program global):
@@ -618,7 +618,7 @@ and rc 0, with or without `--record`, on both libraries. The remaining execution
    - If `getcwd` fails (cwd longer than 1024, or deleted), the path silently stays relative.
 7. **C8. Small windows in the parent-side append.**
    - If the execution's process dies between `write` and `buf.clear()` in `flushBuf`, the parent appends the chunk
-     again. This needs a signal arriving at that point, e.g. the program's own `alarm`, which fuzzing re-arms per
+     again. This needs a signal arriving at that point, e.g. the program's own `alarm`, which randomized execution re-arms per
      execution.
    - If it dies inside `PVec::reserve`'s `model_realloc`, the parent's `abandon` works on a shared mspace that is in
      an inconsistent state.
@@ -649,7 +649,7 @@ Files: `llm/prog.c` (bug), `llm/prog_fixed.c`, `llm/s1..s5*.scr`, about 25 negat
 tester read only the doc, `--help` and recorded scripts.
 
 **Results**
-- Fuzzing found the bug in 19 of 200 executions. `--replay run15.scr` reproduces it, and the hash matches.
+- Randomized execution found the bug in 19 of 200 executions. `--replay run15.scr` reproduces it, and the hash matches.
 - s1 (hand-written bug, full checks, `end stop`, `expect-outcome buggy`): rc 0, buggy, followed exactly.
   - Against `prog_fixed` it diverges with rc 3.
 - s2 (hand-written bug-free): ok.
@@ -661,11 +661,11 @@ tester read only the doc, `--help` and recorded scripts.
   was found.** Every bad step among the 25 negatives diverged, with rc 3 and a clear message.
 
 **Friction** (besides C10 and C11):
-- (a) §4 says a fuzzing script's single `finish` diverges under `-g`. A recorded script carries only `@T.k`, and the
+- (a) §4 says a randomized execution script's single `finish` diverges under `-g`. A recorded script carries only `@T.k`, and the
   done-word store has the same label, so the check passes. The run fails later at the join, with "thread 1 is not
   runnable" and no "(runnable: ...)" list (`-g --replay run1.scr`).
 - (b) §3.2 does not say that `val:0` matches the initial value.
-- (c) The doc does not say that a script may break fuzzing's scheduling heuristics; §3.5 does so silently.
+- (c) The doc does not say that a script may break randomized execution's scheduling heuristics; §3.5 does so silently.
 - (d) `@prog.c` without `:line` gives "two @type checks in one step".
 - (e) `@prog.c:024` / `:0x12` never match: positions are compared as text, although §3 says numbers may be hex.
 - (f) There is no non-`-v` line when `end random` takes over because the steps ran out (`end stop` has one). Same root

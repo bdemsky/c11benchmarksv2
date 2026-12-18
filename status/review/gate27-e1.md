@@ -4,7 +4,7 @@ Branch agent-e1 in wt-e1, `git diff c6166a4..agent-e1` (head 245469c). This is t
 
 ## Verdict
 
-**Not ready.** The plumbing works: traces are deterministic, the cursor is not disturbed, no processes are leaked, and fuzzing and `-g` are unchanged. The author's five explanations are all correct.
+**Not ready.** The plumbing works: traces are deterministic, the cursor is not disturbed, no processes are leaked, and randomized execution and `-g` are unchanged. The author's five explanations are all correct.
 
 However, `explain` states false causes with confidence in four classes of program that are common in real lock-free code:
 - plain-initialised or reused memory;
@@ -23,10 +23,10 @@ Six majors (M1 to M6) are below, each with a reproducer. Every reproducer was fo
 | `test/regress/run.sh`, full, on E1 (CDSPASS=lib-next) | **986/987**. Only conflicts-scene.cc fails (constraint C1). |
 | `test/regress/run.sh`, full, on next c6166a4 (wt-next), run at the same time | **977/978**. Here conflicts-scene.cc **passed**, and session-scene-ht.cc failed (a flake, not E1's). |
 | `test/hybrid/fork-replay.sh` | **33/33** |
-| Fuzz schedules, E1 lib vs c6166a4 lib, same binaries: `--record` with `-x 300 --seed 7`, fixed epoch. Binaries: ms-queue, chase-lev, barrier, twophase, hashtable. | **Byte-identical** records and output |
+| Randomized execution schedules, E1 lib vs c6166a4 lib, same binaries: `--record` with `-x 300 --seed 7`, fixed epoch. Binaries: ms-queue, chase-lev, barrier, twophase, hashtable. | **Byte-identical** records and output |
 | `-g`, same five binaries | **Identical** output, apart from libmodel paths in backtraces |
-| Fuzz throughput (`-x 3000`, 3 interleaved reps): msq / ht / barrier | 3.87 s vs 3.87 s, 4.05 vs 3.96, 3.54 vs 3.49. The ht runs ranged 3.79 to 4.47 s on each lib, so the differences are noise. Within 3%. |
-| Cursor invariance. twophase session (step, window, explore, continue, fuzz, step, restore, choices) with 5 trace/explain/diff commands after every command, against the same session without them. Run with default keep, `--keep-states=0`, `--keep-states=1` and `--window-replay`. | Every non-trace reply is identical (60 trace replies), apart from eN.scr numbers (minor m5) |
+| Randomized execution throughput (`-x 3000`, 3 interleaved reps): msq / ht / barrier | 3.87 s vs 3.87 s, 4.05 vs 3.96, 3.54 vs 3.49. The ht runs ranged 3.79 to 4.47 s on each lib, so the differences are noise. Within 3%. |
+| Cursor invariance. twophase session (step, window, explore, continue, randomized execution, step, restore, choices) with 5 trace/explain/diff commands after every command, against the same session without them. Run with default keep, `--keep-states=0`, `--keep-states=1` and `--window-replay`. | Every non-trace reply is identical (60 trace replies), apart from eN.scr numbers (minor m5) |
 | Leaks: 120 trace/explain/diff commands in one session | At most 3 processes at any time (session, keeper, trace child); 0 afterwards |
 | 100k-event execution (2 threads × 25k load+store) | Paged correctly (`"more":{"from":3,"remaining":100009}`). explain gives a correct summary. Each trace or explain takes **43 s**, each diff **160 s** (M5). |
 | 200k events | One `trace max=1` took **210 s** (M5) |
@@ -36,7 +36,7 @@ Six majors (M1 to M6) are below, each with a reproducer. Every reproducer was fo
 
 I re-ran test/regress/session-trace-* and read each full `trace` against the execution's script (`rf=` steps and labels).
 
-1. **hashtable (fuzz bug).** True. [2.8] publishes &m+0x138 (big). Nothing writes m+0x158 (big keys[7]) before [5.3]. In the window case (w1-2), [2.44] stored 7 before [5.3], so "stale" is also true there.
+1. **hashtable (randomized execution bug).** True. [2.8] publishes &m+0x138 (big). Nothing writes m+0x158 (big keys[7]) before [5.3]. In the window case (w1-2), [2.44] stored 7 before [5.3], so "stale" is also true there.
 2. **twophase.** True. [3.3], [3.5], [3.7] and [3.9] read 0 after [2.3], [2.5], [2.7] and [2.9]. [5.2] read [4.3] (relaxed, relaxed). [4.2] does not happen before [5.3].
 3. **CDSChecker barrier race.** True. B#1's rmw [4.3] came before A's [2.3] in the nwait chain, so B#1 never synchronized with A. B#2's [5.3] synchronized with A, and its relaxed step_ rmw [5.5] then publishes nothing. The read [4.4] still synchronizes with main's [1.3] through the release sequence (correctly not called synchronization with B#2).
 4. **ABBA.** True.
@@ -230,5 +230,5 @@ What needs work:
    - Frees (M4) and condvar notifies (M6c) are not shown.
    - Heap locations are raw addresses, with no allocation site.
    - For lost updates (M6a), the RMW split is invisible.
-5. **Latency (M5).** An agent will call explain on long fuzz runs of real programs. Minutes of blocking with no progress or budget will look like a hang.
+5. **Latency (M5).** An agent will call explain on long randomized runs of real programs. Minutes of blocking with no progress or budget will look like a hang.
 6. `diff` is useful (first divergent step, then the reads paired), but it should use the same short names as explain.

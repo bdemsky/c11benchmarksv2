@@ -5,28 +5,28 @@ Reviewed: `git diff 066b21f..hyb3-window` (190fc7c, 19bed40, 77fd1c8, b9fa87a) i
 and CDSPASS=/home/bdemsky/mc/benchmarks/lib-next/libCDSPass.so.  Scratch:
 /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/gate14/.
 
-**Verdict:** 3 majors.  Two are narrow (mixed-size prefixes; a fuzzing lone-spinner
-pattern).  One affects every window session (a fuzzing bug's script does not replay).
+**Verdict:** 3 majors.  Two are narrow (mixed-size prefixes; a randomized execution lone-spinner
+pattern).  One affects every window session (a randomized execution bug's script does not replay).
 Apart from these, the window machinery held up under everything I threw at it.
 
 ## What was checked
 
 * **Regression suite.** `test/regress/run.sh` in full: **717 passed, 0 failed**.  The dl-*,
   spin, livelock and lone-spinner files (54 lines) pass on both lib-next and the worktree.
-* **Plain -g, `--window 0` and plain fuzzing against lib-next, over the GenMC corpus**
+* **Plain -g, `--window 0` and plain randomized execution against lib-next, over the GenMC corpus**
   (`ref/genmc/tests/{correct,wrong}`, 564 variants; 29 do not build with the shim; 60 s each):
   * -g: complete/blocked/buggy/pruned counts are identical on all 402 programs that finish.
     ATOMIC_AWAIT changes no count.
   * `--window 0` equals -g everywhere except uninit-barrier (minor 1).
-  * Fuzzing (`--seed 5 -x 30 --record`): the step sequences and outcomes are identical on
+  * Randomized execution (`--seed 5 -x 30 --record`): the step sequences and outcomes are identical on
     every program.  The only diffs are a pre-existing segfault address that moved
     (join-invalid-tid) and a pid in an OOM message (spin-2cas10, OOM in both).  Note: trace
     hashes differ between the two libmodel builds even on identical schedules (they hash
     libmodel addresses), so I compared scripts, not hashes.
-* **Speed.** -g and fuzzing (`-x 3000`) on dq, buf_ring, treiber and spsc: within noise
+* **Speed.** -g and randomized execution (`-x 3000`) on dq, buf_ring, treiber and spsc: within noise
   (for example buf_ring -g 26.2 s vs 25.4 s, dq 4.40 s vs 4.41 s).
-* **Fuzzed-prefix oracle** (my own; foracle.py in the scratch dir).  A window from a
-  *fuzzed* prefix (seed s, `--window N` / `--window-at` / `--window-end`) is compared with
+* **Randomly executed-prefix oracle** (my own; foracle.py in the scratch dir).  A window from a
+  *randomly executed* prefix (seed s, `--window N` / `--window-at` / `--window-end`) is compared with
   the -g complete executions that contain the prefix's reads-from.  0 failures on:
   * a release sequence plus a plain write read atomically;
   * CAS mixes (strong, weak with spurious failures, fetch_add chains);
@@ -41,7 +41,7 @@ Apart from these, the window machinery held up under everything I threw at it.
   The author's window-oracle.py on 7 programs it was not tuned on: all ok except mixsize
   (major 1).  The only other mismatches are prefixes holding failed spin iterations
   (constraint 1).
-* **Data structures with injected bugs** (Treiber stack with a relaxed push CAS, MS queue
+* **Data structures with seeded bugs** (Treiber stack with a relaxed push CAS, MS queue
   with a relaxed link CAS, seqlock without the writer's release fence, SPSC ring with a
   relaxed tail store).  Correct versions: 0 bugs in every window.  Buggy versions: the bug
   is found in every window whose prefix leaves it reachable.  Where it was not found
@@ -68,7 +68,7 @@ Apart from these, the window machinery held up under everything I threw at it.
 
 ### M1. A mixed-size prefix gives windows a value no execution has: a false bug, and missed rf
 
-Fuzzing's `check_access_width` (fuzz only) handles a mixed-width access by:
+Randomized execution's `check_access_width` (randomized execution only) handles a mixed-width access by:
 
 * forgetting the overlapping writes;
 * turning the contents into a seq-0 plain write of the *accessing* width
@@ -109,12 +109,12 @@ Results:
 Fix: refuse the window, through `model_prim_use("a mixed-width atomic access")`, when the
 prefix took the mixed path of `check_access_width`.
 
-### M2. A fuzzing execution's bug script, recorded in a window session, does not replay
+### M2. A randomized execution's bug script, recorded in a window session, does not replay
 
-`window_init` sets `genmc_events = true`, so fuzzing executions in a window session write
+`window_init` sets `genmc_events = true`, so randomized executions in a window session write
 -g's thread-done words (`store release libmodel+... thread finish` steps).  The default
 window recorder writes the script of *every* buggy execution and prints "(it repeats the
-execution)".  That includes fuzzing executions before the window opens, or when it never
+execution)".  That includes randomized executions before the window opens, or when it never
 opens.  Such a script has no `window` line, so its replay runs with
 `genmc_events = false`.  The thread-finish steps are missing and it diverges.
 
@@ -137,7 +137,7 @@ Fix options:
 * or do not write the thread-done words before the window opens, and write them at
   adoption instead.
 
-### M3. Plain fuzzing: a lone spinner that does a same-value successful CAS is no longer reported, and the run aborts (OOM)
+### M3. Plain randomized execution: a lone spinner that does a same-value successful CAS is no longer reported, and the run aborts (OOM)
 
 `cds_spin_exit`'s lone-spinner check now compares `eff_writes` (GenMC's rule: a
 successful CAS is always effective) instead of `thread_writes`.  `thread_writes` treated
@@ -155,7 +155,7 @@ Results with `C11TESTER='-x 2'`:
 * worktree: after 10 s, `out of memory for the model's snapshotted heap ... run aborted`.
 
 Other loops (exchange and fetch_add of the same value, failed CAS, sched_yield, the
-regress lines) behave as before.  Fix: in fuzzing's check, also treat an RMW whose written
+regress lines) behave as before.  Fix: in randomized execution's check, also treat an RMW whose written
 value equals the value read as no effect.  Keeping `eff_writes` unchanged for -g is fine.
 
 ## Minors (one line each)

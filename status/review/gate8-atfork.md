@@ -72,7 +72,7 @@ test building the .so through its CFLAGS.
   do not call `fork()`, so nothing changes. `vfork` maps to `fork()`, so it now
   runs the runtime's handlers. Before this change it ran them through libc's
   fork, and POSIX allows vfork to be fork, so this is no regression. glibc's
-  internal fork in `daemon()` bypasses the wrapper. That predates this change.
+  internal fork in `daemon()` skips the wrapper. That predates this change.
 - **A handler that calls fork** recurses natively too, so I did not test it.
 - **Orphans.** None remained after any run, including the segfaulting and
   timed-out ones. I checked with `ps` for the user.

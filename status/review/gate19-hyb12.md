@@ -16,7 +16,7 @@ Scratch: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/
 
 **Not ready: 3 majors.**
 
-- **M1** is new with this diff: false deadlocks in fuzzing's poll, select and epoll_wait.
+- **M1** is new with this diff: false deadlocks in randomized execution's poll, select and epoll_wait.
 - **M2** is old, but this diff claims to fix it.
 - **M3** is a speed regression of about 22% on one pattern: a timed poll while another thread keeps writing.
 
@@ -57,8 +57,8 @@ Everything else checked out:
   - A mix of modelled and untracked fds works in both modes.
   - EINTR from SIGALRM during a read or a poll loop works.
   - `-g` counts on `pollg.c` match the baseline (7 complete, 1 blocked).
-  - **CK_TIMEOUT never makes a timed poll return early.** In fuzzing it expires only after the virtual clock passes the deadline. As in the baseline, fuzzing never shows "the timeout expired before the write" (`pollg.c`: N=0 in 0 of 300 executions, both libs). `-g` does show it.
-- **Fuzzing wake-ups that work** (both libs, 100 executions each): a fork child writing, fcntl O_NONBLOCK changes, a dup then close of a write end, close_range of the last writer, splice, an fdopen'd FILE, and blocking reads after readv, splice or vmsplice.
+  - **CK_TIMEOUT never makes a timed poll return early.** In randomized execution it expires only after the virtual clock passes the deadline. As in the baseline, randomized execution never shows "the timeout expired before the write" (`pollg.c`: N=0 in 0 of 300 executions, both libs). `-g` does show it.
+- **Randomized execution wake-ups that work** (both libs, 100 executions each): a fork child writing, fcntl O_NONBLOCK changes, a dup then close of a write end, close_range of the last writer, splice, an fdopen'd FILE, and blocking reads after readv, splice or vmsplice.
 - **Speed** (5 alternating runs, `-x 2000`):
 
   | Program | Baseline (s) | New (s) |
@@ -73,7 +73,7 @@ Everything else checked out:
 
 ## Majors
 
-### M1. Fuzzing: poll, select and epoll_wait use a kernel answer older than the word load, so correct programs get false deadlocks (new with this diff)
+### M1. Randomized execution: poll, select and epoll_wait use a kernel answer older than the word load, so correct programs get false deadlocks (new with this diff)
 
 `poll_adjust` (epoll.cc) is handed `r` and `revents` from the real `poll(..., 0)` taken *before* `fdm_readable` runs. Then:
 - `fdm_readable` runs `chan_load`, a model action: a scheduling point where other threads run.
@@ -96,7 +96,7 @@ Reproducers (`C11TESTER='-x 100'`; baseline result first, new result second):
 | `repro/m1c-escape-matrix.c`, MODE=7 POLL=1 | splice | 0 | 2/100 |
 | `repro/m1c-escape-matrix.c`, MODE=2 POLL=1 | raw `syscall(SYS_write)` | 0 | 100/100 |
 
-**Fix:** in fuzzing, after the loads, ask the kernel again for any fd the model does not decide: an escaped channel, or a modelled one whose word reads 0. Or reorder the probe to load first and poll second, as `fd_wait_kernel` does.
+**Fix:** in randomized execution, after the loads, ask the kernel again for any fd the model does not decide: an escaped channel, or a modelled one whose word reads 0. Or reorder the probe to load first and poll second, as `fd_wait_kernel` does.
 
 **A related degradation, worse than before:** a blocking read on a modelled pipe whose writer flushes stdio *after* the reader has parked (`stdo3.c`) gives 53/100 deadlocks in the baseline and 100/100 in the new lib. Writes the model does not see never write the word. Consider a bounded re-check of the kernel before an AWAIT on a channel can be reported as a deadlock. If not, document "stdio onto a modelled pipe" as unsupported.
 
@@ -104,16 +104,16 @@ Reproducers (`C11TESTER='-x 100'`; baseline result first, new result second):
 
 `fdm_nest_mark` sets `nest_copy = false` whenever `fdm_window_refusal` would refuse. Examples: a socket made after the model started, a live peer, an untracked pipe.
 
-Then `fdm_nest_child` does nothing, and the session's fuzz runs forked from the cursor share W's pipe. Nothing refuses this and nothing warns. Afterwards W carries on as the cursor with the pipe already drained.
+Then `fdm_nest_child` does nothing, and the session's randomized runs forked from the cursor share W's pipe. Nothing refuses this and nothing warns. Afterwards W carries on as the cursor with the pipe already drained.
 
 Reproducer: `repro/m2-session-socket.c` is window-fd-pipe.c plus a `socketpair` made before `pthread_create`. Run it with `repro/m2-session.txt` (`step 5; fuzz 4; step 100`):
-- The fuzz gives `complete 1, buggy 3 (Deadlock detected)`.
+- The randomized execution gives `complete 1, buggy 3 (Deadlock detected)`.
 - The continuation in W ends `buggy` too.
 - Without the socket, both are clean.
 
-The baseline behaves the same way (it shared every pipe), so the bug is old. But this diff claims that "each execution of a session's fuzz from a cursor gets the same copies", and that claim fails silently in exactly the cases the refusal list names.
+The baseline behaves the same way (it shared every pipe), so the bug is old. But this diff claims that "each execution of a session's randomized execution from a cursor gets the same copies", and that claim fails silently in exactly the cases the refusal list names.
 
-**Fix:** when `nest_copy` is false, make the session's fuzz use the replay path (`window_fork_enabled()` false, re-run the cursor's script), or at least warn once.
+**Fix:** when `nest_copy` is false, make the session's randomized execution use the replay path (`window_fork_enabled()` false, re-run the cursor's script), or at least warn once.
 
 ### M3. Speed: a timed poll re-probes after every write by any thread (about 22% slower)
 
@@ -135,13 +135,13 @@ That is +22%, consistent across seeds; select is the same. Without the writes in
 - **m4.** `live_peer` treats a `/proc/PID/fd` it cannot read as "no peer". A same-user process that is non-dumpable, or one running setuid, that holds the pipe lets the window open.
 - **m5.** `pipe_copy` puts W's bytes into fewer pipe buffers. A pipe that is full by buffer count but not by bytes in W (after splice or vmsplice) accepts a non-blocking write in the copy.
 - **m6.** `chan_replace` keeps only `O_NONBLOCK` from the status flags (`O_APPEND` and `O_ASYNC` are lost; harmless for pipes today).
-- **m7.** epoll_wait with maxevents smaller than the number of ready fds always returns the first ones in the interest list; Linux rotates through them. This is old behaviour, and fuzzing can starve a descriptor.
+- **m7.** epoll_wait with maxevents smaller than the number of ready fds always returns the first ones in the interest list; Linux rotates through them. This is old behaviour, and randomized execution can starve a descriptor.
 
 ## Constraints (document; none of them is new)
 
 - **Fds open at the run's snapshot are shared by every execution.** This includes fds the program opens before its first model call (a FIFO or socket opened at the top of main). They refuse no window.
-  - `echo data | prog` (or `3< <(...)`) with a window that reads: window execution 1 reads `a`, execution 2 reads `b` (tested on fd 3). Plain fuzzing and `-g` behave the same, but a `-g` window over input that differs between executions is not sound.
+  - `echo data | prog` (or `3< <(...)`) with a window that reads: window execution 1 reads `a`, execution 2 reads `b` (tested on fd 3). Plain randomized execution and `-g` behave the same, but a `-g` window over input that differs between executions is not sound.
   - Writing to an inherited stdout pipe goes out once per execution.
-- **Fuzzing never times out a timed poll or select while another thread can still write.** It expires only when the virtual clock passes the deadline. The outcome "timed out before the write" is `-g`-only (as in the baseline).
+- **Randomized execution never times out a timed poll or select while another thread can still write.** It expires only when the virtual clock passes the deadline. The outcome "timed out before the write" is `-g`-only (as in the baseline).
 - **Windows over a timed poll** (`winpoll.c`, window at step 7 or later) give 3 complete executions against `-g`'s 2. These are the documented granted-wait repeats: fork and replay agree, and the oracle counts them as redundant.
 - **Raw `syscall(SYS_write)`, io_uring and stdio writes onto a modelled fd are unseen by the model.** See the M1 note on parking.

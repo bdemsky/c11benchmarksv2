@@ -7,7 +7,7 @@ Branch agent-f in wt-f, `git diff 92ebe75..agent-f` (head 5733eea; next merged a
 **Not ready as a regression oracle; the plumbing is good.**
 
 What works:
-- The runtime part (`path`, `seq=`, `line` in outcomes) is clean. It changes nothing in fuzzing or `-g`.
+- The runtime part (`path`, `seq=`, `line` in outcomes) is clean. It changes nothing in randomized execution or `-g`.
 - Store writes are atomic (mkstemp + replace, files 0600).
 - Moving the tree, paths with spaces, a missing program and a scene search that never succeeds are all handled. A failed search is bounded (about 24 s per lost scene on a toy program).
 - The author's hashtable demo reproduces.
@@ -22,7 +22,7 @@ The problem is that a **`re-found` and a `same` can be false without any warning
 
 The default `update=True` (a session's `map check`, `Program.map_check`) then writes M1's wrong line into the scene for good. From then on, every check says `exact`.
 
-Usability gap (not silent, but it defeats the purpose): the most natural fix makes the regression test `lost`, not "bug gone". Fixing the memory order on the line the scene holds at does this, and so does fixing a bug found by fuzzing (U1, U2).
+Usability gap (not silent, but it defeats the purpose): the most natural fix makes the regression test `lost`, not "bug gone". Fixing the memory order on the line the scene holds at does this, and so does fixing a bug found by randomized execution (U1, U2).
 
 All reproducers are in `scratchpad/gate28/scripts/` (`/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/gate28/scripts/`). They import `common.py`, which builds with lib-next's plugin and runs with wt-f's libmodel. The base program is `trap.c` (in `../trap/`):
 - writer: `x=1` at line 9, `y=1` at line 10, `x=1` at line 11, `flag=1` relaxed at line 12;
@@ -35,9 +35,9 @@ All reproducers are in `scratchpad/gate28/scripts/` (`/tmp/claude-1000/-home-bde
 | `test/regress/run.sh`, full, CDSPASS=lib-next | **1006 passed, 0 failed** (baseline 1005 on 92ebe75, plus session-path.c) |
 | `test/hybrid/fork-replay.sh` | **35 passed, 0 failed** |
 | `test/hybrid/scene-store.py` (lib-next) | **33 ok, 0 FAIL** |
-| Fuzz, `-x 300 --seed=7 --epoch=1e12:1e12`, wt-f lib vs wt-next (92ebe75) lib: ht, msqueue-bug, msqueue, twophase | Identical, apart from libmodel paths in backtraces |
+| Randomized execution, `-x 300 --seed=7 --epoch=1e12:1e12`, wt-f lib vs wt-next (92ebe75) lib: ht, msqueue-bug, msqueue, twophase | Identical, apart from libmodel paths in backtraces |
 | `-g`, same four binaries | Identical, apart from libmodel paths |
-| Fuzz throughput, `-x 3000`, 3 interleaved reps | ht 3.775 vs 3.785 s; msq 2.859 vs 2.876; twophase 2.458 vs 2.463. **Within 1%.** |
+| Randomized execution throughput, `-x 3000`, 3 interleaved reps | ht 3.775 vs 3.785 s; msq 2.859 vs 2.876; twophase 2.458 vs 2.463. **Within 1%.** |
 | regress on a 50-scene store (50 scenes, 50 windows; toy program) | 1.0 s, exit 0 |
 | `map check` with one lost scene (20k-step thread, tries=5/50/500) | 7.0 / 8.5 / **23.7 s**. Bounded. |
 | MCP `map` with no session | Works. ping is answered while it runs (tools/call runs in its own thread). The call itself takes 24 s. |
@@ -171,8 +171,8 @@ schema.build_line('window', threads=[T1, T2], end=d) -> 'window threads=writer,r
 - **U1. Fixing the line the scene names makes the scene `lost`, not "bug gone"** (`msq4.py`). On msqueue-bug, the newcomer flow holds the producer `at=msqueue-bug.c:37`, the relaxed CAS that `explain` says to fix. After the fix (`relaxed` → `release` on that line), `map check` → `lost: the line `if (...memory_order_relaxed,` is no longer in enqueue`, and both windows are `lost: its scene is lost`. Fix:
   - match an edited line as `edited` when it sits at the same offset in the same function and differs only in memory-order or other literal tokens, with the old and new text in the reply;
   - meanwhile, the guide should say: anchor scenes with `enter=`/`in=` points, or at lines you will not edit.
-- **U2. A bug found by fuzzing can never come back as "bug gone"** (`msq5.py`). `replay e43.scr` then `scene save` stores `replay SCRIPT`. After the fix the script diverges ("the write it names cannot be read here"), which is evidence of the fix, but the verdict is `lost`. The reason also cites a deleted temp file (`/tmp/c11t-scene-…/scene-2.scr`).
-- **U3.** In msqueue-bug the assertion is in `main` after the joins. A window freezes `main` and so never sees the bug: the saved result has `bugs: []`. Adding `main` to the window stalls on the frozen second producer. So the guide's scene → window → result flow cannot capture bugs that are checked at the end of main. That class is common, and it is where fuzzing found this bug.
+- **U2. A bug found by randomized execution can never come back as "bug gone"** (`msq5.py`). `replay e43.scr` then `scene save` stores `replay SCRIPT`. After the fix the script diverges ("the write it names cannot be read here"), which is evidence of the fix, but the verdict is `lost`. The reason also cites a deleted temp file (`/tmp/c11t-scene-…/scene-2.scr`).
+- **U3.** In msqueue-bug the assertion is in `main` after the joins. A window freezes `main` and so never sees the bug: the saved result has `bugs: []`. Adding `main` to the window stalls on the frozen second producer. So the guide's scene → window → result flow cannot capture bugs that are checked at the end of main. That class is common, and it is where randomized execution found this bug.
 
 ## Minors (one line each)
 
@@ -230,9 +230,9 @@ The pieces are all there:
 An LLM can find a bug, explain it in a paragraph with a "Fix:" line, and save it. What still stands between this and the goal of an LLM-driven fuzz/model-check hybrid:
 
 1. **Trustworthy verdicts after edits** (M1–M3). The loop "fix → map check → bug gone" is the payoff of F, and today it is either `lost` (U1, U2) or sometimes falsely `same`/`re-found`. This is the top priority.
-2. **Bugs found by fuzzing are not first-class regression tests.** A bug script should be storable as "this outcome is reachable", and checked after an edit by a targeted search (run_until bug, steered by the saved reads), not by exact replay.
+2. **Bugs found by randomized execution are not first-class regression tests.** A bug script should be storable as "this outcome is reachable", and checked after an edit by a targeted search (run_until bug, steered by the saved reads), not by exact replay.
 3. **End-of-main checks** (U3). A window mode that runs frozen threads, or main, to completion after the window threads finish would let assertions in main count.
 4. **A fix-verification command.** For example `verify FIX_SCENE`: re-explore with the scene's threads and report "no execution reaches this outcome now (exhaustive within scope)". This goes with explain's "Fix:" line.
 5. **Budgets everywhere.** A time budget on `map check`, `scene load` and an unbounded `window`, as jobs in MCP, with progress.
 6. **Python hygiene** (M4, m12): query threads as dict keys and leaked temp dirs are the kind of thing an agent repeats thousands of times.
-7. **Mode switching in place** (hybrid vision): fuzz → hold at a conflict pair → window → back to fuzzing from the window's end works, but nothing yet schedules it. An agent-facing "explore the top K conflict pairs with windows, report claims" macro would turn A1–F into one call.
+7. **Mode switching in place** (hybrid vision): randomized execution → hold at a conflict pair → window → back to randomized execution from the window's end works, but nothing yet schedules it. An agent-facing "explore the top K conflict pairs with windows, report claims" macro would turn A1–F into one call.

@@ -13,13 +13,13 @@ Scope: pipe.cc, epoll.cc, sysfutex.cc, pthread.cc, mutex.cc, conditionvariable.c
   pipe.cc:472-490 (chan_write). writev calls chan_write(c, fd, NULL, 0, iov, iovcnt); the eventfd
   branch computes `add = n >= 8 ? *(uint64_t *)buf : 0` with n == 0, so add is 0 although buf was
   pointed at iov[0]: the kernel's counter is 1, the model's word stays 0. A -g reader loads 0 and
-  blocks (assume) on the latest write. Fuzzing is saved by the kernel check (the channel escapes).
+  blocks (assume) on the latest write. Randomized execution is saved by the kernel check (the channel escapes).
   Repro: $R/f1.c (thread writev()s 1 to an eventfd, main read()s it).
   `$R/b.sh f1.c "-g"`: observed `[BUG] Deadlock detected (every thread is blocked ...)`, complete
   executions 0, buggy 1. Expected: 1 complete (+ blocked), no bug. `-x 50`: 50 bug-free.
   Fix: n = iov[0].iov_len when the value is taken from the iovec (pipes are fine: fd-writev.c).
 
-2 fuzzing: poll/select/epoll with no timeout on a channel that left the model, which nothing will
+2 randomized execution: poll/select/epoll with no timeout on a channel that left the model, which nothing will
   ever write, is not reported and allocates until memory runs out (round-3 #9 again, on the
   escaped path). epoll.cc:226-231 / :252-257 / :362-368 / :395-399: fuzz_fd_wait is used only
   while `only` (every fd modelled); an escaped channel goes to wait_ready(probe, -1) (epoll.cc:97
@@ -33,7 +33,7 @@ Scope: pipe.cc, epoll.cc, sysfutex.cc, pthread.cc, mutex.cc, conditionvariable.c
   forever (fd_wait_kernel, pipe.cc:644-645 `alone ? -1`), silently:
   `EXTRA="-DPRE -DDEAD" $R/b.sh f2.c "-x 50"` runs until the timeout kills it, no report.
 
-3 fuzzing: poll/select take a fully modelled pipe out of the model by a race with a reader, after
+3 randomized execution: poll/select take a fully modelled pipe out of the model by a race with a reader, after
   which a real deadlock becomes finding 2 (no report, runaway memory, crash).
   epoll.cc:215 / :140 (poll_adjust), :318 (fdsets::adjust), pipe.cc:848-852 (fdm_readable). The
   probe asks the kernel first (`real(fds, n, 0)`), then fdm_readable does the model RMW (chan_load),
@@ -99,7 +99,7 @@ Scope: pipe.cc, epoll.cc, sysfutex.cc, pthread.cc, mutex.cc, conditionvariable.c
 - Lone-spin no-op RMW rule: $R/l1.c W=0..5 (holder in usleep, sem_timedwait, cond_timedwait,
   poll, timedlock before releasing): no false livelock.
 - Two readers of one pipe in -g: $R/g1.c finds the order-dependent assertion for either reader
-  (-G and fuzzing); slow forked writer ($R/f5.c): no memory growth, correct data.
+  (-G and randomized execution); slow forked writer ($R/f5.c): no memory growth, correct data.
 - test/regress fd-*, rwlock-*, cond-*, futex-*, mutex-*, lone-*, prctl-*: 117 passed, 0 failed.
 
 ## Unconfirmed suspicions

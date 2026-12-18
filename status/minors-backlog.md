@@ -95,7 +95,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 20 (hyb8-mutex, step 8) minors (review/gate20-hyb8.md)
 - m1: the failed-trylock hb divergence changes multiplicities, not outcome sets (trysig3.c: word c=18, event c=22).
-- m2: fuzzing cannot follow -g executions where a trylock fails by reading a stale held write; such -g bugs won't replay in fuzzing. Document it. **DOCUMENTED + hint (minors-d 89fb3d2, 9761aa7)**
+- m2: randomized execution cannot follow -g executions where a trylock fails by reading a stale held write; such -g bugs won't replay in randomized execution. Document it. **DOCUMENTED + hint (minors-d 89fb3d2, 9761aa7)**
 - m3: chainCandidates is quadratic per execution on repeated trylock/timedlock failures by one thread (the CoRR loop). **Fix before step 13 makes event the default.**
 
 ## Gate 21 (agent-a1) minors (review/gate21-a1.md)
@@ -133,7 +133,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 28 (agent-f) minors (review/gate28-f.md)
 - 17 minors in the report. Sent to the F fix: corrupt JSON, regress rewriting without --update, absolute fingerprint paths, steer for at=.
 - To decide later: store commands as jobs with budgets, so MCP `map check` doesn't block. **FIXED (minors-c 50f971a)**
-- Assessment of A1–F: still missing fix verification as a command, and scheduled switching between fuzzing and windows.
+- Assessment of A1–F: still missing fix verification as a command, and scheduled switching between randomized execution and windows.
 
 ## After gate 28 fixes
 - U3 `finish=run` (run all threads to completion after a window execution so end-of-main checks fire) was deferred to its own step (see the F report: TruSt finishing mode, window.cc unfreeze, scripts line).
@@ -141,18 +141,18 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 29 (hyb9) minors (review/gate29-hyb9.md)
 - m1–m6 (m5 and m6 also occur on lib-next); C1: a TIMEOUT_WAIT resumed in a window diverges on continue, with a clear error.
-- Perf (deferred by the user): fuzzing on the timed-lock micro-benchmarks v-lockonly is +2.4 to +3.7% and sleepy +1.5 to +3.5%. msqueue -g is +2.8%.
+- Perf (deferred by the user): randomized execution on the timed-lock micro-benchmarks v-lockonly is +2.4 to +3.7% and sleepy +1.5 to +3.5%. msqueue -g is +2.8%.
 
 ## Gate 30 (hyb10) minors (review/gate30-hyb10.md)
-- P7 destroy/reinit: replaying -g scripts in fuzzing fails on 8 of 9 dr scripts.
-- Constraints: a retry loop that counts its timeouts never trips -T (runs until -b); fuzzing scripts replayed under -g fail for condvar and mutex programs (pre-existing).
+- P7 destroy/reinit: replaying -g scripts in randomized execution fails on 8 of 9 dr scripts.
+- Constraints: a retry loop that counts its timeouts never trips -T (runs until -b); randomized execution scripts replayed under -g fail for condvar and mutex programs (pre-existing).
 
 ## Gate 31 (trace-hash) minors and constraints (review/gate31-hash.md)
 - C2: the zone raises the minimum ulimit -v from about 655 MB to about 918 MB. C3: MAP_FIXED_NOREPLACE and mmap hints in the zone behave differently. C4: no stability under ulimit -s unlimited. C5: each thread loses 16 KB of stack. (C3-C5 **DOCUMENTED minors-d 89fb3d2**)
 - Minors: key tj_done by tid; the 128-library cap; TLS over 14 KB disables padding; the "tool changed" reason can mask a behaviour change; a partly reserved zone counts as complete; lock comments read libmodel+0x. (tj_done named tj_done[cid], key kept: **minors-d 8d6bfe0**; lock comments **FIXED 8d6bfe0**) **"tool changed" wording: storage side FIXED (minors-c b45d761)** ("tool changed": **FIXED minors-b 90a024a**)
 
 ## After gate 30 fixes
-- set_thread_operand is called unconditionally on fuzzing's notify_one. P7 destroy/reinit replay remains open.
+- set_thread_operand is called unconditionally on randomized execution's notify_one. P7 destroy/reinit replay remains open.
 
 ## Gate 32 (hyb11) minors (review/gate32-hyb11.md)
 - Stale "release (or stronger)" comments; the CMP_REQUEUE word read is outside the queue lock; `explore` gives an empty bugs list for deadlocks; futex EAGAIN retry loops never terminate in -g.
@@ -168,12 +168,12 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 ## Gate 35 (hangs-fix) minors (review/gate35-hangs.md)
 - strerrordesc_np needs glibc 2.32 or later. at_quick_exit handlers registered before the model starts never run. std::thread threads show "(no source position)" in cut-off reports. Replaying a 7.1M-action script diverges (base can't load it). (strerrordesc_np: **documented, minors-b 0b6ba37**)
 - Halide lost_wakeup100 (572k actions) dies of memory exhaustion in a session, base included.
-- writer.c-style relaxed spin against an endless writer is about quadratic in fuzzing (old): add to TI-14.
+- writer.c-style relaxed spin against an endless writer is about quadratic in randomized execution (old): add to TI-14.
 - Constraint: ArangoDB and V8 can't run under ulimit -v 8000000; V8's RPATH points at lib-next.
 
 ## Gate 36 (window-finish) minors and constraints (review/gate36-finish.md)
 - fin_taken is never reset (harmless).
-- C2: with finish=run, `continue K` lands at the execution's end, so there is no switch back to fuzzing at the window end. C3: a window that stalls never runs a finish. C4: a counter-bounded spin is reported too-long, by design.
+- C2: with finish=run, `continue K` lands at the execution's end, so there is no switch back to randomized execution at the window end. C3: a window that stalls never runs a finish. C4: a counter-bounded spin is reported too-long, by design.
 
 ## Gate 37 (hyb13-noword) minors (review/gate37-hyb13.md)
 - m1: `window-oracle.py --threads` fails 9 windows on futex programs. The oracle can't see a wake-up depending on a frozen waker; the window itself is right. Add futex and sem programs to an oracle suite.
@@ -181,13 +181,13 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - m5: stored sem/futex window results come back as "changed" through their blocked, pruned and stalled groups. **FIXED (minors-c b45d761, "tool changed")**
 
 ## Gate 38 (scale-ti14) minors (review/gate38-scale.md)
-- m1: once a run of more than 64 writes is dropped by the floor, fixed-seed fuzzing changes deterministically (f3023.c: 81 vs 80 buggy executions). `--seed`/`-e N` reproductions from older builds may not repeat, though scripts with rf= do. Fix the "draws are what they were" comment, and note this in the docs. **DOCUMENTED (minors-d 3a8beae, 89fb3d2)**
+- m1: once a run of more than 64 writes is dropped by the floor, fixed-seed randomized execution changes deterministically (f3023.c: 81 vs 80 buggy executions). `--seed`/`-e N` reproductions from older builds may not repeat, though scripts with rf= do. Fix the "draws are what they were" comment, and note this in the docs. **DOCUMENTED (minors-d 3a8beae, 89fb3d2)**
 - m2: after step 13, later reads in a glued step use the floor, so glued scripts from before the merge can pick differently (likewise `end random` tails and steps without rf=). **DOCUMENTED (minors-d 89fb3d2)**
 - m3: the certificate answers yes where SCCheck gives up at the default -S, so give-ups and counts can differ from older builds. The check build's `_Exit(98)` should exclude `sc->gaveUp()`. (`_Exit(98)`: **FIXED minors-b 4e8db6f**)
-- m4: the floor is off whenever any fence exists in fuzzing (performance only).
+- m4: the floor is off whenever any fence exists in randomized execution (performance only).
 
 ## Gate 39 (ti33-symtab) minors (review/gate39-ti33.md)
-- Symbol names depend on free heap: the half and quarter thresholds make fuzz, -g and sessions name huge tables (more than about 95 MB) differently. Decide before the snapshot, and put the entries in their own mapping.
+- Symbol names depend on free heap: the half and quarter thresholds make randomized execution, -g and sessions name huge tables (more than about 95 MB) differently. Decide before the snapshot, and put the entries in their own mapping.
 - Uncached demangle: every lookup demangles every symbol (about 1M on ArangoDB), with a 1024-byte buffer where the cache uses 4096. The cache's doubling can briefly need about 3/4 of the free heap.
 - The mapping is visible in /proc/self/maps; a module reopened after unloading leaks its old mapping; sym_prepare opens system libraries on every startup; big-symtab.cc adds about 10 s to run.sh.
 
@@ -196,16 +196,16 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 
 ## Gate 41 (scale-prefix) minors (review/gate41-prefix.md)
 - Lazy adoption opens windows that eager adoption refuses (beyond M4).
-- `-m` changes fuzzing schedules (pre-existing).
+- `-m` changes randomized execution schedules (pre-existing).
 - `ensureFullPrefix` adopts the whole prefix whenever any SC fence exists.
 - Explain labels shift under `-m`.
-- Fuzzing with SC fences is super-quadratic, the same on lib-next (TI-14 floor off with fences).
+- Randomized execution with SC fences is super-quadratic, the same on lib-next (TI-14 floor off with fences).
 
 ## Gate 42 (robust-tis) minors (review/gate42-robust.md)
 - pthread_mutex_destroy, timedlock and rwlocks have no allocator check. **FIXED (minors-a 754d311)**
 - A program's own mutex wrapper defeats TI-16 for a preloaded allocator.
 - TI-8 may leave libgcc's lock held after the jump out (rare, -G only).
-- Pre-existing: futex scripts recorded in fuzzing never replay under -g (20/20 diverge, even without requeue). **DOCUMENTED + hint (minors-d 9761aa7, 89fb3d2)**
+- Pre-existing: futex scripts recorded in randomized execution never replay under -g (20/20 diverge, even without requeue). **DOCUMENTED + hint (minors-d 9761aa7, 89fb3d2)**
 - Pre-existing: a futex syscall made before the model exists goes to the kernel.
 
 ## Batch A (branch minors-a, from next b61bcc2; review/minors-triage.md rows)
@@ -224,7 +224,7 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
   outcome naming across replies), m6 (perf), m9 (no action).
 - Perf (gate 43, b5006f2): with `--window-at` or a session `at=` stop, every pthread call unwinds natively to find
   its call site: a 1200-pthread-call loop at -x 2000 goes 4.3 s -> 6.5 s and 28 -> 74 MB RSS.  Not cached (a call
-  site is known only after the unwind); candidates: stop noting once the window has opened (fuzz --window-at), or
+  site is known only after the unwind); candidates: stop noting once the window has opened (randomized execution --window-at), or
   the wrappers' return address where it is the program's (TRUST_SITE).
 - Perf (gate 43 m6): d94f8ae doubles the pruned executions of semaphore SB litmus tests (sem-sb 2 -> 4; a 4-thread
   getvalue IRIW 52 -> 76).

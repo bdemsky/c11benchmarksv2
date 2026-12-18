@@ -1,4 +1,4 @@
-# Gate 35: hangs-fix (TI-3/12 fuzzing cut-off, TI-18 _exit/_Exit/quick_exit, TI-20 unwinder GOT, TI-19 tests)
+# Gate 35: hangs-fix (TI-3/12 randomized execution cut-off, TI-18 _exit/_Exit/quick_exit, TI-20 unwinder GOT, TI-19 tests)
 
 Diff reviewed: wt-hangs `hangs-fix` af290e9 on next c10acf4 (`git diff c10acf4..hangs-fix`), using the
 libmodel.so built in wt-hangs (copied to scratch `lib-hangs/`). The base is lib-next (c10acf4).
@@ -25,14 +25,14 @@ behaves correctly for fork, vfork, posix_spawn, system and popen. Everything els
 | run.sh, CDSPASS=lib-next/libCDSPass.so, in 4 parallel chunks | **1276 passed, 0 failed** |
 | fork-replay.sh | 42 passed, 0 failed |
 | window-scripts.sh | 5 passed, 0 failed |
-| Fixed-seed fuzzing determinism, 10 regress programs (`-x20 --seed 7 --record r%d.scr --trace-hash`), new vs base | Scripts identical apart from the build id, epoch and `libmodel+0x…` comment offsets; trace hashes identical |
+| Fixed-seed randomized execution determinism, 10 regress programs (`-x20 --seed 7 --record r%d.scr --trace-hash`), new vs base | Scripts identical apart from the build id, epoch and `libmodel+0x…` comment offsets; trace hashes identical |
 | -g counts on the same 10 programs | identical |
-| Session after each new outcome (too-long, `_exit`), through c11t (`c11t.start` persistent session, `attach`, `explain`, `replay`, `restore`, `fuzz`, `step`, `window`, `explore`) | all usable. explain gives `"kind":"livelock"` with thread and site. Replaying the too-long script ends buggy and does not diverge. After `restore 0`, fuzzing goes on. |
-| TI-19 in a model thread (dup2 onto 3..1023, closefrom, close_range; `mix.c`) in fuzzing and a session | fine |
+| Session after each new outcome (too-long, `_exit`), through c11t (`c11t.start` persistent session, `attach`, `explain`, `replay`, `restore`, `fuzz`, `step`, `window`, `explore`) | all usable. explain gives `"kind":"livelock"` with thread and site. Replaying the too-long script ends buggy and does not diverge. After `restore 0`, randomized execution goes on. |
+| TI-19 in a model thread (dup2 onto 3..1023, closefrom, close_range; `mix.c`) in randomized execution and a session | fine |
 
 ## Majors
 
-### M1: the fuzzing cut-off reports legitimate long executions of real programs as bugs
+### M1: the randomized execution cut-off reports legitimate long executions of real programs as bugs
 
 Action counts of normal, bug-free executions, measured with `--trace-hash` under `ulimit -v 8000000` (base completes
 all of these, bug-free):
@@ -65,9 +65,9 @@ Analysis:
     limit. The benchmark harnesses run in 16/32 GB docker containers, so there the container is OOM-killed first.
     That is the TI-3 situation, and it still gives no report.
 - **The shared-heap rule (a third of the free room).** I could not make it fire early in a session.
-  - I tried 6×50 fuzz runs with C11TESTER_HEAP_MB=64, and 2×3 runs of executions of about 120k actions (`wm.c`
+  - I tried 6×50 randomized runs with C11TESTER_HEAP_MB=64, and 2×3 runs of executions of about 120k actions (`wm.c`
     M=40000). All completed on new and base.
-  - Plain fuzzing with `--record` of a 7.1M-action execution was not cut (new and base: complete; a 440 MB script).
+  - Plain randomized execution with `--record` of a 7.1M-action execution was not cut (new and base: complete; a 440 MB script).
   - The author's caveat still holds by construction: the threshold is a third of what is free at execution start, so
     a session whose shared heap has filled up cuts every execution after the first 1024-action check.
   - Same verdict as the others: it must not produce a "bug".
@@ -88,7 +88,7 @@ Analysis:
    - In sessions, `fuzz` groups and `explain` should show `outcome:"too-long"`, not `buggy`. The script's `too-long N`
      line and its replay can stay as they are.
 2. **Defaults:**
-   - **-B:** at least 50M in plain fuzzing. Better, 0 (off) unless a memory trigger needs a backstop. Executions of
+   - **-B:** at least 50M in plain randomized execution. Better, 0 (off) unless a memory trigger needs a backstop. Executions of
      7M actions occur in unmodified tests.
    - **-B in sessions:** size the session bound from the shared heap (about 110 B per step) rather than a fixed 1M,
      and report "too-long (session record limit)", not a bug.
@@ -144,9 +144,9 @@ the process's memory (a CLONE_VM child shares the parent's). Otherwise call exit
     destructors, a racy plain global written by every thread, and a racy counter inside the program's memcpy. Races
     are therefore reported from inside libgcc's unwinder during the program's own throw, so the patch nests within
     a live `_Unwind_RaiseException`.
-  - Fuzzing `-x20`, two seeds: all 24 catches correct in every execution, races reported, no crash.
+  - Randomized execution `-x20`, two seeds: all 24 catches correct in every execution, races reported, no crash.
   - -g: the race is reported as a bug.
-  - Session (fuzz, explain race, fuzz): 0 expectations failed. Same results as base.
+  - Session (randomized execution, explain race, randomized execution): 0 expectations failed. Same results as base.
 - **RELRO:** this host's libgcc_s (glibc 2.43, Ubuntu) has partial RELRO. Its JUMP_SLOTs (0x2d068…) lie past
   RELRO's end (0x2d000), so no mprotect is done. Edge cases (minor m1):
   - With BIND_NOW and a RELRO end that is not page-aligned (lld < 18), the slot's page is the partly protected one.
@@ -171,7 +171,7 @@ the process's memory (a CLONE_VM child shares the parent's). Otherwise call exit
 - m4: a program's `_exit(N)`/`quick_exit(N)` after its threads are joined now gives a run exit status of 0. Base gave
   N, though only through "run aborted". The status is printed only if it is non-zero or with -v. Harnesses that
   check the exit status lose it.
-- m5: in a session, Halide `lost_wakeup100` (572k actions, fine in plain fuzzing) dies with "out of memory for the
+- m5: in a session, Halide `lost_wakeup100` (572k actions, fine in plain randomized execution) dies with "out of memory for the
   model's snapshotted heap (16 more bytes)" and the session aborts.
   - Same on base, but --fuzz-mem (even `--fuzz-mem 1000`) does not catch it: the address space goes outside the
     snapshotted heap.
@@ -192,7 +192,7 @@ the process's memory (a CLONE_VM child shares the parent's). Otherwise call exit
   - V8 (Oilpan CagedHeap reservation) cannot run under `ulimit -v 8000000` at all.
   - TI-3 (ArangoDB ping_pong) could therefore not be re-run.
   - V8's binary has RPATH=lib-next, so testing it needs `LD_PRELOAD` of the new libmodel.
-- **writer.c is quadratic in fuzzing, but this is old, not new.** Variant `wm.c` (main does M relaxed loads while a
+- **writer.c is quadratic in randomized execution, but this is old, not new.** Variant `wm.c` (main does M relaxed loads while a
   writer stores until stopped):
 
   | M | actions | new | lib-next | lib-base / c11tester f318dc2 |

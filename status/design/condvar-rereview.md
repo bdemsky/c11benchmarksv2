@@ -23,7 +23,7 @@ simplification:
 | P2 | `TW_PICK` must be pushed before the write's backward revisits | revisits lost without any message | model, program (a) |
 | P3 | windows: a waiter whose wakeup is pending at the cut; the cut's count | resolve undefined; "exhaustive" either never or wrongly reported | analysis |
 | P4 | the spurious-wakeup flag hides lost-wakeup deadlocks | (e) reports no deadlock under the flag | model |
-| S1 | resolve only when fuzzing would resume the thread (no condvar probes) | 1.2x to 3.2x more executions, plus special cases in the driver | model |
+| S1 | resolve only when randomized execution would resume the thread (no condvar probes) | 1.2x to 3.2x more executions, plus special cases in the driver | model |
 
 Smaller gaps are P5 to P9.  A second, larger simplification (S2) removes
 the unobservable consume orders and gave 2.2x to 13x fewer executions in
@@ -69,10 +69,10 @@ the model.
    wrongly.  The cut is avoidable (P3).
 3. **Rebuilding the tables.**  Deterministic, and it agrees with the graph,
    given that picks are forced from `aux` and the default pick is the head
-   of the waiter list.  Two places bypass the chain today (P5, P6).
+   of the waiter list.  Two places skip the chain today (P5, P6).
 4. **Futex and semaphore.**  Nothing breaks.  They inherit P1 and P2, and
    they gain most from S1 and S2 (P9).
-5. **Simpler alternatives.**  S1 is fuzzing's own sleep/wake.  S2 makes
+5. **Simpler alternatives.**  S1 is randomized execution's own sleep/wake.  S2 makes
    "signalled" the per-thread `wakeup_state` instead of chain state.
 
 ## Problems
@@ -81,7 +81,7 @@ the model.
 
 §2.7 pushes `TW_PICK` "when the write is added as a new event".  §2.3 says
 a stale state-changing operation records a ghost write and does *not* run
-the fuzzing action.  `pickNotify` is called from the fuzzing action
+the randomized execution action.  `pickNotify` is called from the randomized execution action
 (`execution.cc:1190`), so the natural implementation pushes no picks for a
 ghost.
 
@@ -150,7 +150,7 @@ of a `TW_BACKREV` is still in the graph would catch a violation.
 
 ### P3. Windows: wakeups pending at the cut, and the cut's count
 
-**(a) A waiter that fuzzing already woke.**  Fuzzing times a waiter out in
+**(a) A waiter that randomized execution already woke.**  Randomized execution times a waiter out in
 `wake_up_sleeping_actions` (`execution.cc:429`): it leaves the list, gets
 `wakeup_state` and `ETIMEDOUT`, and resumes later with no action
 (`model.cc:1001`).  At a cut between the two, the thread is in neither
@@ -160,7 +160,7 @@ that has not resumed has the same problem unless *signalled* is rebuilt
 from the tables.
 
 **Fix.**  §5.1 item 3: "A thread whose `wakeup_state` is set at the cut
-has already left the condition variable.  It resumes as in fuzzing, with
+has already left the condition variable.  It resumes as in randomized execution, with
 no chain event.  The cut state of a condvar is (`condvar_waiters_map`,
 empty), written as one synthetic chain write that every window operation
 can read."
@@ -186,7 +186,7 @@ T2: lock(m); wait(c, m); unlock(m);
 T3: lock(m); unlock(m); signal(c);
 ```
 
-Fuzz prefix, in order: T1 waits (J1); T3 locks and unlocks; T1 times out
+Randomized execution prefix, in order: T1 waits (J1); T3 locks and unlocks; T1 times out
 (no action) and finishes; T2 waits (J2).  Cut before T3's signal N.
 * Pure `-g` candidates of N: J1 {T1} is hb-before N and is the bound; the
   state after T1's leave, {}; J2 {T2}.
@@ -201,7 +201,7 @@ I found no wrong "exhaustive" under the literal reading: a count of 0
 means the window operation is hb-after the last recorded chain write, and
 later unrecorded states only remove waiters.
 
-**Fix (preferred): remove the cut.**  It exists only because fuzzing does
+**Fix (preferred): remove the cut.**  It exists only because randomized execution does
 not record leaves and consumes.  Append a chain record (thread, kind, the
 thread's clock vector) in `remove_condvar_waiter` (`execution.cc:460`,
 reached from all three timeout paths) and in the wake-up branch
@@ -237,7 +237,7 @@ not maximal, with a budget per execution.  The second needs its own
 validation.  My quick model of it did not agree with the oracle, so I do
 not propose a specification for it.
 
-### P5. The driver's timeout path bypasses the chain
+### P5. The driver's timeout path skips the chain
 
 `selectThread` wakes a sleep-set thread when nothing else can run and
 calls `remove_condvar_waiter` directly (`trust.cc:519-524`).  In step 10 a
@@ -246,7 +246,7 @@ takes its place, so the branch at `execution.cc:1128` is unreachable in
 `-g`: this answers Rk (iii)).  That path would then remove a waiter with no
 leave event, which breaks I2.
 
-An untimed waiter can also be in the sleep set at a cut: fuzzing chose a
+An untimed waiter can also be in the sleep set at a cut: randomized execution chose a
 spurious wakeup for it (`execution.cc:1110-1116`).
 
 **Fix.**  §3.8: "In TruSt mode a waiter leaves only through the leave RMW
@@ -256,7 +256,7 @@ is untimed in the window unless the flag is set."
 
 ### P6. A timed wait that has already expired joins nothing
 
-Fuzzing returns `ETIMEDOUT` from an expired `ATOMIC_TIMEDWAIT` without
+Randomized execution returns `ETIMEDOUT` from an expired `ATOMIC_TIMEDWAIT` without
 joining (`execution.cc:1128-1147`).  The action is still a wait, so "the
 chain is the executed wait/notify actions" (§2.1) would count it as a
 join.
@@ -320,22 +320,22 @@ Other notes on §3.5 and §3.6:
 
 ## Simplifications
 
-### S1. Resolve when fuzzing would resume the thread (recommended)
+### S1. Resolve when randomized execution would resume the thread (recommended)
 
-Fuzzing puts a waiter to sleep and a notify wakes it.  With *signalled* in
+Randomized execution puts a waiter to sleep and a notify wakes it.  With *signalled* in
 the chain state, a consume reads the chain end, so the first review's
 objection to a lazy resolve (a forced rf that fails `maximalExtension`) no
 longer applies.
 
 **Spec change, §3.3 "resolve".**
-* "The resolve runs where fuzzing resumes the thread: when its
+* "The resolve runs where randomized execution resumes the thread: when its
   `wakeup_state` is set by a notify, and at any time for a timed waiter.
   An untimed waiter that is not signalled has no event and is not
   runnable.  There is no condvar probe."
 * "Candidates of an untimed waiter's resolve: only the chain writes in
   whose state it is signalled."
 * §5.1: "An end state may have waiters parked in the tables."  Deadlock is
-  fuzzing's own test.
+  randomized execution's own test.
 * §2.5: the replay special case for a parked resolve is not needed for
   condvars; a consume's rf source has executed exactly when
   `wakeup_state` is set.
@@ -349,7 +349,7 @@ loses its assertion).  S1 gets the benefit without that.
 
 ### S2. "Signalled" is the thread's wakeup flag, not chain state
 
-This is closer to fuzzing's tables: the chain state is exactly
+This is closer to randomized execution's tables: the chain state is exactly
 `condvar_waiters_map`, and the wake is `Thread::wakeup_state`.
 
 * Chain state: the waiter list only.
@@ -506,11 +506,11 @@ two condvars:  W on c; W on c2; locked signal on c; locked signal on c2
 - **The plan:** §3.3 with fixes P1-P3 and simplification S1. Spurious wakeups are off in -g by default and documented (P4). The acceptance tests are §7 step 10 plus the counts above and the `pd` program.
 
 ## Lessons from step 8 (mutex chains, hyb8-mutex) for step 10
-- At window open, a thread fuzzing parked must be woken (a condvar waiter through its probe or resolve).
-- A chain's init write and per-object records must be allocated in fuzzing before the fork.
-- Fuzzing must record each chain read's rf whenever a recorder or script is active: joins, leaves and picks too.
+- At window open, a thread randomized execution parked must be woken (a condvar waiter through its probe or resolve).
+- A chain's init write and per-object records must be allocated in randomized execution before the fork.
+- Randomized execution must record each chain read's rf whenever a recorder or script is active: joins, leaves and picks too.
 - Probes and resolves must be invisible to script step counts, the trace hash and window step counts.
 - The deadlock check (region_reads_latest) must be chain-aware for condvar waits.
 - Store per-record deltas so a ghost can compute the condvar state (P1). The hook is in 4bac256.
 - P5: restrict selectThread's sleep-set branch (trust.cc ~519) to THREAD_SLEEP.
-- (gate 20) Condvar blocking steps need the probe-step treatment: recorded as `T rf=W probe`, followed by -g, skipped by fuzzing. Any chain init write is matched by identity, not by value width.
+- (gate 20) Condvar blocking steps need the probe-step treatment: recorded as `T rf=W probe`, followed by -g, skipped by randomized execution. Any chain init write is matched by identity, not by value width.

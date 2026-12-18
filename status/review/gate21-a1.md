@@ -27,12 +27,12 @@ Non-session behaviour is unchanged:
 | run.sh, new lib + lib-next plugin (old) | **851 passed, 0 failed, 5 skipped** |
 | run.sh, new lib + new plugin, `REGRESS_CFLAGS=-cds-func-events=user` | **858 passed, 0 failed** |
 | IR after the pass, old plugin vs new (default options, `-O1 -g`), with the `cds_thread_site` calls and their strings stripped | **identical** for all 302 regress tests and all 495 compilable GenMC-corpus variants (69 need `-D` flags; same for both) |
-| GenMC corpus (`tests/correct` + `tests/wrong`, every `args.rc11.mo.in` line), 4 configs: B = eeee977 + old plugin, O = new lib + old plugin, N = new lib + new plugin, U = N + `-cds-func-events=user`. For each: `-g -M genmc` counts, and 30 fuzz executions with `--seed=7 --epoch` fixed, compared by the recorded scripts (`--record`; the `expect-hash` lines are left out) plus the output with addresses masked | see "Schedules and -g counts" below |
+| GenMC corpus (`tests/correct` + `tests/wrong`, every `args.rc11.mo.in` line), 4 configs: B = eeee977 + old plugin, O = new lib + old plugin, N = new lib + new plugin, U = N + `-cds-func-events=user`. For each: `-g -M genmc` counts, and 30 randomized executions with `--seed=7 --epoch` fixed, compared by the recorded scripts (`--record`; the `expect-hash` lines are left out) plus the output with addresses masked | see "Schedules and -g counts" below |
 | names-stable.py (20 seeds) on my own C++ program (static-ctor thread, `emplace_back` pool, two `std::async`, recursive thread creation 3 levels deep) | identical; also identical at -O0, and with the old plugin at -O1/-O2 (`FUNC+0xOFF` sites) |
-| speed, fuzzing (`-x 1000`, 5 interleaved reps), call-heavy C++ (`fib(15)` + small inlined methods, 3 threads) | B 2.54 s, N 2.53 s (O1) / 2.54 vs 2.51 (O2); **U 2.87–2.88 s (+13–14%)**, all 2.86–2.93 |
+| speed, randomized execution (`-x 1000`, 5 interleaved reps), call-heavy C++ (`fib(15)` + small inlined methods, 3 threads) | B 2.54 s, N 2.53 s (O1) / 2.54 vs 2.51 (O2); **U 2.87–2.88 s (+13–14%)**, all 2.86–2.93 |
 | speed, list under a mutex (user code with plain accesses, small helpers) | B 2.22, N 2.19, U 2.26 s (+1.6% vs B) |
 | session explore (window, 3000 executions, recursion 2000 deep) | base 5.4–5.5 s, N build 5.4–5.6 s, U build 6.5–6.8 s (stacks kept: +20%, sessions only) |
-| read-only commands perturbing a session (`threads`, `sym * all`, `mem`, `thread` inserted between steps, fuzz, restore) | replies of the other commands identical |
+| read-only commands perturbing a session (`threads`, `sym * all`, `mem`, `thread` inserted between steps, randomized execution, restore) | replies of the other commands identical |
 | session commands in a nested fork child (after `window`/`explore`/`continue`), after `restore`, at state 0, with a thread mid-creation, during static-ctor init | all fine; names recomputed per process/execution correctly |
 | exceptions caught 3 frames up, signal handler, `std::terminate` from `noexcept`, `pthread_exit` 4 frames deep, `exit`, `musttail` at -O2, `std::async`, lambdas, member pointers, functors, `std::function`, `std::jthread` | no crash; frames right (except longjmp, M2) |
 | `mem`: two racing relaxed 8-byte atomics, half of an atomic, atomic array element, 1 MB array (refused, read in parts), page-crossing read, TLS (`tl`, `errno`, refused), `stdout`/`environ`/`std::cout` in libc/libstdc++, unmapped, size 0, past end | all answered sensibly (minors below) |
@@ -43,7 +43,7 @@ Non-session behaviour is unchanged:
 ### Schedules and -g counts
 
 There are 659 tests (variants × arg lines). All four configs compiled 632 of
-them **identically**: the same `-g` counts and the same 30 fuzz schedules.
+them **identically**: the same `-g` counts and the same 30 randomized execution schedules.
 The other 27 break down as follows:
 
 - **18 buggy programs (`wrong/...`):** the hash differs, but only because the
@@ -60,8 +60,8 @@ The other 27 break down as follows:
   configs (`720,13086,12935,0` for the N=6 ones). N=7 times out in all four.
   So all six were timing noise.
 
-The fuzz schedules are identical in every config, including U, so the events
-do not change fuzzing schedules on this corpus. For default-mode builds the
+The randomized execution schedules are identical in every config, including U, so the events
+do not change randomized execution schedules on this corpus. For default-mode builds the
 IR is identical anyway (above).
 
 ## Majors
@@ -157,8 +157,8 @@ The default build (`none`) is unchanged.
 - A1's acceptance criterion is "speed within 3% with hooks idle", and the author's
   ≤2.7% does not hold for call-heavy code.
 - doc/agent-guide.md's "Build the program" line has `-cds-func-events=user`
-  for every build. An agent following it fuzzes 13% slower on such programs.
-  That contradicts design principle 8 ("Fuzzing speed is untouchable") unless
+  for every build. An agent following it explores randomly 13% slower on such programs.
+  That contradicts design principle 8 ("Randomized execution speed is untouchable") unless
   it is a separate test build.
 
 Each idle event is a PLT call into libmodel plus a load and a compare.
@@ -166,7 +166,7 @@ Two options:
 - make the idle check inline: the pass loads a hidden flag (a GOT-relative
   global exported by libmodel) and branches around the call;
 - or keep the flag and change the guide to "use it for session/test builds,
-  not for fuzzing campaigns", with the measured cost.
+  not for randomized runs", with the measured cost.
 
 ## Constraints
 
@@ -211,7 +211,7 @@ Two options:
 7. Long demangled names: `sym`'s `name` is the truncated or undemangled mangled string (1024-byte buffer) while `mangled` is the same; say "truncated".
 8. Stack frames with names over the demangler limit appear as 17 KB mangled strings in `threads`; cap them.
 9. `func_note_create` names, the `FUNC+0xOFF` unwinder and stacks are session-only (`fe_state==1`), as intended. But if the 256 MB mapping fails, names silently degrade to `thread`; add it to the reply's `stacks` note.
-10. symbols.cc's fortified `memcpy` becomes `__memcpy_chk` (glibc), which bypasses the WRAPPED list. It is harmless (glibc's own), but inconsistent with the file's claim.
+10. symbols.cc's fortified `memcpy` becomes `__memcpy_chk` (glibc), which skips the WRAPPED list. It is harmless (glibc's own), but inconsistent with the file's claim.
 11. User mode without `-g`: no `DISubprogram`, so every function (std::atomic's inline members too) gets events. Doc: `-g` is required for `=user` to mean "user".
 12. `isSystemFile` is `/usr/` only. A program built under `/usr/src` gets no sites or user events, and header-only libraries in `/usr/local/include` count as system.
 13. The `pre[]` and `fe_pop` lost-frame counters pop without matching the descriptor; this only matters past 256 MB or 256 pre-model frames.

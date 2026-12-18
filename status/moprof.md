@@ -9,7 +9,7 @@ Scripts: `scripts/moprof/job.sh NAME old|new` (one workload, all docker runs via
 `scripts/halide/dkm`, i.e. bin/dk + --init + 16g cap), `jobs.txt` (run with
 `xargs -P4 -L1 ./job.sh < jobs.txt`), `summarize.py logs` -> `table.md`. Raw logs:
 `scripts/moprof/logs/NAME-{old,new}.log` (MOPROF lines, C11Tester summary, JOBEND rc/wall).
-There is no seed option; both variants ran with identical options (fuzzing randomness differs).
+There is no seed option; both variants ran with identical options (randomized execution randomness differs).
 
 Workloads (from status.md): halide-lw3 = thread_pool_lost_wakeup (kTrials 3), halide-lw40 =
 bin/lost_wakeup40, halide-ka = keep_awake_small (HL_NUM_THREADS=4); tracy-client = test_small.c11
@@ -18,7 +18,7 @@ brpc-pool = ResourcePoolTest.get_and_return_int_multiple_threads, brpc-sock =
 SocketTest.multi_threaded_write (reduced), brpc-eq = ExecutionQueueTest.single_thread; katago =
 20 processes × `-x1`, 2 search threads, gtp.in; fastllm-numas = numas_gguf_fallback_test,
 fastllm-pool = alive_thread_pool_test (FT_NUMAS=1 FT_THREADS=4); blink = lock_test_small.elf;
-lg-payload = frame-timing-tests payload-gate, lg-audio = audio-tests quiesce.
+lg-payload = `frame-timing-tests payload-gate`, lg-audio = audio-tests quiesce.
 
 Shares are OLD means of per-execution inclusive percentages (nested; do not add).
 Executions without a MOPROF line (brpc-sock: the F3 SIGSEGV executions) are not in the means.
@@ -41,7 +41,7 @@ Executions without a MOPROF line (brpc-sock: the F3 SIGSEGV executions) are not 
 | tracy-client | 100/100 | 0.2397 | 0.2427 | 0.99x | 0.5% | 0.0% | 0.0% | 0.0% | 0/0 | 0/0 | 0/0 | 0/0 |
 
 ## Findings
-* MO graph dominates only Halide's thread pool and Looking Glass payload-gate (and ~25% in blink).
+* MO graph dominates only Halide's thread pool and Looking Glass `payload-gate` (and ~25% in blink).
   NEW removes it for Halide: lost_wakeup 2.4x, lost_wakeup40 14x, keep_awake_small 30x
   (keep_awake_small OLD 107 Gcyc ≈ 40 s/exec vs 3.6 Gcyc). The superlinear growth with kTrials
   (halide T8) is this cost. blink 1.25x, tracy-capture 1.10x.
@@ -55,7 +55,7 @@ Executions without a MOPROF line (brpc-sock: the F3 SIGSEGV executions) are not 
 
 ## Lead's correction (2026-12-09)
 
-Looking Glass payload-gate is time-bounded: executions do not get shorter, they do more work.
+Looking Glass `payload-gate` is time-bounded: executions do not get shorter, they do more work.
 OLD performs ~1,200 `process_read` calls per execution, NEW ~10,000 in about the same cycles,
 so NEW is ~8x faster per operation there, and the MO share drops from ~85% to ~25%. It is not
 an "open" case.

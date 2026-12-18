@@ -12,7 +12,7 @@ Scratch and reproducers are in
 
 **Verdict:** two majors, one in each diff.
 - **Pass (M1):** one class of asm is lowered with a wrong value.
-- **Runtime (M2):** the attribution design gives fuzzing a false bug that -g does not report.
+- **Runtime (M2):** the attribution design gives randomized execution a false bug that -g does not report.
 
 Everything else matched the author's claims.
 
@@ -48,7 +48,7 @@ This is a silent wrong model on plausible code: an int literal passed to a gener
 
 A register operand cannot hit this: a 32-bit register with a q-suffixed instruction does not assemble, and the existing SB≠Bytes check refuses non-constants.
 
-### M2 (runtime): attributing the external write to the observer lets the uninstrumented writer read its own overwritten value (fuzzing only; -g disagrees)
+### M2 (runtime): attributing the external write to the observer lets the uninstrumented writer read its own overwritten value (randomized execution only; -g disagrees)
 
 Setup (`repro/e1_ownstale.c` + `repro/native.c`, built as `libnative.so` without the plugin):
 1. Main does `atomic_store(x, 1)`.
@@ -62,16 +62,16 @@ On any hardware main reads 2, because it is its own latest store.
 
 | Run | Result |
 |---|---|
-| Fuzzing, `-x 200` | **80/200 buggy**, all `v=1 seen=2` |
+| Randomized execution, `-x 200` | **80/200 buggy**, all `v=1 seen=2` |
 | `-g` | 2 complete, 0 buggy |
 | `--no-external-writes` | 100% buggy (old behaviour) |
 
-The buggy fuzzing executions all follow the same pattern:
+The buggy randomized executions all follow the same pattern:
 1. The other thread's load runs first and adopts the external write as its own. It is a plain store by thread 2 with thread 2's clock.
 2. Main is not hb-after that write.
 3. Coherence therefore lets main's later load read its own older atomic store (1).
 
--g never produces this outcome, so a fuzzing-found failure has no -g counterpart.
+-g never produces this outcome, so a randomized execution-found failure has no -g counterpart.
 
 This is the TI-2/TI-4 shape: refcount words touched both by a `.so` and by inlined code, where the thread that did the native RMW later does an instrumented load.
 - Atomic RMWs are safe, because they read the mo-latest write.
@@ -79,7 +79,7 @@ This is the TI-2/TI-4 shape: refcount words touched both by a `.so` and by inlin
 
 The doc (agent-guide Pitfalls) says "other threads may still read older writes". It does not say that this includes the thread that made the store, which turns a fixed false bug into an intermittent one.
 
-**Suggested fix (fuzzing):** treat the external write the way `check_access_width` treats a width change.
+**Suggested fix (randomized execution):** treat the external write the way `check_access_width` treats a width change.
 - The memory contents become the location's only visible write for every later read in execution order: forget the history, or mark older writes unreadable by later reads.
 - Pass on the join of the forgotten writes' release clocks, like `convertLatestContents(curr, join)`.
 
@@ -98,9 +98,9 @@ This matches what x86 shows (the value was globally visible when it was observed
    - -g with mixed-width atomics (`repro/s1_mixed.c`: an 8-byte store, a 4-byte store into its upper half, then an 8-byte load).
    - -g heap reuse through `calloc` (free does not forget in -g; `ext/s4_tls.c`).
 
-   The adopted value is memory's and is more correct than before (`--no-external-writes` gives 0x1111111122222222 and calloc=3). So these are not wrong values, but the note sends users looking for uninstrumented code. Fuzzing is unaffected, because `check_access_width` and the forget-on-free path run first.
+   The adopted value is memory's and is more correct than before (`--no-external-writes` gives 0x1111111122222222 and calloc=3). So these are not wrong values, but the note sends users looking for uninstrumented code. Randomized execution is unaffected, because `check_access_width` and the forget-on-free path run first.
 9. **Runtime: unmodelled-site note cap.** `asm_site_first` stops noting silently after 64 sites. Say "and more" once.
-10. **Runtime: replay tests use a single thread.** The ext-write replay tests cover only a single thread. I checked two-thread recordings by hand (below), but a regress test for fuzz→fuzz and -g→-g with the external write made by another thread would pin this down.
+10. **Runtime: replay tests use a single thread.** The ext-write replay tests cover only a single thread. I checked two-thread recordings by hand (below), but a regress test for randomized execution→randomized execution and -g→-g with the external write made by another thread would pin this down.
 
 ## Constraints (by design, documented or worth documenting)
 
@@ -113,7 +113,7 @@ This matches what x86 shows (the value was globally visible when it was observed
 
 ### Asm lowering correctness
 
-I wrote 13 programs (plus splits) from real sources. Each has a `-DBUILTIN` twin using `__atomic`. Each was run at -O0, -O1 and -O2, with fuzzing `-x 400 -v` (outcome set) and `-g -v` (count and outcome set):
+I wrote 13 programs (plus splits) from real sources. Each has a `-DBUILTIN` twin using `__atomic`. Each was run at -O0, -O1 and -O2, with randomized execution `-x 400 -v` (outcome set) and `-g -v` (count and outcome set):
 
 | Program | Source idioms |
 |---|---|
@@ -130,7 +130,7 @@ I wrote 13 programs (plus splits) from real sources. Each has a `-DBUILTIN` twin
 | t11 | Chromium CAS spinlock + pause, dec_and_test refcount, xchg message passing |
 
 Results:
-- **Matching programs:** every program except t07 has identical -g counts and identical -g outcome sets between asm and builtin at all three -O levels. Each asm fuzzing outcome set is a subset of the builtin -g set, and there are 0 buggy executions everywhere.
+- **Matching programs:** every program except t07 has identical -g counts and identical -g outcome sets between asm and builtin at all three -O levels. Each asm randomized execution outcome set is a subset of the builtin -g set, and there are 0 buggy executions everywhere.
 - **t07:** the only differences are M1 and minor 3.
 - **t02 (unsplit):** differs only because `try_cmpxchg` with the CC_SET comment falls back (minor 1).
 - **t08/t11 at -O0:** `-g` stalls after one or a few hundred executions, identically for asm and builtin, so this is not caused by the diff. Their -O1/-O2 runs match.
@@ -139,7 +139,7 @@ Results:
 ### No change without asm or uninstrumented code
 
 - **IR identity:** I compiled all 427 GenMC corpus variants at -O0/-O1/-O2 with the old and new plugins: 1281 of 1281 instrumented IR outputs are byte-identical.
-- **Fuzzing schedules:** for 69 corpus programs (11 of the 80 sampled did not compile with my include flags), `-x 30 --seed 7 --trace-hash` gives identical per-execution hashes and counts on lib-next (c10acf4) and ti7-asm, with 0 external writes.
+- **Randomized execution schedules:** for 69 corpus programs (11 of the 80 sampled did not compile with my include flags), `-x 30 --seed 7 --trace-hash` gives identical per-execution hashes and counts on lib-next (c10acf4) and ti7-asm, with 0 external writes.
 - **-g counts:** the same 69 programs, built with the new plugin, give identical -g complete/blocked/buggy/pruned counts on the old and new runtimes, with 0 external writes.
 
 ### Regression suites
@@ -166,14 +166,14 @@ Results:
   - `removeAction` and `forget_location` keep it free of dangling pointers.
 - **Memory operations:**
   - `memset`/`memcpy`/`bzero` are interposed and set the plain-store shadow.
-  - `free`/`munmap` forget the location in fuzzing.
+  - `free`/`munmap` forget the location in randomized execution.
   - `realloc` was checked.
   - TLS reuse across threads gives no external write.
   - The runtime's own raw stores to program words (pipe words, the futex sequence words, mutex word init, pthread_once) store the value the model holds.
 - **Windows:** `--window 5` and `--window 3` sessions with an external write run, count it, and report consistently (`ext/e2_win.c`).
 - **Replay:**
-  - Two-thread recording `ext/e1`: 30 fuzz scripts replay with matching trace hashes (fuzz→fuzz).
-  - -g scripts replay under fuzzing (-g→fuzz) and under `-g --replay` (-g→-g) with matching hashes.
+  - Two-thread recording `ext/e1`: 30 randomized execution scripts replay with matching trace hashes (randomized execution→randomized execution).
+  - -g scripts replay under randomized execution (-g→randomized execution) and under `-g --replay` (-g→-g) with matching hashes.
   - Scripts name the write `rf=plain:2`.
 
 ### Performance

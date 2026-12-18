@@ -196,7 +196,7 @@ Logs: `scripts/brpc/logs/` (`v2-*.txt` for the 500-execution pool runs, `sock20-
 ## Tool problems (C11Tester), with minimal repros in `scripts/brpc/repro/`
 Build each with `bin/dk cc --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/15 -g X.c -o X` and run with `C11TESTER='-v1 -x5'`.
 * **T1 `pthread_rwlock_wrlock` on a lock whose memory was non-zero before `pthread_rwlock_init`
-  never succeeds** (`rw2.c`, `rw4.c`, `rw5.c`). In fuzzing mode the single thread yield-retries
+  never succeeds** (`rw2.c`, `rw4.c`, `rw5.c`). In randomized mode the single thread yield-retries
   forever and the action list grows without bound: 176 GB RSS for brpc/gflags. In the tiny
   repro the process instead exits silently with rc 0 and no summary. Same with zeroed memory
   (`rw3.c`): works. `pthread_rwlock_init` writes zeros with plain stores, and the model's CAS

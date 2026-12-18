@@ -68,7 +68,7 @@ The scratch (generators and binaries) was deleted after the run.
   - 120 random programs with 1-8 byte scalar accesses at 64 KiB boundaries.
   - memset and memcpy of 1 B to 140 KB across leaves, and atomics.
   - TruSt `-G`: the counts and the set of distinct race reports were identical in 120/120.
-- **Fuzzing consistency (block summaries, the `prior` refusal, the C++20 fixed-S rules).**
+- **Randomized execution consistency (block summaries, the `prior` refusal, the C++20 fixed-S rules).**
   - `--validate-sc` (C++20) on all random programs (200 executions each), the reuse variants, and 40 programs with 40-100 threads.
   - Thread counts of 40-100 exercise ActionHistory and WriteHistory blocks (≥64 columns), with and without joins mid-creation.
   - Result: 0 inconsistent, 0 not linearizable, 0 uncertified.
@@ -76,7 +76,7 @@ The scratch (generators and binaries) was deleted after the run.
   - `-m 1 -f 1` and `-m 1 -f 1 -r` on the reuse and wide programs.
   - No crashes, assertions or early ends.
 - **State leaking between executions.**
-  - `--restore=inproc --restore-check=1` in TruSt (random, reuse, race) and in fuzzing (random, reuse, wide).
+  - `--restore=inproc --restore-check=1` in TruSt (random, reuse, race) and in randomized execution (random, reuse, wide).
   - 0 mismatches.
 - **C++20 against RC11 counts.** On the random set they are identical, so there is no spurious strengthening.
 - **GenMC.**

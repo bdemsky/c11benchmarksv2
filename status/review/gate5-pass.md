@@ -63,7 +63,7 @@ load).
 ## Other effects
 
 - `test/regress/run.sh` with `CDSPASS=wt-fix5-pass/build/libCDSPass.so` (under ulimit):
-  423 passed, 1 failed. The failure was fuzz-timed-lock-prompt.c (`-x 30`), a 2.5 s
+  423 passed, 1 failed. The failure was randomized execution-timed-lock-prompt.c (`-x 30`), a 2.5 s
   wall-clock test. It passed when run alone, twice with the new plugin and twice with the
   old one, so it is timing noise from the parallel load, not the pass.
 - Instrumented IR at -O1, new plugin against lib-next (ae44793), for the GenMC corpus tests

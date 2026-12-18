@@ -8,7 +8,7 @@ Scratch: `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc
 
 **The step-9 code itself is correct. I found no major in it.**
 - `-g` is unchanged: regress, the GenMC corpus and a line-by-line equivalence read of every converted call site all agree.
-- Fuzzing schedules are unchanged.
+- Randomized execution schedules are unchanged.
 - Scripts round-trip.
 - Divergences across a switch are reported, not silent.
 
@@ -26,8 +26,8 @@ It should be fixed before F's store is relied on as a regression oracle. It can 
 | `test/regress/run.sh`, all 347 files, CDSPASS=lib-next (3 shards) | **1029 passed, 0 failed** (baseline 1007 on b197945, plus 22 new lines) |
 | `test/hybrid/fork-replay.sh` | **38 passed, 0 failed** |
 | GenMC corpus, `-g -M genmc`, lib-next against hyb9, `--all` (the author's run filtered out 662 of 668), `-j4 --timeout 60` | **611 OK, 0 differences**, 57 NOBUILD (the same set on both). barrier50.c timed out at 60 s on lib-next while the run was loaded; I re-ran it at 400 s and both libraries give the same counts (c=12800 b=18354 p=11110). |
-| fuzzing `--record`, `-x30 --seed 7`, 8 programs with no timed operations (test/hybrid msqueue, stacks, twophase, points, symmem, names-pool, hashtable.cc, stacks.cc) | the scripts are **identical** once addresses are normalised. The only differences are the `lock 0x…` comments and `expect-hash` (see M1). |
-| record, then `--replay` and `--record` again, fuzzing, `-x15 --seed 11` (sleepy, tl2, sj, st, tl, and tw.c below; 46 of the 90 scripts carry `timeout`) | 90 of 90: `trace hash matches`, and the re-recorded script is **byte-identical** |
+| randomized execution `--record`, `-x30 --seed 7`, 8 programs with no timed operations (test/hybrid msqueue, stacks, twophase, points, symmem, names-pool, hashtable.cc, stacks.cc) | the scripts are **identical** once addresses are normalised. The only differences are the `lock 0x…` comments and `expect-hash` (see M1). |
+| record, then `--replay` and `--record` again, randomized execution, `-x15 --seed 11` (sleepy, tl2, sj, st, tl, and tw.c below; 46 of the 90 scripts carry `timeout`) | 90 of 90: `trace hash matches`, and the re-recorded script is **byte-identical** |
 | `-g` record and replay (tl2, tw) | every script matches except one, tw `g8.scr`. That script has a resumed TIMEOUT_WAIT and diverges "thread 3 is not runnable". **lib-next fails the same way**, so this predates the diff (m5). |
 
 ## Correctness items
@@ -48,15 +48,15 @@ It should be fixed before F's store is relied on as a regression oracle. It can 
     - The prefix: T2 holds m and sleeps. T3 is in its first timedlock, its trylock (rf=2.2) has failed, and it is in its retry pause.
     - Under full `-g`, T3's failing trylock sequence goes timeout, timeout, then block on the third failure. So with first read L, `-g` has [L,U] and [L,L,U] complete and [L,L,L] blocked, plus [U] with a first read of U.
     - The window (hyb9): the retry reads U → complete; [L,U] and [L,L,U] → complete; [L,L,L] → blocked. That is 3/1, the same rule as `-g`.
-    - lib-next allowed one extra timeout, because the fuzzing-begun call's mark was a zeroed `TrustMark()`; that gave 4/1.
+    - lib-next allowed one extra timeout, because the randomized execution-begun call's mark was a zeroed `TrustMark()`; that gave 4/1.
     - So the new count is the correct one. The other seeds give an 11-event prefix and 1/1/1 pruned on both libraries.
   - **sj `--window 6`** (3/1 → 6/2, the same for seeds 1–6).
-    - In the prefix, main has already entered `pthread_timedjoin_np` in fuzzing mode and is parked in its retry pause.
-    - On lib-next, the window ran the rest of that loop with fuzzing's code (`th->is_complete()` and the clock): there was no done-word load and no `-g` timeout choice. So it lost the ETIMEDOUT branch's executions.
+    - In the prefix, main has already entered `pthread_timedjoin_np` in randomized mode and is parked in its retry pause.
+    - On lib-next, the window ran the rest of that loop with randomized execution's code (`th->is_complete()` and the clock): there was no done-word load and no `-g` timeout choice. So it lost the ETIMEDOUT branch's executions.
     - hyb9 issues the done-word load and asks `expires` in the window, and gets 6/2, the same as `-g` and `--window 0`.
     - This is the intended fix.
 - **Hang or cutoff.**
-  - A fuzzing mark has `eff=true`, so the first window timeout of a wait that fuzzing began never blocks.
+  - A randomized execution mark has `eff=true`, so the first window timeout of a wait that randomized execution began never blocks.
   - Later calls take ordinary `-g` marks, so the rule still bounds the loop (window-timed-retry.c: −T 2, then block).
   - `noteTimeout` with `reads=-1` counts from the window.
   - I found no way for a loop to escape the rule, nor a new early block.
@@ -69,7 +69,7 @@ It should be fixed before F's store is relied on as a regression oracle. It can 
 
   One leftover from before: a nested `-g` `take()` sets `BLOCK_PRIM` and does not restore the outer block region. trust_sleep_point did the same (m6).
 
-### 2. Fuzzing
+### 2. Randomized execution
 
 - **The clock is monotone.**
   - `vclock_advance_to` only moves forward. A forced `timeout` with a deadline already past is a no-op.
@@ -79,16 +79,16 @@ It should be fixed before F's store is relied on as a regression oracle. It can 
 - **A deadline in the past:** `expires` → the clock check is true → ETIMEDOUT at once, as before.
 - **Replay:** byte-identical; see Runs.
 - **No timed operations:** schedules are identical to lib-next; see Runs.
-- **With timed operations:** schedules are also identical, for sleepy and v-lockonly, `--seed 1`. The only difference is that fuzzing's own timeouts are now written as `timeout` tokens. They are redundant but harmless, and replay is identical.
+- **With timed operations:** schedules are also identical, for sleepy and v-lockonly, `--seed 1`. The only difference is that randomized execution's own timeouts are now written as `timeout` tokens. They are redundant but harmless, and replay is identical.
 
 ### 3. Switching
 
-- The fuzz→window→continue tests (session-timed.c, session-timedjoin.c, window-timed-retry.c) pass, both in run.sh and in fork-replay.sh.
+- The randomized execution→window→continue tests (session-timed.c, session-timedjoin.c, window-timed-retry.c) pass, both in run.sh and in fork-replay.sh.
 - **TIMEOUT_WAIT resuming in a window**
   - Reproducer: `$G/tw/tw.c`. T3 holds m2 and makes 6 timedlock tries on m. T2 holds m and then waits on m2. Sessions: `tw2.session`.
   - A window execution in which T3 blocks with TIMEOUT_WAIT, is resumed, and gives up (w1-7, w1-8) cannot be replayed by `continue`.
   - The failure is a **clear divergence**: `"diverged":true` and the warning "thread 3 made no timeout decision after the step … the action: [3.6] sleep". It is **not** a silent wrong replay. It is a constraint (C1).
-- Executions w1-2 to w1-4 of the same window diverge with "2.2 is not a candidate". That comes from `-g`'s stale mutex reads against fuzzing's latest-write rule. lib-next shows the same divergence, so it predates this diff.
+- Executions w1-2 to w1-4 of the same window diverge with "2.2 is not a candidate". That comes from `-g`'s stale mutex reads against randomized execution's latest-write rule. lib-next shows the same divergence, so it predates this diff.
 
 ### 4. Throughput
 
@@ -107,12 +107,12 @@ What I learned about the cause:
   - moving `Thread::tw` to the end of Thread;
   - trying the lock once before taking the mark;
   - padding `.text` in hyb9.
-- Reverting only the fuzzing loop of `mutex_timedlock` to the old code (v7) recovers about 0.6 points (v7 +1.8% against hyb9 +2.4%).
+- Reverting only the randomized execution loop of `mutex_timedlock` to the old code (v7) recovers about 0.6 points (v7 +1.8% against hyb9 +2.4%).
 - So at most about 0.6% is the new timed-lock loop. v-lockonly makes 693 trylocks and 243 timeouts per execution; the extra cost is the out-of-line, PLT-called ctor, take, expires and pickBool. The rest is within about 1% of layout noise.
 
 It shows only on the synthetic timed-lock worst case, so it is not a major (C3).
 
-I could not run a real program with timed locks: Mooncake hot_standby needs its container's libgflags. The RocksDB targets have no timed locks, and their sleeps are no-ops in the fuzzing path.
+I could not run a real program with timed locks: Mooncake hot_standby needs its container's libgflags. The RocksDB targets have no timed locks, and their sleeps are no-ops in the randomized execution path.
 
 ### 5. Trace hashes and F's store: **M1 (major; predates the diff, exposed by it)**
 
@@ -146,7 +146,7 @@ Fix, either of:
 
 ## Minors (one line each)
 
-- m1: `Recorder` writes `timeout` on every fuzzing timeout, even when the clock decided it. This makes the scripts unparseable by older libmodel builds. Harmless, but say so in doc/scripts.md.
+- m1: `Recorder` writes `timeout` on every randomized execution timeout, even when the clock decided it. This makes the scripts unparseable by older libmodel builds. Harmless, but say so in doc/scripts.md.
 - m2: `TimedWait` is built on every timed lock, rwlock and join call, including the fast path where the first try succeeds. That costs about 4 out-of-line PLT calls; see item 4.
 - m3: futex `-g`: `futex_deadline` is now evaluated before the word loads, so a relative timeout's deadline (and the clock after a timeout) is about 1–2 µs earlier than before.
 - m4: `timed_join` with cid ≥ TJ_WORDS (4096) or no done word in `-g` now takes a mark (`BLOCK_PRIM`) before `pthread_join`. Before, it went straight to the join.
@@ -155,6 +155,6 @@ Fix, either of:
 
 ## Constraints
 
-- C1: a window execution with a resumed TIMEOUT_WAIT cannot be continued in fuzzing (§3). It diverges with a clear warning. Condvar, futex and sem timeouts are not tokenized yet (steps 10 and 11), so their window timeouts replay by the clock and may diverge, also reported.
+- C1: a window execution with a resumed TIMEOUT_WAIT cannot be continued in randomized execution (§3). It diverges with a clear warning. Condvar, futex and sem timeouts are not tokenized yet (steps 10 and 11), so their window timeouts replay by the clock and may diverge, also reported.
 - C2: a scripted sleeper wake jumps the clock past other sleepers' deadlines. Programs whose control flow depends on clock values can diverge on continue; doc/scripts.md says so.
 - C3: throughput is +2.4 to +3.5% on synthetic timed-lock benchmarks, of which at most about 0.6% is attributable to the new loop (§4). This is deferred by the user.

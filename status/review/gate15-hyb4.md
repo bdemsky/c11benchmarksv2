@@ -8,7 +8,7 @@ The baseline was lib-next/libmodel.so.  Scratch files are in
 (u/ and u2/ hold the usability programs, sessions and mutants).
 
 **Verdict:** 4 majors, all in the protocol or in what saved sessions pin down.  None of
-them is a wrong verdict from a window or from fuzzing.
+them is a wrong verdict from a window or from randomized execution.
 
 * After `explore`, the cursor is not where the replies say it is.
 * `continue K` to a pruned execution lands somewhere else, and a saved session cannot
@@ -18,15 +18,15 @@ them is a wrong verdict from a window or from fuzzing.
 
 The core machinery held up under every test: replay of states and window executions,
 determinism, disconnects, crashes, memory over long sessions, and no change to plain
-fuzzing or -g.  An LLM can use this to find bugs.
+randomized execution or -g.  An LLM can use this to find bugs.
 
 ## What was checked
 
 * **Regression suite.** `test/regress/run.sh` in full: **727 passed, 0 failed**, which
   matches the author's count.
-* **Plain fuzzing and -g are unchanged.**
+* **Plain randomized execution and -g are unchanged.**
   * By code: the getNextThread condition changed from `!window_on()` to `!genmc_events`.
-    `genmc_events` is set only by a window, a session or a -g script, so plain fuzzing and
+    `genmc_events` is set only by a window, a session or a -g script, so plain randomized execution and
     -g take the same path as before.  The new session hooks are behind `session_on()`, and
     the stop checks are behind `window_has_stops()`.
   * Speed, 3 rounds against lib-next:
@@ -66,7 +66,7 @@ fuzzing or -g.  An LLM can use this to find bugs.
   what it reads.
   * `fuzz`, `run_until bug`, `run_until end`, `window` + `explore` and `continue` into
     buggy and complete ends all behave.
-  * Fuzzing from an ended state is refused cleanly.
+  * Randomized execution from an ended state is refused cleanly.
 * **Long sessions and memory.** The per-window driver leak is not a problem in practice.
   * 400 × (`restore`, `window events=4`, `explore`) on msqueue (8,800 window executions):
     the child's RSS stayed at 25.6–25.8 MB, and the whole run took 9.3 s.
@@ -201,7 +201,7 @@ Mutation results on the usability program (u2/stack.c, u2/stack.session):
 | **m4: `assert` replaced by a null-pointer store (Abort→Segmentation fault)** | **passes** |
 
 On treiber the same pattern holds: the fix fails the session, a weakened assert fails it,
-and a crash in place of the assert passes.  The counts pin a lot; with exact fuzz counts
+and a crash in place of the assert passes.  The counts pin a lot; with exact randomized execution counts
 a different bug is unlikely to match by chance.  But in small windows (1 buggy execution
 out of 4–6), a regression that swaps one bug for another passes.
 
@@ -256,8 +256,8 @@ check the last logged command's reply as documented.
 
 * u/treiber.c: a Treiber stack over an index pool.  T1 pops once; T2 pops, increments a
   noise counter, pops, and pushes the first node back.  The ABA bug makes a node appear
-  twice.  Plain fuzzing finds it in 5/2000 runs (0.25%).
-* u2/stack.c: the same stack after a 3-thread warm-up phase.  Fuzzing finds it in about
+  twice.  Plain randomized execution finds it in 5/2000 runs (0.25%).
+* u2/stack.c: the same stack after a 3-thread warm-up phase.  Randomized execution finds it in about
   0.4–0.8% of runs.
 
 **Transcript** (abridged: treiber, seed 5):
@@ -310,7 +310,7 @@ The mutation results are in the table under major 4.
    `state` that I add by hand.  Adding a second expect after a saved one fails with "no
    such field" (major 4).
 9. `continue K` onto a buggy end is a dead end (`fuzz` there is refused).  That is
-   reasonable, but the tutorial's "continue then fuzz" pattern only makes sense for
+   reasonable, but the tutorial's "continue then randomized execution" pattern only makes sense for
    non-ended executions, and the doc doesn't say so.
 
 **Verdict on LLM use.** Yes, an LLM can find bugs with this.
@@ -323,7 +323,7 @@ The mutation results are in the table under major 4.
 * Determinism is solid, so a model can re-run and bisect its own sessions.
 
 On both test programs, a window at the right point found the ABA in 4–6 executions,
-while 100–300 fuzz runs from the same point found nothing.  The things most likely to
+while 100–300 randomized runs from the same point found nothing.  The things most likely to
 mislead an LLM are the cursor misreport after `explore` (major 1), the `continue` to a
 pruned execution (major 2) and the silent `pick` truncation (major 3).  Saved sessions do
 catch fixes and shape changes, but not bug substitution (major 4).  All four are small,

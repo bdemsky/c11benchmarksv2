@@ -18,7 +18,7 @@ Scratch: `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc
   that is still there.
 - **M2:** a thread that polls with `sched_yield()` or a timed wait never wakes in the finish. -g's assume-blocked is
   never undone there, so the finish ends `blocked` and the end-of-main check never runs. Nothing is reported, and
-  fuzzing finds the same assertion every run.
+  randomized execution finds the same assertion every run.
 
 No false bug found. With finish off, behaviour is identical to next. Determinism holds.
 
@@ -44,7 +44,7 @@ No false bug found. With finish off, behaviour is identical to next. Determinism
     - the `--keep-aslr --trace-hash` hash in seed-options.c, which includes that address;
     - pids, and one environment-dependent pipe warning that appears with neither library on a rerun;
     - `describe`, which has only the new `finish` key, as intended;
-    - fuzzing scripts' `too-long` line, whose comment was reworded (see the minors).
+    - randomized execution scripts' `too-long` line, whose comment was reworded (see the minors).
 - **GenMC corpus sample:** 52 programs (every 10th of `correct`, every 8th of `wrong`; 9 more did not compile with
   the shim). Each ran with `-g -M genmc`, `-g`, `-x 30 --seed 3`, `--window 4 --seed 3 --window-budget 200` and
   `--window 4 --seed 5 --window-budget 200 --trace-hash`. Output and scripts are identical after normalization; 2
@@ -163,13 +163,13 @@ V=2 fuzzing (-x 3):       [BUG] ... pollA.c at line 32  (every execution)
   scheduled again.
 
 **Fix direction:** in the finish, a write (or `finish_wake`) should clear the yield and timed-wait assume-blocked
-state of threads whose last reads it could change, as fuzzing's `wake_up_sleeping_actions` does. At least, a finish
+state of threads whose last reads it could change, as randomized execution's `wake_up_sleeping_actions` does. At least, a finish
 that ends with a thread blocked before main returned should say that the end checks did not run (a distinct outcome,
 or a warning in the claim and the groups).
 
 ## Minors
 
-- Fuzzing's `too-long` script comment was reworded (script.cc). With the finish off, fuzzing scripts are no longer
+- Randomized execution's `too-long` script comment was reworded (script.cc). With the finish off, randomized execution scripts are no longer
   byte-identical to next's; only the comment after `too-long N` differs.
 - `window_finish_over` treats an explicit `-b` equal to the default (`lim == d.trustbound`) as unset, and uses 2000
   instead.

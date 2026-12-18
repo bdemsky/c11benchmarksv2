@@ -15,7 +15,7 @@ plugin and `-I test/trust/shim -include genmc.h`, as run.sh does.
 - window-scripts.sh: 9/9 ok. Note: it uses only `--window N`, never `--window-at`, so it cannot see M1.
 - scene-store.py: ok (33 checks). store-verdicts.py: ok (40 checks).
 - The 70 corpus cases that were empty or timed out on lib-next were re-run on both builds, with `-g` at 400 s and
-  fuzzing at 200 s: see "Corpus re-run" at the end.
+  randomized execution at 200 s: see "Corpus re-run" at the end.
 
 ## Majors
 
@@ -24,7 +24,7 @@ With `--window-at`, every pthread call now unwinds natively. The unwinder's one-
 then runs early, so the recorded execution has different pthread_once events. A replay has no `--window-at`, so it
 does not unwind, and it diverges at the first pthread_once of a thread exit. This hits:
 - window-execution scripts;
-- fuzzing scripts recorded in the same run, including the buggy prefix scripts the default recorder writes, even when
+- randomized execution scripts recorded in the same run, including the buggy prefix scripts the default recorder writes, even when
   the window never opens.
 
 Scripts recorded by lib-next still replay on the new build, with matching hashes.
@@ -44,7 +44,7 @@ old scripts. Add a `--window-at` case to window-scripts.sh.
 Side effects of this commit, not blockers:
 - Cost: a mutex loop (1200 pthread calls per execution, `-x 2000`) with a `--window-at` line that never matches goes
   from 4.3 s to 6.5 s, and RSS from 28 MB to 74 MB (lib-next 4.3 s). Perf backlog.
-- The fuzzing schedule for a given seed with `--window-at` changed (the prefix has 1 step more or fewer). The window
+- The randomized execution schedule for a given seed with `--window-at` changed (the prefix has 1 step more or fewer). The window
   opens at a different step than on older builds, as window-m-na-join shows.
 
 ### M2 (regression, commit 9731ee6): a write to stderr, or any log file, voids every window claim
@@ -87,7 +87,7 @@ windows (an older gap). A mixed mutex/rwlock cycle needs the same fix.
 glibc's timed wait reads the count relaxed (`__new_sem_wait_fast`, then the slow path's relaxed load and the futex
 wait). Only a successful CAS acquires. POSIX leaves synchronization unspecified when such a call fails. That is the
 same reasoning the commit applies to a failed trywait, but timed-wait polls were left synchronizing ("polls are
-unchanged"). The race below is missed by both `-g` and fuzzing:
+unchanged"). The race below is missed by both `-g` and randomized execution:
 
     // l5.c: sem_init(&s,0,1); T1 { d = 1; sem_wait(&s); }
     //       T2 { struct timespec ts = {0,0}; if (sem_timedwait(&s,&ts) != 0) r = d; else sem_post(&s); }
@@ -139,7 +139,7 @@ execution.cc).
   In glibc a post is release-only and a wait acquire-only, so the model's basis (POSIX for posts and waits, glibc for
   getvalue and trywait) is mixed. A doc line should say so.
 - m8: sem_getvalue as a chain RMW always reads the latest count. glibc's relaxed load can read a stale one: the IRIW
-  outcome 1010 over two semaphores is allowed by glibc and never produced, by -g or fuzzing. This is more
+  outcome 1010 over two semaphores is allowed by glibc and never produced, by -g or randomized execution. This is more
   conservative, not less, but worth a doc line.
 - m9: A loss noted in an execution process that dies before `claim_loss_flush` is dropped, but such a death (e.g.
   SIGKILL) aborts the whole run ("run aborted"), so no claim is printed. No action needed.
@@ -160,7 +160,7 @@ execution.cc).
   exited holding the mutex).
 - `continue` from a stalled group replays without divergence, and the stopped thread is ready. `explain` of a stops
   deadlock gives the right two-mutex summary.
-- Semaphores: on the 9 semaphore litmus/regress programs plus 4 new ones, the outcome sets of `-g` and fuzzing
+- Semaphores: on the 9 semaphore litmus/regress programs plus 4 new ones, the outcome sets of `-g` and randomized execution
   (2000-3000 runs) agree, and are the same as on lib-next except where the races are now found
   (sem-getvalue-race, sem-trywait-fail-race, and a getvalue-guarded race in l2/l3). sem-peek-relseq has no race:
   the release clock carried through a getvalue works. A failed trywait between a post and a wait (l4) has the same
@@ -171,7 +171,7 @@ execution.cc).
   socketpair) do not refuse or void a window.
 
 ## Corpus re-run (the 70 that were empty or timed out on lib-next; both builds; logs/gate43/corp/res)
-Each case ran on both builds, with `-g` up to 400 s and fuzzing up to 200 s. Summaries were compared on the TruSt
+Each case ran on both builds, with `-g` up to 400 s and randomized execution up to 200 s. Summaries were compared on the TruSt
 counts, bug, race and deadlock lines, OUT lines and the exit status. **0 DIFF.**
 - 38 are empty on both builds: programs with no threads (memcpy, memset, malloc, inliner, free-null and the like), so
   C11Tester prints nothing.

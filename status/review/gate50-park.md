@@ -11,7 +11,7 @@ smaller reproducer.
 - test/regress/run.sh (full, 468 files in 3 shards): 1689 passed, 0 failed.
 - test/hybrid/fork-replay.sh: 56 passed, 0 failed.
 - test/trust/window-scripts.sh: 53 passed, 0 failed.
-- Adversarial -g -G -v2 programs, park on vs off.  Each run compares the sets of complete and
+- Stress -g -G -v2 programs, park on vs off.  Each run compares the sets of complete and
   buggy graph hashes, leaving out the model thread's plain stores (see the table).
 - GenMC 0.x (ref/genmc/build/bin/genmc) on the mutex-only programs.  Complete/blocked:
   abc3 6/1, hold 6/4, dlrf 22/10.  These equal park's complete/buggy-deadlock counts.
@@ -96,9 +96,9 @@ I found nothing to refute it, and the argument holds.
 - **The 35 extra graphs are real.** I recorded park's -g run with `--record` (logs/gate50/ti35;
   361 scripts, outside /tmp).  Each of the 35 park-only graphs replays two ways.
   - `-g --park=off --replay`: 35/35 "outcome matches (complete)" with the trace hash matching.
-  - Plain fuzzing `--replay`: 35/35 complete with the trace hash matching and no divergence.
-    This is the independent check: fuzzing's own may-read-from rules, not TruSt's consistency.
-  - The 35 graph hashes are distinct.  Two of them share a fuzzing trace hash (executions 287
+  - Plain randomized execution `--replay`: 35/35 complete with the trace hash matching and no divergence.
+    This is the independent check: randomized execution's own may-read-from rules, not TruSt's consistency.
+  - The 35 graph hashes are distinct.  Two of them share a randomized execution trace hash (executions 287
     and 289).  Their rf graphs differ in the order of T2's confirm and T3's leave on queue a,
     so they are distinct executions.
   - So next misses them.  GenMC cannot express futexes, so I skipped it.
@@ -177,10 +177,10 @@ int main(void) { pthread_t a, b, d; pthread_create(&a, 0, prod, 0); pthread_crea
   - Full threads: on gives complete 2 / blocked 1 / pruned 6; off gives 2 / 6 / 6.
   - `--window 6 --seed 2`: on gives 5 / 7 / 11; off gives 5 / 20 / 9.
   - The grant skips idle and stopped threads, and the window-finish path turns park off.
-- **Fuzzing** is untouched: park_blocks is only reached from TrustDriver::selectThread, and
+- **Randomized execution** is untouched: park_blocks is only reached from TrustDriver::selectThread, and
   chain_read only filters under trust->curFresh().
 - **Scripts** record `--park=off` only when it is off in -g or a window.  A `want` thread
-  (a script's step) and replays bypass the park, so old scripts' end probes still replay
+  (a script's step) and replays skip the park, so old scripts' end probes still replay
   (regress, fork-replay and window-scripts all pass).
 
 ## Wall time (focus 5), best of 3, -g -M genmc, same binary (on / off / lib-next)
@@ -208,5 +208,5 @@ because they explore the graphs next missed.
   parkDrops, before the ATOMIC_LOCK test, if `getenv("GATE50_RD") && a->get_type() ==
   ATOMIC_CV_RESOLVE && q == Q_NONE && <the location's condvar state>->queue`, return
   `queueGiBlocks(wgi, ev.ctid, false)`.
-- Adversarial sources and the on/off comparison script are in logs/gate50/adv/ and
+- Stress-test sources and the on/off comparison script are in logs/gate50/adv/ and
   logs/gate50/cmp.sh.  (Paths written as "scratch adv/" above are these.)

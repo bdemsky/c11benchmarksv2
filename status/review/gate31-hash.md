@@ -8,7 +8,7 @@ Scratch: `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc
 
 **The diff does what it claims for data-layout and code-size changes:**
 - My own variant V (different paddings, `Thread` 200 bytes larger, `-O1` instead of `-O3`) replays 510 of 511 scripts with `trace hash matches`. The one failure is the known tw `r8` (gate 29 m5), which fails the same way on wt-hash itself.
-- `-g` counts are unchanged. Fuzzing schedules are unchanged. Real benchmarks give identical results.
+- `-g` counts are unchanged. Randomized execution schedules are unchanged. Real benchmarks give identical results.
 - The zone reservation and the 16 KB alloca break no program at the default limits.
 
 **One major (M1).** The alias table overflows silently once an execution has made about 24.5 K libmodel objects. Mutexes are never marked dead, so object churn fills it. From then on, the hash depends on libmodel's build again.
@@ -22,7 +22,7 @@ Scratch: `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc
 | `test/regress/run.sh`, all 347 files, CDSPASS=lib-next, 3 shards | **1029 passed, 0 failed** (328 + 364 + 337) |
 | `test/hybrid/fork-replay.sh` | **38 passed, 0 failed** |
 | Stability: `stab.sh` (the author's), record with wt-hash, replay with wt-hash, V, W1 and W2; 30 programs, 511 replays per lib | wt-hash 510/511, **V 510/511** (only tw `genmc/r8.scr`, m5). W1 470/511, W2 450/511 (see C1). |
-| `--record` diff against lib-next: 7 programs (msqueue.c, names-pool.cc, tw.c, sleepy.c, probe.c, fd-pipe-mp.c, tl2.c). Fuzzing `-x30 --seed 7 --epoch …`; `-g` capped at 60 s (first 2000 common scripts). Addresses, `expect-hash`, the build line and the `-g` epoch were normalized. | **0 differences** in 14 × (30 or up to 2000) scripts. Counts are the same. The only textual change: lock comments on libmodel's own statics now read `libmodel+0x…`. |
+| `--record` diff against lib-next: 7 programs (msqueue.c, names-pool.cc, tw.c, sleepy.c, probe.c, fd-pipe-mp.c, tl2.c). Randomized execution `-x30 --seed 7 --epoch …`; `-g` capped at 60 s (first 2000 common scripts). Addresses, `expect-hash`, the build line and the `-g` epoch were normalized. | **0 differences** in 14 × (30 or up to 2000) scripts. Counts are the same. The only textual change: lock comments on libmodel's own statics now read `libmodel+0x…`. |
 | Real benchmarks: existing instrumented binaries, swapped with LD_LIBRARY_PATH (the change is runtime-only), `-x1000 --seed 5 --epoch 1e12:1e12` | shadPS4 pthread: 156/1000 deadlocks on both. PCSX2 mtgs: 441/1000 deadlocks on both. shadPS4 audioout: 0/1000 on both. The outputs are identical once addresses are normalized. Time is within 4 %. |
 | shadPS4 pthread `-g -v1`, until the harness ends | both: 188 executions, 155 complete (32 blocked), 1 deadlock; 446 s vs 447 s. No crash on either. |
 

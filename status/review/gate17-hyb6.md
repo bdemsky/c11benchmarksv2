@@ -20,7 +20,7 @@ Reviewed `git diff ae50773..hyb6-fork` (affeb80, 94d988c, f3df535, 20f487d, 0508
    which gives false bugs.
 2. After `fuzz` or `explore`, a session's cursor resumes with the offsets its children moved
    (stdin and others), which gives false bugs at the cursor.
-3. The 1 GB model heap reservation makes plain fuzzing hang, or crash silently, where the baseline
+3. The 1 GB model heap reservation makes plain randomized execution hang, or crash silently, where the baseline
    worked or gave a clear error.
 
 Everything I asked of the raw clone held up:
@@ -70,7 +70,7 @@ In all of these, fork and replay gave byte-identical output.
   * **stdin within one window** (`p7-stdin.c`): reads of stdin and of an `O_RDONLY` file opened in
     the prefix are identical.
   * **Sessions** (`scmp.sh`, `s1.session`, 25 commands):
-    * mixes step, fuzz, window and explore (twice, resumed), continue, restore, `fuzz stop` and
+    * mixes step, randomized execution, window and explore (twice, resumed), continue, restore, `fuzz stop` and
       error paths;
     * run on `p1`, `p4b` and `p2m0` (abort);
     * transcripts and session directories (124 and 125 scripts) are identical.
@@ -81,7 +81,7 @@ In all of these, fork and replay gave byte-identical output.
   * Killing P0: the PDEATHSIG chain takes down W and its child.
   * A session client that disconnects in the middle of `explore`: W keeps exploring (constraint 3).
     A kill -9 of W then cleans up the whole tree.
-* **Plain fuzzing, unchanged behaviour.** The pcsx2 harnesses (mtgs, mtvu, threadedfilereader) and
+* **Plain randomized execution, unchanged behaviour.** The pcsx2 harnesses (mtgs, mtvu, threadedfilereader) and
   the shadps4 harnesses (pthread, audioout, font) ran `-x200 --seed 7` under both libraries.
   * The output is identical apart from library paths in backtraces.
   * Peak RSS is identical: 29.5-34 MB, both libraries.
@@ -113,7 +113,7 @@ The same happens with `--window 6` and `--window 9`.  This is a false positive t
 program cannot hit.  Its saved script ("execution 2's script ... replay it") replays as complete.
 * The same mechanism affects a read-write file that is read after the cut, a log file, and any file
   opened in the prefix that a window execution writes.
-* Plain fuzzing had the same issue only for files opened before the first `pthread_create`.  With
+* Plain randomized execution had the same issue only for files opened before the first `pthread_create`.  With
   forking, it now covers every file the prefix opens.
 
 **Fix.** At nest time, record the offset (and size) of every regular-file descriptor, not only the
@@ -121,7 +121,7 @@ read-only ones, and restore them for each child.  Alternatively, document that w
 share open files.  The size cannot be restored for appends without truncation, which is risky for
 files the program does not own.
 
-### M2. A session's cursor resumes with the descriptor offsets its fuzz or explore children moved
+### M2. A session's cursor resumes with the descriptor offsets its randomized execution or explore children moved
 
 `nest_loop`'s resume path restores the output file (`model_output_reset(L,false)`) and the timer.
 It does not call `restore_input_offsets(L)`, so the cursor process goes on with stdin, or any saved
@@ -142,10 +142,10 @@ After the fork run, the session state and the scripts disagree with what a repla
 session gives.  The fix is one line: call `restore_input_offsets(L)` before `setcontext` on resume.
 If M1 is fixed by widening the saved set, the same call covers it.
 
-### M3. The 1 GB reservation (affeb80) makes plain fuzzing hang or crash silently where the baseline ran
+### M3. The 1 GB reservation (affeb80) makes plain randomized execution hang or crash silently where the baseline ran
 
 `createSharedMemory` now reserves 1 GB + 20 MB.  `MAP_NORESERVE` does not help under `ulimit -v`:
-`RLIMIT_AS` counts virtual size.  Every run, plain fuzzing and `-g` included, has about 830 MB
+`RLIMIT_AS` counts virtual size.  Every run, plain randomized execution and `-g` included, has about 830 MB
 less address space.  Two unchecked failures then turn the shortage into a hang or a silent crash.
 
 **Under a low `ulimit -v`** (p1, `-x10`):
@@ -231,7 +231,7 @@ bug.  The new library keeps running.
 
 ## Speed
 
-Plain fuzzing and -g are **within 3%**.  The figures are 7 reps unless noted, median, baseline →
+Plain randomized execution and -g are **within 3%**.  The figures are 7 reps unless noted, median, baseline →
 new.
 
 | run | baseline | new | change |

@@ -123,7 +123,7 @@ executions whose first N events (thread, index, rf) equal the prefix.
 contains a failed spin iteration followed by more events of that thread:
 the failing read is revisited instead.
 
-In fuzzing, under v3, the same loop parks in `AWAIT` after the failed
+In randomized execution, under v3, the same loop parks in `AWAIT` after the failed
 iteration and later runs another iteration.  Two cases follow:
 * **Thread parked at the cut.**  Its prefix ends with the failed
   iteration.  Every full `-g` execution with that prefix has the thread
@@ -134,7 +134,7 @@ iteration and later runs another iteration.  Two cases follow:
   that per-thread event sequence, so the filtered set is empty.
 
 **Scenario.**  A message-passing program where the reader spins on `flag`
-and fuzzing runs the reader once before the writer.  Any cut after that
+and randomized runs the reader once before the writer.  Any cut after that
 point breaks (ii).
 
 **Effect.**  Either the oracle fails on a correct implementation, or it is
@@ -143,7 +143,7 @@ two new risks (spin-record unification and the `AWAIT` re-read at the cut)
 go unchecked.
 
 **Fix.**
-* Build oracle prefixes that have the `-g` shape: script the fuzzer to
+* Build oracle prefixes that have the `-g` shape: script the random tester to
   follow the first N events of a chosen `-g` execution.
 * Add a separate check for the re-read.  For a prefix whose last event in
   thread T is a failed iteration, the window's complete executions should
@@ -193,7 +193,7 @@ without SC, or run it before the cut.
    or a resolve (waiter asleep) would end in "replay cannot make progress"
    unless that is special-cased.
 3. **Memory order of chain events.**
-   * Fuzzing tags `ATOMIC_LOCK/UNLOCK` as `seq_cst` (`mutex.cc`).  If the
+   * Randomized execution tags `ATOMIC_LOCK/UNLOCK` as `seq_cst` (`mutex.cc`).  If the
      chain events inherit that, `scEvents` becomes > 0 for every mutex
      program (`trust.cc:640`), so the lazy-SC cost is paid.
    * They would also forbid an SB pattern with two trylocks that the
@@ -217,9 +217,9 @@ without SC, or run it before the cut.
 7. **POSIX.**  XBD 4.12 lists `pthread_cond_signal/broadcast/wait` among
    the functions that synchronize memory.  Dropping the notify-to-waiter
    hb edge (§3.3) conforms to C++, but it may report races in POSIX code
-   that relies on it.  Fuzzing already does this, so it is not a
+   that relies on it.  Randomized execution already does this, so it is not a
    regression, but it should be documented.
-8. **Seeds for continuations.**  `mix(S, w, k)` is one seed.  Several fuzz
+8. **Seeds for continuations.**  `mix(S, w, k)` is one seed.  Several randomized execution
    runs from the same continuation need a run index in the mix.
 
 ## Experiments
@@ -231,4 +231,4 @@ Scratch directory: `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-21
 * `cv3.c`, two waiters and one conditional signal:
   * `-g` (word encoding) hits `assert(woke1)` in W2, with 1 buggy and
     2 blocked executions;
-  * `-x200` fuzzing never hits it.
+  * `-x200` randomized execution never hits it.

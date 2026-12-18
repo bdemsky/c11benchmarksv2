@@ -1,6 +1,6 @@
 # Fix list for codex (from the bugfind pilot, 2026-12-18)
 
-Scope: concurrency bugs in non-malicious programs. Deliberate spoofing or attacks on the tool are out of scope; accidental interference from buggy programs is in scope.
+Scope: concurrency bugs in ordinary programs. Programs that deliberately interfere with the tool are out of scope; accidental interference from buggy programs is in scope.
 
 These are tool and interface fixes only. Don't build test corpora or run evaluations; Claude does those (see HANDOFF.md).
 
@@ -9,7 +9,7 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 ## Results and witnesses (highest priority)
 
 1. **Races are invisible in `FuzzResult`.** Its repr omits `race_executions`, so `buggy=0` looks clean. Show race counts in the repr, and add a top-level `verdict` field (clean, buggy, racy) that counts races as findings.
-2. **No witness per bug from one-shot fuzz.** For each bug group, record and expose the first failing execution number, the seed or epoch, and a saved replay script path, in the result file, `FuzzResult` and MCP. Agents had to re-run the binary by hand to get a witness.
+2. **No witness per bug from one-shot randomized execution.** For each bug group, record and expose the first failing execution number, the seed or epoch, and a saved replay script path, in the result file, `FuzzResult` and MCP. Agents had to re-run the binary by hand to get a witness.
 3. **Race reports are raw PIE offsets.** Symbolize them (file:line:function), and expose races as structured records (access pairs, threads, source locations) in the result file, `FuzzResult` and MCP, not only as text in `.output`.
 4. **`FuzzResult` isn't subscriptable**, though the guide names its fields as if it were. Make it subscriptable, or fix the docs, so field access matches what the guide shows.
 5. **Exit status is 0 when bugs are found.** Return a nonzero status (documented) when a run finds a bug or a race. A flag can restore the old behaviour if needed.
@@ -21,15 +21,15 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 
 ## Reporting accuracy
 
-8. **Spin-lock deadlocks are reported as Livelock.** When the threads are all spinning on values that only another spinning thread can change, report the cyclic wait as a deadlock, with the wait-for cycle. Also mark spin-wait starvation livelocks under the fuzzer as possible scheduler starvation rather than definite hangs.
-9. **`-g` misses the spin-lock lock-order deadlock.** It reports incomplete, with an `event_bound` loss and no bug, but fuzz finds it. At minimum, an `event_bound` loss must make the summary say "not exhaustive; may hide bugs (spin/livelock)" and point to fuzz. Ideally, `-g` should detect it.
-10. **The fuzz-mode summary prints "Model-checking complete".** Use mode-correct wording.
+8. **Spin-lock deadlocks are reported as Livelock.** When the threads are all spinning on values that only another spinning thread can change, report the cyclic wait as a deadlock, with the wait-for cycle. Also mark spin-wait starvation livelocks under the random tester as possible scheduler starvation rather than definite hangs.
+9. **`-g` misses the spin-lock lock-order deadlock.** It reports incomplete, with an `event_bound` loss and no bug, but randomized execution finds it. At minimum, an `event_bound` loss must make the summary say "not exhaustive; may hide bugs (spin/livelock)" and point to randomly explore. Ideally, `-g` should detect it.
+10. **The randomized mode summary prints "Model-checking complete".** Use mode-correct wording.
 11. **The `-G`/`-g` summary has no explicit coverage line.** Print `exhaustive: yes/no (reason)`, as windows now do.
 12. **`-g` `first_execution` counts pruned executions**, so it can be larger than the reported execution total. Report a number consistent with the totals, or label it clearly.
 
 ## Docs and help
 
-13. **Whole-program checking is buried.** Put "whole program, exhaustive: `-g` (stop at first bug) / `-G` (explore past bugs)" in the quick start of AGENTS.md, SKILL.md and agent-guide.md, next to one-shot fuzz.
+13. **Whole-program checking is buried.** Put "whole program, exhaustive: `-g` (stop at first bug) / `-G` (explore past bugs)" in the quick start of AGENTS.md, SKILL.md and agent-guide.md, next to one-shot randomized execution.
 14. **Explain blocked, pruned, loss and bound** in the agent guide, not only in genmc-mode.md.
 15. **Show the replay workflow (`--replay`) in the quick start.**
 16. **State whether `-g` explores spurious weak-CAS failures** (and how `-w` relates to it).
@@ -43,7 +43,7 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 
 ## From the interface audit (status/review/audit-2026-12-18-iface.md; repros in status/review/audit-iface-repros/)
 
-21. **(minor; was major) A program's writes can reach libmodel's internal fds.** The read/write/writev wrappers don't block them. Scope is non-malicious programs, so forging a convincing reply is out of scope. What stays relevant is an accidental stale-fd write (a use-after-close bug) that desyncs the session, plus fidelity: natively that fd would not exist. Fix: return EBADF for internal fds in the I/O wrappers, as the program would see natively, and add reply sequence numbers so a desync fails loudly.
+21. **(minor; was major) A program's writes can reach libmodel's internal fds.** The read/write/writev wrappers don't block them. Scope is ordinary programs, so forging a convincing reply is out of scope. What stays relevant is an accidental stale-fd write (a use-after-close bug) that desyncs the session, plus fidelity: natively that fd would not exist. Fix: return EBADF for internal fds in the I/O wrappers, as the program would see natively, and add reply sequence numbers so a desync fails loudly.
 22. **(major) inproc doesn't rewind affinity, nice, scheduler policy or personality.** This leaks state into the next execution and yields false bugs or replay loss. Fix: mark the worker dirty for these calls (including via `syscall()`), or save and restore them.
 23. **A result file with a non-ASCII bug message turns malformed.** The bug message is cut mid-UTF-8 at 159 bytes and escaped raw, so all counts are lost.
 24. **MCP `program_fuzz` returns at most 10 bugs** with no remainder count.
@@ -61,7 +61,7 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 
 31. **(major) `test/hybrid/persist.py` `test_stop_all_and_sigterm` leaves the stopped session's dir behind.** Every later test then fails. Fails 3/3 on the branch, passes on d43013c.
 32. **(major) `fork-replay.sh` fails on `session-pick-races.c`.** The divergence lines print 2 lines later in replay mode. Likely the end-of-execution output order in model.cc.
-33. **(major, pass 48de80c) Plain `volatile` is no longer modelled as atomic by default**, so a spin on a volatile flag hangs silently in fuzz and -g. Repro: gate64-repros/vspin.c. Decide the policy with the user. Under C++20 it is a data race and should be reported as one, not hang.
+33. **(major, pass 48de80c) Plain `volatile` is no longer modelled as atomic by default**, so a spin on a volatile flag hangs silently in randomized execution and -g. Repro: gate64-repros/vspin.c. Decide the policy with the user. Under C++20 it is a data race and should be reported as one, not hang.
 34. **(major) #8 is not fixed for pilot S05.** The spin-deadlock check only recognises test-and-set (0→1) locks; S05's queue-lock (MCS) inversion is still "Livelock suspected: possible starvation", wording that invites dismissing a real deadlock. Detect the cycle generally: each spinning thread waits on a location that only another spinning thread will write. Or at least don't call it starvation when every runnable thread spins.
 35. Minors:
     - `--record-findings` prints a line per execution;

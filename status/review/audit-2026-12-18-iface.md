@@ -7,17 +7,17 @@ Every finding was reproduced on my own build of d43013c (a detached worktree; th
 
 ## Major
 
-### M1. A program can inject fake session replies, and the reply stream then stays out of step
+### M1. A program can write stray session replies, and the reply stream then stays out of step
 - **Where:** pipe.cc:907 `write`, :1108 `read`, :1124 `writev` (and send/sendmsg). The model's own descriptors (`model_internal_fd`, common.cc:116) are protected only against close/dup2 (pipe.cc:324, :371, :397). Reads and writes still reach them.
-- **Effect:** a program that writes to a stale or garbage descriptor reaches the session socket. A use-after-close descriptor is exactly what a concurrency bug produces. The write lands on the socket as a reply. The client takes the injected line as the answer to its next command, and every later reply is one command late. A program read on that descriptor can likewise steal commands. This affects one-shot `c11t.Session` and persistent `c11t.start`/MCP alike. The `--result-file` channel is not affected.
-- **Repro:** `spoof.c` writes `{"ok":true,"cmd":"fuzz","runs":20,"complete":20,"buggy":0,"spoofed":1}\n` to fds 3..1023, then runs a racy assert (it fails in about half the executions).
+- **Effect:** a program that writes to a stale or garbage descriptor reaches the session socket. A use-after-close descriptor is exactly what a concurrency bug produces. The write lands on the socket as a reply. The client takes the stray line as the answer to its next command, and every later reply is one command late. A program read on that descriptor can likewise consume commands. This affects one-shot `c11t.Session` and persistent `c11t.start`/MCP alike. The `--result-file` channel is not affected.
+- **Repro:** `stray.c` writes `{"ok":true,"cmd":"fuzz","runs":20,"complete":20,"buggy":0,"stray":1}\n` to fds 3..1023, then runs a racy assert (it fails in about half the executions).
   ```
-  s = c11t.Session('./spoof', seed=1, lib=LIB); s.cmd('fuzz 20')
-  -> {'ok': True, 'cmd': 'fuzz', 'runs': 20, 'complete': 20, 'buggy': 0, 'spoofed': 1}
-  c11t.start('./spoof', ...).fuzz(20) -> same, with 'job': 1
-  C11TESTER='-x 20 --result-file=r.json' ./spoof -> r.json: buggy 9 (the truth)
+  s = c11t.Session('./stray', seed=1, lib=LIB); s.cmd('fuzz 20')
+  -> {'ok': True, 'cmd': 'fuzz', 'runs': 20, 'complete': 20, 'buggy': 0, 'stray': 1}
+  c11t.start('./stray', ...).fuzz(20) -> same, with 'job': 1
+  C11TESTER='-x 20 --result-file=r.json' ./stray -> r.json: buggy 9 (the truth)
   ```
-- **Fix:** in the fd model's read/write/readv/writev/send*/recv*/sendfile/splice wrappers, when the call comes from the program, return -1/EBADF for `model_internal_fd(fd)`, as close already does. As defence in depth, tag each reply with a per-command sequence number or nonce, and have the client check it.
+- **Fix:** in the fd model's read/write/readv/writev/send*/recv*/sendfile/splice wrappers, when the call comes from the program, return -1/EBADF for `model_internal_fd(fd)`, as close already does. Additionally, tag each reply with a per-command sequence number or nonce, and have the client check it.
 
 ### M2. `--restore=inproc` does not rewind CPU affinity, nice, scheduler policy or personality, so it reports bugs that do not exist
 - **Where:** inproc.cc:1296-1343. The deny-list (`DIRTY_IF_PROGRAM`) covers alarm, setitimer, timer_create, sigaltstack, setrlimit, prlimit and prctl. It has no wrappers for `sched_setaffinity`/`pthread_setaffinity_np`, `setpriority`/`nice`, `sched_setscheduler`/`sched_setparam`/`sched_setattr` or `personality`. The worker keeps that state into the next execution it runs in place, and `inproc_dirty` is never called for it.
@@ -45,7 +45,7 @@ Every finding was reproduced on my own build of d43013c (a detached worktree; th
 - **Repro:** `many.c` has 14 distinct asserts. `Server(lib).call_tool('program_fuzz', {'program': './many', 'runs': 2000, 'seed': 5})` returns 10 bugs and no `bugs_more`. `c11t.fuzz` on the same run gives 14.
 - **Fix:** send `bugs_total` (len) plus the runtime's `bugs_more`, or send them all and let `_shrink` page them.
 
-### m3. A whitespace in TMPDIR breaks one-shot fuzz and sessions, and the error blames the build
+### m3. A whitespace in TMPDIR breaks one-shot randomized execution and sessions, and the error blames the build
 - **Where:** program.py:311, session.py:154 and server.py:417 join paths into `C11TESTER` with spaces, and the runtime splits that variable on spaces. `start()` refuses a `dir=` with whitespace, but nothing checks the TMPDIR-based paths.
 - **Repro:** with `TMPDIR="/x/t sp"`, `c11t.fuzz(prog)` returns `no-checker-result`, "is it built with CDSPass and linked with libmodel?", while the output says "bad C11TESTER options". `c11t.Session(prog)` fails with "the program did not connect".
 - **Fix:** refuse a whitespace path with a clear error, or create the temporary directory under a known whitespace-free root. Also report "bad C11TESTER options" when the output shows it.
@@ -66,8 +66,8 @@ Every finding was reproduced on my own build of d43013c (a detached worktree; th
 - **Fix:** make the loop effectively unbounded, e.g. `for(;;) __asm__ volatile("");` with a volatile exit flag, or 1e12 iterations.
 
 ## Checked and found sound (no report)
-- Result file: counts under fork and inproc, races (`race_executions`), `program_exit`, segfaulting executions, SIGINT (`stopped`, 130), time-limit abandon (`incomplete`, `--time-limit`), and no tmp leftovers after Python fuzz with a timeout.
+- Result file: counts under fork and inproc, races (`race_executions`), `program_exit`, segfaulting executions, SIGINT (`stopped`, 130), time-limit abandon (`incomplete`, `--time-limit`), and no tmp leftovers after Python randomized execution with a timeout.
 - Persistent sessions: SIGTERM and SIGKILL of the program mid-job leave no processes, registry entries or session dirs; stop cleans up.
 - inproc rewinds the process name, rlimit (set before the snapshot), signal handlers, umask, cwd, fixed mmaps, the heap, globals, TLS, sigmask, environment, eventfd and O_APPEND. Timers, prctl, raw syscalls and fork correctly mark the worker dirty. Entropy and pid are the same in fork and inproc.
-- A program that closes every fd (close and close_range) does not break fuzz or sessions.
+- A program that closes every fd (close and close_range) does not break randomized execution or sessions.
 - Regress under my build: session-* (59 files), stop/inproc/sig/exit/timeout/script (66), and fd/futex/sem/cond/ti54 plus rwlock/dl/nodl/collect/memop/ext/prim under `C11TESTER_RESTORE=inproc C11TESTER_RESTORE_CHECK=1` all pass, apart from m6. Hybrid codex-review.py, agent-interface.py and model-results.py pass when TMPDIR is short.

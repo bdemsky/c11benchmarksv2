@@ -1,8 +1,8 @@
-# Brief: bring up a benchmark program under C11Tester fuzzing mode
+# Brief: bring up a benchmark program under C11Tester randomized mode
 
 Goal: for each assigned program, (1) build it with C11Tester instrumentation,
 (2) run a protocol-conformant workload under C11Tester's randomized
-exploration (fuzzing mode, *not* -g), and (3) record what happened.  This is
+exploration (randomized mode, *not* -g), and (3) record what happened.  This is
 infrastructure bring-up for a paper; honesty about failures matters more than
 getting everything green.
 
@@ -31,7 +31,7 @@ getting everything green.
   pinned SHA from the selection doc. Shallow fetch is fine (git init; git
   fetch --depth 1 origin <sha>), or full clone if the build needs history.
 
-## Running C11Tester (fuzzing mode)
+## Running C11Tester (randomized mode)
 * Env var C11TESTER="-x<N>" sets the number of executions; "-v1" prints the
   program's stdout per execution (C11Tester captures it; without -v you see
   nothing from the program). "-h" lists options. Do not use -g.

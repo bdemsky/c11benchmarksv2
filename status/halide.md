@@ -62,7 +62,7 @@ Logs: `scripts/halide/logs/`.
 
 ## Findings (as reported, unclassified)
 * **F1** (unresolved; possibly a real C11-memory-model lost wakeup in the runtime's parking
-  lot / word_lock / thread pool, or a modelling artefact): in fuzzing mode, the unmodified
+  lot / word_lock / thread pool, or a modelling artefact): in randomized mode, the unmodified
   `thread_pool_lost_wakeup` and `thread_pool_keep_awake` reach a state where every model
   thread, main included, is blocked in `pthread_cond_wait` inside the runtime's parker. The
   trace dump (`logs/deadlock_summary_lost_wakeup.txt`, `logs/deadlock_summary_keep_awake.txt`)

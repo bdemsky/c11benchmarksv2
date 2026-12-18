@@ -8,7 +8,7 @@ Goal: make the codebase reasonable for people to work on, without disrupting fea
    - the module map (what each of the ~53 .cc files owns);
    - the life of an execution, from snapshot to worker to execution to rewind or exit;
    - the process model: snapshot, pipelined fork, in-process workers, session server and client;
-   - fuzz vs `-g`/`-G` vs windows vs sessions;
+   - randomized execution vs `-g`/`-G` vs windows vs sessions;
    - where the trace hash, scripts and the result file come from.
 2. **The restore contract.** The runtime above it asks only for "the next execution from the snapshot". In-place rewind, pipelined fork, and the mid-run switch when a worker goes dirty are hidden below it. List what "dirty" means and where it is decided. Keep pipelined fork: it is the required fast fallback for whatever in-process restore cannot rewind.
 3. **`CONTRIBUTING.md`**, with the hard invariants that today live only in review notes:
@@ -25,7 +25,7 @@ Goal: make the codebase reasonable for people to work on, without disrupting fea
 
 ## 2. Tests
 
-5. **A smoke tier under 2 minutes** (`make check-quick`) covering each mode once: fuzz, -g, -G, window, session, inproc, fork, replay, Python, MCP.
+5. **A smoke tier under 2 minutes** (`make check-quick`) covering each mode once: randomized execution, -g, -G, window, session, inproc, fork, replay, Python, MCP.
 6. **Quarantine or fix timing-dependent tests** (`stop-run-grace.c`, `stop-run-reaped.c`, `window-lazy-forgot.c`, `stop-run-*` when run in the background). Label them so a red run means something.
 7. **A restore switch-over tier.** Force workers dirty at random points mid-batch, mixing inproc and pipelined fork, with `--restore-check` comparing against fresh forks. The hand-off is the most fragile path.
 8. **A mode-combination matrix.** Most gate-review bugs sat where two modes met (windows × sessions, inproc × signals, merged blocks × -g). Run a small fixed set of programs across the meaningful combinations, rather than adding tests one feature at a time.

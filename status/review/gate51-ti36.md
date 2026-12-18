@@ -21,15 +21,15 @@ was running, so it was not used as the base.
 
 ## 1. TI-36: a freed region read ends the wait.  Sound; no major.
 Code reading:
-- **When it applies.** collectActions returns early under trust_mode, so only fuzzing with
-  -m (or a window's fuzzing prefix) can set the flag.
+- **When it applies.** collectActions returns early under trust_mode, so only randomized execution with
+  -m (or a window's randomized execution prefix) can set the flag.
 - **Equivalence with the old check.** A read is removed only when its rf write is
   READY_FREE.  Being freed means a write is mo-before another write (it is reached through
   the in-edges of a kept write); this also holds with -r.  So the read was not mo_last, and the
   pre-collection await_may_end would have returned true for it.  The shortcut gives the same
   answer as if the read were still in action_trace.
 - **Clearing and rollback.** The flag is never cleared.  It is compared against block_start,
-  and every fuzzing AWAIT site re-marks the region (cds_block_region) at the start of each
+  and every randomized execution AWAIT site re-marks the region (cds_block_region) at the start of each
   iteration: rwlock rd/wr, barrier, once, guard, pipe, poll/select, epoll.  So an old value
   is below the new start, and one grant cannot turn into a permanent "may end".  Thread
   objects live on the snapshotting user heap (Thread_malloc), so the field rolls back with the
@@ -55,7 +55,7 @@ reported in every execution under -m: no lost deadlocks and no livelock.
 Minors:
 - m1. The shortcut skips await_may_end's "superseded by the thread's own later write" rule.
   A freed read of a location the thread writes later in the same iteration now ends the wait,
-  where before it was skipped.  This is harmless today because no fuzzing AWAIT loop reads and
+  where before it was skipped.  This is harmless today because no randomized execution AWAIT loop reads and
   then writes the same word in one iteration.  To be exact, region_read_collected could store
   the location, and await_may_end could check it against `written`.
 - m2. doc/genmc-mode.md §4.5 (around line 635) and the await_may_end comment do not mention
@@ -87,7 +87,7 @@ Minors:
 - **Fork vs replay.** step_names is set in both: by window_init for any window, including
   --window-replay, and by controller init for --record and --replay.  fork-replay.sh 56/0 and
   window-scripts.sh 53/0.
-- **Scripts without a window vs plain fuzzing.** `--seed 3 -x 30 --trace-hash` with and
+- **Scripts without a window vs plain randomized execution.** `--seed 3 -x 30 --trace-hash` with and
   without `--record` gives identical hashes on cond-reinit.c, window-cond-reinit.c and
   cvloop.c, with and without -m 2 -f 1.  cond-noreinit.c differs under -m 2 with --record,
   but 0dc47c2 differs in the same way: this predates the diff (with step_names set, the chain
@@ -112,7 +112,7 @@ Minors:
   (oldest_kept_seq), or once a window can no longer adopt them.
 
 ## Constraints
-- c1. The TI-36 flag depends on when -m collection runs, so a fuzzing execution and its replay
+- c1. The TI-36 flag depends on when -m collection runs, so a randomized execution and its replay
   can grant a prim AWAIT at different points.  Scripts cover this through stepAhead, and the
   author's oracle with `-m 1 -f 1 --fork-replay` was clean.  A new AWAIT site must re-mark its
   block region every iteration, or the flag will end every later wait in that region.

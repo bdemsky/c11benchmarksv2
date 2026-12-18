@@ -12,7 +12,7 @@ base-against-new number below comes from a build of 16748a1 made for this review
 
 **One major (M1): under `--prim=event`, `-g --replay` and window-script replay break at the first lock
 that reads a mutex's initial write.** That covers every mutex program. Everything else checked out:
-parity, windows, fuzzing behaviour and speed, deadlock detection and recording. Fix M1, add a
+parity, windows, randomized execution behaviour and speed, deadlock detection and recording. Fix M1, add a
 regression test, and the branch is ready to merge.
 
 ## Major
@@ -23,7 +23,7 @@ The recorder names a lock that read its chain's initial write (`init_w`, a NONAT
 `rf=plain:0`. `ScriptController::matchRF`'s SRF_PLAIN case compares values with
 `valequals(c->get_write_value(), s->rfval, read->get_access_size())`. A lock action's
 `access_size` is 0, so `valequals` reaches its `default:` branch. That branch returns false, or
-calls `ASSERT(0)` in a CONFIG_ASSERT build. In fuzzing the mismatch is hidden: the `!trust_mode()`
+calls `ASSERT(0)` in a CONFIG_ASSERT build. In randomized execution the mismatch is hidden: the `!trust_mode()`
 branch sets `dropAll`, and `chain_note_fuzz` ignores the result. In trust mode (`-g --replay`, or
 a window part being reproduced) the script diverges.
 
@@ -42,7 +42,7 @@ C11TESTER="-g --replay abba-5.scr" ./abba                 # ABBA deadlock script
 ```
 Effect: a recorded `-g --prim=event` bug, or a window execution, cannot be reproduced under `-g`
 or as a window script. The run reports a failed script, so the failure is not silent, but replay
-does not work for any mutex program. Replay in fuzzing works (see Scripts below), and so do
+does not work for any mutex program. Replay in randomized execution works (see Scripts below), and so do
 `continue` and fork/replay in sessions when no lock inside the window reads an initial write.
 That is why prim-event-window.c and the oracle pass.
 
@@ -54,7 +54,7 @@ script.
 ## Minor (one line each)
 
 - m1. Failed-trylock hb divergence (known) changes counts, not verdicts: `regress/trysig3.c` (T3 locks, writes d, unlocks; T1 locks and unlocks; T2's failed trylock reads h and d) gives word c=18 b=13 p=11 and event c=22 b=13 p=11. The outcome sets are equal; only multiplicities differ. I found no race or assert verdict that differs: any execution where the word's failed-CAS sync hides a race has a twin where the trylock reads the earlier holder's lock and races in both encodings. prim-compare would flag such a program as DIFF.
-- m2. `-g` with `--prim=event` explores executions where a trylock fails by reading a stale held write. Fuzzing cannot follow them (its trylock reads the chain's end): the oracle skipped 16 cuts on w_rec.c and w_spin.c, and fuzzing `--replay` of those `-g` scripts diverges ("2.2 is not a candidate (candidates: 2.4)"). This is a stated constraint; the docs could say that such `-g` bugs do not replay in fuzzing.
+- m2. `-g` with `--prim=event` explores executions where a trylock fails by reading a stale held write. Randomized execution cannot follow them (its trylock reads the chain's end): the oracle skipped 16 cuts on w_rec.c and w_spin.c, and randomized execution `--replay` of those `-g` scripts diverges ("2.2 is not a candidate (candidates: 2.4)"). This is a stated constraint; the docs could say that such `-g` bugs do not replay in randomized execution.
 - m3. `chainCandidates` cost grows with the length of one thread's run of failed trylocks: the CoRR loop scans every earlier chain read whose seq is at least bseq, and does a `findStamp` for each. A run of k failed trylocks or timedlocks therefore costs O(k^2) per execution, against O(k) for word. Reproducer: `regress/timedloop.c` under -g, where execution i has i failed timedlocks. Executions explored: word 3202 in 10 s and 7424 in 40 s; event 1575 in 10 s and 2642 in 40 s. The growth exponent is about 0.6 for word and 0.37 for event, which fits quadratic cost per execution. Bounded loops are not affected: trymany N=200 takes 31 s with event and 41 s with word; timedg N=300 takes 66 s with event and 74 s with word. Fix: scan only each thread's last chain read that happens before the read (po and CoRR make that thread's earlier reads read older writes), which costs O(threads). This matters before event becomes the default (step 13).
 - m3b. The thread loop `for t <= nthr` over [b, end] costs O(threads x stale writes) per lock. It was not measurable here.
 - m4. Docs: the `-g` replay limitation in M1 is undocumented (it should go once fixed).
@@ -105,15 +105,15 @@ programs in `win/`:
 - w_crit.c: a window inside a critical section with atomics.
 - w_spin.c: spinlocks.
 
-Result: **296 windows, 0 failed.** 16 cuts were skipped because fuzzing cannot follow a stale
+Result: **296 windows, 0 failed.** 16 cuts were skipped because randomized execution cannot follow a stale
 failed trylock (m2). Fork and replay agree on 312 windows and 5747 scripts. `continue` is covered by
 the regress session test prim-event-window.c, which passes.
 
-### 3. Fuzzing behaviour (against a 16748a1 build)
+### 3. Randomized execution behaviour (against a 16748a1 build)
 - Schedules: on all 29 scratch programs, the pattern of `--trace-hash` equality and action counts
   over 60 executions (seed 3) is identical between base and new, and identical in new with or
   without `--prim=event`. Raw hashes differ only because of library addresses.
-- ABBA in fuzzing, `-x 300 --seed 1`: 153 deadlocks in base, in new, in new with `--prim=event`,
+- ABBA in randomized execution, `-x 300 --seed 1`: 153 deadlocks in base, in new, in new with `--prim=event`,
   and in new with `--prim=event --record`.
 - Throughput (median of 9, alternating runs):
   - bm_mutex `-x 150`: 1598 ms base, 1618 ms new (+1.2%).
@@ -123,7 +123,7 @@ the regress session test prim-event-window.c, which passes.
   base, 1901 ms new. No regression.
 
 ### 4. Scripts
-- Fuzzing replay of `-g --prim=event` scripts works for complete runs, an assertion bug and the
+- Randomized execution replay of `-g --prim=event` scripts works for complete runs, an assertion bug and the
   ABBA and ABC deadlocks: the trace hash matches and the bug or deadlock is reproduced. Probes
   are absent from the scripts and from the trace hash, consistently.
 - Window scripts and `-g` replays fail as described in M1.

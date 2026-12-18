@@ -22,7 +22,7 @@ All runs used builds from `git archive scale-ti14`: a normal build, and a check 
 - **GenMC corpus sample:** 120 random variants with -g, check build against lib-next.
   - 105 identical, about 46k older-rf SC certifications, 0 check exits.
   - The other 15 did not compile with my include flags, so they did not run.
-- **TI-14, random fuzzing with long write loops (66–140 stores, RMWs or loads per loop):**
+- **TI-14, random randomized execution with long write loops (66–140 stores, RMWs or loads per loop):**
 
   | Run | Programs | Floor drops checked | TI14_CHECK exits |
   |---|---|---|---|
@@ -59,16 +59,16 @@ All runs used builds from `git archive scale-ti14`: a normal build, and a check 
 
 ## Minors
 
-1. **Fixed-seed fuzzing changes once a run of more than 64 drops.** This is deterministic, not noise. With /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/gate38/f3023.c and `-x 100 --seed 3023`:
+1. **Fixed-seed randomized execution changes once a run of more than 64 drops.** This is deterministic, not noise. With /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/gate38/f3023.c and `-x 100 --seed 3023`:
    - lib-next reports 81 buggy executions every time, and the new build 80 every time.
    - Execution 1's hash differs: d3634deb… on lib-next, 1e3b1fd0… on the new build.
 
    So `--seed`/`-e N` reproductions of lib-next runs do not carry over. Scripts that name every rf do: all 6 lib-next scripts replayed with identical trace hashes. The code comment ("draws are what they were") and the author's "8 diffs, all nondeterministic on base" overstate this. Document it as a constraint.
-2. **Step 13 interaction (only after merging a35c72e).** Later reads in a glued futex step choose as fuzzing does: namesRF is false, so the floor is on. A glued script recorded on next before the merge can therefore pick a different write after it, when such a read has a run of more than 64 below the floor. The same applies to scripts that end with `end random`, or that have steps without rf=.
+2. **Step 13 interaction (only after merging a35c72e).** Later reads in a glued futex step choose as randomized execution does: namesRF is false, so the floor is on. A glued script recorded on next before the merge can therefore pick a different write after it, when such a read has a run of more than 64 below the floor. The same applies to scripts that end with `end random`, or that have steps without rf=.
 3. **TI-29 at the default `-S 1000000` is enabled.**
    - Where SCCheck would give up on a huge graph, the certificate now answers yes. That is sound, but give-ups and counts then differ from lib-next.
    - The check build's TI29_CHECK `_Exit(98)` also fires when SCCheck merely gave up, a false alarm. That branch should exclude `sc->gaveUp()`.
-4. **The floor is off in fuzzing whenever FENCE_LOCATION holds any fence**, including acquire or release fences, not only SC ones. This is conservative and costs only performance.
+4. **The floor is off in randomized execution whenever FENCE_LOCATION holds any fence**, including acquire or release fences, not only SC ones. This is conservative and costs only performance.
 5. **Performance: no regression found.**
    - 200 threads × 20 and 500 threads × 10 store+load: lib-next 0.68 s and 1.96 s, new build 0.44 s and 1.36 s.
    - 20 threads × 2000: 138.5 s down to 1.0 s.

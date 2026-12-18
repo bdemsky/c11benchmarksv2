@@ -20,7 +20,7 @@ model it still reads 1 after a `std::thread` has started, in both modes. libstdc
 `__atomic_add_dispatch`), and so does libstdc++.so (e.g. `_Make_ready::_M_set` at 0xf08ac). Every
 shared_ptr copy or release therefore becomes a plain read-modify-write. GCC 15's `_M_release`
 and `use_count()` also read the same word with an atomic load, so -g's race detector reports the
-mix as a race. In fuzzing the same race is printed, though not counted.
+mix as a race. In randomized execution the same race is printed, though not counted.
 The cause is somewhere in thread or snapshot setup (pthread_create's
 `if (__libc_single_threaded_internal)` probably sees an already-cleared internal flag, so the
 external copy is never cleared). Suggested fix: store 0 to `__libc_single_threaded` when the model
@@ -86,7 +86,7 @@ $ SUF=x TMO=100 $S/b.sh $S/lf/sl1.c "-g"                 -> exit=124 (killed aft
 $ ... "-g -M genmc -b 100"  -> complete 4958, cut off 2828 (INCOMPLETE), 8 s
 $ ... "-g -M genmc -b 200"  -> complete 59638, cut off 13548 (INCOMPLETE), 82 s
 ```
-Fuzzing is fine (`$S/lf/lf.c` V=0: -x 300 clean; with -DBUG=1, no release fence, the assertion is
+Randomized execution is fine (`$S/lf/lf.c` V=0: -x 300 clean; with -DBUG=1, no release fence, the assertion is
 found). Without the fence ($S/lf/sl2.c, which really is buggy) the loop is marked, and both tools
 report the assertion at once.
 

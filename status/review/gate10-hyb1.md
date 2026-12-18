@@ -1,4 +1,4 @@
-# Gate 10: hybrid step 1, fuzzing as a function of a seed (branch hyb1-seed)
+# Gate 10: hybrid step 1, randomized execution as a function of a seed (branch hyb1-seed)
 
 Reviewed: `git diff 6c88472 274a42d` in /home/bdemsky/mc/benchmarks/wt-hyb1, three commits:
 - 9e9b657: PRNG, epoch, trace hash, ASLR re-exec
@@ -22,7 +22,7 @@ Everything else on the bar holds:
 - Regress is green.
 - -g counts did not move.
 - compare.py gives the same results.
-- Fuzzing throughput did not drop.
+- Randomized execution throughput did not drop.
 - Closed runs repeat exactly, and `--exec i` reruns any single execution.
 
 There are seven minor findings and five constraints.
@@ -34,7 +34,7 @@ There are seven minor findings and five constraints.
 | `test/regress/run.sh` (lib-next plugin) | **547 passed, 0 failed** |
 | -g counts, base vs new, on every -g/-G EXPECT option set of regress (219 sets) | All `TruSt: ... executions` lines are identical, except `random-g.c`, which is intended: base had 0 complete and 1 buggy, new has 2 complete and 0 buggy, because base reseeded `random()` from the clock |
 | `compare.py` on genmc tests/correct/litmus, base and new | Identical: OK 164, SKIP 1 |
-| Same seed in two processes (`--seed 0x77 --epoch 1000000:2000 --trace-hash`) on every fuzzing EXPECT option set (166 sets) | All hashes are equal, except `fd-pipe-full-fork.c`, whose forked native child runs natively; that test is not closed, as expected |
+| Same seed in two processes (`--seed 0x77 --epoch 1000000:2000 --trace-hash`) on every randomized execution EXPECT option set (166 sets) | All hashes are equal, except `fd-pipe-full-fork.c`, whose forked native child runs natively; that test is not closed, as expected |
 | `--exec 3` against execution 3 of the full run (152 sets) | All equal |
 | `--exec i` for i = 1..12 on 12 tests whose executions end by deadlock or assertion (`dl-rwlock-fuzz`, `fd-poll-race-deadlock`, `dl-once-barrier-fuzz`, ...) | All equal |
 | Main-stack and heap pointers stored in atomics (`th/th2.c`), run from an absolute path, with extra env vars, with a longer argv, with more args, with `--exec 1`, and under `setarch -R` | Same hash in all runs |
@@ -71,7 +71,7 @@ The hot-path cost of the trace hash with the flag off is one predicted branch in
 - `execution_number` lives in the ModelChecker, in model (shared) memory, and is incremented before rollback, so the reseed sees the right number.
 - Executions that end by assertion, deadlock or a pruned path all go through `finish_execution` → rollback, so the next child gets n+1. The tests above confirm this.
 - With `-n` the reseed also runs (it is on the same path).
-- Forked native children never use the Fuzzer.
+- Forked native children never use the Random tester.
 - The program's `srandom`/`seed48` are seeded on the same path, only when `!trust`.
 
 The other cross-execution state in shared memory does not feed choices:
@@ -170,7 +170,7 @@ Reproducer `th/th.c` stores `argv[1]` and `getenv("HOME")` into atomics. Its exe
 - runs with a longer argv[1];
 - the run and its `--exec 1` rerun.
 
-Only the hash diverges. The execution itself is the same: the fuzz choices do not depend on these values. A pointer passed as a thread argument (`th/th3.c`) is stable.
+Only the hash diverges. The execution itself is the same: the randomized execution choices do not depend on these values. A pointer passed as a thread argument (`th/th3.c`) is stable.
 
 Fix: hash such addresses as an offset from `arg_start` / `env_start` (/proc/self/stat), or document it.
 
@@ -192,9 +192,9 @@ Out-of-tree output diffs will see it.
 ## Constraints
 
 1. **ADDR_NO_RANDOMIZE is inherited** by every process the program starts. This is documented in main.cc. `bin/dk` does not pass `C11TESTER_KEEP_ASLR` into the container, so in dk only `--keep-aslr` in `C11TESTER` works.
-2. **setuid/setgid or file-capability binaries.** The kernel clears ADDR_NO_RANDOMIZE on a privileged exec. Image 2 then prints "still on after re-executing", and early constructors run twice with privileges. There is no loop, because of the guard. This is from reasoning only: setuid cannot be tested without root.
+2. **setuid/setgid or file-capability binaries.** The kernel clears ADDR_NO_RANDOMIZE on a elevated exec. Image 2 then prints "still on after re-executing", and early constructors run twice with permissions. There is no loop, because of the guard. This is from reasoning only: setuid cannot be tested without root.
 3. **A host that dlopens an instrumented library**, so that libmodel arrives late. The constructor re-execs the whole host, which starts over (`rx/host.c`: "host start" is printed twice). The base runtime did not work in this setup either (inst_fn never returned), so it was unsupported already.
-4. **A sandbox that refuses personality, or no /proc.** There is a warning on every run, and hashes are not stable across runs. `--exec` still reproduces the choices.
+4. **A isolated environment that refuses personality, or no /proc.** There is a warning on every run, and hashes are not stable across runs. `--exec` still reproduces the choices.
 5. **Changes for -g:**
    - `random()`/`drand48` are no longer clock-seeded per execution: glibc's default seed is left as it is. This is intended and documented (genmc-mode.md, random-g.c).
    - Futex/semaphore queue addresses are now stable.
@@ -305,7 +305,7 @@ Worth one line in the docs.
 1. **INITFIRST is last-mapped-wins.** On glibc older than 2.34, `libpthread.so.0` carries `DF_1_INITFIRST` and is mapped after libmodel. libmodel then silently loses first place, and gate-10 Minor 1 (double native ctors) comes back. The same happens if any LD_PRELOAD or DT_NEEDED library has INITFIRST. This host (glibc 2.43) and the Docker image (Ubuntu 26.04) are not affected.
 2. **LD_AUDIT modules run before the re-exec**, twice. Their side effects (`chdir`, renames) are handled by the stat check.
 3. **Pre-existing, unrelated to this commit:**
-   - LD_PRELOAD of jemalloc loses the program's captured output in fuzz runs, and `-g` hangs. The same happens with `old/` and with the pre-hyb1 base.
+   - LD_PRELOAD of jemalloc loses the program's captured output in randomized runs, and `-g` hangs. The same happens with `old/` and with the pre-hyb1 base.
    - iris `test_lfringbuffer -x10` segfaults (rc 139) with this commit, `old/`, the pre-hyb1 base, and `--keep-aslr`. `-g -x3` times out with this commit and with `old/`.
 
 ## Triage (lead, 2026-12-10)

@@ -277,7 +277,7 @@ are still the builds made with the old plugin and are only re-pointed at run tim
   `.sha256sum`. `scripts/qgc/gst-build.sh native|c11` → `deps/gst-c11/{native,c11}`, against the
   GLib of the same variant. Built with plugin 2887a9e plus `CDS_EXTRA_FLAGS="-mllvm -cds-spin-assume=false"`,
   which stops it emitting the `cds_spin_*` calls wt-fix-prim lacks. Spin-assume marks only
-  matter for `-g`, not for these fuzzing runs. **No file needed `C11TESTER_NATIVE`.**
+  matter for `-g`, not for these randomized runs. **No file needed `C11TESTER_NATIVE`.**
   * QGC links only core and base libraries (gstreamer, base, check, app, video, audio, gl,
     pbutils, rtp, rtsp, sdp, tag, allocators). All of them except libgstgl now come from the instrumented
     build. Base is built with **`-Dgl=disabled`**, so libgstgl is the image's (uninstrumented):

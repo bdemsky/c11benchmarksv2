@@ -1,4 +1,4 @@
-# Fuzzing <-> TruSt windows on one representation (design v3)
+# Randomized execution <-> TruSt windows on one representation (design v3)
 
 Status: design, rev 3.1 (2026-12-10).  Research only; no code was changed.
 Code: `wt-next` (branch `next`, HEAD 6c88472); all `file:line` are to it.
@@ -18,18 +18,18 @@ Rev 3.1 changes, after `mode-switch-design-v3-review.md` ("review"):
   what the cuts rejected (§5.3); POSIX note, prefix cut (§3.3); run
   index in seeds (§4).
 
-Binding decisions: (1) fuzzing speed is preserved; (2) `-g` uses the
-*fuzzing* encodings of the primitives, so a switch converts nothing;
-(3) a seeded PRNG makes fuzzing deterministic; (4) fuzzing follows RC11
+Binding decisions: (1) randomized execution speed is preserved; (2) `-g` uses the
+*randomized execution* encodings of the primitives, so a switch converts nothing;
+(3) a seeded PRNG makes randomized execution deterministic; (4) randomized execution follows RC11
 SC if that breaks nothing.
 
 ## 0. Key choices
 
 * **One state; the graph is a view of it.**  `ModelExecution` and the
-  side tables are always the fuzzing ones.  TruSt's graph gives each
+  side tables are always the randomized execution ones.  TruSt's graph gives each
   primitive operation a read/write meaning on a per-object *chain*.  The
   driver never edits a table: every TruSt execution re-runs from the
-  snapshot and the fuzzing code rebuilds the tables (§2.5).
+  snapshot and the randomized execution code rebuilds the tables (§2.5).
 * **Three tiers** (§1).  Only mutex and condvar need new graph meaning.
   Barrier, once, guard, rwlock, the thread-done word and the fd channel
   word are already the same model words in both modes; they need a
@@ -38,34 +38,34 @@ SC if that breaks nothing.
 * **Blocking keeps today's `-g` shape**: a blocked operation is a read
   (a TruSt-only *probe*) that a later write revisits.  The mutex encoding
   is event-for-event today's.
-* **Seeded PRNG + fixed clock epoch**: a closed fuzz run is a function of
+* **Seeded PRNG + fixed clock epoch**: a closed randomized run is a function of
   (seed, script).  Windows by *seed replay* first; nested forks as the
   speed-up, checked against replay (§4).
 * **A switch** (§5) builds the driver's root frame from the prefix, sets
   one clock base, lets `AWAIT`-parked threads re-read once, and freezes
   the SC order of the past.  No primitive state is touched.
 
-Measured (`-x1`, two threads): 800k fuzzing mutex actions take 0.24 s
+Measured (`-x1`, two threads): 800k randomized execution mutex actions take 0.24 s
 (0.3 us, about 260 B each); 1.2M atomic actions take 0.70 s (0.58 us,
-about 470 B each).  A lock/unlock pair is 2 fuzzing actions or 3 atomic
-ones, so the word encoding would be roughly 3x slower in fuzzing.
+about 470 B each).  A lock/unlock pair is 2 randomized execution actions or 3 atomic
+ones, so the word encoding would be roughly 3x slower in randomized execution.
 
 ## 1. Tiers
 
-| tier | primitives | fuzzing state today | plan |
+| tier | primitives | randomized execution state today | plan |
 |---|---|---|---|
 | 1 | mutex (all kinds), spinlock, condvar | `mutex_state.locked/lock_count` (`include/mutex.h:15-27`), disabled pending `ATOMIC_LOCK` (`execution.cc:1212-1225`), `condvar_waiters_map` (`execution.cc:886`), `wakeup_state` | chain events (§2) |
-| 2 | barrier, once, `__cxa_guard`, rwlock, tryjoin's done word, fd channel word | model atomics on the same words in both modes; only the wait and fuzzing's RMW variants differ (audit §1.2, §1.3) | `AWAIT` + latest policy (§2.6) |
+| 2 | barrier, once, `__cxa_guard`, rwlock, tryjoin's done word, fd channel word | model atomics on the same words in both modes; only the wait and randomized execution's RMW variants differ (audit §1.2, §1.3) | `AWAIT` + latest policy (§2.6) |
 | 3 | futex, semaphore, `prim_wait`, `chan_gen` | `waitq` = model mutex + condvar + counters (`sysfutex.cc:53-110`) | unchanged code over tier 1 (§3.5, §3.6); `prim_wait` and `chan_gen` go away (tier 2) |
 | - | create, join, finish, sleep | mode-free actions | policy only (§3.9, §3.10) |
 
-## 2. How TruSt explores a fuzzing primitive
+## 2. How TruSt explores a randomized execution primitive
 
 ### 2.1 Chains
 
 A *chain object* is a mutex or a condition variable.  Its **chain** is
 the sequence of executed actions that changed its state, in execution
-order.  Fuzzing already keeps what is needed: releases (`ATOMIC_UNLOCK`,
+order.  Randomized execution already keeps what is needed: releases (`ATOMIC_UNLOCK`,
 and waits under the mutex they release) are in `obj_map[mutex]`
 (`execution.cc:1729-1731`, `1765`).  Add `mutex_state.last_lock` (the
 holder's acquiring action; each release copies it): one pointer store per
@@ -86,7 +86,7 @@ One model action can yield several graph events (lock: 2; wait: 3).  The
 driver already splits a merged RMW this way (`execution.cc:1279-1291`).
 
 The memory order of a chain event comes from its meaning, not from the
-action: fuzzing tags lock actions `seq_cst` (`mutex.cc:100`, `118`,
+action: randomized execution tags lock actions `seq_cst` (`mutex.cc:100`, `118`,
 `137`).
 Mutex events are acquire (lock, trylock) and release (unlock), as
 `TRUST_ACQ/REL` today (`mutex.cc:16-17`); condvar events synchronize
@@ -99,10 +99,10 @@ buffering that C++ allows would be forbidden.
 * **I1.**  A state-changing operation is applied to the model only when
   the write it reads is the chain end.
 * **I2.**  The side tables equal the state after the chain end.
-* **I3.**  Every choice the fuzzing code makes is recorded in the graph:
+* **I3.**  Every choice the randomized execution code makes is recorded in the graph:
   an rf, a *pick* (notify victim), or a flag (timeout, spurious).
 
-Fuzzing satisfies I1 and I2 trivially: it acts on the tables, so every
+Randomized execution satisfies I1 and I2 trivially: it acts on the tables, so every
 chain operation implicitly reads the chain end.  It builds no candidate
 set and pays nothing.
 
@@ -120,7 +120,7 @@ as `build_may_read_from`.
 The driver chooses (`chooseRF`, `trust.cc:947-1040`, unchanged: default =
 largest stamp, a `ReadAlt` per other candidate).  Then:
 
-* **chain end**: run the fuzzing action (`process_mutex`).
+* **chain end**: run the randomized execution action (`process_mutex`).
 * **stale, operation only observes** (a trylock that reads "held"; a
   notify that reads "no waiter"): return that outcome; tables untouched.
 * **stale, operation blocks** (an *enabled* lock that reads an older
@@ -143,7 +143,7 @@ it is the type of `Q` (release or acquire).
 
 ### 2.4 Blocking
 
-Fuzzing: a thread that cannot proceed has a disabled pending action
+Randomized execution: a thread that cannot proceed has a disabled pending action
 (`check_action_enabled`, `execution.cc:1212-1234`; `model.cc:522-526`),
 or sleeps in a wait.  That stays the representation in both modes.
 
@@ -174,14 +174,14 @@ must then drop a revisited read whose value blocks.
 There is nothing to rebuild incrementally.  A revisit ends the execution;
 the next one starts from the snapshot (the initial one, or the window's)
 and replays the top graph (`selectThread` replay branch,
-`trust.cc:438-456`).  The tables are produced by the same fuzzing code.
+`trust.cc:438-456`).  The tables are produced by the same randomized execution code.
 
 Why a replay never violates I1: in a consistent graph each chain write
 has at most one RMW reader.  When the replay reaches a state-changing
 event X with recorded rf P, every other state-changing event on the
 object is a chain ancestor of P or a descendant of X; descendants cannot
 run before X (their rf sources are not executed).  So P is the chain end
-and the fuzzing action applies.  A replayed observing event takes its
+and the randomized execution action applies.  A replayed observing event takes its
 outcome from `prim_outcome(op, rf)`, not from the tables.  A mismatch is
 a `prune("replay mismatch")`.
 
@@ -197,21 +197,21 @@ resolve step instead of the pending action.
 
 * `cds_await()`: a pending `AWAIT` action placed where `-g` calls
   `cds_assume(0)` for a primitive block (`pthread.cc:350-355`,
-  `pipe.cc:736`, spin-assume at `cmodelint.cc:427`) and where fuzzing
+  `pipe.cc:736`, spin-assume at `cmodelint.cc:427`) and where randomized execution
   calls `prim_wait`, `fdm_wait` or `sched_yield`.  TruSt: never enabled,
   counted as assume-blocked (`has_assume_blocked`, `execution.cc:518`);
-  revisits do the work, so the `-g` event sequence is today's.  Fuzzing:
+  revisits do the work, so the `-g` event sequence is today's.  Randomized execution:
   enabled once a location read since `block_start` has a newer write
   (`region_reads_latest`, `execution.cc:2761-2805`, computes the
   negation); the thread returns into its retry loop.  All such sites
   already loop and re-read (audit §1.1).
-* `prim_load`: a read flagged *latest*.  Fuzzing picks, among the
+* `prim_load`: a read flagged *latest*.  Randomized execution picks, among the
   feasible candidates, one that no other candidate is mo-after (the last
-  executed if several).  This replaces fuzzing's exchange and
+  executed if several).  This replaces randomized execution's exchange and
   `fetch_add(0)` variants (`pthread.cc:504-523` per audit;
   `pipe.cc:700-707`): one code path with plain loads and stores, and
-  fewer fuzzing actions than today.  TruSt explores every candidate.
-* A user `assume` stays `ASSUME_FAIL` (fuzzing: execution abandoned).
+  fewer randomized execution actions than today.  TruSt explores every candidate.
+* A user `assume` stays `ASSUME_FAIL` (randomized execution: execution abandoned).
 
 ### 2.7 Choices that are not rf
 
@@ -254,7 +254,7 @@ barrier and rwlock the same counts, on regress and the GenMC corpus.
 ## 3. Per primitive
 
 Headings: **Ev** events, **Ex** exploration, **Tb** tables, **Fz**
-fuzzing cost, **-g** behaviour change, **Rk** risks.  GenMC's corpus uses
+randomized execution cost, **-g** behaviour change, **Rk** risks.  GenMC's corpus uses
 mutexes (56 files), barriers (11), rwlocks (2) and joins; it has no
 condvar, semaphore, trylock, spinlock, once or futex syscall.  Count
 parity therefore binds only mutex lock/unlock, barrier, rwlock and join.
@@ -280,7 +280,7 @@ parity therefore binds only mutex lock/unlock, barrier, rwlock and join.
   pointer store (`last_lock`).
 * **-g.**  None intended: same events and candidates as the lock word.
   The word inside `pthread_mutex_t` (`set_word_location`, `pthread.cc:160`)
-  is no longer written.  A failed trylock gets no hb (fuzzing's rule,
+  is no longer written.  A failed trylock gets no hb (randomized execution's rule,
   `execution.cc:849-854`); today's acquire read of the holder's CAS write
   may synchronize through a release sequence.  No corpus test has one.
 * **Rk.**  The claim "chain suffix = today's candidate set" rests on the
@@ -301,8 +301,8 @@ parity therefore binds only mutex lock/unlock, barrier, rwlock and join.
 ### 3.3 Condition variable
 
 Today `-g` uses a 64-bit group word (`conditionvariable.cc:89-218`);
-fuzzing uses a waiter list.  New: one chain per condition variable whose
-state is two sets, **waiting** and **signalled**.  In the fuzzing tables
+randomized execution uses a waiter list.  New: one chain per condition variable whose
+state is two sets, **waiting** and **signalled**.  In the randomized execution tables
 these are `condvar_waiters_map` and the threads whose `wakeup_state` was
 set by a notify (`execution.cc:958`, `972`).
 
@@ -315,7 +315,7 @@ set by a notify (`execution.cc:958`, `972`).
     *signalled*.  `NOTIFY_ALL` moves all.  A notify that reads "nobody
     waiting" is lost.
   * **resolve** (TruSt-only action, run when the driver schedules a
-    waiter; fuzzing resumes the thread with no action,
+    waiter; randomized execution resumes the thread with no action,
     `model.cc:799-805`): an ordinary chain operation with the candidates
     of §2.3.  In the state read the thread is
     * *signalled*: **consume**, an RMW that removes it; the wait returns;
@@ -328,7 +328,7 @@ set by a notify (`execution.cc:958`, `972`).
     scenario).  The driver schedules a waiter's resolve eagerly.
   * Then `lock.lock()` (`conditionvariable.cc:152-154`), an ordinary
     mutex lock that may park.
-  * hb: none through the condition variable (fuzzing's notify does not
+  * hb: none through the condition variable (randomized execution's notify does not
     synchronize); the mutex carries it.
 * **Ex.**  Join versus notify order: the notify's read of the chain
   (stale = "before the join"), or the join's write revisiting a lost
@@ -353,7 +353,7 @@ set by a notify (`execution.cc:958`, `972`).
 * **Wait morphing.**  The code has none: a notified waiter becomes
   runnable and then blocks on the mutex (a consume, then a lock probe).
   Morphing would skip a scheduling step and change no outcome.
-* **Spurious wakeups.**  Fuzzing: `waitShouldFail` (`fuzzer.cc:45-56`),
+* **Spurious wakeups.**  Randomized execution: `waitShouldFail` (`fuzzer.cc:45-56`),
   now a seeded `pickBool(SPURIOUS)`.  `-g`: off by default, as today
   (`execution.cc:890-892`); a flag turns every untimed wait into a timed
   one with no deadline, bounded by the repeated-timeout rule.
@@ -364,11 +364,11 @@ set by a notify (`execution.cc:958`, `972`).
   only).  Verdicts should not, with one exception: today's word gives a
   notify-to-waiter hb edge (acquire/release CASes, `conditionvariable.cc:
   65-73`), which the chain does not.  A program that relies on it gets a
-  race report in `-g` as it already does in fuzzing.  POSIX (XBD 4.12)
+  race report in `-g` as it already does in randomized execution.  POSIX (XBD 4.12)
   lists `pthread_cond_signal/broadcast/wait` among the functions that
   synchronize memory, so such POSIX code is arguably correct; C++ gives no
   such edge.  Document it; an option can add the edge in both modes.
-* **Prefix.**  Fuzzing resumes and times out a waiter without an action,
+* **Prefix.**  Randomized execution resumes and times out a waiter without an action,
   so a prefix chain does not record consumes and leaves.  A window
   operation therefore reads only the chain end at the cut or window
   writes.  This loses executions that order a window notify before a
@@ -397,13 +397,13 @@ set by a notify (`execution.cc:958`, `972`).
   stores stop being exchanges; the guard's `sched_yield` spin
   (`pthread.cc:960` per audit) ends.
 * **-g.**  None: `-g` runs the code it runs today.
-* **Rk.**  Fuzzing's rwlock relied on "every write is an RMW, so an RMW
+* **Rk.**  Randomized execution's rwlock relied on "every write is an RMW, so an RMW
   reads the latest" (genmc-mode.md §4.5).  The latest policy must give
-  that with unordered plain stores; the fuzzing regress lines test it.
+  that with unordered plain stores; the randomized execution regress lines test it.
 
 ### 3.5 Futex
 
-* **Ev.**  The fuzzing implementation, kept: `waitq{m, c, waiters,
+* **Ev.**  The randomized execution implementation, kept: `waitq{m, c, waiters,
   signals}` per address (`sysfutex.cc:53-110`, `329-372`).  A wait is
   lock(q.m), value check, cond wait, unlock; a wake is lock, pick up to n,
   signal (`wq_wake` signals k times or broadcasts, `sysfutex.cc:111-125`;
@@ -452,8 +452,8 @@ set by a notify (`execution.cc:958`, `972`).
 * **Tryjoin, timed join**: tier 2.  The done word `tj_done`
   (`sysfutex.cc:772-781`) is written in **both** modes, indexed by a
   per-thread canonical id `Thread::cid` that is assigned at creation
-  (TruSt: the ctid; fuzzing: the next unused).  Adoption sets ctid := cid.
-  Fuzzing's tryjoin becomes one latest load in place of its `sched_yield`
+  (TruSt: the ctid; randomized execution: the next unused).  Adoption sets ctid := cid.
+  Randomized execution's tryjoin becomes one latest load in place of its `sched_yield`
   (`sysfutex.cc:848-851`); the timed join is load + `pickBool(TIMEOUT)`.
 * **Fz.**  One store per thread exit.  **-g.**  None.  **Rk.**  `cid`
   must not collide after a window created threads with ctid != runtime
@@ -465,23 +465,23 @@ set by a notify (`execution.cc:958`, `972`).
 ### 3.8 Sleeps, yields, timed waits in general
 
 `THREAD_SLEEP` is one action with an absolute deadline in both modes.
-Fuzzing wakes it on the virtual clock (`schedule.cc:224-245`); TruSt
+Randomized execution wakes it on the virtual clock (`schedule.cc:224-245`); TruSt
 treats it as a wait that always times out and wakes it only when nothing
 else runs (`trust.cc:478-496`), with the repeated-timeout rule
 (`trust_sleep_point`, `sleeps.cc:159-208`, `pthread.cc:82`).  With the
 mark per thread (§2.7), no mode-specific state is on a stack.  **-g**:
 none.
-`TIMEOUT_WAIT` is already enabled in fuzzing (`execution.cc:1239-1240`).
+`TIMEOUT_WAIT` is already enabled in randomized execution (`execution.cc:1239-1240`).
 
 ### 3.9 Pipes, eventfd, poll, epoll
 
 | item | plan | -g change |
 |---|---|---|
 | channel word, `read`/`write` as RMWs around the system call | unchanged (tier 2) | none |
-| readability probe `chan_load` (`pipe.cc:700-707`) | plain load; latest policy in fuzzing | none |
+| readability probe `chan_load` (`pipe.cc:700-707`) | plain load; latest policy in randomized execution | none |
 | blocking read, full-pipe write (`pipe.cc:721-743`) | `AWAIT` on the word; `chan_gen` and `chan_changed` (`pipe.cc:380-386`) go | none |
 | poll/select/epoll on modelled ends (`epoll.cc:93-132`, `180-204`) | loads + `pickBool(TIMEOUT)`; `fdm_wait` -> `AWAIT` | none |
-| kernel disagrees with the word (`pipe.cc:737-739`) | policy: TruSt prunes, fuzzing escapes the channel | none |
+| kernel disagrees with the word (`pipe.cc:737-739`) | policy: TruSt prunes, randomized execution escapes the channel | none |
 | kernel buffers, epoll instances, file offsets, output file | not model state; per-fork fixes v2 §6 F5-F7 | - |
 | escaped channel with a live peer; sockets | not replayable and not forkable: windows refused | - |
 
@@ -497,7 +497,7 @@ are the real clocks (`execution.cc:50-55`).
 * **PRNG.**  A private generator (xoshiro256**) owned by the controller.
   Seed of execution i = mix(session seed, i), set after the snapshot from
   model-heap counters, so any single execution reruns alone
-  (`--seed S --exec i`).  A fuzz continuation after window w, end state
+  (`--seed S --exec i`).  A randomized execution continuation after window w, end state
   k, run r, uses mix(S, w, k, r).  The program's own `random()` is no
   longer disturbed.
 * **Clock.**  The bases become a session epoch (printed; `--epoch` pins
@@ -534,7 +534,7 @@ are the real clocks (`execution.cc:50-55`).
 
 ## 5. The switch
 
-### 5.1 fuzz -> window
+### 5.1 randomized execution -> window
 
 A switch is taken by the scheduler (`handleChosenThread`, `model.cc:786`)
 when `chosen_thread == NULL`, i.e. not between RMW parts (at most one
@@ -572,7 +572,7 @@ Stop conditions and completion are v2 §5.2 unchanged.  A window execution
 is an *end state* if every thread is finished, stopped, or parked with a
 probe that reads the chain end (or an `AWAIT` whose reads are latest).
 
-### 5.2 window -> fuzz
+### 5.2 window -> randomized execution
 
 `continue(k)`: W forks a child that replays end-state graph k (ordinary
 TruSt replay), and at `replayLeft == 0` flips `exec_mode` without ending
@@ -580,7 +580,7 @@ the execution (v2 §5.3).  Then:
 
 * tables: already those of the end state (I2);
 * parked threads: graph-blocked flags are cleared; a disabled pending
-  lock, a waiter and an `AWAIT` are fuzzing's own parked states.  Probe
+  lock, a waiter and an `AWAIT` are randomized execution's own parked states.  Probe
   and resolve actions left in `action_trace` are inert (chain walks skip
   them by type); a ghost's execution was pruned;
 * `vt_now` := the largest thread clock; stops are lifted;
@@ -590,8 +590,8 @@ Nothing is converted, restarted or sealed.
 
 ### 5.3 SC across switches
 
-* Fuzzing gets v2 §4 (S = execution order; reject an rf whose new mo or
-  fr edge would put a psc edge backwards).  A fuzz prefix is then
+* Randomized execution gets v2 §4 (S = execution order; reject an rf whose new mo or
+  fr edge would put a psc edge backwards).  A randomized execution prefix is then
   RC11-consistent by construction.  Until that lands, run `SCCheck` once
   on the adopted prefix and refuse the window if it fails (audit §1.4).
 * A window treats every prefix SC event as S-before every window SC
@@ -601,9 +601,9 @@ Nothing is converted, restarted or sealed.
   rebuilding the prefix on every read.
 * After `continue(k)` the replay order of the window is not necessarily a
   linearization of psc.  First version: check it; if it is not, mark the
-  continuation uncertified (it can fuzz on, but the next window is
+  continuation uncertified (it can randomized execution on, but the next window is
   refused).  Later: give each window SC event a rank from `SCCheck`'s
-  order and let fuzzing compare ranks.  Unclear: how often this occurs.
+  order and let randomized execution compare ranks.  Unclear: how often this occurs.
 * **Reporting.**  The cut is a known loss.  Example: T1's
   `x.store(1, seq_cst)` is in the prefix; a window `x.load(seq_cst)` by
   T2 can never read 0.  The driver counts the candidates that only the
@@ -613,7 +613,7 @@ Nothing is converted, restarted or sealed.
 
 ### 5.4 Prefix size
 
-Adoption is linear in the prefix, and fuzzing without `-m` keeps 260-470
+Adoption is linear in the prefix, and randomized execution without `-m` keeps 260-470
 B per action: 10^7 actions do not fit in 8 GB.  Later: adopt lazily, a
 prefix write becoming a graph node when a window access touches its
 location (as `TK_NAWRITE`, `trust.cc:805-865`).  `-m` can then stay on if
@@ -627,19 +627,19 @@ still an rf candidate; that is not checked here.
 | correctness risk | conversion in both directions for 10 primitives, each phase of each primitive restartable; a missed phase is a silent wrong state | no conversion; risk moves to three new driver features (chain candidates, probe/ghost, picks) and one new protocol (condvar).  Mutex, barrier, rwlock are isomorphic to today's `-g` |
 | GenMC parity | untouched (`-g` code unchanged) | by construction for tier 2; by isomorphism for mutex; must be re-established by the `--prim` oracle |
 | implementation effort | `PrimOp`, `MODEL_RESTART`, `conversionWrite`, `sync_from`, sealing, per-primitive converters | `AWAIT`, latest policy, chain candidates, probe/ghost, picks, per-thread timeout marks; then *delete* the word encodings of mutex, condvar, futex, semaphore |
-| fuzzing speed | unchanged | unchanged for mutex/condvar; faster for rwlock, barrier, once, guard, pipes; slightly slower futex calls |
+| randomized execution speed | unchanged | unchanged for mutex/condvar; faster for rwlock, barrier, once, guard, pipes; slightly slower futex calls |
 | switch | convert objects, restart parked threads, seal words | adopt prefix, one clock base, `AWAIT` re-read |
 | `-g` exploration cost | today's | condvar, futex, semaphore graphs are larger (more events per call) |
 
 Survives from v2: the mode flag, fork snapshots (F1-F7, the TSD and join
 findings), `adoptPrefix`, stop conditions, the Controller and protocol,
-clocks, spin records, RC11 SC in fuzzing.  Dropped: restartable
+clocks, spin records, RC11 SC in randomized execution.  Dropped: restartable
 primitives, conversion writes, `sync_from`, sealing.
 
 ## 7. Order of work
 
 Every step ends with `test/regress/run.sh` and `test/trust/compare.py`
-unchanged unless stated, and fuzzing throughput on a fixed set (the two
+unchanged unless stated, and randomized execution throughput on a fixed set (the two
 loops of §0 plus three benchmarks) within 3%.
 
 1. **Seeded PRNG, clock epoch, trace hash, ASLR off** (§4).  *Accept*:
@@ -657,10 +657,10 @@ loops of §0 plus three benchmarks) within 3%.
    execution re-fuzzes the prefix from the initial snapshot.  *Accept*:
    * (i) a window at N=0 gives plain `-g` counts on the atomics part of
      the corpus;
-   * (ii) **oracle on `-g`-shaped prefixes.**  A fuzzed prefix can hold
+   * (ii) **oracle on `-g`-shaped prefixes.**  A randomly executed prefix can hold
      a failed spin iteration followed by more events of the thread; no
      `-g` graph does (`cds_spin_end` blocks, `cmodelint.cc:427-433`).
-     So: take a complete `-g` execution (`printGraph`) and drive fuzzing
+     So: take a complete `-g` execution (`printGraph`) and drive randomized execution
      through its first N events (by stamp) with the Script controller.
      Complete window executions = complete `-g` executions that contain
      those events with the same rf.  Programs without SC accesses only
@@ -678,15 +678,15 @@ loops of §0 plus three benchmarks) within 3%.
    * (vi) **spin records.**  A window opened inside a spin iteration,
      and a `continue` with T blocked at a backedge: the loop exits on the
      next write in both.  Regress spin lines unchanged in both modes.
-4. **window -> fuzz and the script interface.**  Record end-state graphs;
+4. **window -> randomized execution and the script interface.**  Record end-state graphs;
    `continue(k)`; line protocol and Python client with `fuzz`,
    `run_until`, `state`, `window`, `explore`, `outcomes`, `continue`.
-   *Accept*: a scripted fuzz -> window -> fuzz -> window session on a
+   *Accept*: a scripted randomized execution -> window -> randomized execution -> window session on a
    lock-free queue gives the same output twice; a bug that needs one
    window outcome and a later interleaving is found; a script stored as
    (seed, commands) passes as a regression test.
    **Milestone: usable on atomics-only programs.**
-5. **RC11 SC in fuzzing** (v2 §4) and the S-cut (§5.3).  *Accept*: regress
+5. **RC11 SC in randomized execution** (v2 §4) and the S-cut (§5.3).  *Accept*: regress
    (the SC files v2 §4.3 lists); the validator finds no violation; no-SC
    throughput unchanged; windows open on seq_cst programs without the
    prefix `SCCheck`.
@@ -695,7 +695,7 @@ loops of §0 plus three benchmarks) within 3%.
    fork finishes in a child (including `pthread_exit` and `thread_local`
    destructors); no hang.
 7. **`AWAIT` and tier 2**: barrier, once, guard, rwlock, `tj_done` in both
-   modes, latest policy; delete `prim_wait`/`prim_wake` and fuzzing's RMW
+   modes, latest policy; delete `prim_wait`/`prim_wake` and randomized execution's RMW
    variants.  *Accept*: regress (deadlock lines for barrier, rwlock, once
    in both modes); corpus barrier and rwlock counts identical; windows
    with a thread parked in each.
@@ -746,12 +746,12 @@ loops of §0 plus three benchmarks) within 3%.
    on the lock word.  Step 8's count comparison decides it.
 3. **`-g` cost of futex and semaphore** as mutex + condvar code (§3.5).
    Fallback: native queue actions.
-4. **Latest policy in fuzzing** must reproduce what the RMW variants
+4. **Latest policy in randomized execution** must reproduce what the RMW variants
    guaranteed for rwlock and channel words (§3.4).
 5. **Determinism is only for closed runs** (§4), and needs the
    `ADDR_NO_RANDOMIZE` re-exec to be permitted.
 6. **SC across the cut** restricts windows (§5.3), and the order of a
-   replayed window may not be a psc linearization.  Whether fuzzing
+   replayed window may not be a psc linearization.  Whether randomized execution
    prefixes are RC11-consistent today is still unknown (audit §6).
 7. **Fork snapshots**: glibc state of pre-fork threads beyond TSD, and
    shared kernel objects (v2 §9).

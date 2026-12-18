@@ -38,6 +38,6 @@ These ran on the worktree's libmodel.so, which was up to date with the last comm
   - On a sigaltstack below __libc_stack_end, top becomes main's stack end, so the walk could read up to 1 MiB above the alternate stack into unmapped memory and fault. Contrived; not reproduced.
 - m2: ra_kind's cache insert writes kind and then ra without atomics. Processes running at the same time could pair an address with the wrong kind (only if executions ever run concurrently).
 - m3: The server reads the progress page's fields one at a time, so status can briefly show ran and the outcome counts out of step.
-- m4: `cancel` while a job other than explore or fuzz runs (e.g. run_until) replies cancelling:true but has no effect. The flag stays set until the next start_job resets it.
+- m4: `cancel` while a job other than explore or randomized runs (e.g. run_until) replies cancelling:true but has no effect. The flag stays set until the next start_job resets it.
 - m5: fe_binary_scan runs once, at model ready, so a library built with function events and dlopen'd later is not seen (TI-53 can still happen there).
 - m6: Distinct header calls on one line merge into one site, e.g. the shared_ptr copy and c.load() at p0.cc:7. This matches how line keys already work; noted only.

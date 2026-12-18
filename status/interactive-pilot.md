@@ -17,9 +17,9 @@ and 4 writer pool threads (`ConcurrentWriteStep` -> `InsertConcurrently`), all
   linked against the existing c11 `librocksdb.a`; 4 s, scratch only). Sites are then RocksDB's
   `util/atomic.h:113/120` wrapper lines (documented "small wrapper collapses callers"),
   `func` and stacks correct.
-* **Fuzz + map**: 200 runs, 0 bugs, 0 races. Top atomic pairs: `atomic.h:62/64` (`max_height_`
+* **Randomized execution + map**: 200 runs, 0 bugs, 0 races. Top atomic pairs: `atomic.h:62/64` (`max_height_`
   relaxed load/CAS), `atomic.h:113` (reader `SeekToFirst` load) vs `:120` (writer CAS),
-  `:120`/`:120` (two writers' CAS). All `unprotected`, both orders seen, concurrent: fuzzing
+  `:120`/`:120` (two writers' CAS). All `unprotected`, both orders seen, concurrent: randomized execution
   already covered them; nothing `one-order`/`never-stale` in the skiplist.
 * **Scene**: `run_until BGThreadWrapper: in=*Insert* & at=atomic.h:120 & BGThreadWrapper: in=*Insert* & at=atomic.h:120 strategy=steer`
   -> met in 1 try (1.0 s): two writers both about to CAS level-0 `next_` of the same predecessor
@@ -36,7 +36,7 @@ and 4 writer pool threads (`ConcurrentWriteStep` -> `InsertConcurrently`), all
 
 ## Target 2: brpc `bthread::WorkStealingQueue` (Chase-Lev deque)
 
-* **Existing test** `WSQTest.sanity` (rebuilt TU with func events, container): fuzz 50 runs
+* **Existing test** `WSQTest.sanity` (rebuilt TU with func events, container): randomized execution 50 runs
   with `-B 20000` (N=512Ki, unreduced: every run `too-long`), 31.8 s; the map found the pairs
   (`:105` pop CAS vs `:128` steal CAS `never-stale`; plain race `:75` push slot write vs `:127`
   steal slot read). **Every window is refused** ("prefix used a location with atomic accesses of
@@ -44,7 +44,7 @@ and 4 writer pool threads (`ConcurrentWriteStep` -> `InsertConcurrently`), all
   `std::shared_ptr` release (TI-54). So one harness was written:
   `scripts/brpc/interactive/wsq_window.cc` (WSQ header only, no libbrpc; owner push 1,2 / pop
   x2, two stealers steal once; asserts every value taken exactly once).
-* **Fuzz** (harness): 500 runs, 0 bugs, 7 race runs. Map rank 1 = the `:75`/`:127` plain pair,
+* **Randomized execution** (harness): 500 runs, 0 bugs, 7 race runs. Map rank 1 = the `:75`/`:127` plain pair,
   rank 3 = pop CAS `:105` vs steal CAS `:128`.
 * **Scene 1**: `run_until main: at=work_stealing_queue.h:105 & stealer: at=work_stealing_queue.h:128`
   (2 tries): owner and a stealer racing for the last element. Window (main + stealer#1, ends
@@ -97,12 +97,12 @@ header function instantiated in a DSO too). See tool-issues.md.
 
 | Target | step | executions | time |
 |---|---|---|---|
-| skiplist | fuzz (Debug build / -O1 TU) | 100 / 200 | 3.9 s / ~8 s |
+| skiplist | randomized execution (Debug build / -O1 TU) | 100 / 200 | 3.9 s / ~8 s |
 | skiplist | scene (2 writers at CAS) | 1 try | 1.0 s |
 | skiplist | window A (2 writers), exhaustive | 3 | <0.1 s |
 | skiplist | window B (+ reader), budget 200, not exhaustive | 200 | 125 s |
-| WSQ test | fuzz `-B 20000` | 50 (all too-long) | 31.8 s |
-| WSQ harness | fuzz | 500 (7 race runs) | ~3 s |
+| WSQ test | randomized execution `-B 20000` | 50 (all too-long) | 31.8 s |
+| WSQ harness | randomized execution | 500 (7 race runs) | ~3 s |
 | WSQ harness | window pop/steal | 7 | <0.1 s |
 | WSQ harness | window all threads, exhaustive | 14,827 (184 buggy) | 25.1 s |
 
@@ -134,7 +134,7 @@ RocksDB `db/write_thread.cc` -O1 + func events, its .o put before `librocksdb.a`
 Scratch: `scratchpad/pilot2/` (binaries deleted).
 
 ### Target 1: brpc `WSQTest.sanity`, unmodified (8 stealers, pusher, popper, N=512Ki)
-* Fuzz 30 runs (`-B 20000`), 19 s, 0 bugs. `conflicts kind=atomic no_init`: 22 of 86 pairs; rank 1 =
+* Randomized execution 30 runs (`-B 20000`), 19 s, 0 bugs. `conflicts kind=atomic no_init`: 22 of 86 pairs; rank 1 =
   pop CAS `:105` vs steal CAS `:128` (`never-stale`). `suggest 1` gave the two-part scene; met in 1 try, 0.1 s.
   **Windows now open** on the unmodified test (TI-54 fixed; prefix 1,553 events).
 * Window pop+stealer#5 (ends `return=WorkStealingQueue::pop/steal`): 19 executions (13 complete, 6 pruned),
@@ -153,7 +153,7 @@ Scratch: `scratchpad/pilot2/` (binaries deleted).
 Chosen over Tracy SPSC (no concurrent test) and Mooncake (OffsetAllocator test is single-threaded,
 BucketIdGenerator is one relaxed fetch_add). The test makes main the batch leader and a second writer a
 follower, sync points forcing the follower to block before the leader exits.
-* Fuzz 10 runs, 5.2 s, 0 bugs. Map rank 1: `write_thread.cc:47` (follower's CAS to `STATE_LOCKED_WAITING`
+* Randomized execution 10 runs, 5.2 s, 0 bugs. Map rank 1: `write_thread.cc:47` (follower's CAS to `STATE_LOCKED_WAITING`
   in `BlockingAwaitState`) vs `:214` (`SetState`'s acquire load), `one-order` (10/0).
 * `suggest`'s scene (`T#31: at=:47 & main: at=:214`) failed after 100 tries, 334 s: main is held at
   the first `SetState` (DB open), so the follower is never created; the hint blamed missing debug info (TI-59).
@@ -218,11 +218,11 @@ describe-sync, e2e-agent, mcp-client, scene-store, store-verdicts ok. Not re-run
 ### Time / executions
 | Target | step | executions | time |
 |---|---|---|---|
-| WSQ test | fuzz `-B 20000` | 30 | 19 s |
+| WSQ test | randomized execution `-B 20000` | 30 | 19 s |
 | WSQ test | scene (suggest 1) | 1 try | 0.1 s |
 | WSQ test | window pop+steal / +stealer / +pusher (exhaustive rel. prefix) | 19 / 62 / 703 | 1.5 / 5.6 / 69.9 s |
 | WSQ test | 5-thread window, cancelled | 760 (partial) | 80 s |
-| WriteThread | fuzz | 10 | 5.2 s |
+| WriteThread | randomized execution | 10 | 5.2 s |
 | WriteThread | suggested scene (not met) | 100 tries | 334 s |
 | WriteThread | hand scene (`in:`) | 1 search | 2.0 s |
 | WriteThread | window leader/follower, exhaustive | 12 | 0.1 s |

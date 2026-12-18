@@ -33,13 +33,13 @@ A. Major, both modes and both branches: a program that registers `pthread_atfork
 ## Checked, not findings
 
 9fd91ce (an assertion ends the execution):
-- -g, -G and fuzzing counts are unchanged with several assertions in three threads and main
+- -g, -G and randomized execution counts are unchanged with several assertions in three threads and main
   ($S/ma.c V=0,1). fix6-rt and wt-next give the same -g counts (1 complete, 1 buggy) and the same
   -G counts (V=0: 32 complete / 36 buggy; V=1: 24 / 31). GenMC also reports the violation. -G never
   takes the new branch, because `assert_bug` does not call `set_assert` under trustall and
   `park_after_bug` runs before `switch_thread(NULL)`. Under -g, `handleChosenThread` already ended
   the execution before `take_step` once `has_asserted()` was true, so no event is added or lost.
-- Fuzzing assume ($S/as.c: `assume(r == 1); assert(r == 1);`): fix6-rt `-x 50` reports 0 buggy.
+- Randomized execution assume ($S/as.c: `assume(r == 1); assert(r == 1);`): fix6-rt `-x 50` reports 0 buggy.
   **wt-next reports 26 of 50 buggy**, because the thread ran on past the failed assume. This commit
   fixes that false bug. -g is the same on both branches (1 complete, 1 blocked).
 - The gate-6 A repro is now regression test assert-then-pipe-read.c, and it passes.

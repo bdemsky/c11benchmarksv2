@@ -27,7 +27,7 @@ Rebuilt from clean (`ninja -t clean` in build-c11, then `build.sh c11 c11_unit_t
 * **New source override**: `src/Common/ThreadFuzzer.cpp` `THREAD_FUZZER_WRAP_PTHREAD` 1 → 0 (idempotent
   sed in `build.sh`; same setting ClickHouse uses for TSan builds). ThreadFuzzer defines
   `pthread_mutex_lock`/`pthread_mutex_unlock` in the executable and forwards to glibc's internal
-  `__pthread_mutex_lock`, so every mutex in the program bypassed libmodel (T4 below). Only the dbms
+  `__pthread_mutex_lock`, so every mutex in the program skipped libmodel (T4 below). Only the dbms
   binary links ThreadFuzzer.o; `c11_unit_tests_common` never contained the wrappers (checked with nm),
   so its results stay valid.
 

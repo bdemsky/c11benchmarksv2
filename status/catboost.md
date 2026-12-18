@@ -8,7 +8,7 @@
 * Tools: lib-next (libmodel c11tester 0617f6d, CDSPass c11tester-llvm 2887a9e), checked with ldd at
   every run (`libmodel.so => /home/bdemsky/mc/benchmarks/lib-next/libmodel.so`).
 * Status 2026-12-09: **native and instrumented builds OK** for the test targets; 18 workloads ×
-  1000 fuzzing executions, **0 reports**. One tool problem (T1, output lost after a re-exec) with
+  1000 randomized executions, **0 reports**. One tool problem (T1, output lost after a re-exec) with
   repro and a workaround.
 
 ## Build

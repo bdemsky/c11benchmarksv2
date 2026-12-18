@@ -18,7 +18,7 @@ snapshot.cc, so I did not use it. Reproducers are in `benchmarks/logs/gate40/rep
 
 ## Majors
 
-### M1 (TI-27): the dropped SC edges leave the execution "certified", so a window opens on a prefix fuzzing's S cannot linearize and reports no completions
+### M1 (TI-27): the dropped SC edges leave the execution "certified", so a window opens on a prefix randomized execution's S cannot linearize and reports no completions
 `scFreeWrite` turns off the last-SC-write edge and the SC-fence edges. It does not
 count `scorder->relaxed`. A read that used to be refused, because of the fr edge
 the dropped edge implied, is now accepted without relaxation. So `sc_certified()`
@@ -104,7 +104,7 @@ new_state test "this command's replay diverged" instead of the flag.
 
 ## Constraints / checked, no finding
 - TI-27 scope: `curStep()` is NULL once `st->following` is 0, so the relaxation
-  does not reach the `end random` tail or plain fuzzing. `sc_c11_off` is saved and
+  does not reach the `end random` tail or plain randomized execution. `sc_c11_off` is saved and
   restored in `w_modification_order`, which has no early return. It is also a
   snapshotted member, so a longjmp/rollback cannot leak it into later executions.
   The relaxation only removes edges that S=execution order would add. Reads stay
@@ -112,11 +112,11 @@ new_state test "this command's replay diverged" instead of the flag.
   certification (M1).
 - TI-28 part 1: a sleep-set ATOMIC_WAIT exists only when the script's own
   CK_SPURIOUS_WAKEUP choice made it, and spurious wakeups are legal at any time.
-  `wantedSleeper` returns -1 when not following, so fuzzing is unchanged. It
+  `wantedSleeper` returns -1 when not following, so randomized execution is unchanged. It
   creates no false wakeup.
 - TI-28 downstream: python/c11t and schema.json have no outcome enum. storage.py
   compares outcomes as strings (`_end_match`), so "diverged" yields an honest
-  mismatch message. `outcome_index` is used only for fuzz counts, which never see
+  mismatch message. `outcome_index` is used only for randomized execution counts, which never see
   "diverged".
 - TI-30 address map:
   - The zone 0x680000000000..0x7f0000000000 sits above the shared heap

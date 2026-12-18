@@ -1,5 +1,5 @@
-# Review round 4, timed waits / virtual clock / fuzzing memory / -G / -M (wt-review4 @ 62dd0cf), 2026-12-10
-Scope: git diff 21f8ee0 62dd0cf, the parts listed in the task (timed waits and clocks, fuzzing-mode memory,
+# Review round 4, timed waits / virtual clock / randomized execution memory / -G / -M (wt-review4 @ 62dd0cf), 2026-12-10
+Scope: git diff 21f8ee0 62dd0cf, the parts listed in the task (timed waits and clocks, randomized mode memory,
 -G past a bug, -M rc11|genmc).  Tree not modified.
 R = /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/review4/timed
 Build+run: `$R/b.sh file "<opts>" ...` (EXTRA=-D..., SUF=<exe suffix>, TMO=secs, RAW=1 N=<lines> for unfiltered
@@ -8,7 +8,7 @@ output; it sets ulimit -v 8000000 and timeout -s KILL).  `$R/b3.sh` is the same 
 the summary is needed after many bug reports.
 
 Checked and clean: test/regress/run.sh with the review plugin: 360 passed, 0 failed.  Round-3 reproducers
-to1-to9, ck1, cvs, k19 (-g) and w1/w4/w5, y1/y3/y6, c2/c4/c5/c7/c8 (fuzzing) behave as fixed, except
+to1-to9, ck1, cvs, k19 (-g) and w1/w4/w5, y1/y3/y6, c2/c4/c5/c7/c8 (randomized execution) behave as fixed, except
 where a finding below says otherwise ($R/r3/).  -M genmc against GenMC (compare.py, which passes -M genmc):
 300 random SC-heavy atomic programs ($R/gen/sc1, $R/gen_sc1.out) all OK; 150 with mutexes/trylocks
 ($R/gen/sy1, $R/gen_sy1.out) 147 OK, 3 "c11tester timeout" at 20 s that are only slow (g4202_020.c: 10654
@@ -73,7 +73,7 @@ complete in 49 s, GenMC 10654 in 0.3 s; same count and time at 21f8ee0, so not a
   expected: 3 buggy graphs and no segmentation fault in all three.  (-g, which stops at the first bug, is
   fine.)  Cause not established; see suspicions.
 
-6 fuzzing: atomics of different widths on the same bytes lose synchronization: false data races, also
+6 randomized execution: atomics of different widths on the same bytes lose synchronization: false data races, also
   between two atomic accesses.
   execution.cc:592-637 (check_access_width forgets the write history and clears the atomic flag,
   :635, so the next access reads a converted plain store: no hb from the release store, and the race
@@ -85,7 +85,7 @@ complete in 49 s, GenMC 10654 in 0.3 s; same count and time at 21f8ee0, so not a
   no race.  expected: no race.  Round-3's own fuzzrt/w1.c ($R/r3/fz_w1.c, atomics only) now prints 3
   such races too.
 
-7 fuzzing: a narrow atomic store concurrent with a wider RMW on the same word is lost.
+7 randomized execution: a narrow atomic store concurrent with a wider RMW on the same word is lost.
   execution.cc:592 / :1300 (check_access_width + write_plain_value).  B: `store(&u.b[7], 0x5a);
   assert(load(&u.b[7]) == 0x5a)` in a loop; C: `fetch_add(&u.q, 1)` in a loop (u.q is the 64-bit word that
   contains b[7]; nothing ever writes another value to byte 7).
@@ -94,7 +94,7 @@ complete in 49 s, GenMC 10654 in 0.3 s; same count and time at 21f8ee0, so not a
   ($R/w6.c: 0 of 3000), so it is the wide RMW's write that wipes the byte.  Also $R/w3.c (three threads,
   13 of 300).  Sequential mixed-width sequences give right values ($R/w2.c: 300 of 300 clean).
 
-8 fuzzing: a yield loop that reads an atomic and is bounded by a deadline (or a counter) is reported as a
+8 randomized execution: a yield loop that reads an atomic and is bounded by a deadline (or a counter) is reported as a
   livelock (round-3 finding 6 fixed only for loops with no atomic read).
   pthread.cc:91 (looked && still -> check_lone_spin), execution.cc:462 (LONE_SPIN_LIMIT 10000 yields,
   i.e. about 40 ms of virtual time).  main holds the mutex the other thread needs and spins
@@ -113,7 +113,7 @@ complete in 49 s, GenMC 10654 in 0.3 s; same count and time at 21f8ee0, so not a
   process ... exited with status 139; run aborted", exit 139, no summary.  wt-review3 (`SUF=r3 $R/b3.sh`):
   3 x "[BUG] Segmentation fault at ...", "Number of buggy executions: 3".
 
-10 fuzzing: a wait whose deadline is "forever" (tv_sec = INT64_MAX) and that nothing can end times out
+10 randomized execution: a wait whose deadline is "forever" (tv_sec = INT64_MAX) and that nothing can end times out
   instead of being a deadlock; inside a predicate loop the execution never ends and memory runs out.
   schedule/execution: the clock jumps to the saturated deadline (common.h MODEL_NS_MAX), after which
   every wait has expired.

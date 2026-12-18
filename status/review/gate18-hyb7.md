@@ -9,16 +9,16 @@ Reproducers are in `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-21
 ## Verdict
 
 **One major (M1): `continue` diverges.**  In a session, `continue K` replays a window execution in
-fuzzing.  If that execution contains a granted AWAIT, the replay can diverge, because fuzzing has
+randomized execution.  If that execution contains a granted AWAIT, the replay can diverge, because randomized execution has
 parked the thread.  This is new: before this diff, windows over these primitives were refused.
 
 Otherwise the diff holds up:
 
-* Fuzzing's parking is sound for every write the model's primitives make.  I found no false deadlock
+* Randomized execution's parking is sound for every write the model's primitives make.  I found no false deadlock
   and no lost wake-up.
 * The latest policy hides nothing a program can observe.
 * Plain `-g` is unchanged on every program I tried.
-* Fuzzing speed is within 3%; the primitives themselves got faster.
+* Randomized execution speed is within 3%; the primitives themselves got faster.
 * The author's suites pass: regress 782/782, the window oracle, `--park` with and without
   `--fork-replay`, and window-scripts.
 
@@ -32,7 +32,7 @@ Otherwise the diff holds up:
   * `--park --fork-replay`: 96 windows, 0 failed; 179 fork-vs-replay comparisons and 904 window
     scripts identical.
   * `window-scripts.sh`: 5/5.
-* **Bugs found in real code, fuzzing `-x200` and `-g`, old vs new.**  Every row gives the same
+* **Bugs found in real code, randomized execution `-x200` and `-g`, old vs new.**  Every row gives the same
   result in both libraries and both modes.
 
   | program | result |
@@ -48,7 +48,7 @@ Otherwise the diff holds up:
   | `std::barrier` short one arrival (`cxx-barrier-dl.cc`) | deadlock 300/300 |
 
 * **Improvement: recursive function-local static** (`cxx-static-rec.cc`).
-  * Baseline fuzzing: hangs for 60 s (the old `sched_yield` loop in the guard).
+  * Baseline randomized execution: hangs for 60 s (the old `sched_yield` loop in the guard).
   * New: deadlock reported in 156 of 300 executions.
   * `-g`: the same in both.
 * **No false deadlocks.**  `-x5000`, new library, 0 buggy on each of: rwlock-ok, barrier-ok,
@@ -89,13 +89,13 @@ Otherwise the diff holds up:
 ### M1. `continue` into a window execution with a granted AWAIT diverges
 
 **What happens.**  A session's `continue K` drops the script's `window` line and replays the whole
-window execution in fuzzing (`set_cursor`: `s->window = -1`).  Under `-g`, an AWAIT is granted in two
+window execution in randomized execution (`set_cursor`: `s->window = -1`).  Under `-g`, an AWAIT is granted in two
 cases:
 
 * a thread is parked when the window opens (`open_window2`);
 * the new in-window grant (cds_await, 4b1cea9).
 
-The granted AWAIT is then executed and recorded as a step (`2 @2.5 # await`).  During the fuzzing
+The granted AWAIT is then executed and recorded as a step (`2 @2.5 # await`).  During the randomized execution
 replay, nothing has been written to the thread's watched word since its read, so `await_may_end`
 returns false and the thread is parked (asleep).  The next scripted step is that thread's await, so
 the replay diverges: "thread 2 is not runnable".  The cursor does not land at the window
@@ -134,9 +134,9 @@ replays fine, with a matching trace hash.
 
 **Fix direction.**  A scripted `await` step means the wait ended.  Two options:
 
-* When a script being followed names an AWAIT, enable it (treat it as granted) in fuzzing's
+* When a script being followed names an AWAIT, enable it (treat it as granted) in randomized execution's
   `check_action_enabled`.
-* Have `continue` keep the window position, so that the fuzzing replay grants at that step as
+* Have `continue` keep the window position, so that the randomized execution replay grants at that step as
   `open_window2` does, and does what the in-window grant does.
 
 Add a session regress where the parked thread's await is the first step of the window (m1-bj.c).
@@ -166,19 +166,19 @@ Add a session regress where the parked thread's await is the first step of the w
   write if it is NONATOMIC.  An atomic write after the read followed by a converted plain write in
   the same thread would be missed (same class as m3).
 * **m5. `Thread::cid` is not used by adoption.**  `adoptPrefix` still sets ctid := runtime id
-  (trust.cc:2529).  Design §3.7 says ctid := cid.  Today cid == runtime id in every fuzzing
-  execution, because sessions replay continues in fuzzing, so tj_done indices agree.  The
-  `next_cid` allocator only matters for an in-process window → fuzz switch, which nothing does yet.
+  (trust.cc:2529).  Design §3.7 says ctid := cid.  Today cid == runtime id in every randomized execution
+  execution, because sessions replay continues in randomized execution, so tj_done indices agree.  The
+  `next_cid` allocator only matters for an in-process window → randomized execution switch, which nothing does yet.
 * **m6. With `nloc < 0`, every write re-scans the trace.**  When the watch list overflows or is
   empty, any write wakes the thread without a grant, and `await_may_end` re-walks `action_trace`
   back to `block_start`.  That is quadratic for a long park.  It is unreachable from today's
   primitives (at most 3 locations per iteration).
 * **m7. Pre-existing, not from this diff: a rare false deadlock with `std::counting_semaphore` in
-  fuzzing.**  Reproducer: `$G/cxx-sem.cc`, script `$G/sem.scr`; the baseline replays it to the same
+  randomized execution.**  Reproducer: `$G/cxx-sem.cc`, script `$G/sem.scr`; the baseline replays it to the same
   deadlock.  Thread 4 keeps reading the counter stale (0) after two releases, then waits in the
   futex for a notify that already happened.  1 in 3000 executions.
 * **m8. Pre-existing: `-g` reports a deadlock for a correct `std::latch` program**
-  (`$G/cxx-latch.cc`; 1 complete, 1 blocked, 1 buggy).  Old and new are identical, and fuzzing is
+  (`$G/cxx-latch.cc`; 1 complete, 1 blocked, 1 buggy).  Old and new are identical, and randomized execution is
   clean.
 * **m9. Pre-existing: an rwlock unlocked by a thread that does not hold it is not reported** when
   another thread holds the write lock (`$G/rwlock-foreign-unlock.c`).  The holder's WRITER on the
@@ -189,7 +189,7 @@ Add a session regress where the parked thread's await is the first step of the w
 * **Parking soundness, case by case.**
   * Writes by an RMW wake the thread (`is_write` includes ATOMIC_RMW; the wake runs on the RMW's
     write part).
-  * `pthread_barrier_init` and `pthread_rwlock_init` write with model atomics in fuzzing, so they
+  * `pthread_barrier_init` and `pthread_rwlock_init` write with model atomics in randomized execution, so they
     wake the thread.
   * A write between the read and the park is caught: either by the seq check against
     `obj_wr_thrd_map`, or because the thread is still enabled when the write wakes others and is
@@ -197,8 +197,8 @@ Add a session regress where the parked thread's await is the first step of the w
   * A park between an RMW's two parts is woken by the write part.
   * Windows wake and grant every AWAIT in `open_window2` before the fork.  The `--fork-replay`
     oracle agrees.
-* **More than 4 watched locations cannot happen in fuzzing.**  Only `prim_await` (pthread.cc) emits
-  an AWAIT in fuzzing; the other `cds_await` callers are trust-only, and each primitive iteration
+* **More than 4 watched locations cannot happen in randomized execution.**  Only `prim_await` (pthread.cc) emits
+  an AWAIT in randomized execution; the other `cds_await` callers are trust-only, and each primitive iteration
   reads at most 3 words.
 * **The latest policy hides nothing observable.**
   * Every primitive's first read is an RMW (barrier fetch_add, once and guard CAS) or was an RMW in
@@ -208,5 +208,5 @@ Add a session regress where the parked thread's await is the first step of the w
     stale fast-path reads are still explored.
   * The rwlock try-lock outcomes reachable at `-x2000` are the same 7 in both libraries.  Only the
     frequencies differ.
-* **`genmc_events` is set only by windows, sessions and `-g` scripts**, so plain fuzzing does not pay
+* **`genmc_events` is set only by windows, sessions and `-g` scripts**, so plain randomized execution does not pay
   for the tj_done stores.  The tryjoin path in those runs is one latest load.

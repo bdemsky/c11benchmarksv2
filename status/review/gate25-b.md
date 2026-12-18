@@ -113,7 +113,7 @@ normalised the transcripts first: libmodel offsets removed, and the new
 
 **Speed** (same binaries, alternating libs, idle machine):
 
-- Fuzz hashtable `-x 3000`: median 3.49 s (base) vs 3.51 s (B), +0.6%.
+- Randomized execution hashtable `-x 3000`: median 3.49 s (base) vs 3.51 s (B), +0.6%.
 - `-g` stale.c, 8 runs: median 1.220 s vs 1.222 s.
 - Hot path: outside a window, `window == NULL` short-circuits every new check
   (`window_has_stops`, `window_end_kind`, `window_thread_frozen`).

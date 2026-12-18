@@ -3,7 +3,7 @@
 Commits 004c648 (spilling the prefix script to a file) and 005e775 (cutting chains under -m).
 
 **Verdict: mergeable, with one major on scale to fix or bound soon (M1).** I found no soundness problem in the chain
-cut. Every adversarial program gives the same window counts with the cut on, the cut off and without -m, with
+cut. Every stress program gives the same window counts with the cut on, the cut off and without -m, with
 `C11TESTER_MCHECK=1` and in eager mode too. Spilling is robust:
 - a failed write is reported honestly;
 - the 2 GB cap and the low-room check are reported honestly;
@@ -45,9 +45,9 @@ Reproducers and logs are in `/home/bdemsky/mc/benchmarks/logs/gate44/` (programs
   The 10 failures are all mp3.c (TI-34, pre-existing). They are the same set the author logged for b61bcc2 under -m
   (`logs/spill/or-base-m-fork-replay`).
 - GenMC corpus, b61bcc2 (lib-next) vs wt-spill on the same binary (`logs/gate44/corpus/`), gate41's method extended:
-  - comparisons: `-g` counts; fixed-seed fuzzing (`--seed 3 -x 20 --trace-hash`); fixed-seed fuzzing with
+  - comparisons: `-g` counts; fixed-seed randomized execution (`--seed 3 -x 20 --trace-hash`); fixed-seed randomized execution with
     `-m 2 -f 1 --seed 5 -x 20 --trace-hash`;
-  - result: **0 DIFF** in all three: 354 SAME for both fuzzing comparisons, 322 SAME for `-g`; 54 programs do not
+  - result: **0 DIFF** in all three: 354 SAME for both randomized execution comparisons, 322 SAME for `-g`; 54 programs do not
     build and 19/19/51 are empty or time out at 30 s, on both builds.
 - Random mutex programs from gate41's generator (`logs/gate44/gen/`): gate41's `one.sh` on g0–g149, comparing no -m,
   -m with MCHECK, and eager.
@@ -129,7 +129,7 @@ Fix: copy into the `ActRec` the fields `build()` needs (seq, position), or drop 
 `free_collected`. File it as a TI if it is not fixed here.
 
 ## Chain-cut soundness: what I checked (no majors)
-Adversarial programs are in `repro/`. `cmp.sh` runs each `--window-at` and seed four ways and compares the window
+Stress programs are in `repro/`. `cmp.sh` runs each `--window-at` and seed four ways and compares the window
 lines and TruSt counts:
 - no -m;
 - `-m 1 -f 1` with `C11TESTER_CHAIN_CUT=0` and MCHECK;

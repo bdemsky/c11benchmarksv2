@@ -6,7 +6,7 @@ line as test/regress/run.sh: clang-21 -O1 -g, lib-next/libCDSPass.so, GenMC shim
 `ulimit -v 8000000` and `timeout -s KILL`; C11 defaults to wt-fix6-rt, base = wt-next). Tree not modified.
 
 Regression suite: `CDSPASS=.../lib-next/libCDSPass.so test/regress/run.sh`: 452 passed, 1 failed
-(fuzz-timed-lock-prompt.c [-x 30], "rwlock rc=0 after 2501 ms"; a timing test, run under load; it passes
+(randomized execution-timed-lock-prompt.c [-x 30], "rwlock rc=0 after 2501 ms"; a timing test, run under load; it passes
 alone twice on fix6-rt and on wt-next, so it is flaky, not a regression).
 
 Summary: 1 major (a regression of the new fork code), 1 minor. Also 1 major and 1 minor that are older
@@ -77,7 +77,7 @@ A. Major, both modes: after a failed assertion, a later blocking read of a model
 B. Minor, -g: a `pthread_spin_trylock` (or `pthread_mutex_trylock`) busy loop never finishes.
    With -b 200 it still had not finished after 60 s. This is the existing trylock-loop behaviour: each
    failed trylock is another read to explore. Spinlocks now inherit it; before, a false race was
-   reported at once. In fuzzing it is clean.
+   reported at once. In randomized execution it is clean.
    `EXTRA=-DV=0 SUF=0 $S/b.sh $S/sp.c "-g"` and `$S/b.sh $S/mt.c "-g"` (the pthread_mutex_trylock loop,
    wt-next too): killed at the timeout.
 
@@ -99,7 +99,7 @@ B. Minor, -g: a `pthread_spin_trylock` (or `pthread_mutex_trylock`) busy loop ne
 - Forked children: a child that polls, selects and reads its parent's byte, then `_exit`s ($S/fk3.c):
   clean in both modes. Parent writes 1 MB to a forked reader, from main or from a thread, with or
   without a sleeping poller ($S/fkw.c, $S/fkw2.c): clean in both modes (wt-next: segfault, SIGPIPE
-  abort). Fuzzing prints the "waits in the kernel" warning in each execution. posix_spawn'ed `wc -c`
+  abort). Randomized execution prints the "waits in the kernel" warning in each execution. posix_spawn'ed `wc -c`
   fed 200 KB, with and without closing the parent's read end ($S/spawn.c V=0,1): clean in both modes.
 - A non-blocking writer waiting with poll/select/epoll POLLOUT ($S/nbp.c): clean in -x 5. -g prints
   "replay mismatch" and times out, but wt-next does the same.

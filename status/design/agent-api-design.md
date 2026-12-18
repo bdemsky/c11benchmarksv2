@@ -9,7 +9,7 @@ no unit test), model-checks that scene exhaustively, reads the trace of
 any bug, and keeps what it found as robust regression tests.
 
 The pieces (user, 2026-12-11):
-1. **Fast fuzzing that shows where threads conflict**, so the agent knows
+1. **Fast randomized execution that shows where threads conflict**, so the agent knows
    where to look.
 2. **Instructions that drive an execution to an arbitrary point**, robust
    to code changes.
@@ -22,7 +22,7 @@ Plus three that came out of the discussion:
    points. Bugs depend on state, not just on which operations run: a
    hashtable put is buggy only when it triggers a resize with a concurrent
    get.
-6. **Bindings complete enough that a model could drive the fuzzer through
+6. **Bindings complete enough that a model could drive the random tester through
    every execution itself.**
 7. **Traces that explain a bug.** Fixing comes second; a model checker's
    trace is most of what a fix needs.
@@ -58,7 +58,7 @@ Not goals: a human UI, and source changes in the program under test
 7. **Self-documenting.** `describe` returns the command schema as JSON;
    the Python library is generated from or checked against it. One agent
    guide (doc/agent-guide.md) with worked recipes is the entry point.
-8. **Fuzzing speed is untouchable.** Anything that costs in plain fuzzing
+8. **Randomized execution speed is untouchable.** Anything that costs in plain randomized execution
    is behind a flag; the budget is 3%.
 
 ## 2. Concepts
@@ -138,7 +138,7 @@ names and simple globs (`*HashMap::resize*`).
     release T         T can be scheduled again
     holds             list the holds
 
-Fuzzing (`step`, `run_until`, `fuzz`) never schedules a held thread. When
+Randomized execution (`step`, `run_until`, `fuzz`) never schedules a held thread. When
 every unheld thread is blocked or finished, the reply says **stalled**, with
 the reason ("T3 is waiting for mutex m, held by held thread T1"). It is
 not reported as a deadlock. Holds are part of a state: `restore` brings
@@ -152,13 +152,13 @@ SCENE is a set of points, one or more per thread:
 
     T1: in=resize & T2: enter=get
 
-`run_until` fuzzes from the cursor until every point holds at once,
+`run_until` explores randomly from the cursor until every point holds at once,
 restarting from the cursor up to K times. Each thread is held as soon as
 its point is reached, so threads that arrive early wait for the others.
 The reply on failure reports, per point, how often and how far each
 thread got.
 
-`steer`: bias the fuzzer toward threads that have not reached their
+`steer`: bias the random tester toward threads that have not reached their
 points yet, and away from threads that have. It is cheap, and often
 turns a 1-in-1000 scene into a 1-in-10 one.
 
@@ -218,7 +218,7 @@ programs. Its set of distinct execution graphs equals `-g`'s.
 
 ## 8. The conflict map
 
-Collected during fuzzing under `--conflicts` (off by default). For each
+Collected during randomized execution under `--conflicts` (off by default). For each
 pair of source sites (A, B) in different threads that touched the same
 memory, at least one writing:
 - the number of executions in which A ran before B, and B before A;
@@ -325,7 +325,7 @@ with prog.session() as s:
 - **Exceptions carry the structured reply:** `e.reply` holds what the
   tool said, and `e.hint` what to try next.
 - **Sessions are processes,** so `c11t.pool(n)` runs independent sessions
-  or fuzz campaigns in parallel.
+  or randomized runs in parallel.
 - **The library is generated from the `describe` schema,** so it cannot
   drift from the protocol.
 
@@ -355,7 +355,7 @@ Design:
 - **One controller at a time.** A second client may attach read-only
   (state, outcomes, trace), or take control explicitly (`take=True`). A
   disconnect never ends the session or a running explore. Long commands
-  (explore, fuzz, run_until) run in the server; a client that drops can
+  (explore, randomized execution, run_until) run in the server; a client that drops can
   reattach and collect the result (`s.wait(job)`), so a script timeout
   never loses work.
 - **Lifetime:** `s.stop()`, an idle timeout (default 1 hour), or
@@ -391,7 +391,7 @@ still needed. Each step gets one gate review; majors only.
 
 **The evaluation:** the bugs in the benchmark corpus (status/), found by an
 agent from scratch with only the guide. Measure the tool calls and the
-wall time to the first bug, and compare with plain fuzzing.
+wall time to the first bug, and compare with plain randomized execution.
 
 ## 13. Open questions
 

@@ -147,7 +147,7 @@ Findings, recorded exactly as reported (none classified):
     `hint` is initialised to `NoHint`.
   * Under the model it fails the same way, in execution 1.
 * **R1** boost::lockfree::queue inside SupervisedScheduler and LockfreeThreadPool. These are
-  races between an atomic `tagged_ptr` load or payload copy in `queue::pop`
+  races between an atomic `tagged_ptr` load or data copy in `queue::pop`
   (`queue.hpp:483/503`, from `SupervisedScheduler::getWork` `SupervisedScheduler.cpp:743`, and
   `LockfreeThreadPool::pop` `LockfreeThreadPool.cpp:118`) and the plain node writes in
   `queue::push` / freelist `node` construction (`queue.hpp:357/378`). This is the queue's

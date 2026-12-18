@@ -22,7 +22,7 @@ bin/dk scripts/grpc/build.sh c11    completion_queue_threading_test
 `build.sh` = CMake/Ninja, Debug, `-DgRPC_BUILD_TESTS=ON -DgRPC_DOWNLOAD_ARCHIVES=OFF`, all third-party
 deps from the submodules ("module" providers: abseil, protobuf, re2, c-ares, zlib, BoringSSL,
 googletest, benchmark), language plugins other than C++ off, `-DOPENSSL_NO_ASM` (BoringSSL assembly
-would bypass instrumentation); `JOBS` default 6; c11 = `bin/cc`/`bin/c++` with lib-next. Rerunnable.
+would skip instrumentation); `JOBS` default 6; c11 = `bin/cc`/`bin/c++` with lib-next. Rerunnable.
 * Everything (abseil, protobuf, BoringSSL, gRPC) is instrumented, including `protoc` and
   `grpc_cpp_plugin`, which run at build time under libmodel without problems.
 * No plugin crash, no `C11TESTER_PLAIN_SKIP`/`C11TESTER_NATIVE`.
@@ -35,7 +35,7 @@ would bypass instrumentation); `JOBS` default 6; c11 = `bin/cc`/`bin/c++` with l
 
 | Component (file) | Test | Reduction |
 |---|---|---|
-| `Mpsc` sender/receiver queue (`mpsc.cc`) on promise `Party`s and the default EventEngine | `party_mpsc_test`, all 18 cases (`MpscManySendersManyPartyIntegrationStressTest/*`, `ManySendersSeeCloseStressTest/*`) | payloads per sender 2000 → 4; sender threads 31 → 2 and 15+15 → 1+1; release batch 50/1000 → 2/4; the close test's receiver count 10000 → 8 |
+| `Mpsc` sender/receiver queue (`mpsc.cc`) on promise `Party`s and the default EventEngine | `party_mpsc_test`, all 18 cases (`MpscManySendersManyPartyIntegrationStressTest/*`, `ManySendersSeeCloseStressTest/*`) | data per sender 2000 → 4; sender threads 31 → 2 and 15+15 → 1+1; release batch 50/1000 → 2/4; the close test's receiver count 10000 → 8 |
 | `MemoryQuota` / `MemoryAllocator` / reclaimer queue (`memory_quota.cc`) | `memory_quota_stress_test` MainTest | 16 quotas × 20 allocators, 8 s → 2 × 1, 0 s (5 threads: 2 resizers + 3 reclamation-pass allocators, each loops until `done_`) |
 | CompletionQueue (`completion_queue.cc`, §3.3) | `completion_queue_threading_test` MainTest | events per producer 10000 → 3; (1,10),(10,1),(10,10) producer/consumer sets → (1,2),(2,1),(2,2); `test_too_many_plucks` keeps its 6 pluckers (library constant) |
 | channelz (`channelz.cc`) | — | the project's `channelz_test`/`channelz_registry_test` are single-threaded; a multi-threaded workload would need option (b) (several threads updating one `CallCounter`/`ChannelNode` while another renders JSON) |

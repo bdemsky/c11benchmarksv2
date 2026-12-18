@@ -45,7 +45,7 @@ Acquiring from the constructor's plain zero does not establish that
 edge. The parent's join is later. In the latter case the constructor
 and count load race.
 
-With libstdc++ 15, 500 relaxed fuzz trials included 271 null pointers,
+With libstdc++ 15, 500 relaxed randomized trials included 271 null pointers,
 115 reads of one and 114 reads of zero through non-null pointers. All
 229 count reads ran after the atomic store in scheduler order. None
 reported a race. TruSt reported a race on one of three executions.

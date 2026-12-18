@@ -17,7 +17,7 @@ Scratch: `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc
 - Windows over futex and semaphore state agree with the `-g` oracle.
 
 There are **three majors**:
-- **M1:** every fuzzing script of a program that calls FUTEX_WAIT diverges on replay. This includes the bug scripts the tool prints ("it repeats the execution"). It is a regression from lib-next, where the same scripts replay 100%.
+- **M1:** every randomized execution script of a program that calls FUTEX_WAIT diverges on replay. This includes the bug scripts the tool prints ("it repeats the execution"). It is a regression from lib-next, where the same scripts replay 100%.
 - **M2:** a futex wake that wakes more than 8 threads records a script that the parser rejects.
 - **M3:** with more than 29 waiters on one futex, `-g` (and so a window) wakes only 29 of them. The others stay parked, giving a false deadlock.
 
@@ -33,16 +33,16 @@ All three are in the new code. Each has a local fix.
 | GenMC corpus, `prim-compare.py --base lib-next` (mutex programs, `-g -M genmc`, 60 s timeout, -j 5) | see the "GenMC corpus" section |
 | Outcome sets, 19 new litmus programs × (new, lib-next word, lib-next event), `oc.py` | new = old event on all 19 (sets and deadlock verdicts). Against word, only the expected differences: wake counts (`n=`) now returned (f1, f3, f4), and s7 (a race hidden in one order, see m3) |
 | `-g -G` duplicate check, 57 programs (the author's 38 + my 19) | **0 DUPLICATE**. Timeouts at 120 s: d4, m3, m7, q2, q7, q8, s1-sem-aba. q2-bitset times out in all three libs (an unbounded EAGAIN spin), so it is not this diff |
-| Fuzzing `-x 300`, 57 programs | no false deadlock or bug. The deadlocks found (a6, a7, f2, l5, q8, s1-sem-aba, s6) are all real |
+| Randomized execution `-x 300`, 57 programs | no false deadlock or bug. The deadlocks found (a6, a7, f2, l5, q8, s1-sem-aba, s6) are all real |
 | `window-oracle.py --fork-replay` on 9 futex/sem programs (a1 a3 a5 s1 s3 s4 s5 f3 f4) | **189 windows, 0 failed**. 21 were refused as uncertified and 21 had an S-cut loss, all explained (each "rejected at futex wait": the SC fence). Fork vs replay: 210 windows, 876 scripts identical |
 | `window-oracle.py --threads` on 6 futex/sem programs | 157 windows, **9 "failed"**. All 9 are an oracle gap, not a runtime bug (m1) |
 | finish=run sweep: 8 programs × 3 cuts × 3 window threads | no buggy, blocked or too-long finish |
 
 ## Major
 
-### M1. Fuzzing scripts of any program with FUTEX_WAIT diverge on replay (regression)
+### M1. Randomized execution scripts of any program with FUTEX_WAIT diverge on replay (regression)
 
-`futex_wait_q` glues the join, the word's load and (by the forced continuation) the confirm or leave into one step in fuzzing. This is `Thread::prim_glue`.
+`futex_wait_q` glues the join, the word's load and (by the forced continuation) the confirm or leave into one step in randomized execution. This is `Thread::prim_glue`.
 - In `ModelChecker::handleChosenThread`, `rmwr = curr->is_rmwr() || prim_glue > 0` makes the continuation forced (`chosen_forced`), so the recorder writes no step for the load or for the confirm/leave. They fold into the join's step (`2 @2.3`), and the next recorded step of that thread is `@2.6`.
 - On replay, the controller is a `ScriptController`, so the code sets `glue = controller->kind != Controller::SCRIPT`, i.e. false. The thread's next action is then the load 2.4, and the step diverges: "the step's action is 2.4, not 2.6".
 - doc/scripts.md promises the opposite: "a futex wait's join, its load of the word and its confirm or leave are steps of their own".
@@ -69,15 +69,15 @@ Rates with `-x 30 --record`, then replay:
 | s5 (semaphores only, no futex) | 30/30 |
 
 Not affected:
-- Session scripts. A session's fuzz-group script replays with `diverged: false`, and a scene saved and map-checked on the same build is `exact`.
+- Session scripts. A session's randomized execution-group script replays with `diverged: false`, and a scene saved and map-checked on the same build is `exact`.
 - `--window-replay`, which agreed with fork on 27 windows of a5, l3 and f1.
-- `-g` scripts, which record every event. The window oracle replays them in fuzzing.
+- `-g` scripts, which record every event. The window oracle replays them in randomized execution.
 
-Fix: record the glued continuation's actions as steps (a pick that is forced by the glue, not by an RMW), so that a script names the load and the confirm/leave as the doc says. Keep the glue off in replays, since a `-g` script may interleave there. Add a regress line that records a fuzzing run of a futex program and replays it; none exists, which is why 1373/0 did not see this.
+Fix: record the glued continuation's actions as steps (a pick that is forced by the glue, not by an RMW), so that a script names the load and the confirm/leave as the doc says. Keep the glue off in replays, since a `-g` script may interleave there. Add a regress line that records a randomized run of a futex program and replays it; none exists, which is why 1373/0 did not see this.
 
 ### M2. A futex wake of more than 8 threads writes an unreplayable script
 
-In fuzzing, `process_queue` Q_WAKE calls `recorder->noteNotify(t)` once per woken thread, so the recorder writes one `notify=` per waiter. The `-g` path does the same. The parser, though, caps a step at `SCRIPT_MAX_NOTIFY` = 8 (`script.cc`: "too many notify= choices in one step").
+In randomized execution, `process_queue` Q_WAKE calls `recorder->noteNotify(t)` once per woken thread, so the recorder writes one `notify=` per waiter. The `-g` path does the same. The parser, though, caps a step at `SCRIPT_MAX_NOTIFY` = 8 (`script.cc`: "too many notify= choices in one step").
 
 Reproducer (`$G/lit/n1-many.c` with `-DNW=10`: 10 waiters, then `FUTEX_WAKE(INT_MAX)`):
 
@@ -109,7 +109,7 @@ With NW=28 the same window has 4 complete executions and no bug.
 
 Plain `-g` hits the same limit with 30 or more threads queued on one word. In practice only windows reach it, for example thread pools.
 
-`adoptCv` has the same cut-off: a prefix wake of an entry at position ≥ 29 is adopted as if it had not woken that entry, so the window's state silently differs from fuzzing's.
+`adoptCv` has the same cut-off: a prefix wake of an entry at position ≥ 29 is adopted as if it had not woken that entry, so the window's state silently differs from randomized execution's.
 
 Fix: refuse the window (as for tid ≥ 64), and in `-g` report "too many futex waiters" instead of dropping entries. Better, use a wider bitset or a list.
 
@@ -136,7 +136,7 @@ Fix: refuse the window (as for tid ≥ 64), and in `-g` report "too many futex w
 - **Probes:**
   - A join probe (another waiter tentative) left at the end of an execution counts as blocked, not as a deadlock (j1).
   - A waiter parked when main returns counts as blocked, as in word and old event (p1, p2).
-  - Fuzzing's Q_WAKE skips tentative entries. That is equivalent to ordering the wake before the join, since the waiter's later load reads latest.
+  - Randomized execution's Q_WAKE skips tentative entries. That is equivalent to ordering the wake before the join, since the waiter's later load reads latest.
 - **Bitset, WAKE_OP and timed waits:**
   - WAKE_BITSET(2, mask 3) over masks 1, 2 and 4 gives n = 0, 1 and 2, never C (f1).
   - WAKE_OP sets the word before the wakes, and woken waiters see `d=1` (f3).
@@ -146,7 +146,7 @@ Fix: refuse the window (as for tid ≥ 64), and in `-g` report "too many futex w
   - A timed wait racing a post gives both outcomes and a consistent end count (s4, s5, s8).
   - Two waiters and one post: the deadlock is found (s6).
 - **Windows:**
-  - Windows over futex and semaphore state adopted from fuzzing (`adoptChain` counts, queues with parked threads) match `-g` in the default oracle (189 windows) and in session-futex-sem-parked.
+  - Windows over futex and semaphore state adopted from randomized execution (`adoptChain` counts, queues with parked threads) match `-g` in the default oracle (189 windows) and in session-futex-sem-parked.
   - A prefix wake of tid ≥ 64 is refused cleanly.
 - **Performance:** no quadratic or 10x problem seen. m8-latch `-g`: 9.1 s new, 9.7 s old event, 7.3 s word (same 2200 complete). `cvSetSubsetPick` enumerates C(m,k) subsets, but those are real alternatives (the futex man page guarantees no wake order).
 

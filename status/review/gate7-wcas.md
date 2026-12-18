@@ -31,9 +31,9 @@ Scratch: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/
   `flag` reads the release store of flag=1 and fails spuriously; the thread
   then asserts `data == 1`.
   - Relaxed failure order: -g reports the assertion (2 complete executions,
-    1 buggy), and so does fuzzing. This is correct under RC11, because the
+    1 buggy), and so does randomized execution. This is correct under RC11, because the
     failed CAS is a relaxed load.
-  - Acquire failure order: 3 executions, no bug, in both -g and fuzzing.
+  - Acquire failure order: 3 executions, no bug, in both -g and randomized execution.
   - GenMC v0.20 reports no bug in either case: it apparently does not apply
     the failure order to a spurious failure. This is a GenMC issue, not ours.
 - **Spin loops and -g** (`t/lone.c`, a weak-CAS spinlock).
@@ -44,7 +44,7 @@ Scratch: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/
   - NT=1/ITER=50: 1 complete and 50 blocked, with no deadlock reported.
 - **Real deadlock still found**: `t/abba.c` (ABBA with weak-CAS spinlocks)
   with -g reports "Deadlock detected", the same as the strong version.
-- **Fuzzing**:
+- **Randomized execution**:
   - lone.c, 1 thread × 50 iterations and 2 threads × 3 iterations, with
     -w 1, 2 and 16: 0 buggy, no livelock or deadlock.
   - C++ `t/treiber.cc` (std::atomic Treiber push/pop with
@@ -59,7 +59,7 @@ Scratch: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/
 - **Old plugin** (/home/bdemsky/mc/c11tester-llvm/build/libCDSPass.so,
   d4952fc) with the new runtime: weak-cas-counts, -two, -spurious,
   -retry-bound and -lone-retry all give the -W 0 counts (2, 2, 2, 4, 1),
-  with no spurious failures and no crash, in both -g and fuzzing.
+  with no spurious failures and no crash, in both -g and randomized execution.
 - **compare.py**:
   - On weak-cas-two it reports OK (5).
   - On weak-cas-counts and random program p103 it reports DIFF, because
@@ -74,7 +74,7 @@ Scratch: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/
 
 ## Findings
 
-### Minor 1: -W 1 and fuzzing's never-twice rule both hide a bug that needs two spurious failures in a row
+### Minor 1: -W 1 and randomized execution's never-twice rule both hide a bug that needs two spurious failures in a row
 
 `gate7/t/try2.c`: one thread, a 2-attempt trylock on an uncontended lock,
 and the common wrong assumption "both attempts failed, so someone holds
@@ -96,16 +96,16 @@ Output:
 GenMC v0.20   : Assertion violation ... (2 executions)
 ```
 
-- The -W bound is documented, but fuzzing cannot find this bug with any
+- The -W bound is documented, but randomized execution cannot find this bug with any
   -w value.
 - With a second contending thread, real failures expose the same wrong
   assumption, which limits how realistic the miss is. A single-threaded
   "N attempts on an uncontended word" is uncommon. I rate this minor.
 - If anything is done: mention in doc/genmc-mode.md §4.6 that -W NUM ≥ N
   is needed for bugs that need N spurious failures in a row, and that
-  fuzzing never finds them.
+  randomized execution never finds them.
 
-### Pre-existing (not from this change): fuzzing crashes on an ABBA spinlock livelock
+### Pre-existing (not from this change): randomized execution crashes on an ABBA spinlock livelock
 
 `gate7/t/abba.c` (weak) and `abbas.c` (strong), run with `-x 1000` under
 `ulimit -v 8000000`, exit with status 139: "execution process ... exited
@@ -116,7 +116,7 @@ probably memory exhaustion while two threads spin forever.
 - The strong-CAS version and the wt-next runtime (bc58677) crash the same
   way, so this change did not cause it.
 - -g reports the deadlock correctly.
-- The expected fuzzing result would be a deadlock or livelock report, not
+- The expected randomized execution result would be a deadlock or livelock report, not
   a crash. This should go to the tool-issues list.
 
 ## Not findings
@@ -127,5 +127,5 @@ probably memory exhaustion while two threads spin forever.
 
 ## Triage (coordinator, 2026-12-10)
 No majors. Minor (-W 1 hides two-in-a-row spurious bugs): doc note added in the merge. Pre-existing
-fuzzing segfault on a livelock: TI-12. Merged: next e99fbaf, llvm21 fast-forwarded; lib-next updated
+randomized execution segfault on a livelock: TI-12. Merged: next e99fbaf, llvm21 fast-forwarded; lib-next updated
 (both files together); regress 503/503 with the new plugin.

@@ -106,7 +106,7 @@ threads have no `native_thr` (documented in the harness README). So sigwait, pth
 and the masks need no signal modelling in C11Tester. The model sees only atomics and futexes.
 
 ### Results
-| harness | fuzz `-x1000` | time/exec (native) | `-g` (30 min limit) |
+| harness | randomized execution `-x1000` | time/exec (native) | `-g` (30 min limit) |
 |---|---|---|---|
 | pthread | 1000 run, **165 and 147 deadlocks** (2 runs) | 2.7 ms (0.74 ms per process) | crashes in execution 1 (T3) |
 | audioout | 1000 bug-free in 7 of 9 runs; 2 runs aborted by T2 | 7 ms | crashes in execution 1 (T3) |
@@ -151,7 +151,7 @@ No exhaustive run got anywhere near the 30-minute limit.
   candidate, `r_modification_order` rejects it, `rf_set` becomes empty, and the code divides
   by zero (`execution.cc:480`). Likely cause: the converted store is ordered before its
   thread's RMW in mo (same clock). Also, `convertNonAtomicStore` reads 8 bytes for a 4-byte
-  location (value 0x100000000 picks up the neighbouring variable). Blocks all fuzzing of
+  location (value 0x100000000 picks up the neighbouring variable). Blocks all randomized execution of
   the font harness.
 * **T2 `pthread_mutex_trylock` on a mutex that is not yet in the mutex map**
   (`std::mutex` has a constexpr constructor, so `pthread_mutex_init` is never called) passes a

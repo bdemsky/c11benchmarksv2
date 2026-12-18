@@ -14,7 +14,7 @@ Reproducers are in `logs/gate42/repro/` (`build.sh SRC OUT [cflags]`, `run1.sh E
   - a moved waiter woken on B, or timing out there;
   - bitsets;
   - wake/move completeness;
-  - windows, finish=run, fuzz replay.
+  - windows, finish=run, randomized execution replay.
 
   It has one -g defect: two requeues that run in opposite directions at the same time.
 - TI-16 now misclassifies program code as allocator code in two realistic shapes, which is a regression from base. It also leaves jemalloc + C++ hanging under -g.
@@ -31,7 +31,7 @@ Reproducers are in `logs/gate42/repro/` (`build.sh SRC OUT [cflags]`, `run1.sh E
 
 ## Majors
 
-### M1 (TI-16, regression): a shared library that defines malloc *and* holds program code loses all its mutexes. Fuzzing hangs; -g reports a false race.
+### M1 (TI-16, regression): a shared library that defines malloc *and* holds program code loses all its mutexes. Randomized execution hangs; -g reports a false race.
 
 `mutex_from_allocator` treats every call whose return address lies in the object that defines the process's malloc as allocator-internal. That object can also contain application code. Examples:
 - Chromium-style component builds: `libbase.so` holds the allocator shim plus `base::Lock`.
@@ -48,9 +48,9 @@ Repro: `repro/app/`. `libapp.so` is built with the pass, with `-DDEFINE_MALLOC` 
 
 The same library without `DEFINE_MALLOC` runs clean on new.
 
-Fix direction: decide by "allocator *entry* on the stack" rather than by the code region. For example, wrap the allocator's exported malloc/free/calloc/realloc/memalign/posix_memalign/aligned_alloc/malloc_usable_size: resolve the next definition, set a per-thread `in_alloc` depth around it, and test that depth instead of the RA. Cheaper option: apply the RA rule only when the allocator object is a known allocator (soname `libjemalloc`/`libtcmalloc`/`libmimalloc`, or `LD_PRELOAD`ed). Either way, print a one-line note naming the object whose locks bypass the model.
+Fix direction: decide by "allocator *entry* on the stack" rather than by the code region. For example, wrap the allocator's exported malloc/free/calloc/realloc/memalign/posix_memalign/aligned_alloc/malloc_usable_size: resolve the next definition, set a per-thread `in_alloc` depth around it, and test that depth instead of the RA. Cheaper option: apply the RA rule only when the allocator object is a known allocator (soname `libjemalloc`/`libtcmalloc`/`libmimalloc`, or `LD_PRELOAD`ed). Either way, print a one-line note naming the object whose locks skip the model.
 
-### M2 (TI-16, regression): a program callback that the allocator invokes, and that tail-calls `pthread_mutex_unlock`, is classified as the allocator's. The program mutex is then remembered, giving a false deadlock in fuzzing and a hang under -g.
+### M2 (TI-16, regression): a program callback that the allocator invokes, and that tail-calls `pthread_mutex_unlock`, is classified as the allocator's. The program mutex is then remembered, giving a false deadlock in randomized execution and a hang under -g.
 
 Allocators call program hooks: jemalloc extent hooks (ClickHouse uses custom arenas), tcmalloc MallocHook, mimalloc callbacks. A hook that ends with `pthread_mutex_unlock(&m)` compiles to `jmp pthread_mutex_unlock@plt` at -O2. Its return address is then inside the allocator, so:
 1. The unlock goes to glibc while the model still holds `m`.
@@ -117,7 +117,7 @@ Fix: a `Q_ADD` should not wait for another requeuer's tentative entry, only for 
   - `rq-timeout`: the waiter times out on B; a later `WAKE(b,1)` returns 0.
   - `rq-timeout2`: with a real waiter on B, `WAKE(b,1)` wakes that waiter, so there is no stale entry.
 
-  Both are clean in -x300 and -g -G. The deadline is carried over (`np->set_time`). A timeout cannot fire between `Q_MOVE` and `Q_ADD`: the requeuer is glued in fuzzing and finish=run, and in -g timeouts fire only when nothing else runs.
+  Both are clean in -x300 and -g -G. The deadline is carried over (`np->set_time`). A timeout cannot fire between `Q_MOVE` and `Q_ADD`: the requeuer is glued in randomized execution and finish=run, and in -g timeouts fire only when nothing else runs.
 - **Bitsets** (`rq-bitset`): the moved waiter keeps bitset 1, so a `WAKE_BITSET(b, 2)` returns 0 and `WAKE_BITSET(b, 1)` finds it. The requeue's own wake and move ignore the bitset, as the kernel does.
 - **-g completeness** (`rq-combo`, 3 waiters, `REQ(a,1,1,b)`): each of the 6 (woken, moved) combinations is reachable, each as an assertion in its own build. Every run gave 1336 complete and 0 duplicates.
 - **PI**: `FUTEX_WAIT_REQUEUE_PI` and `FUTEX_CMP_REQUEUE_PI` print "unsupported futex operation 11/12" and return `ENOSYS`.
@@ -126,19 +126,19 @@ Fix: a `Q_ADD` should not wait for another requeuer's tentative entry, only for 
   - 1 waiter: -g -G gives 432 complete, the same as the wake-all version and as base.
   - 2 waiters: -g -b 60 clean, but neither the requeue version nor the wake-all version finishes in 400–500 s. That is state space, not a defect.
 - **Windows** (`--window=3..15`, and `--window-finish --window-threads=…`) over all the requeue programs: no internal errors, refusals, false deadlocks or divergences. The rq-combo assertion is found by a window.
-- **Fuzz record/replay**: 40/40 rq-combo scripts replay with a matching hash, including glued steps with `notify=4 notify=2`.
+- **Randomized execution record/replay**: 40/40 rq-combo scripts replay with a matching hash, including glued steps with `notify=4 notify=2`.
 - **scale-prefix**: `git merge-tree robust-tis scale-prefix` has no textual conflict. The lazy prefix routes every action with a `qop` through `adoptCv`, so `Q_MOVE`/`Q_ADD` follow. Re-run the requeue tests after that merge.
 
 ## Minors (one line each)
 
 - m1 TI-32: `willWrite` takes a `Q_ADD` (NOTIFY_ONE) on an empty target to be "no write", though it always writes. This affects the replay ordering heuristic and the `-b` RMW cut (`trust.cc:457`). It predates the branch for an empty `Q_WAKE`.
 - m2 TI-32: `q_move_thread` leaves `qmove_idx`/`qmove_join` stale after the add (only `qmove_by` is cleared). This is harmless today but fragile.
-- m3 TI-16: no note when an allocator object is detected. A user cannot tell that locks bypass the model (cf. M1).
+- m3 TI-16: no note when an allocator object is detected. A user cannot tell that locks skip the model (cf. M1).
 - m4 TI-16: `pthread_mutex_destroy` (and the aliased `__pthread_mutex_destroy`), `timedlock`/`clocklock` and rwlocks have no allocator check. An allocator's destroy reaches the model on an object it never saw.
 - m5 TI-16 + TI-11: with a program wrapper (ClickHouse ThreadFuzzer) and a preloaded allocator, the allocator's lock calls reach the exe's wrapper first, so the RA is the program's and they are modelled again (checked: `mutex_interpose` + jemalloc runs fine, but the TI-16 benefit is lost).
 - m6 TI-8: any fault inside `print_trace` is reported as "a fault while unwinding the stack", including one in libmodel's own symbolization code. A libmodel bug there is masked, though the original fault is still reported.
 - m7 TI-8: a `siglongjmp` out of libgcc's FDE search can leave its `object_mutex` (glibc's, via `model_unwinder_own`) held. Under -G, where the other threads go on, a later trace from another model thread would block on it. This is rare: only frames registered with `__register_frame`.
-- m8 (pre-existing): fuzz-recorded futex scripts never replay under `-g --replay`. 20/20 diverge for a plain wait/wake program, and 40/40 for requeue.
+- m8 (pre-existing): randomized execution-recorded futex scripts never replay under `-g --replay`. 20/20 diverge for a plain wait/wake program, and 40/40 for requeue.
 - m9 (pre-existing): a futex `syscall` made before the model exists (no model call yet in main) goes to the kernel. A `REQUEUE_PI` there returned the kernel's answer, not `ENOSYS`.
 
 ## Constraints

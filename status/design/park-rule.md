@@ -52,17 +52,17 @@ next freeing write, when it reads anew (with its alternatives).  The
 revisit itself is still needed (it gives the other lock orders).  The
 maximality check is unchanged.
 
-**Windows and sessions.**  A thread fuzzing disabled on a mutex/sem is
+**Windows and sessions.**  A thread randomized execution disabled on a mutex/sem is
 still woken at the window's start (`wake_parked`) and is then parked by
 the rule until a window write frees the mutex; if nothing frees it, it
 probes at the end (blocked, or deadlock), as today when the probe reads
-the end.  Finish (`finish=run`): unchanged (waits per fuzzing, no probe).
+the end.  Finish (`finish=run`): unchanged (waits per randomized execution, no probe).
 Stops/idle threads: never granted; a thread parked on a stopped thread's
 mutex probes at the end (blocked/stalled as today).  Scripts: `probe`
-steps remain (end probes only); `-g` and fuzzing replay them as today;
+steps remain (end probes only); `-g` and randomized execution replay them as today;
 scripts recorded by an older libmodel may name a stale probe the new
 `-g` will not offer (a divergence report; tests re-record).  Session
-`choices` are fuzzing's (locks already disabled): unchanged.  `explain`,
+`choices` are randomized execution's (locks already disabled): unchanged.  `explain`,
 `state`: a parked thread shows as runnable until it probes (as today
 before its probe).
 
@@ -78,7 +78,7 @@ ghosts, as GenMC's), complete/buggy unchanged.  Window `explore` blocked
 counts and the `blocked` outcome groups fall (saved results compare as
 "tool changed", not "changed").  Regress EXPECT lines with blocked counts
 (about 18 files, e.g. session-prim-event.c, prim-event-replay.c's
-numbered scripts) are updated with the reason.  Fuzzing: untouched
+numbered scripts) are updated with the reason.  Randomized execution: untouched
 (trust-mode only); hashes checked.  prim-compare.py compares blocked
 counts exactly: I will add a tolerance (blocked <=, pruned free) or run
 it against a pre-park build of this branch.  A `--no-park` switch for

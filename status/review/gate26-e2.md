@@ -18,7 +18,7 @@ The majors are at the edges:
 - **M5:** the idle timeout kills a running job that has no client waiting. The design (§11.1) and the guide's own
   "Jobs" bullet both promise that this cannot happen.
 
-Fuzzing speed, `-g` and regress are unchanged. The conflicts-scene flake is not E2's: it passed 150 of 150 runs
+Randomized execution speed, `-g` and regress are unchanged. The conflicts-scene flake is not E2's: it passed 150 of 150 runs
 under parallel load on agent-e2.
 
 ## Test results (all runs finished; no processes, sockets, registry entries or session directories of mine left)
@@ -48,7 +48,7 @@ The full regress (three shards at once) also passed it. Nothing points to E2. If
 against the 300 s budget, or something time-based that predates E2: the conflict map's periodic write, or the probe
 time bound.
 
-**Kill -9 trials** (`scratch/t/p/brk.py`; fuzz 1500 ≈ 2.7 s; kill at a uniform 0–3 s; 20 trials each). After each
+**Kill -9 trials** (`scratch/t/p/brk.py`; randomized execution 1500 ≈ 2.7 s; kill at a uniform 0–3 s; 20 trials each). After each
 trial I counted processes by `/proc/*/exe`, the session's files, its registry entry and its own scripts directory:
 
 | killed | job's reply | processes left | files left |
@@ -67,7 +67,7 @@ trial I counted processes by `/proc/*/exe`, the session's files, its registry en
 | `_exit(5)`, SIGKILL itself | the whole session ends ("execution process … run aborted"). Predates E2: c6166a4's one-shot session does the same. The persistent server reports it to the waiting client and cleans up, keeping the log. |
 | spins forever without atomics | the job never ends. `JobTimeout` in Python, `busy` for others. `stop` kills it cleanly. |
 
-**Other attacks:**
+**Other stress cases:**
 - **Two `start()`s with the same name at once:** both return a controlling Session (m2).
 - **Attach to a stale socket:** `NoSession`, and the stale files are removed.
 - **Start over a stale socket:** works.
@@ -187,7 +187,7 @@ well. Meanwhile `start()` waits out its 60 s timeout and reports "did not start"
 - `t_fuzz` calls `c11t.program.fuzz` with no timeout. The tool schema has no timeout argument either.
 - A program whose thread spins without atomics (a common bug shape) or a large `runs` blocks the single-threaded
   MCP server indefinitely: it answers nothing, not even `ping`.
-- When the client gives up and kills the server, the fuzz process survives. It is in its own session
+- When the client gives up and kills the server, the randomized execution process survives. It is in its own session
   (`start_new_session`) and keeps spinning at 100% CPU.
 
 **Reproducer** (`scratch/t/p/mcphang.py`):
@@ -217,7 +217,7 @@ resets every session's idle clock, so whether a job survives depends on unrelate
 **Reproducer:**
 
     s = c11t.start('./ht', name='idl', idle=5, dir=D)
-    s.cmd('async fuzz 20000')        # about 36 s
+    s.cmd('async randomized execution 20000')        # about 36 s
     s.detach(); time.sleep(12)
     c11t.attach('idl')               # -> NoSession; the job and its result are gone
 
@@ -281,7 +281,7 @@ resets every session's idle clock, so whether a job survives depends on unrelate
 
 - **A program that `_exit`s or is SIGKILLed in an execution aborts the whole session.** This predates E2 (c6166a4's
   one-shot session does the same). The persistent server now reports it cleanly and keeps the log.
-- **A window or fuzz job on a thread that spins without atomics never ends.** Only `stop` ends it.
+- **A window or randomized execution job on a thread that spins without atomics never ends.** Only `stop` ends it.
 - **The registry lives in `$XDG_RUNTIME_DIR` by default, which systemd removes at logout.** Sessions then go on
   (until idle) but cannot be found by name; attach by socket path still works.
 - **`--session-idle` counts only client activity.** See M5 for the fix I recommend.
@@ -299,8 +299,8 @@ resets every session's idle clock, so whether a job survives depends on unrelate
   will hit these before anything else.
 - **`strict=False` by default returns `{"ok": false}` dicts that agents forget to check.** I would make
   `strict=True` the default for persistent sessions, with `SessionError.reply` holding the dict.
-- **`s.fuzz()` returns a dict but `w.explore()` a Result.** Fine, but `Result.bugs` vs the fuzz reply's `groups`
-  means two ways to find bugs. A uniform `.bugs` on fuzz replies would help.
+- **`s.fuzz()` returns a dict but `w.explore()` a Result.** Fine, but `Result.bugs` vs the randomized execution reply's `groups`
+  means two ways to find bugs. A uniform `.bugs` on randomized execution replies would help.
 - **`c11t.fuzz` and `start` take different keyword sets** (`dir=` only on `start`). An agent that copies one into
   the other gets a TypeError.
 

@@ -42,7 +42,7 @@ int main() { create A, B; join both; }
 ```
 - ti54: `-g` explores **1 execution with 0 buggy, and calls it complete**. `-x1000` gives 494 buggy. lib-next `-g` finds it (1 buggy).
 - With A's stores relaxed: ti54 finds the bug in neither `-g` (1 execution) nor `-x1000` (0 buggy). lib-next `-g` finds it.
-- A 3-thread variant (A stores hi then lo; B loads the wide value; C loads hi and then lo): ti54 `-g` explores 1 execution and B only ever sees the final value. Fuzzing sees more.
+- A 3-thread variant (A stores hi then lo; B loads the wide value; C loads hi and then lo): ti54 `-g` explores 1 execution and B only ever sees the final value. Randomized execution sees more.
 
 Cause: in TruSt's order, A's narrow writes run before B's wide load, which does the merge. The merge write takes memory's contents (the final value). The older writes are then unreadable:
 - the first part's writes are marked stale_width, so only narrow reads may read them;

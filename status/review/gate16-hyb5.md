@@ -1,4 +1,4 @@
-# Gate 16: hyb5-sc (hybrid step 5, RC11 SC in fuzzing and the window S-cut)
+# Gate 16: hyb5-sc (hybrid step 5, RC11 SC in randomized execution and the window S-cut)
 
 Reviewed: `git diff be81cd1..hyb5-sc` (bd29053, f6d9932, 6bbd0e7, 2946ce9) in
 /home/bdemsky/mc/benchmarks/wt-hyb5.  I used the worktree's libmodel.so (`make`: up to date) and
@@ -12,12 +12,12 @@ are in /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/sc
 
 **Verdict: 2 majors.**  Both are in the SC give-up path, and neither is a regression from the
 baseline's outcomes.
-1. A give-up execution can be RC11-forbidden, and fuzzing reports its bugs as ordinary bugs: false
+1. A give-up execution can be RC11-forbidden, and randomized execution reports its bugs as ordinary bugs: false
    positives.
 2. A give-up execution's recorded script does not replay: live ≠ replay.
 
 The W/L/R propagation held up under every test I ran, apart from the give-up-related gap (minor 1).
-The S-cut and its "exhaustive" claim held up on about 8,400 windows.  No-SC fuzzing costs +7.5% on
+The S-cut and its "exhaustive" claim held up on about 8,400 windows.  No-SC randomized execution costs +7.5% on
 my bm_atomic, against a 3% budget (minor 2).  Plain -g is unchanged.
 
 ## What was checked
@@ -25,22 +25,22 @@ my bm_atomic, against a 3% budget (minor 2).  Plain -g is unchanged.
 * **Regression suite.** `test/regress/run.sh` in full: **736 passed, 0 failed**, which matches the
   author's count.
 
-* **Outcome sets, fuzzing against -g** (`h/lit.py`).
+* **Outcome sets, randomized execution against -g** (`h/lit.py`).
   * **How it works.** Each program is compiled with a wrapper.  The wrapper joins every created
     thread and then reads every global with a relaxed load.  `--record` writes a script for each
     execution.  An outcome is, per thread, the sequence of (site, value) its reads returned, plus a
     bug flag.  Only complete and buggy executions are kept.
-  * **What is compared.** The outcome set of -g against three fuzzing runs: new (`-x` per seed,
+  * **What is compared.** The outcome set of -g against three randomized runs: new (`-x` per seed,
     several seeds), baseline (lib-next) and `--fuzz-sc=c11`.
 
   * **GenMC `tests/correct/litmus`** (first variant of each, 116 programs, `-x2000` × 3 seeds):
-    * new fuzzing never reaches an outcome that baseline fuzzing does not;
-    * no -g outcome that baseline fuzzing reached is lost;
-    * new fuzzing removes RC11-forbidden outcomes that the baseline reached: 2+2W+2sc+scf, RWC+syncs,
+    * new randomized execution never reaches an outcome that baseline randomized execution does not;
+    * no -g outcome that baseline randomized execution reached is lost;
+    * new randomized execution removes RC11-forbidden outcomes that the baseline reached: 2+2W+2sc+scf, RWC+syncs,
       W+RWC, Z6+acq and peterZ;
     * the one "new outside -g" is W+JW.  It stores a `pthread_t` value, which differs between modes,
       so it is an artifact;
-    * 9 programs miss -g outcomes under both baseline and new fuzzing: IRIW-acq-sc, WWmerge1/2,
+    * 9 programs miss -g outcomes under both baseline and new randomized execution: IRIW-acq-sc, WWmerge1/2,
       Z6.U, inc+inc+RR+W+RR, psc-ar, psc-base-notin-ar and others.  All of these are cases where S
       would have to contradict porf (see constraint 1).
 
@@ -92,21 +92,21 @@ my bm_atomic, against a 3% budget (minor 2).  Plain -g is unchanged.
 
 * **Performance**: see minor 2.  -g on an SC program (3 threads, RMW, SC store, fence and
   relaxed accesses, 1536 executions): 1.85-1.96 s against 1.87 s.  linuxrwlocks `-x2000`:
-  1.99 s against 2.01 s.  SC fuzzing (bm_atomic with seq_cst): 1.24 s against 1.09 s, +14%,
+  1.99 s against 2.01 s.  SC randomized execution (bm_atomic with seq_cst): 1.24 s against 1.09 s, +14%,
   for information.
 
 * **Sessions and scripts**:
   * the `session-sc.c` flows pass;
   * an sc-free script follows its reads-from and is reported (the `SC:` summary line), never
     silently;
-  * a fuzz-mode script that RC11 now refuses diverges, with a message;
+  * a randomized mode script that RC11 now refuses diverges, with a message;
   * a give-up execution does not replay (major 2).
 
 ## Majors
 
 ### M1. Give-up executions can be RC11-forbidden, and their bugs are reported as real
 
-When every candidate is refused, fuzzing reads one anyway (`process_read`, `scGiveUp`).  The
+When every candidate is refused, randomized execution reads one anyway (`process_read`, `scGiveUp`).  The
 execution goes on, and an assertion it hits is reported as an ordinary `[BUG]`.  Nothing says that
 the execution is uncertified or possibly not RC11.  The run-end `SC:` line gives only a count.
 
@@ -126,7 +126,7 @@ int main(){ /* create the four threads, join them */ int fx = atomic_load_explic
 Results:
 * `-g`: 40 executions, 0 buggy.
 * GenMC `-rc11`: "No errors were detected", 40 executions.
-* Fuzzing `-x2000 --seed 1`: **22 buggy**, with `SC: in 258 executions fuzzing could not keep S`.
+* Randomized execution `-x2000 --seed 1`: **22 buggy**, with `SC: in 258 executions fuzzing could not keep S`.
 * Baseline: 119 buggy, so this is pre-existing.  The branch reduces it but does not remove it.
 * With the assertion replaced by a print (`lit/pscwb2.c`, 3 seeds × 5000), the 5 outcomes that -g
   forbids occur only in give-up executions: 192 of 1,186 give-ups.
@@ -143,7 +143,7 @@ false positive.
 
 ### M2. A give-up execution's script does not replay (live ≠ replay)
 
-Live, fuzzing reads the refused write X and records `rf=X`.  On replay, X is tried first.  It is
+Live, randomized execution reads the refused write X and records `rf=X`.  On replay, X is tried first.  It is
 refused again and removed from `rf_set`, so `pickRF` cannot find it among the remaining
 candidates, and the script diverges.
 
@@ -172,14 +172,14 @@ Suggested fix: the recorder writes `sc-free` (or a per-step marker) when the exe
    * A window opened in such a prefix (seed 11, execution 81, `--window 15`) prunes every completion
      and says "exhaustive modulo prefix-first order (6 candidates rejected)".  This is vacuously
      true, but the doc's "the prefix is RC11-consistent with its own S" is false here.
-2. No-SC fuzzing costs +7.5%, over the 3% budget.
+2. No-SC randomized execution costs +7.5%, over the 3% budget.
    * bm_atomic: 4 threads × 2000 iterations of acq_rel RMW, acquire load and plain write, `-x50`,
      7 reps: 1.17-1.18 s against 1.09-1.10 s.  This is my own reconstruction of bm_atomic; the
      author reports +2.1%.
    * Removing the two `scOn()` tests in `CycleGraph::getNode` and `addNodeEdge` recovers about 3
      points.  `scOn()` is out of line and calls `trust_mode()`; cache a flag instead.
 3. `window-oracle.py` fails on random programs g147_CO and g273_CO (2 cuts each).
-   * The failing check is `--window-no-cut` against -g.  Fuzzing's 29.3 fence edges fix prefix mo
+   * The failing check is `--window-no-cut` against -g.  Randomized execution's 29.3 fence edges fix prefix mo
      (2.2 → 3.4), so the no-cut window cannot reach the -g execution with 3.4 → 2.2.
    * The cut run correctly reports it as a cut loss.  The doc claim that no-cut windows equal -g is
      wrong for such prefixes.
@@ -189,7 +189,7 @@ Suggested fix: the recorder writes `sc-free` (or a per-step marker) when the exe
 5. `--fuzz-sc=c11` is not in a recorded script's `options` line.  A script recorded with it, and
    replayed without it, diverges wherever RC11 refuses.
 6. Docs:
-   * mode-switch-design §4 says fuzzing loses outcomes "whose S contradicts hb"; it is porf (see
+   * mode-switch-design §4 says randomized execution loses outcomes "whose S contradicts hb"; it is porf (see
      constraint 1);
    * genmc-mode.md "Changes against the C11 rules" implies that only RC11-forbidden executions go
      away, which constraint 1 contradicts.
@@ -206,7 +206,7 @@ Suggested fix: the recorder writes `sc-free` (or a per-step marker) when the exe
      ```
 
      The outcome a=1,b=0,c=1,d=0 is RC11-allowed: -g reaches it and GenMC reports the assertion.
-     Fuzzing `-x20000 --seed 9`: 0 for the new rules, 65 for the baseline, 65 for `--fuzz-sc=c11`.
+     Randomized execution `-x20000 --seed 9`: 0 for the new rules, 65 for the baseline, 65 for `--fuzz-sc=c11`.
    * psc gives b → F3 (rb, then hb into the fence), F3 → d (sb) and d → x=1 (rb).  porf gives
      x=1 → a → b.
    * Rate: 1 of 360 random programs, 0 of 116 GenMC litmus.  Pre-existing porf-vs-S losses

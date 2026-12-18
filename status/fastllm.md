@@ -63,7 +63,7 @@ Logs: `scripts/fastllm/logs/`.
 
 ## Tool problems
 None specific to fastllm. The spinning pool workers (pure `while(load(acquire)!=x){}` loops)
-work in fuzzing mode. The caveats are the same as brpc/halide: executions never complete while
+work in randomized mode. The caveats are the same as brpc/halide: executions never complete while
 workers spin, so `-v1` shows nothing.
 
 ## What remains

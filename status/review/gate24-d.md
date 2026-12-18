@@ -47,7 +47,7 @@ It is called on every atomic read when on. A location with many stores and a rel
 Fix: bound it. For example, count candidates only when |set| is at most K, else report "many". Or compute "hidden" with one pass over the mo-sorted candidates.
 
 ### M3. `--conflicts` exits with out-of-memory on the largest corpus binary (default settings)
-`load_lines` copies the whole `.debug_line`, **and `.debug_str`**, into the model heap. `.debug_str` is read for every binary but is needed only for the v5 `DW_FORM_strp`. The row vector is also in the model heap. In plain fuzzing the model heap is 200 MB: `options_want_big_heap` does not know about `--conflicts`.
+`load_lines` copies the whole `.debug_line`, **and `.debug_str`**, into the model heap. `.debug_str` is read for every binary but is needed only for the v5 `DW_FORM_strp`. The row vector is also in the model heap. In plain randomized execution the model heap is 200 MB: `options_want_big_heap` does not know about `--conflicts`.
 - ClickHouse `c11_unit_tests_dbms` (`.debug_str` 396 MB, `.debug_line` 196 MB):
   ```
   cd src/clickhouse/build-c11/src; LD_LIBRARY_PATH=wt-d C11TESTER='-x2 --conflicts=m.json' ./c11_unit_tests_dbms --gtest_filter='MemoryTracker.*'
@@ -89,7 +89,7 @@ C11TESTER='--replay=rec/e10.scr'               $X   -> "trace hash differs ... s
 C11TESTER='--replay=rec/e10.scr --conflicts'   $X   -> "trace hash matches"
 ```
 
-This is the agent's main path: fuzz with the map, find a bug, then replay or open a session without `--conflicts`. Programs whose control flow depends on addresses would also behave differently with the option on.
+This is the agent's main path: randomized execution with the map, find a bug, then replay or open a session without `--conflicts`. Programs whose control flow depends on addresses would also behave differently with the option on.
 Fix: reserve at a fixed far address (MAP_FIXED_NOREPLACE hint), or reserve the same region whether or not the option is on.
 
 ### M6 (counts). Locks past the 15th are reported unprotected; the doc says they are folded
@@ -127,7 +127,7 @@ Make the doc match whichever is chosen.
 
 - c1. Locks built from user atomics (linuxrwlocks, user spinlocks, futex locks) are never seen as locks. Every pair under them is "unprotected".
 - c2. Sites are lines without a call context. Helpers and wrappers (inlined plain helpers, out-of-line atomic wrappers) merge all their callers' pairs. A1's function-event shadow stack could supply the caller.
-- c3. The fuzzer itself rarely interleaves the two threads' early accesses: `both.c` saw t2's store first in 0 of 200 base runs. "one-order" then often reflects the scheduler's bias, not the program. That is arguably the point, but `suggest` does not distinguish it from program-forced order (conflicts-basic's x pair is forced by the f spin).
+- c3. The random tester itself rarely interleaves the two threads' early accesses: `both.c` saw t2's store first in 0 of 200 base runs. "one-order" then often reflects the scheduler's bias, not the program. That is arguably the point, but `suggest` does not distinguish it from program-forced order (conflicts-basic's x pair is forced by the f spin).
 
 ## What was run
 
@@ -153,7 +153,7 @@ Make the doc match whichever is chosen.
   - ClickHouse dbms: M3;
   - pcsx2 MTGS harness: +7%. Its known F1 pair (WorkSema::Reset `Semaphore.cpp:137` against the NotifyOfWork fetch_add `Threading.h:199`) is **rank 3**, `one-order,unprotected`.
 - Binaries with no debug info, `-gsplit-dwarf`, `-gz` and `-gz=zstd`, DWARF 2, 3 and 4, `-gline-tables-only`, and corrupted `.debug_line` (random bytes, huge unit length, bad v5 header, bad file index): all ran and degraded gracefully, except m3.
-- 10-minute fuzz: ms-queue `-x 450000 --conflicts`. It ran 557 s (808 executions/s, the same as `-x3000`'s 800/s), RSS stayed at 45 MB, and the map was written (26 pairs). The store is fixed-size, so it does not grow. One unexplained observation: an earlier run with `-x 100000000` under `timeout -s INT 600` did not exit on SIGINT. Its RSS was flat; I killed it after 14 minutes. A 5-second SIGINT test exits cleanly on both base and wt-d. Not investigated further.
+- 10-minute randomized execution: ms-queue `-x 450000 --conflicts`. It ran 557 s (808 executions/s, the same as `-x3000`'s 800/s), RSS stayed at 45 MB, and the map was written (26 pairs). The store is fixed-size, so it does not grow. One unexplained observation: an earlier run with `-x 100000000` under `timeout -s INT 600` did not exit on SIGINT. Its RSS was flat; I killed it after 14 minutes. A 5-second SIGINT test exits cleanly on both base and wt-d. Not investigated further.
 
 **3. Flags, against hand-worked truth**
 

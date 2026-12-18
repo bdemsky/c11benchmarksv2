@@ -10,7 +10,7 @@ Scratch directory: /tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-210
 
 ## Verdict
 
-**No major findings.** I found no wrong verdict, no wrong -g count, no crash and no fuzzing
+**No major findings.** I found no wrong verdict, no wrong -g count, no crash and no randomized execution
 regression. There is one constraint (a documented behavior change, but the doc understates it)
 and one minor performance note.
 
@@ -69,7 +69,7 @@ programs by hand, and all matched:
   - The revisiting write depends on a spurious failure.
   - Expected 1 / 4 / 6 / 6. Got the same.
 
-### Fuzzing state (`Fuzzer::weakCasFailed`)
+### Randomized execution state (`Fuzzer::weakCasFailed`)
 
 - It gives the same policy and the same RNG use as before: an early return happens before
   `random()`, just as the old `&&` short-circuit did.
@@ -116,7 +116,7 @@ on failure runs `assert(fetch_add(&fails,1)==0)`.
 The change is intended (it is the point of the budget), and the doc does say "a bug that needs
 more spurious failures in one execution than -W allows is missed". But its only example is the
 same-site two-attempt trylock. Suggestion: also mention that failures in different threads now
-share the budget, since that is the case users will not expect. Fuzzing (`-w`) can still find
+share the budget, since that is the case users will not expect. Randomized execution (`-w`) can still find
 c1, because its never-twice-in-a-row limit is per thread.
 
 ### M1 (minor, performance): `spuriousCount()` scans the whole graph on every push attempt

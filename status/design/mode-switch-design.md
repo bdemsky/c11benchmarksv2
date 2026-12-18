@@ -1,4 +1,4 @@
-# Fuzzing <-> TruSt windows: revised design
+# Randomized execution <-> TruSt windows: revised design
 
 Status: design, rev 2 (2026-12-10).  Supersedes the recommendations of
 `mode-switch-audit.md` where they conflict; that audit's inventory
@@ -6,13 +6,13 @@ Status: design, rev 2 (2026-12-10).  Supersedes the recommendations of
 Code: `wt-next` (branch `next`).
 
 User decisions this design follows:
-1. Fuzzing stays fast: it keeps its own encodings, changed only where
+1. Randomized execution stays fast: it keeps its own encodings, changed only where
    needed.  A switch **converts state in both directions** (option b).
 2. **Fork snapshots** at the window start are the mechanism, from the
-   start.  Fuzzing is not replayable (unseeded `random()` in `fuzzer.cc`,
+   start.  Randomized execution is not replayable (unseeded `random()` in `fuzzer.cc`,
    kernel timing, no decision log).  Replay is an oracle for small
    deterministic tests only.
-3. Fuzzing should follow **RC11 SC**, if that breaks nothing.
+3. Randomized execution should follow **RC11 SC**, if that breaks nothing.
 
 ## 0. Key choices
 
@@ -26,28 +26,28 @@ User decisions this design follows:
   **any scheduling point except between the two parts of an RMW** (at
   most one step of delay).  Threads blocked on mutexes and condvars, the
   common case, are converted, not waited for (§2).
-* **Conversion writes and `sync_from`.**  Fuzz→-g turns fuzzing-only
+* **Conversion writes and `sync_from`.**  Randomized execution→-g turns randomized execution-only
   primitive state (mutex owner, condvar waiter list, semaphore count,
   thread done) into a model write with an *explicit* hb-past: a
-  "conversion write".  -g→fuzz records, per object, the write whose
-  hb-past the next fuzzing acquire must join (`sync_from`).  Both are
+  "conversion write".  -g→randomized execution records, per object, the write whose
+  hb-past the next randomized execution acquire must join (`sync_from`).  Both are
   exact: they carry the clock of the real releasing action.  Neither adds
   synchronization that the program did not have (§2.2).
 * **Windows are nested fork snapshots** taken at the switch point.  The
-  fuzzing process becomes the window parent W.  Each window execution is a
+  randomized execution process becomes the window parent W.  Each window execution is a
   child of W, and W keeps the window start as a checkpoint.  A verified
   experiment shows a pre-fork thread that finishes in a fork child does
   **not** run its TSD destructor: the child process silently `exit(0)`s.
   Pre-fork helper joins hang.  Both are fixed before anything else (§6).
-* **window→fuzz** replays the chosen end-state graph from W's snapshot.
+* **window→randomized execution** replays the chosen end-state graph from W's snapshot.
   This is ordinary -g replay, as deterministic as -g itself; it is not a
-  fuzz replay.  The replaying child then flips to fuzzing and continues.
+  randomized execution replay.  The replaying child then flips to randomized execution and continues.
   Keeping end-state processes alive is an option (§5.3).
-* **RC11 SC in fuzzing by restricting rf choices**: keep S = execution
+* **RC11 SC in randomized execution by restricting rf choices**: keep S = execution
   order, and reject an rf candidate whose new mo/fr edges would put a psc
   edge backwards in execution order.  Programs with no SC events pay
   nothing.  SC accesses without SC fences cost O(|priorset|) per candidate;
-  SC fences cost O(T log F) per checked edge.  A fuzz execution is then
+  SC fences cost O(T log F) per checked edge.  A randomized execution is then
   RC11-consistent by construction, so its prefix can be adopted (§4).
 
 ## 1. Architecture
@@ -61,10 +61,10 @@ P0 (initial snapshot, fork loop)
                                                                 └ W2 (next window) ...
 ```
 
-* Mode: a new global `exec_mode` (FUZZ, TRUST) replaces the use of
+* Mode: a new global `exec_mode` (Randomized execution, TRUST) replaces the use of
   `trust != NULL` as the encoding switch.  `trust` stays the driver
   pointer.  It is created once and lives in the model heap; it is
-  non-NULL in fuzzing too.  The forked-child flag `model_forked_child`
+  non-NULL in randomized execution too.  The forked-child flag `model_forked_child`
   stays a separate, third mode (audit §1.10).
 * A switch is executed by the scheduler, in model context, inside
   `ModelChecker::handleChosenThread` (`model.cc:786`) before the next
@@ -76,7 +76,7 @@ P0 (initial snapshot, fork loop)
      unexecuted (`seq_number == 0`), delete it; clear `pending`; set
      `restart`; make it schedulable (scheduler enabled, out of the sleep
      set);
-  3. fuzz→-g only: `adoptPrefix` (§5.1), then take the window snapshot
+  3. randomized execution→-g only: `adoptPrefix` (§5.1), then take the window snapshot
      (§6).
 
 ## 2. Restartable primitives
@@ -88,7 +88,7 @@ P0 (initial snapshot, fork loop)
   `aux[4]` (mutex pointer, `mygen`, futex `reg`, rwlock progress, bytes
   written), `site` (call site for -g timeouts).  It is set at the public
   entry point and cleared at its return.  Nested primitive calls
-  (condvar → mutex; the fuzzing futex → model mutex/cond) use a small
+  (condvar → mutex; the randomized execution futex → model mutex/cond) use a small
   stack of `PrimOp`.
 * Every `switch_thread` call inside a primitive is reached only with the
   phase already recorded.  `switch_thread` returns the sentinel
@@ -103,15 +103,15 @@ P0 (initial snapshot, fork loop)
   block (`cmodelint.cc:371-383`, via a new `cds_block()`) may now return
   `RESTART` instead of `ASSERT(0)`.  A user `assume` (positions `assume`,
   `__VERIFIER_assume`, `execution.cc:2873`) is never restartable: after
-  -g→fuzz, a thread blocked on one makes the fuzz execution "abandoned"
-  (fuzzing's assume semantics).
+  -g→randomized execution, a thread blocked on one makes the randomized execution "abandoned"
+  (randomized execution's assume semantics).
 * CDSPass-generated spin loops are user code, not primitives.  A thread
   -g blocked at a backedge (`cds_spin_end`, `cds_zne_lock`) restarts by
   *returning*: the loop continues and re-reads.  The spin record in the
   program's frame (`cmodelint.cc:437-462`) gets one mode-independent
   format: `rec[0]` = a per-thread effective-write counter kept in
   `ModelExecution` in both modes, `rec[1]` = block region (recorded in
-  both modes).  Otherwise -g reads fuzzing's bool as a block region
+  both modes).  Otherwise -g reads randomized execution's bool as a block region
   (audit §1.7).
 * `TrustMark` (-g repeated-timeout history) is rebuilt on restart.  That
   is conservative: a retry loop may time out `-T` more times before it
@@ -142,21 +142,21 @@ So yes: a switch is possible at essentially every scheduling point.
   contributing threads, `thread` = the model/init thread and `cv` = the
   join of their wait actions' clocks.  That join synchronizes no more than
   the condvar's mutex already did.
-* `sync_from` (per object, -g→fuzz): the mo-latest write of the object's
-  -g word(s).  The next fuzzing acquire on the object calls
+* `sync_from` (per object, -g→randomized execution): the mo-latest write of the object's
+  -g word(s).  The next randomized execution acquire on the object calls
   `synchronize(sync_from, curr)` and clears it.  It is used where the
-  fuzzing encoding synchronizes through something other than the word:
+  randomized execution encoding synchronizes through something other than the word:
   `get_last_unlock` (mutex), the `waitq` model mutex (futex, semaphore).
-* **Sealing**: fuzzing's rwlock/pipe invariant "every write of the word is
+* **Sealing**: randomized execution's rwlock/pipe invariant "every write of the word is
   an RMW, so an RMW reads the latest" (`pthread.cc:504-523`,
   `pipe.cc:700-707`) breaks if a window left plain stores unordered in mo.
-  At -g→fuzz, every primitive word with more than one mo-maximal write
+  At -g→randomized execution, every primitive word with more than one mo-maximal write
   gets a sealing conversion write (value = memory, cv = the release clock
   of the last executed maximal write).
 
 ### 2.3 Per primitive
 
-For each primitive: **F** = fuzzing state, **G** = -g state,
+For each primitive: **F** = randomized execution state, **G** = -g state,
 **F→G** / **G→F** = the conversion, **Parked** = what a suspended thread
 does after the switch, **Loss** = what is lost or unsound.
 
@@ -165,13 +165,13 @@ does after the switch, **Loss** = what is lost or unsound.
   with a pending, unexecuted `ATOMIC_LOCK` (disabled until unlocked);
   hb = `get_last_unlock` + `synchronize` (`execution.cc:839-870`).
 * G: word (in `pthread_mutex_t` / `pthread_spinlock_t`, or `state.word`
-  for mutexes made in fuzzing; either address is stable in all window
+  for mutexes made in randomized execution; either address is stable in all window
   children); `locked` is also kept (`mutex.cc:95`).  Waiters: a failed CAS
   read in the graph plus a pending `ASSUME_FAIL`.
 * F→G: `conversionWrite(word, locked?1:0, release, cv(last unlock or the
   owner's lock), last unlocker)`.
 * G→F: `locked` is already correct; `sync_from` = mo-latest word write.
-  Add a `last_release` field (a slight fuzzing change): fuzzing's unlock
+  Add a `last_release` field (a slight randomized execution change): randomized execution's unlock
   sets it, and lock synchronizes with it.  That replaces the list walk of
   `get_last_unlock`.
 * Parked: restart `lock()` from the top.  F→G: the CAS fails and the thread
@@ -213,17 +213,17 @@ does after the switch, **Loss** = what is lost or unsound.
 * Parked: a WAIT-phase thread restarts its wait loop in the new mode,
   without re-joining and without re-unlocking.  A signaller blocked in -g
   "wait for G1 to take its signals" (`conditionvariable.cc:93-97`) has
-  not CASed yet, so restarting `notify_one` in fuzzing sends one fresh
+  not CASed yet, so restarting `notify_one` in randomized execution sends one fresh
   notify.
-* Loss: fuzzing's pending spurious-wakeup timers are dropped (POSIX allows
-  never waking spuriously).  Fuzzing waiter order is irrelevant
+* Loss: randomized execution's pending spurious-wakeup timers are dropped (POSIX allows
+  never waking spuriously).  Randomized execution waiter order is irrelevant
   (`selectNotify` is random).  Timed waiters keep `deadline`.  Under -g a
   deadline is abstract, so -g explores more outcomes; after G→F an expired
   deadline times out at the next step.  Lossless otherwise.
 
 **Futex** (`sysfutex.cc:200-372`)
 * F: `waitq` per address (waiters, signals, plus an internal model mutex
-  and cond), **allocated in the model heap**.  Slight fuzzing change:
+  and cond), **allocated in the model heap**.  Slight randomized execution change:
   allocate it with `snapshot_calloc` so that fork restores it, and park
   the thread through a `FUTEX` `PrimOp` with `picked`, not through the
   nested model cond.
@@ -303,12 +303,12 @@ does after the switch, **Loss** = what is lost or unsound.
 
 No conversion: action lists, `mo_graph`, clock vectors, `thrd_last_*` and
 `pthread_map` are built by the same code in both modes.  Exceptions:
-* `obj_last_sc_map` (fuzzing S): after G→F, rebuild it from the
+* `obj_last_sc_map` (randomized execution S): after G→F, rebuild it from the
   execution order of SC writes.  §4 makes it consistent.
 * `thrd_writes/reads`, `Thread::yield_*`, `cas_spurious`: maintained only in
-  fuzzing.  Maintain them in both modes (one increment per action) so that
+  randomized execution.  Maintain them in both modes (one increment per action) so that
   G→F has current values.
-* Mixed-width forgetting (`check_access_width`) is fuzzing-only.  -g has
+* Mixed-width forgetting (`check_access_width`) is randomized execution-only.  -g has
   no mixed-width handling: windows over mixed-width locations are
   unsupported (warning).  This is an open issue, not a switch issue.
 * `-m`: forbidden in sessions that may open windows.
@@ -317,16 +317,16 @@ No conversion: action lists, `mo_graph`, clock vectors, `thrd_last_*` and
 
 * Canonical ids: at adoption, ctid := runtime id for every prefix thread.
   `allocCtid` (`trust.cc:1989-2006`) starts above the largest prefix id.
-  This makes fuzzing's runtime-id indexing and -g's ctid indexing of
+  This makes randomized execution's runtime-id indexing and -g's ctid indexing of
   `tj_done`/`futex_wakes` agree.
 * Finished threads: -g keeps their helpers until the execution ends;
-  fuzzing frees them (`model.cc:513`).  In any process that is not the one
+  randomized execution frees them (`model.cc:513`).  In any process that is not the one
   that created the helper, freeing must not join (§6 F2).
-* Window→fuzz: threads stopped by stop conditions become schedulable.
+* Window→randomized execution: threads stopped by stop conditions become schedulable.
 
 ### 3.3 Clocks
 
-Fuzzing: `vt_now` (`execution.cc:304-344`).  -g: per-thread porf Lamport
+Randomized execution: `vt_now` (`execution.cc:304-344`).  -g: per-thread porf Lamport
 time (`trust.cc:1187-1244`).
 * F→G: `vtBase` such that each prefix thread's clock = `vclock()`.
 * G→F: `vt_now` := max thread clock.
@@ -337,33 +337,33 @@ Deadlines are absolute in both modes.
 
 -g's counters (`nWrites/nEff/iterWrote/to*`) start fresh at adoption
 (`iterWrote` = "wrote", which is conservative).  The -g event bound `-b`
-counts window events only.  Fuzzing's deadlock check (`is_deadlocked`)
+counts window events only.  Randomized execution's deadlock check (`is_deadlocked`)
 and -g's `blocked_is_deadlock` need no conversion.  A window stop is
 never "blocked" (§5.2).
 
 ### 3.5 Races
 
 The shadow memory is common.  `RaceSet` (model heap) dedups across all
-processes, which is intended.  -g makes a race a buggy execution; fuzzing
+processes, which is intended.  -g makes a race a buggy execution; randomized execution
 prints it.  No conversion.
 
-## 4. RC11 SC in fuzzing
+## 4. RC11 SC in randomized execution
 
-Today fuzzing implements C11 29.3 with S = execution order
+Today randomized execution implements C11 29.3 with S = execution order
 (`obj_last_sc_map`, `get_last_seq_cst_fence`, `execution.cc:1572-1583`,
 `1862-1883`, `2010`).  That can produce executions RC11 forbids: C11's SC
 fences are weaker than RC11's `psc_F`, and the mo edges forced by non-SC
 reads of stale SC writes are not checked against S.  Such a prefix would
 make every window execution fail `SCCheck`.  It also misses RC11-allowed
 outcomes whose S contradicts hb, which is acceptable incompleteness for
-fuzzing.
+randomized execution.
 
 ### 4.1 Options
 
-* **Lazy psc in fuzzing** (-g's `SCCheck`, `trust.cc:1589-1627`).  It is
+* **Lazy psc in randomized execution** (-g's `SCCheck`, `trust.cc:1589-1627`).  It is
   exact for "some S exists", but each check rebuilds the graph of all
   SC-relevant events: O(n) per candidate, and up to O(n²) inside the
-  check.  Fuzzing runs reach 10^5 to 10^7 events.  **Rejected** except as
+  check.  Randomized runs reach 10^5 to 10^7 events.  **Rejected** except as
   a debug validator.
 * **Restriction with S = execution order (chosen).**  S is a total order
   on SC events and fences.  psc is acyclic if psc ⊆ S.  hb, sb and rf
@@ -400,10 +400,10 @@ fuzzing.
 
 ### 4.3 Cost and regress impact
 
-* Cost: zero for programs without SC (most fuzzed benchmarks use acq/rel
+* Cost: zero for programs without SC (most randomly executed benchmarks use acq/rel
   or locks).  Small for SC accesses without fences.  O(T log F) per
   backward edge with SC fences.
-* Regress tests whose fuzzing lines involve SC (`grep` of seq_cst and
+* Regress tests whose randomized execution lines involve SC (`grep` of seq_cst and
   fences):
   * `pass-seqlock-fence-bug{,2}.c` (`-x200` must hit the assertion; the
     bug needs a fence-related weak behaviour, which RC11 allows since -g
@@ -412,14 +412,14 @@ fuzzing.
     60 s in my run on this machine, apparently before this change.
   * `pass-seqlock-fence.c` (`-x50`, no bug): can only lose behaviours.
   * `perf-sc-store-array.c` (`-x1`, cost).
-  * `sem-sb.c` (fuzzing semaphores run under a mutex: unaffected).
+  * `sem-sb.c` (randomized execution semaphores run under a mutex: unaffected).
   * `fd-fork-child-sync.cc`.
-  * `test/trust/compare.py`'s internal check "fuzzing ⊆ TruSt" may change
+  * `test/trust/compare.py`'s internal check "randomized execution ⊆ TruSt" may change
     only towards agreement.
 
 ## 5. Windows
 
-### 5.1 fuzz → window: prefix adoption
+### 5.1 randomized execution → window: prefix adoption
 
 `TrustDriver::adoptPrefix` walks `action_trace` in seq order (a
 linearization of porf) and calls `beginAction`/`endAction` in an *adopt*
@@ -452,9 +452,9 @@ already-fixed prefix.
   `file:line`; function return (`cds_func_exit`, `cmodelint.cc:577`; its
   pass support must be checked); finish.
 * Checked at each scheduling point in both modes.  The same mechanism
-  serves `run_until` in fuzzing.
+  serves `run_until` in randomized execution.
 * A stopped thread is skipped by `selectThread` (`trust.cc:412`) and by
-  the fuzzing scheduler.
+  the randomized execution scheduler.
 * A window execution is complete when every thread is stopped, finished
   or blocked with nothing runnable.  `finishRunExecution`
   (`model.cc:562-583`) classifies it.  `blocked_is_deadlock` treats a
@@ -462,7 +462,7 @@ already-fixed prefix.
 * Rollback goes to the window's snapshot id: `snapshot` becomes a stack
   (`model.cc:200-218`).
 
-### 5.3 window → fuzz
+### 5.3 window → randomized execution
 
 * Exploration records the window-event graph of each complete (and, on
   request, blocked or buggy) execution in the model heap, with an
@@ -470,7 +470,7 @@ already-fixed prefix.
 * `continue(k)`: W forks C'.  C' restores the adoption image, sets the top
   frame to graph k, and replays it (`selectThread` replay branch,
   `trust.cc:438-456`).  At `replayLeft == 0` it runs the G→F switch
-  (§1, §2) without ending the execution, and fuzzes on.
+  (§1, §2) without ending the execution, and explores randomly on.
 * W stays as a checkpoint: `restore(window)` forks a fresh child.
 * Alternative (exact for nondeterministic programs, costs a process per
   kept state): a window child that reaches an end state the Controller
@@ -572,18 +572,18 @@ class Controller {            // model heap; survives rollbacks
 ## 8. Order of work
 
 Each step ends with the regress suite (`test/regress/run.sh`, both
-fuzzing and `-g` lines) unchanged unless stated, and the GenMC comparison
+randomized execution and `-g` lines) unchanged unless stated, and the GenMC comparison
 (`test/trust/compare.py`) unchanged.
 
 1. **Mode flag + Controller.**  `exec_mode`; the driver exists in both
    modes; Random/Trust controllers; seeded RNG.  *Accept*: regress
    identical; GenMC counts identical.
 2. **Fork snapshot core (F1–F4)** with a debug command `--fork-at=N:K`.
-   It forks K fuzz continuations at event N and checks that each child
+   It forks K randomized execution continuations at event N and checks that each child
    finishes threads created before the fork, including `pthread_exit` and
    `thread_local` destructors.  *Accept*: K children complete (not a
    silent exit 0); W's statistics count K; no hang.
-3. **Pure-atomics fuzz→window.**
+3. **Pure-atomics randomized execution→window.**
    * `adoptPrefix` and ctid/clock conversion;
    * unified spin records (§2.1);
    * stop conditions (N events, finish);
@@ -597,29 +597,29 @@ fuzzing and `-g` lines) unchanged unless stated, and the GenMC comparison
      prefix;
    * a stale (non-mo-latest) prefix write is read in some window
      execution.
-4. **Pure-atomics window→fuzz** (§5.3).  *Accept*: a test whose assertion
+4. **Pure-atomics window→randomized execution** (§5.3).  *Accept*: a test whose assertion
    needs one window outcome then a later interleaving is found by
-   fuzz→window→fuzz; three nested windows in one run work; clock
+   randomized execution→window→randomized execution; three nested windows in one run work; clock
    monotonicity across switches.
 5. **Line protocol + Python client** for steps 3–4: `run_until`,
    `window`, `explore`, `outcomes`, `continue`, `restore`.  *Accept*: a
    scripted session on a lock-free queue (atomics only) runs end to end;
    the client can list window outcomes and continue from each.
-6. **RC11 SC in fuzzing** (§4) and the `-Y` validator; windows allowed for
+6. **RC11 SC in randomized execution** (§4) and the `-Y` validator; windows allowed for
    SC programs.  *Accept*: regress unchanged (the measured SC files above
    in particular); `-Y` reports no violation on the SC litmus set and the
-   regress SC files; fuzzing throughput on a no-SC benchmark unchanged.
+   regress SC files; randomized execution throughput on a no-SC benchmark unchanged.
 7. **Restartable framework + mutex/spinlock** (§2.1–2.2): `PrimOp`,
    `MODEL_RESTART`, `conversionWrite`, `sync_from`, sealing; mutex
    variants, trylock, timed lock.  *Accept*:
    * a window opened while T1 holds a lock and T2 is parked on it finds the
      -g outcomes (oracle as in step 3);
-   * -g→fuzz with T2 parked: T2 gets the lock after T1's unlock;
+   * -g→randomized execution with T2 parked: T2 gets the lock after T1's unlock;
    * no false race on data protected by the lock across both switches.
 8. **Condition variable.**  *Accept*:
    * the lost-wakeup test across a switch (bug still found in -g);
-   * fuzz→-g with one notified-not-resumed and two waiting threads;
-   * -g→fuzz with `g1t > 0` and blocked G1 waiters;
+   * randomized execution→-g with one notified-not-resumed and two waiting threads;
+   * -g→randomized execution with `g1t > 0` and blocked G1 waiters;
    * a timed wait spanning the switch.
 9. **Futex and semaphore** (move `waitq` to the snapshot heap, `FUTEX`
    PrimOp).  *Accept*: libstdc++ `atomic::wait`, `std::counting_semaphore`

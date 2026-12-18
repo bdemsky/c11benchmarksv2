@@ -36,7 +36,7 @@ Verdict: **pass, no majors.**
   worth stating in the commit or doc.
 
 ## Constraints / pre-existing (not caused by this diff; same on lib-next = cb6e5c0)
-- **P1 (pre-existing, new TI candidate):** a false "Deadlock detected" under fuzzing -m with timed
+- **P1 (pre-existing, new TI candidate):** a false "Deadlock detected" under randomized execution -m with timed
   rwlocks. Reproducer: the custom program above (rw-recur.c, appended below), with
   `C11TESTER="-x1000 -m 2 -f 1 --seed 7"`: 6 buggy on lib-next and also on ti22. 0 buggy without
   -m, and 0 buggy with the timed calls removed.

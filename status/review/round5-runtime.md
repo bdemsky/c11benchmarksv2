@@ -34,9 +34,9 @@ Summary: 4 major, 3 minor.
    `EXTRA=-DV=1 SUF=1 $S/b.sh $S/mx/mx.c "-g"` gives "[BUG] Deadlock detected", complete 0, buggy 1.
    Fix: when !init, take the type from the static object's kind (glibc: `p_mutex->__data.__kind & 3`).
 
-2. Both modes: pthread_spin_lock is not modelled. Fuzzing hangs, and -g reports a false data race.
+2. Both modes: pthread_spin_lock is not modelled. Randomized execution hangs, and -g reports a false data race.
    No interposer exists for pthread_spin_init/lock/trylock/unlock (grep finds none), so glibc's
-   uninstrumented atomics run. In fuzzing, a thread that waits for a spinlock held by a switched-out
+   uninstrumented atomics run. In randomized execution, a thread that waits for a spinlock held by a switched-out
    model thread spins natively forever. In -g, the lock gives no happens-before, so the protected
    accesses race.
    Repro: $S/mx/spin.c (two threads, counter++ under pthread_spin_lock, usleep(1) inside) and
@@ -78,12 +78,12 @@ Summary: 4 major, 3 minor.
    the same file with strong CAS ($S/wk/s50.c) is OK (3). With weak replaced by strong (batch b, 300
    programs), none differ. This is C11Tester's original behaviour, not a regression. It is still a
    wrong count under -g against GenMC. compare.py does not mention it. Either model the failure as one
-   more read-from choice of a weak CAS (-g), or a random failure (fuzzing), or document weak = strong
+   more read-from choice of a weak CAS (-g), or a random failure (randomized execution), or document weak = strong
    and make compare.py strengthen weak CASes.
 
 ## Minor
 
-5. Fuzzing: an execution that never ends and keeps writing (an infinite loop with effects) runs until the
+5. Randomized execution: an execution that never ends and keeps writing (an infinite loop with effects) runs until the
    8 GB limit. It then segfaults inside the model and aborts the whole run with no summary. Bugs found
    in earlier executions were printed; the rest of -x is lost, and "Segmentation fault" in
    add_action_to_lists is misleading. This is the same family as gate-5 C (triaged minor), on a loop
@@ -94,7 +94,7 @@ Summary: 4 major, 3 minor.
    `LD_LIBRARY_PATH=wt-next C11TESTER="-x 200" ./poolif.exe`): after 38 s, "Segmentation fault" with
    stack `add_action_to_lists <- check_current_action <- ... pthread_mutex_unlock`, then
    "C11Tester: execution process ... exited with status 139; run aborted", exit 139. -g handles it
-   (event bound, "INCOMPLETE" warning, race found). Suggest an execution-length bound in fuzzing too,
+   (event bound, "INCOMPLETE" warning, race found). Suggest an execution-length bound in randomized execution too,
    with a "non-terminating execution?" message.
 
 6. -g: rarely, a false "Deadlock detected" with a forked writer process. pipe.cc / model.cc:393.
@@ -148,7 +148,7 @@ Rerun by me: 1 (rmx -x3: 3/3 deadlock; -g buggy 1), 2 (spin2 -g: false race), 4 
 - 2 MAJOR: dispatched (fix6-rt): model pthread_spin_* as a lock.
 - 3 MAJOR: dispatched (fix6-rt): a local full-pipe write must block in the model, not in the kernel.
 - 4 semantics question (spurious weak-CAS failure): asked the user before dispatch.
-- 5 constraint: non-terminating fuzz loop exhausting memory; the user bounds such runs. Won't fix now
+- 5 constraint: non-terminating randomized execution loop exhausting memory; the user bounds such runs. Won't fix now
   (a clean out-of-memory message would be nice-to-have).
 - 6 minor: dispatched at low priority with fix6-rt.
 - 7 minor: coordinator fixes compare.py.

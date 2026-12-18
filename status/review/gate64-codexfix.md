@@ -56,7 +56,7 @@ In replay mode, the lines "script sd-…/s3.scr diverged at step 6 … / script 
 
 Repro: `TMPDIR=<short> CDSPASS=<plugin> bash test/hybrid/fork-replay.sh test/regress/session-pick-races.c`
 
-### 3. Pass 48de80c: plain volatile is no longer modeled as atomic, so volatile spin-waits hang silently under fuzz and -g
+### 3. Pass 48de80c: plain volatile is no longer modeled as atomic, so volatile spin-waits hang silently under randomized execution and -g
 
 The default now leaves non-atomic volatile accesses native and gives them only race hooks. A thread that spins on a volatile flag therefore never yields to the scheduler, and the run hangs with no diagnostic. With lib-next's plugin, the same program completes 10 of 10 executions.
 
@@ -86,25 +86,25 @@ Among the GenMC correct tests, only buf_ring has volatile fields, and its count 
 
 `Livelock suspected: possible starvation or spin wait (no progress in 65536 actions, 2 repeated values)`
 
-The new wording, "possible starvation", now invites an agent to dismiss a real deadlock as a fuzzer artefact. That is a wrong claim to agents. The fix should either:
+The new wording, "possible starvation", now invites an agent to dismiss a real deadlock as a random tester artefact. That is a wrong claim to agents. The fix should either:
 - generalize the cycle detection to "each spinning thread waits on a location that only another spinning thread can change";
 - or keep the definite livelock wording unless starvation is actually plausible, for example when some runnable thread is not spinning.
 
 Repro: build S05 as in its Makefile against wt-gate64, then run `C11TESTER='-x2000 --seed=1' ./S05`.
 
-Under -g, S05 still reports no bug. It does print the new line "TruSt coverage: not exhaustive (event bound reached) … Try fuzzing", which meets #9's minimum.
+Under -g, S05 still reports no bug. It does print the new line "TruSt coverage: not exhaustive (event bound reached) … Try randomized execution", which meets #9's minimum.
 
 ## Fixlist check (items 1–30)
 
 Verified working, on the pilot subjects S01, S05, S06 and S10 or by the tests:
 - 1. The repr shows the verdict and race counts. Verdicts seen: `racy` on S06 and `buggy` on S05.
-- 2. Witnesses appear per bug and for the first race, with attempt, seed, epoch and script. They replay with a matching trace hash, in fuzz, -g and -G (S01, S06).
+- 2. Witnesses appear per bug and for the first race, with attempt, seed, epoch and script. They replay with a matching trace hash, in randomized execution, -g and -G (S01, S06).
 - 3. Races are structured records with site and function, for example `ledger.cc:66:28 move(int,int,long)`.
 - 4. `r['verdict']` works.
 - 5. A bug or race exits 1, as in S05 and S06, and -g with no bug exits 0. `--legacy-exit` restores the old behaviour.
 - 6. Passing a replay script to `--session-file` fails and names `--replay`.
 - 7. TMPDIR is honoured.
-- 10. The summary says "Fuzzing complete".
+- 10. The summary says "Randomized execution complete".
 - 11. The coverage line is printed.
 - 12. `first_execution` follows `num_total`, and `attempt` is separate.
 - 13–16. The docs were added. The -W/-w text was checked against the help.

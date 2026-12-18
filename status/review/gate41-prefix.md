@@ -17,9 +17,9 @@ reaches in both adoption modes (M2). There is also one scale constraint (C1) tha
 | `fork-replay.sh` | **46/0** |
 | `window-scripts.sh` | **9/0** |
 | regress `session-*`, `window-*`, `explain-*` with `C11TESTER_ADOPT=eager` | **342/0** (eager and lazy meet the same expectations) |
-| the same `session-*`/`window-*` with `REGRESS_EXTRA='-m 1 -f 1'` and `C11TESTER_MCHECK=1` | 295 passed, 31 failed, **0 MCHECK hits, no crash**. The failures: 27 are `-g` runs, which refuse `-m` (expected). The other 4 are window-collect's prefix-event count, session-sc's validator skipping (`-m`), and session-trace-msqueue (`-m` changes the fuzzing schedule, m4). |
+| the same `session-*`/`window-*` with `REGRESS_EXTRA='-m 1 -f 1'` and `C11TESTER_MCHECK=1` | 295 passed, 31 failed, **0 MCHECK hits, no crash**. The failures: 27 are `-g` runs, which refuse `-m` (expected). The other 4 are window-collect's prefix-event count, session-sc's validator skipping (`-m`), and session-trace-msqueue (`-m` changes the randomized execution schedule, m4). |
 | window-oracle `--fork-replay` on 4 random programs | fork vs replay: 30 windows, **308 window-execution scripts identical** |
-| fixed-seed fuzzing with `-m` (20/10 and 1/1), lib-next vs scale-prefix, 9 test/hybrid programs + 14 random ones, output with code addresses filtered out | **46 runs, 0 differences**. The `--record` scripts are identical lib-next vs new, both with and without `-m` |
+| fixed-seed randomized execution with `-m` (20/10 and 1/1), lib-next vs scale-prefix, 9 test/hybrid programs + 14 random ones, output with code addresses filtered out | **46 runs, 0 differences**. The `--record` scripts are identical lib-next vs new, both with and without `-m` |
 | GenMC corpus `-g -M genmc`, lib-next vs new, the author's 427-file list, 30 s | see "Corpus" at the end |
 | Random hybrid programs (`$G/gen/gen2.py`: 2–3 prefix threads joined, then 2–3 window threads; plain stores to atomics, RMW/CAS, fences, a mutex). Five windows each (`--window-at` the window line ×2 seeds, `--window 12/25/40`), lazy vs eager, each with and without `-m 1 -f 1` (MCHECK). Run with the M1-patched private build so that M1 does not hide other bugs | see "Random programs" at the end |
 
@@ -102,7 +102,7 @@ Fix: index by `seqEidx` only when it is valid. Otherwise key on something unique
 ### M4 (lazy): windows open on prefixes eager refuses; a window access to such a location then hits an internal error, prunes everything, and the window says "exhaustive"
 
 Eager adoption checks every prefix read's rf at the opening and refuses the window on "thread T's read K reads from a write
-that is not in the prefix". This happens when fuzzing forgot the location (`forget_location`: a TI-7 external write in an
+that is not in the prefix". This happens when randomized execution forgot the location (`forget_location`: a TI-7 external write in an
 uninstrumented library, or `convertExternalWrite`), leaving a `READY_FREE` write. lib-next refuses the same way.
 
 Lazy adoption runs that check only when the group is made:
@@ -169,17 +169,17 @@ long ... the session's record" and then "window: never opened (its condition did
 
 ## `-m` safety (point 2), apart from M2/M3
 
-- I read the freeing rule against frozen, parked and sleeping threads, threads not yet created, and session fuzz after a
+- I read the freeing rule against frozen, parked and sleeping threads, threads not yet created, and session randomized execution after a
   window. `computeMinimalCV` skips only completed threads, children inherit their creator's CV, and nothing is collected in
   trust mode. I found no hole.
 - I tried to break coherence through a kept plain-contents write or kept RMW whose mo path to the shadowing write was freed
-  (`$G/adv/m1.c`, `m2.c`, `m4.c`). No stale read appeared in fuzzing or in windows, with or without MCHECK.
+  (`$G/adv/m1.c`, `m2.c`, `m4.c`). No stale read appeared in randomized execution or in windows, with or without MCHECK.
 - The release-sequence cache (`get_hb_from_write` before `rmw_conv`) covers relaxed, release and acq_rel heads. I found no
   case it misses.
 - Condvar, semaphore and futex chains (`$G/adv/cv1.c`: waiters parked in the prefix, woken in the window) give identical
   lazy/eager and with/without `-m`, across 14 windows.
 - SC fences kept in all modes have no measurable memory cost. `fm.c` with 2 threads × N SC fences, `-m 1000`: 20k fences
-  is 67 MB on both libraries. Fuzzing SC fences is super-quadratic, but that predates this diff: 50k fences take 95 s on
+  is 67 MB on both libraries. Randomized execution SC fences is super-quadratic, but that predates this diff: 50k fences take 95 s on
   lib-next and 109 s here, and 20k without `-m` takes 8 s.
 
 ## Minors
@@ -191,7 +191,7 @@ long ... the session's record" and then "window: never opened (its condition did
   printed: `cutSummary` ignores `numPrefixLost`. This predates the diff; M3 makes it reachable on deterministic programs.
 - m3: An execution cut off by the Recorder's heap ("too long") ends with "window: never opened (its condition did not hold in
   any execution)", which misleads; it was cut, not unmet.
-- m4: `-m` changes fuzzing schedules. This predates the diff: lib-next too, e.g. a `pthread_join` step moves (g140 `--record`
+- m4: `-m` changes randomized execution schedules. This predates the diff: lib-next too, e.g. a `pthread_join` step moves (g140 `--record`
   diff). With and without `-m`, `--window N` therefore opens on different prefixes, and window sets differ legitimately (gen
   g140, g167, g123). The author's "0 differences with vs without -m" depends on schedules that happen to coincide. Scripts
   still replay across `-m`.

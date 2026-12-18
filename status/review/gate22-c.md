@@ -6,12 +6,12 @@ Baseline: lib-next/libmodel.so (c36d61a). Scratch: /tmp/claude-1000/-home-bdemsk
 
 ## Verdict
 
-The core machinery is sound. `rf_verdict` leaves fuzzing unchanged, and kept restores and in-place
+The core machinery is sound. `rf_verdict` leaves randomized execution unchanged, and kept restores and in-place
 picks give the same replies as replay over thousands of random commands. Probe and keeper teardown is
 clean on quit, on a client kill while idle, and on SIGKILL to P0 or to the runner. **Four majors**
 remain:
 
-- M1: `choices` misses an option fuzzing takes (the spurious-wakeup delay).
+- M1: `choices` misses an option randomized execution takes (the spurious-wakeup delay).
 - M2: the default probe writes to the program's files.
 - M3: the default probe can hang the session.
 - M4: keepers have no memory budget.
@@ -25,13 +25,13 @@ is fixed.
 ### M1. `choices` omits spurious-wakeup delays, and some outcomes need them
 
 `session_probe_bool` reports a wait as two options: `T` (block) and `T spurious=0`. Its own comment
-says "one delay stands for them". Fuzzing picks the delay from 0..999999 ns, and that delay orders
+says "one delay stands for them". Randomized execution picks the delay from 0..999999 ns, and that delay orders
 the wakeup against other sleepers' deadlines on the virtual clock (usleep, timed waits). So some
 executions are reachable only with a delay `choices` never offers.
 
 Reproducer `adv/spdelay.c`: T2 waits on a condvar that nobody signals, then loads x and asserts that
 it read 0. T3 runs `usleep(500)` and then stores x=1.
-- Fuzzing (`-x 400 --seed 1`): 43 of 400 runs hit the assertion.
+- Randomized execution (`-x 400 --seed 1`): 43 of 400 runs hit the assertion.
 - An exhaustive DFS over `choices` (`dfs.py ./spdelay`): 85 executions, **no bug**.
 - The same DFS, also trying `spurious=600000` (a label `pick` accepts but `choices` never lists):
   finds the assertion, 20 times.
@@ -69,7 +69,7 @@ needs the controller's draws.
 The probe has no time bound. If the step the default would take runs non-terminating user code (no
 atomic actions), `choices` never replies. Reproducer `adv/hang.c`:
 `if (v == 1) for (;;) __asm__ volatile("");` after a load. `t12.py`: `pick 1;1;1;2;2;3`, then
-`choices()` hangs on the first call. Fuzzing would hang only on runs that take that branch, and an
+`choices()` hangs on the first call. Randomized execution would hang only on runs that take that branch, and an
 agent that sees the danger can avoid picking it; the probe walks into it at random. After the client
 is killed, 5 processes remain (P0, W, the probe spinning at 100% CPU, keepers) until they are killed
 by hand.
@@ -113,17 +113,17 @@ Fix:
 - m5. `choices` consumes a command number, so a query changes the seeds of the next `step`/`fuzz`. (Picks with explicit labels are unaffected: with and without interleaved `choices`, the hashes match on msqueue, condvar and session-fd.)
 - m6. A kept restore never calls `nest_check_writes`, so file writes across kept states produce no warning (the warning exists for windows).
 - m7. The session dir grows by one script per state, without bound: choice-dfs on sc-giveup-assert.c (565k nodes) passed 1.2 GB. My first run of it died of ENOSPC because my own 34 GB scratch output filled /tmp at the time, not because of the diff. The rerun passed.
-- m8. `fuzz` replies differ between fork and `--window-replay` after a diverged `continue` (condvar.c, rand seed 2, line 106): fork mode carries `"warning":"diverged at step 4 ... [1.4] lock"` and replay does not. This involves the window/lock divergence and forked fuzz, not keepers (keep=0 matches keep=64), so it probably predates the diff.
+- m8. `fuzz` replies differ between fork and `--window-replay` after a diverged `continue` (condvar.c, rand seed 2, line 106): fork mode carries `"warning":"diverged at step 4 ... [1.4] lock"` and replay does not. This involves the window/lock divergence and forked randomized execution, not keepers (keep=0 matches keep=64), so it probably predates the diff.
 - m9. `step` and `run_until` replies have no `"ms"`, so the keeping cost is invisible to the agent.
 - m10. `Choices` returns an empty list on an error reply (e.g. ended) unless strict. An LLM can read that as "no options"; give it `.error` or raise.
 - m11. The `branch()` finally clause calls `restore`. If the session died, that raises a second error that hides the first.
 
 ## Constraints
 
-- c1. User spin loops (`while (!flag);` on an atomic) make the choice tree infinite: the spinner may always re-read the old value, and nothing parks it, as in fuzzing. A DFS needs a depth bound (`adv/spin.c`).
+- c1. User spin loops (`while (!flag);` on an atomic) make the choice tree infinite: the spinner may always re-read the old value, and nothing parks it, as in randomized execution. A DFS needs a depth bound (`adv/spin.c`).
 - c2. Sockets: keeping and the default probe are both refused. The target probes still run but execute no user code: the probe ends at the first choice point. On session-fd-socket's program (pipes, eventfd, socket), 15 random walks with `choices` called twice per node completed with no false deadlocks and stable options.
 - c3. A crash in the default probe's step (SIGSEGV) is contained: the probe reports and W goes on (`adv/crash.c`).
-- c4. Waiting for a spawned child (`posix_spawn` + `waitpid`) fails under C11Tester even in plain fuzzing (`adv/spawnw.c`), so I could not test keepers against it.
+- c4. Waiting for a spawned child (`posix_spawn` + `waitpid`) fails under C11Tester even in plain randomized execution (`adv/spawnw.c`), so I could not test keepers against it.
 
 ## What was run
 
@@ -169,7 +169,7 @@ choice-check `-n 300`:
 - `choices` leaves the cursor's state unchanged: the same pick paths with and without `choices`/`choices nodefault` before every pick give identical hashes and thread lists. Checked on 5 paths each of msqueue, condvar and session-fd.
 
 ### 4. Keepers
-- **Differential test.** `rnd/rand.py` sends random commands (step, choices, pick from choices, restore, fuzz, run_until end, states, window, explore, continue) under keep=64, keep=2, keep=0 and `--window-replay`, and compares normalized transcripts. Programs: msqueue (4 seeds x 200 to 250 commands), session-fd, session-fork-offsets, session-sc, condvar, spdelay, fwrite (O_APPEND file), and mutex plus session-prim-event under `--prim=event` (2 seeds x 150 each).
+- **Differential test.** `rnd/rand.py` sends random commands (step, choices, pick from choices, restore, randomized execution, run_until end, states, window, explore, continue) under keep=64, keep=2, keep=0 and `--window-replay`, and compares normalized transcripts. Programs: msqueue (4 seeds x 200 to 250 commands), session-fd, session-fork-offsets, session-sc, condvar, spdelay, fwrite (O_APPEND file), and mutex plus session-prim-event under `--prim=event` (2 seeds x 150 each).
   - keep=2 and keep=0 are identical to keep=64 everywhere.
   - `--window-replay` is identical except for execution numbers in `eN.scr` names and m8.
   - The runs mixed kept, in-place and replay moves, e.g. kept 86, in-place 17, replay 11.
@@ -208,7 +208,7 @@ Bad picks:
 
 - **Labels.** The labels are good: they are script steps that `pick` takes verbatim, and `kind` and `write` explain them. The `threads` array with `next`, `at` and `options` is the best part of the reply.
 - **Size.** Output grows as threads x candidates. An agent needs `choices thread=T` and a compact mode: options grouped per thread, writes listed once and referred to by label.
-- **Default probe.** It should be off by default for agents, because of M2 and M3. Its value (what fuzzing would do next) does not justify running user code on every query.
+- **Default probe.** It should be off by default for agents, because of M2 and M3. Its value (what randomized execution would do next) does not justify running user code on every query.
 - **Ended or deadlocked states.** Make them explicit (`ended`, `deadlock`) instead of `count:0` plus a note.
 - **Strict pick.** `pick` should reject steps whose annotations do not match the action (m4), and echo the rf it chose when the step left it open.
 - **Cost.** Report each command's cost (`ms`) everywhere, `step` included, so an agent can see the keeping overhead (M4).

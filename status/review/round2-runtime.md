@@ -24,21 +24,21 @@ Assignment: T = fix2-timed, P = fix2-prim, F = fix2-fuzz.
 8 [P] std::future/promise false deadlocks both modes; -g hangs with wait_for (futex.cc:32-69). futex/f1.cc (-DTIMED).
 9 [T] -g replay nondeterministic for C++ timed waits reading the real clock
   (clock_gettime not virtualised). futex/f2.cc -DSEMT.
-10 [F] fuzzing: first atomic access to plain-initialised object walks the action trace
+10 [F] randomized execution: first atomic access to plain-initialised object walks the action trace
   backwards (quadratic): get_thread_action_at from convertNonAtomicStore. fuzz/p1.c p2.c.
-11 [F] fuzzing -m: false assertions after collectActions removes the storing thread's
+11 [F] randomized execution -m: false assertions after collectActions removes the storing thread's
   action; converted plain store gets a cv without the thread's syncs. fuzz/m3.c (rep.sh).
 
 ## Minor
 12 [T] missed non-termination when two writes to the spun-on location are mo-unordered
   (mo_maximal on a partial order). t/dl2.c (GenMC --check-liveness reports it).
-13 [P] fuzzing never ends on an rwlock deadlock (rwlock_wait yield-retry; barrier, once too). t/p6.c t/fz1.c.
+13 [P] randomized execution never ends on an rwlock deadlock (rwlock_wait yield-retry; barrier, once too). t/p6.c t/fz1.c.
 14 [P] rwlock try-locks fail spuriously (rwlock_try_wr, reverse-order release). ref/w3/r12_043.c, ref/w3.out.
 15 [-] -g does not forget freed memory (track_frees off under trust): outside GenMC's class; document.
 16 [done] nested spin loops region clobber: fixed in next bcbb8c9 + pass 2400558.
 17 [T] -g aborts after 62 threads per execution even if joined one at a time (PORF_STRIDE). t/th70.c.
 18 [P] sem_trywait retry loops never block (futex/t21.c); futex wakes no-ops hide lost wakeups
-  (futex/t11.c); semaphores allow SB in -g not fuzzing (futex/t16.c); getname_np(main) from
+  (futex/t11.c); semaphores allow SB in -g not randomized execution (futex/t16.c); getname_np(main) from
   another thread (futex/t28.c).
 19 [F] CAS reads carry no access size (cmodelint.cc:31-42). fuzz/t3.c.
 20 [F] forget_range keeps mutex/condvar state for ranges over 64 KB (stacks). fuzz/s1.c.

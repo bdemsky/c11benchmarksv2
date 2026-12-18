@@ -42,7 +42,7 @@ round4-timed
 - 12 statistics: **fixed** for the reported case (a2.c -DBUG: "0 (blocked: 6)" matches the TruSt counts).
   For a different case, see Minor D.
 
-Branch interaction: no conflict found. The fd waits (prim), the lone-spin/yield rule (fuzz) and
+Branch interaction: no conflict found. The fd waits (prim), the lone-spin/yield rule (randomized execution) and
 resumable_timeout/notePlainStore (timed) touch disjoint paths. I ran fd tests in both modes after the
 merge (k1.c mixed poll set with a writer in usleep/cond_timedwait/sem_timedwait; k2.c a channel escaped
 by dprintf, then woken by write/dprintf/writev/close, both read- and poll-waits): all clean in -x 30
@@ -87,7 +87,7 @@ B. -g: a correct watchdog/heartbeat loop now takes forever; before, it took 0.16
 
 ## Minor
 
-C. Fuzzing: a lone yield livelock whose loop also reads the clock is no longer reported. The run grows
+C. Randomized execution: a lone yield livelock whose loop also reads the clock is no longer reported. The run grows
    until it hits the memory limit, and then the whole run aborts. This is a regression.
    pthread.cc:91-96 (any clock read since the last yield exempts the yield from check_lone_spin).
    Scenario: main holds mutex m and spins `while (!flag) { clock_gettime(...); if (5 s passed) warn once;

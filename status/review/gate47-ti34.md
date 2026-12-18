@@ -12,7 +12,7 @@ Verdict: **PASS. No majors.**
    - Trust (trust.cc 1579, 3114) uses `getClock`. `oldest_kept_seq` returns 0 in trust mode.
    - I found no other instance of the shorter-vector bug.
 2. **Threads covered.** `computeMinimalCV` skips threads that are complete (COMPLETED or FREED). They cannot read any more, and a later joiner gets max(joiner, finished) and still reads only within its own clock. A created but not yet started thread uses its creation action's clock (`get_parent_action`), and that action is kept while the thread is incomplete (execution.cc ~4866). A thread created in the future inherits a live creator's clock, which is at least cvmin. So no initial clock can read a write freed earlier.
-3. **New test.** On lib-next: 3 passed, 2 failed. The window with `-m 1 -f 1` gives 3 executions instead of 6, and fuzzing with `-m 1 -f 1` never reads x=1. On ti34: 5 passed, 0 failed.
+3. **New test.** On lib-next: 3 passed, 2 failed. The window with `-m 1 -f 1` gives 3 executions instead of 6, and randomized execution with `-m 1 -f 1` never reads x=1. On ti34: 5 passed, 0 failed.
 4. **Memory.** Max RSS with `-m 1 -f 1`, lib-next vs ti34 (both built from the same pass):
    - p1 (3 workers plus main, seq_cst fetch_add, 200k iterations each): 54.2 MB vs 53.1 MB. Without -m: 621 MB.
    - p3 (4 threads, mutex counter, 50k each): 28.4 MB vs 28.4 MB. Without -m: 132 MB.

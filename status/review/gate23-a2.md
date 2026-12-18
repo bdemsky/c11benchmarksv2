@@ -2,7 +2,7 @@
 
 Diff `de7ff0f..agent-a2` (b0a9c0e), worktree wt-a2. Reviewed by reading scene.cc, the session.cc, schedule.cc, model.cc and funcevents.cc diffs and c11session.py, and by running about 20 hand-written sessions on test/hybrid/points.c, hashtable.cc and four new programs (recursion with several actions per line, rwlock/barrier/condvar, ABBA plus a bystander, an unbounded spinner). Scratch: `/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/gate23/`.
 
-**Verdict: 4 majors.** Hold enforcement, determinism, fork against replay, the hot path and plain fuzzing are clean. The majors are wrong answers from points and scenes, plus save/replay.
+**Verdict: 4 majors.** Hold enforcement, determinism, fork against replay, the hot path and plain randomized execution are clean. The majors are wrong answers from points and scenes, plus save/replay.
 
 ## Majors
 
@@ -60,7 +60,7 @@ run_until writer: at=hashtable.cc:31 tries=3      # the lock_guard line: reached
 - m5. A scene that asks for more threads of a query than exist (4 × `writer:` with 3 writers) runs all its tries. It should be refused at parse, or the hint should say so.
 - m6. The events-missing error suggests "-cds-func-events=user (or -cds-func-events-late)". `-late` alone gives no events: it needs `=user` too.
 - m7. `hold T at=POINT` replies `"held":false` even when POINT already holds at the cursor. `pick` can then run T past it.
-- m8. Fuzz from a state that is stalled at the cursor runs all N executions, each stalling at once (each a full prefix replay with `--keep-states=0`). Answer at once, as `run_until` does.
+- m8. Randomized execution from a state that is stalled at the cursor runs all N executions, each stalling at once (each a full prefix replay with `--keep-states=0`). Answer at once, as `run_until` does.
 - m9. `continue K` makes ended states with the window parent's holds, which are meaningless there and listed as `"held":true`.
 - m10. A kernel-waiter wake (`wake_kernel_waiters`, reached through `stalled_now(mayWake)` or the filtered scheduler) while a held thread is runnable happens only because of the filter. A replay without holds would not wake it, and its script would diverge. I reasoned this from the code; there is no reproducer (it needs a non-model fd ready mid-run).
 - m11. A deadlock among unheld threads that is detected only when nothing can run (lost wakeup, condvar or futex) is reported as "stalled" while some held thread is runnable. Mutex cycles are still caught at once (p4: the same Deadlock groups with a bystander held).
@@ -73,8 +73,8 @@ run_until writer: at=hashtable.cc:31 tries=3      # the lock_guard line: reached
 - c2. Live points (`mem`) are only sampled at scheduling choices, so a value that exists between two choices of other threads is missed.
 
 ## What checked out
-- **Determinism:** the same session and seed gave byte-identical replies twice. The same held/scene/steer session under the default, `--keep-states=0` and `--window-replay` gave identical replies, apart from `via`, `kept` and `ms`. This covered hold, scene, fuzz from held states, a window from a scene, `continue`, restore chains and release.
-- **Holds enforced:** no held thread ran in any run. The eager-store path (`chosen_thread`) is filtered in model.cc, sleepers are filtered, and `pick` of a held thread is refused. All threads held gives an immediate stall (step, run_until, fuzz). Holds come back on restore, kept and replayed.
+- **Determinism:** the same session and seed gave byte-identical replies twice. The same held/scene/steer session under the default, `--keep-states=0` and `--window-replay` gave identical replies, apart from `via`, `kept` and `ms`. This covered hold, scene, randomized execution from held states, a window from a scene, `continue`, restore chains and release.
+- **Holds enforced:** no held thread ran in any run. The eager-store path (`chosen_thread`) is filtered in model.cc, sleepers are filtered, and `pick` of a held thread is refused. All threads held gives an immediate stall (step, run_until, randomized execution). Holds come back on restore, kept and replayed.
 - **Point semantics:**
   - `in=rec#2` and `#4` with recursion, `enter=rec#3` and `return=rec#2` were right (the counter values matched).
   - Two loads and a store on one line: `at=L#2` picks the second action.
@@ -106,7 +106,7 @@ Throughput, the median of 7 alternating runs, the same binary with LD_LIBRARY_PA
 | ms-queue `-x3000` | 5.330 s | 5.327 s | -0.1% |
 | linuxrwlocks `-x3000` | 3.027 s | 3.026 s | 0.0% |
 
-The hot path is one load and test of `sched_filter` per scheduling decision. The function-event hooks are unchanged when idle, and the `fe_note` log runs only with stacks kept (a session). Plain fuzzing and `-g` do not reach scene code.
+The hot path is one load and test of `sched_filter` per scheduling decision. The function-event hooks are unchanged when idle, and the `fe_note` log runs only with stacks kept (a session). Plain randomized execution and `-g` do not reach scene code.
 
 ## LLM usability
 - **Good:**
@@ -118,5 +118,5 @@ The hot path is one load and test of `sched_filter` per scheduling decision. The
   1. The grammar is whitespace-sensitive around `:` and `&` and has no quoting (m4), which is the commonest way an LLM will trip.
   2. `at=` on lock lines fails silently, with a misleading "finished without reaching" (M4).
   3. `#K` semantics differ between scenes and persistent holds (M3).
-  4. "reached":true can be false for live points (M1). An agent will trust it and fuzz from a wrong scene.
+  4. "reached":true can be false for live points (M1). An agent will trust it and randomized execution from a wrong scene.
   5. Every reply at a held state repeats the full stall object (about 700 B with `waiting` and `held`). A `"stalled":true` plus the reason sentence would do, with details on `holds`.

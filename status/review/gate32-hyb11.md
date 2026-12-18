@@ -33,7 +33,7 @@ Two pre-existing problems should become TI entries. Neither is caused by this di
 | `test/hybrid/fork-replay.sh` | **42 passed, 0 failed** |
 | `test/trust/window-scripts.sh` | **1154 passed, 0 failed** |
 | Author's stab11.sh, replaying with wt-hyb11 | **561/561** matched (the author's 1122 counts two libraries) |
-| `-g`→fuzz replay (greplay.sh) | l10 **20 ok / 4 diverge**. d5-sc (no futex) **22 / 8**. **d5-sc diverges identically on lib-next** (P1). q10 (70 semaphores, past the 64-queue static pool): 2/2 ok. |
+| `-g`→randomized execution replay (greplay.sh) | l10 **20 ok / 4 diverge**. d5-sc (no futex) **22 / 8**. **d5-sc diverges identically on lib-next** (P1). q10 (70 semaphores, past the 64-queue static pool): 2/2 ok. |
 
 ## Major
 
@@ -61,11 +61,11 @@ So `x.fetch_add(1, relaxed); x.notify_one();` against `x.wait(0)` can really los
 
 **Reproducer:** `$G/p/q2b-bitset.c`. A (mask 1) and B (mask 2) wait on the same word. Main sets f=1 and does WAKE_BITSET(1, mask 1), joins A, then sets f=2 and does WAKE_BITSET(1, mask 2). The program is correct.
 
-| | `-g -G` word | `-g -G` event | fuzz `-x 3000` word / event |
+| | `-g -G` word | `-g -G` event | randomized execution `-x 3000` word / event |
 |---|---|---|---|
 | deadlocks | 0 | **4** | 9 / 12 |
 
-The script `[1.7] notify_one notify=3` shows the mask-1 wake picking thread 3 (mask 2). The fuzzing code is pre-existing, so fuzzing was already wrong in both modes. This diff makes `-g --prim=event` find the false deadlock exhaustively, where word `-g` did not.
+The script `[1.7] notify_one notify=3` shows the mask-1 wake picking thread 3 (mask 2). The randomized execution code is pre-existing, so randomized execution was already wrong in both modes. This diff makes `-g --prim=event` find the false deadlock exhaustively, where word `-g` did not.
 
 **Fix:** keep the waiter's mask per waiter, or give each (word, bit) its own queue. If neither is done before step 12, refuse or warn on a mask other than `FUTEX_BITSET_MATCH_ANY`.
 - glibc and libstdc++ use MATCH_ANY, so real exposure is small.
@@ -119,7 +119,7 @@ Do not merely document it as a known false positive. `std::latch` and `std::barr
 
 So a waiter that reads `val=2` spins while the others hold both permits (count 0). The others then release, 0→1 (a wake with nobody asleep) and 1→2 (no wake), and the waiter's FUTEX_WAIT(2) sleeps with nobody left to wake it.
 
-gate18's fuzzing script `sem.scr` is exactly this:
+gate18's randomized execution script `sem.scr` is exactly this:
 - [4.2] reads 2 at atomic_wait.h:358.
 - T4's spins read 0.
 - [3.17] releases 0→1 and wakes.
@@ -132,13 +132,13 @@ gate18's fuzzing script `sem.scr` is exactly this:
 
 | probe | result |
 |---|---|
-| q1 FUTEX_WAIT without a loop (spurious wakeup) | SAME. **Neither mode gives a spurious wake** (`r=0 f=0`). Fuzzing does produce them through condvar `spurious=`. See constraint C1. |
+| q1 FUTEX_WAIT without a loop (spurious wakeup) | SAME. **Neither mode gives a spurious wake** (`r=0 f=0`). Randomized execution does produce them through condvar `spurious=`. See constraint C1. |
 | q2b WAIT/WAKE_BITSET | **event: false deadlock** (M2) |
 | q3 CMP_REQUEUE(nr_wake=0, nr_requeue=1) to a never-woken word2 | Both modes **miss** the real lost wakeup: requeue is modelled as wake-all. Event also returns r=1 (word: 0). See C2. |
 | q4 sem_getvalue racing sem_post | **event misses v=1** (M3) |
 | q5 sem_timedwait racing a post | SAME (got it; or timed out with the count left at 1) |
 | q6 FUTEX_WAKE(2), 3 waiters | event finds the real lost wakeup (180 buggy, 3 groups); word misses it. Real. |
-| q7/q8 Drepper mutex, 3 threads (correct / lock re-sets state 1 → lost wake) | `-g` does not finish in 200 s in **either** mode. Fuzzing `-x3000` finds q8's deadlock in both (9 and 10). |
+| q7/q8 Drepper mutex, 3 threads (correct / lock re-sets state 1 → lost wake) | `-g` does not finish in 200 s in **either** mode. Randomized execution `-x3000` finds q8's deadlock in both (9 and 10). |
 | q9 futex sequence-condvar | SAME |
 | prim-event-futex-wake1 (FUTEX_WAKE(1), 2 waiters) | Real, enumerated by hand: both waits must take `q->m` before the wake's lock (otherwise hb forces the read of 1), and the wake picks either waiter. 2 orders × 2 picks = **4**, which matches. |
 
@@ -150,7 +150,7 @@ gate18's fuzzing script `sem.scr` is exactly this:
 - The duplicate check is now applied to BUGGY graphs. A bug ends the execution, so a buggy graph is final and is reached once under optimality. The extension is sound and changes only counting and printing.
 - **The blocked and pruned counts are TruSt probes** of the queue mutex chain (`blocked@mutex` groups: a lock waiting for a revisit). They are not lost behaviours: outcome sets equal word, or are larger where word is wrong. They are costly, though (Performance).
 
-## Replay (-g → fuzz)
+## Replay (-g → randomized execution)
 
 - l10 4/24 and d5-sc 8/30 diverge.
 - **d5-sc diverges identically on lib-next 4585d56**, so this is not caused by this diff.
@@ -168,13 +168,13 @@ However, `continue 1` and `restore 3`/`restore 4` **diverge**: "thread 2 is not 
 
 ## Pre-existing (not from this diff); file as TI
 
-- **P1. `-g` scripts whose mo disagrees with step order do not replay in fuzzing.**
-  - `$G/bad/d5-sc.exe-e14.scr`: the RMW [3.6] reads 2.3, so 2.4 is mo-after [3.6], but the script runs 2.4 first. Fuzzing places writes in mo by execution order, so [3.7] cannot read 2.4.
+- **P1. `-g` scripts whose mo disagrees with step order do not replay in randomized execution.**
+  - `$G/bad/d5-sc.exe-e14.scr`: the RMW [3.6] reads 2.3, so 2.4 is mo-after [3.6], but the script runs 2.4 first. Randomized execution places writes in mo by execution order, so [3.7] cannot read 2.4.
   - The script emitter should linearize the graph so that RMWs read the mo-latest write: `porf ∪ mo` order.
   - Reproduced on lib-next. It affects l10 (futex mutex) and every seq_cst RMW program.
 - **P2. Session `restore`/`continue` via replay of a state reached through a hold-stall diverges.**
-  - The state's script contains fuzzing's `spurious=N` condvar wake-ups, which do not replay ("thread 2 is not runnable").
-  - Fuzzing's own end-of-execution scripts with `spurious=` replay fine (40/40), so the problem is specific to the stall.
+  - The state's script contains randomized execution's `spurious=N` condvar wake-ups, which do not replay ("thread 2 is not runnable").
+  - Randomized execution's own end-of-execution scripts with `spurious=` replay fine (40/40), so the problem is specific to the stall.
   - It affects condvars (step 10), and now futexes and semaphores. Divergence is reported, not silent.
 
 ## Minor
@@ -186,7 +186,7 @@ However, `continue 1` and `restore 3`/`restore 4` **diverge**: "thread 2 is not 
 
 ## Constraints
 
-- C1. `-g` (both encodings) never gives a spurious futex or semaphore wake-up. Code that assumes there is none is not checked. Fuzzing does produce them.
+- C1. `-g` (both encodings) never gives a spurious futex or semaphore wake-up. Code that assumes there is none is not checked. Randomized execution does produce them.
 - C2. REQUEUE and CMP_REQUEUE are modelled as wake-all. Lost wakeups of requeued waiters (on uaddr2) are missed in every mode.
 - C3. The m8 rule needs debug positions and libstdc++ 15's header layout (see above).
 - C4. The 64-entry static queue pool overflows into the snapshot heap. That was tested with 70 semaphores, and replay still matches.
