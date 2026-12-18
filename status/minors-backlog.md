@@ -297,3 +297,8 @@ Policy (user, 2026-12-11): one gate review per diff; only majors are fixed durin
 - gate 62 (TI-43b) minors: see status/review/gate62-ti43b.md (ticket++ after failed fork; a 2nd SIGINT between handoff and discard is dropped; kill(0,SIGSTOP) also stops the waiting process). M1 fix has no regress test (repro gate62 flk3.c needs pid/lock timing).
 
 - gate 63 (inproc) minors: unwrapped MADV_DONTNEED on a baseline page stays zero; io_uring/AIO in-flight writes at a rewind (raw syscall() is already dirty; inline-asm syscalls are not); an unwrapped same-size replacement of a baseline mapping. N1 (swapped pages) fixed by main via pagemap; no regress test (MADV_PAGEOUT did not swap on this host).
+
+## Gate 65 (codexfix 03c586d; status/review/gate65-codexfix.md)
+- m1 (pre-existing): an atomic load records no read epoch, so a plain store after an unordered atomic load is missed under -g (gate65-repros/dr9.cc); randomized execution finds it 300/300.
+- m2: `learn = window == NULL` turns off merged-block learning for the whole run whenever a window is configured, not only inside the window; confirm intended.
+- Not probed deeply: #36 window revisit and prefix-width logic (read only; covered by regress/window-demo/persist).
