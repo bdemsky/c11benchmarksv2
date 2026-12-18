@@ -9,6 +9,10 @@
 !/harness/
 !/docker/
 !/bin/
+!/eval/
+/eval/builds/
+/eval/runs/
+/eval/calib/
 !/scratchpad-backup/
 # run logs, build trees, binaries
 logs/
