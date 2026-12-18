@@ -134,3 +134,11 @@ Independent review pending. No changes to the frozen tool or evaluation.
 - Untracked in wt-codexfix, for the user to decide: RESEARCH.md (paper plan), doc/file-state.md.
 - #38 resolved: real catboost bug (status/review/item38/README.md). New TI-66.
 - Next: Claude's gate review of codexfix ee588e9..03c586d + llvm21 2e83767..ce78e0c, and separately codex-file-proxy.
+
+### Merged (Claude, 2026-12-18 night)
+
+- `next` 82748b8 = codexfix (gates 64-65; gate 65 M1 fixed in 0c7c018: volatile points back off), clean build regress 2140/0, fork-replay 59/0.
+- `next` 8631e5d = codex-file-proxy (gate 66; majors fixed in 37ad219, 02344b7, 3c2bf53, minors 502e65b, 0ba03ff, 93db4d5, 34f949d), regress 2204/0, fork-replay 59/0, all check tiers, persist.py, agent-interface.py.
+- lib-next: libmodel next 8631e5d + libCDSPass llvm21 ce78e0c + headers (README lines 3-4).
+- Branches codexfix and codex-file-proxy are fully merged; their worktrees are kept for now (wt-codexfix has untracked RESEARCH.md, user to decide).
+- Next: vocabulary rename of code/API (fuzz -> randomized execution, old names as aliases; see Claude memory/terminology), gate, then re-freeze eval/tool.lock and update eval prompts.
