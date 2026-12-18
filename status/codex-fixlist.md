@@ -70,3 +70,20 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
     - assert in `history_location()` for pending reads;
     - document spin-cas2 696 in genmc-mode.md;
     - `verdict` should be distinct when the program exits nonzero with no bug.
+
+## Windows on real programs (from building the eval corpus; eval/benchmarks/*/mutants/*.yaml `rare_op` sections). Top priority for the thesis.
+
+36. **(major) Windows around rare operations fail on real benchmarks.**
+    - **catboost chunk switch**, `--window-at=queue.h:314 -b 3000`: 0 complete, 284 pruned, 16 blocked.
+    - **catboost**, `--window-at=queue.h:286`: window executions run for hundreds of seconds, because a consumer spins on yield.
+    - **brpc ExecutionQueue join**, `--window-at=execution_queue.cpp:268`: every execution is pruned with "read with no feasible write at futex wait". Windows can't get past bthread's raw-futex butex.
+
+    Needed:
+    - raw futex wait/wake inside windows;
+    - bounded spinning (spin-assume or yield handling) inside windows;
+    - pruning that explains itself (why each execution was pruned);
+    - a documented recipe for `--window-threads` and `--window-ends` on real programs.
+
+    The thesis (box a rare operation and model-check it) depends on this. Repro builds: `eval/scripts/build_mutant.py` for catboost m10/m11 and brpc m09/m10.
+37. **(investigate) A possible missed race:** a plain constructor write racing an `atomic_ref` load seems not to be reported (catboost m06/m10/m11 never detected).
+38. **(investigate) A catboost control segfault** in `TLockFreeQueue::Dequeue` on workload lfq-mpmc (seeds 11 and 13, execution 297). Real bug or tool artifact? Witness: `eval/calib/catboost/c00/6f7afae11918/s11/lfq-mpmc.case297.scr`.
