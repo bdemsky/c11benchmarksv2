@@ -152,3 +152,15 @@ Launching subjects: `make_run.py` writes PROMPT.md and a manifest row. The main 
   - whether the finding came from a box, from fuzzing, or from a unit test.
 
   compliance.py should extract these from the transcript.
+
+## Baselines decision (2026-12-18, user)
+
+**Primary comparisons are against fuzzers:**
+- A1: C11Tester's own random fuzzing plus LLM diagnosis;
+- AT: native stress plus TSan, no C11Tester.
+
+A2 and A3 are agent-guided.
+
+**A3-unit is optional and secondary.** Run it only on a subset of rare-op mutants (1 rep), to report what writing a unit test costs an agent (tokens, time, success). It is not a main baseline.
+
+**Threats to validity:** state that the unit-test model-checking alternative is under-evaluated, and argue it from cost: hand-written tests per operation, with dependency extraction.
