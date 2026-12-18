@@ -86,4 +86,4 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 
     The thesis (box a rare operation and model-check it) depends on this. Repro builds: `eval/scripts/build_mutant.py` for catboost m10/m11 and brpc m09/m10.
 37. **(investigate) A possible missed race:** a plain constructor write racing an `atomic_ref` load seems not to be reported (catboost m06/m10/m11 never detected).
-38. **(investigate) A catboost control segfault** (standalone repro, no eval/ needed: status/review/item38/README.md) in `TLockFreeQueue::Dequeue` on workload lfq-mpmc (seeds 11 and 13, execution 297). Real bug or tool artifact? Witness: `eval/calib/catboost/c00/6f7afae11918/s11/lfq-mpmc.case297.scr`.
+38. **(resolved by Claude: real C++20 bug in catboost TLockFreeQueue reclamation, not a tool artifact; see status/review/item38/README.md.)** Follow-up for the tool: TI-66 (report use-after-free at the load; replay drifts through freed memory because of the glibc tcache key).

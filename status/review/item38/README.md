@@ -31,3 +31,38 @@ Is this a real reclamation bug in catboost's AsyncRef/AsyncUnref scheme under C+
 execution native hardware rarely shows), or a tool artifact (e.g. libmodel's free/reuse policy, a missed
 synchronization, or a replay/restore issue)? Check whether the free happens before the load in the
 execution's happens-before order, and what memory order the reference counting uses.
+
+## Conclusion (Claude, 2026-12-18): a real C++20 bug in catboost's TLockFreeQueue reclamation, not a tool artifact
+
+**Minimal reproducer:** `lfq-mini.cc` (TLockFreeQueue copied verbatim from util/thread/lfqueue.h; 2 producers x 8, 2 consumers):
+
+    clang++-21 -std=c++20 -O1 -g -fpass-plugin=<llvm21 ce78e0c libCDSPass.so> lfq-mini.cc -o lfq-mini -L<libmodel> -lmodel -lpthread
+    C11TESTER='-x5000 -s 1' ./lfq-mini
+
+| variant | seeds 1-9, 5000 executions each | 
+|---|---|
+| verbatim | 18 segfaults in 45,000 executions (every seed crashes) |
+| `-DSC_ROOT` equivalent: the 5 `JobQueue.load(acquire)` made `seq_cst` | 0 in 45,000 |
+
+(libmodel: codex-file-proxy f27b0ae, i.e. with keep-helpers.) `-g` does not terminate on it (the consumers spin unboundedly).
+
+**Mechanism.** Retired roots go on `FreePtr`, and `TryToFreeAsyncMemory` frees the list when it sees
+`FreememCounter.load() == 1` (only itself in flight). A dequeuer R does `++FreememCounter` (seq_cst) and then
+`JobQueue.load(acquire)`. Let A be the thread that CASed JobQueue away from root X and pushed X on `FreePtr`,
+and C the thread that pops `FreePtr` (acquire, so A's CAS happens-before C) and reads the counter as 1, so C's
+load precedes R's increment in the SC order S. Nothing makes A's CAS happen before R's JobQueue load: C's load
+releases nothing, and R's load is acquire, not seq_cst, so the S order does not constrain it. R may read the stale
+root X, which C is deleting: `curRoot->PopQueue.load()` (lfqueue.h:278) reads freed memory and `tail->Next`
+(line 286) faults. With R's JobQueue load seq_cst, A's CAS <S C's load <S R's increment <S R's load, so R must
+see A's CAS or later: fixed.
+
+On x86 (and ARMv8 LDADDAL + LDAR) the hardware orders R's load after its locked increment, so this cannot show
+natively; it is a violation of the C++20 model that compilers/hardware currently don't exploit. For the evaluation:
+the catboost control's `baseline_findings` entry stands as a real pre-existing bug (a subject reporting it is right).
+
+**Why the replay drifts (not fixed by keep-helpers).** With keep-helpers the replay diverges deterministically at
+step 4120: the load at lfqueue.h:278 reads from a *plain* store (glibc's free) whose value differs per process.
+`PopQueue` is at offset 8 of the root, where a freed tcache chunk holds glibc's per-process random `tcache_key`.
+So a replay through a use-after-free cannot be exact. Tool suggestion (TI-66): report a load whose only
+candidate store is the allocator's free (or a load from freed heap) as **use-after-free** at the load, instead of
+the later segfault; and say so in the replay divergence message.

@@ -255,3 +255,23 @@ Open: (1) kernel writes into a protected non-stack page from a call libmodel doe
 Checks (CDSPASS lib-next): gate repros files4.c/fread.c match fork mode (now regress inproc-kwrite.c); run.sh with C11TESTER_RESTORE=inproc C11TESTER_RESTORE_CHECK=1 (hashing on): 1924 passed, no mismatch logged; failures only the backgrounded stop-run-*/inproc-stop-int SIGINT ones, which pass in the foreground (36/36); run.sh with C11TESTER_RESTORE=fork: all but those and the inproc-*.c checks the env forces to fork, which pass in default mode (66/66 with stop-run-*); soft-dirty forced (C11TESTER_INPROC_TRACK=s): inproc-*.c 35/35; fork-replay.sh 58/0. Identity (fork vs inproc + --restore-check=3): 44 GenMC first variants SAME (big2 hits ident's 120 s limit with the check; without it its 260401 hashes match).
 Speed (-g -M genmc, 4 jobs, fork -> inproc): lock5 0.48 -> 0.19 s; lock6 4.21 -> 1.61; lock7 39.7 -> 16.0; barrier2 N=3 0.40 -> 0.16, N=4 62.7 -> 22.1; barrier3 N=3 0.47 -> 0.23, N=4 36.3 -> 16.9; big2 108.3 -> 39.0; dq-opt 2.53 -> 1.66; lastzero 0.045 -> 0.031. All hash sets identical.
 Cost per rewound execution (C11TESTER_INPROC_TIMES=1; perf still blocked): lock6 restore 69 us (scan 14, ~108 pages copied), kernel state + next start 2 us, the execution itself 92 us; barrier3 N=3 79 (15, 115) / 2 / 150; dq-opt 53 (14, 96) / 2 / 446. The copy (~0.5 us a page, memory-bound) dominates the restore; next: skip unchanged hot pages, or shrink the hot set (the model's per-execution heap).
+
+## TI-62 — program return status and race reporting (fixed locally in codexfix RC6)
+
+The RocksDB and ClickHouse assertion failures could return zero to the caller. A return from main bypassed the exported exit wrapper. A glibc on_exit hook now records the return value before modelexit. The JSON result, Python and MCP expose the last nonzero program status independently of checker findings. The final sweep had 38 budget-complete invocations with test assertion failures and all 38 recorded nonzero status. Fuzzing also records race_executions, first_race_execution and external_write_executions so agents can inspect race diagnostics when buggy is zero. See test/regress/main-status.c and test/hybrid/codex-review.py.
+
+## TI-63 — stop-run-reaped intermittent SIGTERM misclassification (fixed locally in codexfix RC6)
+
+The sender had a positive PID, the program had spawned a helper, and /proc/PID/stat returned PPID zero during reaping. The runtime now uses its vanished-sender fallback for this observation. A signal with si_pid zero still takes the external path. The reproducer handled 500 consecutive helper signals. All 21 foreground signal checks passed. Background jobs can inherit ignored SIGINT, invalidating the test.
+
+## TI-64 — zero startup timeout could succeed (fixed locally in codexfix RC6)
+
+The Python session launcher could see a live socket before its first timeout check. A nonpositive timeout now raises StartTimeout before launching the program. The MCP regression passed.
+
+## TI-65 — expensive pending targets under heavy contention (open)
+
+The multi-consumer CatBoost queue and HHVM list both incurred large guided overhead. V8 byte increments with pairs and triples exceeded the exploratory time limit. A cap of 1,024 targets per explorer let the V8 trial finish but discarded many proposals. See [the RC6 campaign](release-rc6.md) for measurements and limitations. Investigate candidate indexing and proposal generation before recommending guidance by default.
+
+## TI-66 — use-after-free shows only as a later segfault; replays through freed memory drift (open)
+
+Found with item 38 (status/review/item38/): catboost TLockFreeQueue dequeuers read a root another thread freed. The load reads glibc's free-list metadata (a plain store by free; at offset 8 the per-process random tcache key), so the bug surfaces only as a segfault a few steps later, and a replay diverges at that load with a different value each time ("no plain store of that value is a candidate"). Suggested: report a load from freed heap memory (or whose candidate store is the allocator's) as use-after-free at the load, with the freeing thread; and name it in the replay divergence message.
