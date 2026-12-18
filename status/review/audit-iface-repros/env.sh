@@ -1,0 +1,2 @@
+export TMPDIR=/tmp/claude-1000/aif XDG_RUNTIME_DIR=/tmp/claude-1000/aif LD_LIBRARY_PATH=/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/audit-iface/wt PYTHONPATH=/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/audit-iface/wt/python C11=/tmp/claude-1000/-home-bdemsky-mc/efc0dfd8-5f87-445e-a2b3-2104f59a79dc/scratchpad/audit-iface/wt CDSPASS=/home/bdemsky/mc/benchmarks/lib-next/libCDSPass.so
+ulimit -v 8000000

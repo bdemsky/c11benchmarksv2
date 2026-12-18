@@ -38,3 +38,14 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 18. Gate review and merge of `codexfix` and `wide-atomic`.
 19. Flaky tests: `window-lazy-forgot.c`, `stop-run-reaped.c`.
 20. `cds_asm_note` doesn't create the model first, so an asm in main before any other hook is missed.
+
+## From the interface audit (status/review/audit-2026-12-18-iface.md; repros in status/review/audit-iface-repros/)
+
+21. **(major) A program can inject fake session replies.** The read/write/writev wrappers don't block libmodel's internal fds, so a program writing to a stale fd forges replies. Fix: return EBADF for internal fds in the I/O wrappers, and tag replies with sequence numbers.
+22. **(major) inproc doesn't rewind affinity, nice, scheduler policy or personality.** This leaks state into the next execution and yields false bugs or replay loss. Fix: mark the worker dirty for these calls (including via `syscall()`), or save and restore them.
+23. **A result file with a non-ASCII bug message turns malformed.** The bug message is cut mid-UTF-8 at 159 bytes and escaped raw, so all counts are lost.
+24. **MCP `program_fuzz` returns at most 10 bugs** with no remainder count.
+25. **A space in TMPDIR breaks `c11t.fuzz` and one-shot Session**, which then report a misleading no-checker-result.
+26. **MCP ignores `notifications/cancelled`.**
+27. **agent-guide.md:121 quick start crashes** when `conflicts` is None.
+28. **Flaky test `stop-run-grace.c`** (timing-dependent).
