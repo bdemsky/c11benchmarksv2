@@ -1,5 +1,7 @@
 # Fix list for codex (from the bugfind pilot, 2026-12-18)
 
+Scope: concurrency bugs in non-malicious programs. Deliberate spoofing or attacks on the tool are out of scope; accidental interference from buggy programs is in scope.
+
 These are tool and interface fixes only. Don't build test corpora or run evaluations; Claude does those (see HANDOFF.md).
 
 Branch: `codexfix`. Add a regress or hybrid test for each fix.
@@ -41,7 +43,7 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 
 ## From the interface audit (status/review/audit-2026-12-18-iface.md; repros in status/review/audit-iface-repros/)
 
-21. **(major) A program can inject fake session replies.** The read/write/writev wrappers don't block libmodel's internal fds, so a program writing to a stale fd forges replies. Fix: return EBADF for internal fds in the I/O wrappers, and tag replies with sequence numbers.
+21. **(minor; was major) A program's writes can reach libmodel's internal fds.** The read/write/writev wrappers don't block them. Scope is non-malicious programs, so forging a convincing reply is out of scope. What stays relevant is an accidental stale-fd write (a use-after-close bug) that desyncs the session, plus fidelity: natively that fd would not exist. Fix: return EBADF for internal fds in the I/O wrappers, as the program would see natively, and add reply sequence numbers so a desync fails loudly.
 22. **(major) inproc doesn't rewind affinity, nice, scheduler policy or personality.** This leaks state into the next execution and yields false bugs or replay loss. Fix: mark the worker dirty for these calls (including via `syscall()`), or save and restore them.
 23. **A result file with a non-ASCII bug message turns malformed.** The bug message is cut mid-UTF-8 at 159 bytes and escaped raw, so all counts are lost.
 24. **MCP `program_fuzz` returns at most 10 bugs** with no remainder count.
