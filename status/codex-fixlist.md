@@ -56,3 +56,17 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 
 29. **`pass-spin-cas-retry.c` fails with lib-next's plugin.** Commit 2f8a3b4 dropped `-mllvm -cds-strict-cas-retry` from its CFLAGS. Restore the option, or add a REQUIRES-PASS line.
 30. **(investigate; predates the branch) qspinlock N=2:** C11Tester reports a write/write race that GenMC does not. Find out which tool is right.
+
+## Gate 64 (status/review/gate64-codexfix.md): blockers for merging codexfix and llvm21
+
+31. **(major) `test/hybrid/persist.py` `test_stop_all_and_sigterm` leaves the stopped session's dir behind.** Every later test then fails. Fails 3/3 on the branch, passes on d43013c.
+32. **(major) `fork-replay.sh` fails on `session-pick-races.c`.** The divergence lines print 2 lines later in replay mode. Likely the end-of-execution output order in model.cc.
+33. **(major, pass 48de80c) Plain `volatile` is no longer modelled as atomic by default**, so a spin on a volatile flag hangs silently in fuzz and -g. Repro: gate64-repros/vspin.c. Decide the policy with the user. Under C++20 it is a data race and should be reported as one, not hang.
+34. **(major) #8 is not fixed for pilot S05.** The spin-deadlock check only recognises test-and-set (0→1) locks; S05's queue-lock (MCS) inversion is still "Livelock suspected: possible starvation", wording that invites dismissing a real deadlock. Detect the cycle generally: each spinning thread waits on a location that only another spinning thread will write. Or at least don't call it starvation when every runnable thread spins.
+35. Minors:
+    - `--record-findings` prints a line per execution;
+    - `c11-witness-*` dirs leak in TMPDIR;
+    - test-tiers.md should say to use a short TMPDIR;
+    - assert in `history_location()` for pending reads;
+    - document spin-cas2 696 in genmc-mode.md;
+    - `verdict` should be distinct when the program exits nonzero with no bug.
