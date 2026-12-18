@@ -49,3 +49,8 @@ Branch: `codexfix`. Add a regress or hybrid test for each fix.
 26. **MCP ignores `notifications/cancelled`.**
 27. **agent-guide.md:121 quick start crashes** when `conflicts` is None.
 28. **Flaky test `stop-run-grace.c`** (timing-dependent).
+
+## From the core audit (status/review/audit-2026-12-18-core.md): no major issues
+
+29. **`pass-spin-cas-retry.c` fails with lib-next's plugin.** Commit 2f8a3b4 dropped `-mllvm -cds-strict-cas-retry` from its CFLAGS. Restore the option, or add a REQUIRES-PASS line.
+30. **(investigate; predates the branch) qspinlock N=2:** C11Tester reports a write/write race that GenMC does not. Find out which tool is right.
