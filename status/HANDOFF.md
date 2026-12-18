@@ -94,3 +94,7 @@ Branches are not merged. Check `git log` on each.
 - /tmp is a small-inode tmpfs: cap per-execution recording, clean scratch, and use a short TMPDIR for session tests (AF_UNIX path limit).
 - Don't install packages without asking. Delete only files you created. Don't work around denied deletions.
 - Keep the user's personal details out of anything sent externally.
+
+## Evaluation (Claude only)
+
+Codex must not run or score evaluations of the tool: no bug-finding experiments, corpora, subjects or scoring. Claude agents run them; the pilot is in `status/bugfind-pilot.md`. Codex may fix the interface problems that list records.
